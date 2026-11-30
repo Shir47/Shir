@@ -495,8 +495,8 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=6"></script>
-<script src="{{A}}/mood.js?v=9"></script>
+<script src="{{A}}/app.js?v=7"></script>
+<script src="{{A}}/mood.js?v=10"></script>
 </body>
 </html>
 '''
