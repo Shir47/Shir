@@ -84,7 +84,10 @@
     var els=$$('main section > .wrap > *, main > .wrap > *, .sup-g > *, .moments > *, .grid2 > *, .grid3 > *, .facts > *');
     var io=new IntersectionObserver(function(en){en.forEach(function(x){if(x.isIntersecting){x.target.classList.add('in');io.unobserve(x.target)}})},{rootMargin:'0px 0px -8% 0px'});
     els.forEach(function(e){if(e.getBoundingClientRect().top>window.innerHeight*0.9){e.classList.add('rv');io.observe(e)}});
-    document.documentElement.classList.add('anim')}
+    document.documentElement.classList.add('anim');
+    /* safety net: never leave content hidden if the observer is slow or blocked */
+    var reveal=function(){document.querySelectorAll('.rv:not(.in)').forEach(function(e){if(e.getBoundingClientRect().top<window.innerHeight)e.classList.add('in')})};
+    addEventListener('scroll',reveal,{passive:true});setTimeout(reveal,1200);setTimeout(function(){document.querySelectorAll('.rv').forEach(function(e){e.classList.add('in')})},6000)}
   /* the Fourteen Masoomeen: each with their birth and martyrdom days, and the next date they fall on */
   var mz=$('[data-masoomeen]');
   if(mz){var nextOf=function(m,d){for(var k=0;k<380;k++){var g=addDays(now.y,now.m,now.d,k),h=MZ.hijri(g.y,g.m,g.d);if(h.m===m&&h.d===d)return {g:g,k:k}}return null};
