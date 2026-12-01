@@ -4,7 +4,7 @@ import os, re, json
 from urllib.parse import quote
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-V = '21'
+V = '23'
 
 LD = json.dumps({
  "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "{{home}}/#business",
@@ -13,7 +13,7 @@ LD = json.dumps({
  "url": "{{home}}/", "image": "assets/img/share.jpg", "logo": "assets/img/icon-512.png",
  "telephone": "+61449824153",
  "areaServed": [{"@type": "City", "name": "Adelaide"}, {"@type": "AdministrativeArea", "name": "Northern suburbs of Adelaide"}],
- "address": {"@type": "PostalAddress", "addressLocality": "Adelaide", "addressRegion": "SA", "addressCountry": "AU"},
+ "address": {"@type": "PostalAddress", "addressLocality": "Salisbury", "addressRegion": "SA", "postalCode": "5108", "addressCountry": "AU"},
  "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "07:00", "closes": "17:30"}],
  "sameAs": ["https://share.google/kLl9U1wGrtvDUYtTx", "https://www.tiktok.com/@_ahmad.313"],
  "hasOfferCatalog": {"@type": "OfferCatalog", "name": "Bricklaying services", "itemListElement": [{"@type": "Offer", "itemOffered": {"@type": "Service", "name": n}} for n in ["Brick repairs and restorations", "Brick garages", "Brick fences", "Brick and block retaining walls", "Brick removal", "Brickwork maintenance"]]},
@@ -59,7 +59,7 @@ SERVICES = [
   ['Brick and concrete block walls', 'Reinforced construction', 'Garden beds and level changes']),
  ('removal', 'Brick removal', 'Brick removal', 'svc-removal.jpg', 'Bricklayer in hi-vis working on a low brick wall',
   'Walls and brickwork taken down carefully when it is time to make way for something new.',
-  ['Walls and brickwork taken down', 'Care around the rest of the structure', 'Ready for the next stage of your project']),
+  ['Walls and brickwork taken down', 'Care around the rest of the structure', 'You arrange the skip or disposal for the rubble']),
  ('maintenance', 'Maintenance', 'Brickwork maintenance', 'svc-maintenance.jpg', 'Gloved hands laying a course of red bricks',
   'Regular upkeep that catches small problems in mortar and brick before they turn into big ones.',
   ['Mortar and joint checks', 'Small repairs done early', 'Homes and commercial buildings']),
@@ -82,12 +82,17 @@ PROJECTS = [
 
 FAQS = [
  ('What kinds of projects do you take on?', 'A wide range of masonry work: new construction, renovations, repairs and restoration, for residential, commercial and industrial properties.'),
- ('How experienced is your team?', 'Between us we have decades of experience in bricklaying and masonry, and we keep our training up to date.'),
+ ('How experienced is your team?', 'Our team has more than 25 years of bricklaying experience and has completed over 800 jobs, including 7 years laying bricks for Fairmont Homes.'),
  ('How do you keep the site safe?', 'We follow strict safety procedures, inspect the site regularly, keep the team trained and use well-maintained equipment, so the site stays safe for everyone on and around it.'),
  ('Can I see examples or references?', 'Yes. You can see photos on <a href="/projects/">our work page</a>, and we can provide references when you ask.'),
  ('How long will my job take?', 'It depends on the size and complexity of the job. We give you an estimate and a timeline at the first consultation, then work to finish on time without cutting corners.'),
  ('Do you work with builders?', 'Yes. We have been bricklayers for Fairmont Homes for the past 7 years and we work with other Adelaide builders too. If you are a builder, <a href="/contact/">get in touch</a> and tell us about your next job.'),
  ('Which areas do you cover?', 'Every suburb within about 20 km of Adelaide, and all of the northern suburbs, including Salisbury, Elizabeth, Mawson Lakes, Modbury, Golden Grove and Gawler. If you are not sure, call us and ask.'),
+ ('Do you charge for a quote?', 'It depends on where the job is. For jobs further away there may be a call-out charge to come and look. We tell you on the phone before we come out, so there are no surprises.'),
+ ('Do you take away old bricks and rubble?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We will let you know when we quote how much to expect.'),
+ ('Can you match my existing bricks?', 'We find the closest match we can in colour and size, and match the mortar so repairs blend in. With older bricks an exact match is not always possible, so we show you the options first.'),
+ ('Do you build retaining walls in brick and block?', 'Yes, both. Every retaining wall we build has solid footings and drainage.'),
+ ('What are your hours?', 'Monday to Saturday, 7:00 am to 5:30 pm. We are closed on Sunday.'),
  ('How do I get a quote?', 'Fill in the <a href="/contact/">quote form</a> or call us on 0449 824 153. We will talk the job through and answer any questions.'),
 ]
 
@@ -136,15 +141,15 @@ MORE = {
   [('p2.jpg', 'Entry of a home with brown brick and rendered piers'), ('p6.jpg', 'Two-storey home behind a limestone and steel front fence'), ('p1.jpg', 'Home with dark brick piers and a timber deck')]),
  'retaining': ('Retaining walls', 'in brick and block.',
   'A retaining wall has a job to do: hold the ground back for decades. We build reinforced brick and block walls that turn a sloping block into level, usable space.',
-  ['Brick and concrete block retaining walls', 'Reinforced, core-filled construction', 'Garden beds, terraces and level changes', 'Walls built to your engineer\'s design where one is needed', 'Face brick or block ready for render'],
+  ['Brick and concrete block retaining walls', 'Reinforced, core-filled construction', 'Solid footings and drainage on every wall', 'Garden beds, terraces and level changes', 'Walls built to your engineer\'s design where one is needed', 'Face brick or block ready for render'],
   [('Your block slopes', 'You want level lawn, parking or building space.'), ('You are landscaping', 'Raised garden beds, terraces and steps.'), ('An old wall is moving', 'A leaning, cracked or bulging retaining wall.')],
   [('Does my retaining wall need an engineer?', 'Taller walls and walls carrying extra load usually need an engineer\'s design and council approval. We will tell you early if we think yours does.'), ('Brick or block: which is better?', 'Concrete block is the usual choice for strength and cost. Brick, or block with a brick or render finish, suits walls that are on show.'), ('Can you replace a wall that is failing?', 'Yes. We take down the old wall and rebuild it properly, with the reinforcement it needs.')],
   [('p10.jpg', 'Charcoal brick home with a brick garden edge'), ('p9.jpg', 'Grey brick wall and corner of a new home'), ('p8.jpg', 'Two-storey home in light grey brick')]),
  'removal': ('Brick removal', 'done carefully.',
   'Taking brickwork down is a job for people who know how it was put up. We remove walls and brickwork cleanly, with care for everything that is staying.',
-  ['Brick walls, fences and piers taken down', 'Openings cut for new doors and windows', 'Damaged sections removed ahead of repairs', 'Care around the rest of the structure', 'The area left ready for the next stage'],
+  ['Brick walls, fences and piers taken down', 'Openings cut for new doors and windows', 'Damaged sections removed ahead of repairs', 'Care around the rest of the structure', 'Rubble removal is not included: you arrange the skip or disposal'],
   [('You are renovating', 'A wall has to come out, or a new opening has to go in.'), ('A wall is unsafe', 'Brickwork that is leaning, loose or beyond repair.'), ('You are starting again', 'An old fence or wall is making way for a new one.')],
-  [('Can you remove part of a wall?', 'Yes. We often take out a section for a new opening or ahead of a repair, and leave the rest of the wall sound.'), ('Is the wall load-bearing?', 'It needs to be checked before anything is removed. If a wall is structural it needs proper support and usually an engineer\'s advice first.'), ('Can you rebuild after removing?', 'Yes. We can take down the old brickwork and build the new work, so one team handles the whole job.')],
+  [('Can you remove part of a wall?', 'Yes. We often take out a section for a new opening or ahead of a repair, and leave the rest of the wall sound.'), ('Is the wall load-bearing?', 'It needs to be checked before anything is removed. If a wall is structural it needs proper support and usually an engineer\'s advice first.'), ('Do you take the rubble away?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We will let you know when we quote how much to expect.'), ('Can you rebuild after removing?', 'Yes. We can take down the old brickwork and build the new work, so one team handles the whole job.')],
   [('svc-repairs.jpg', 'Trowel repointing mortar joints in a red brick wall'), ('crew.jpg', 'Three bricklayers in hi-vis laying a red brick wall'), ('p2.jpg', 'Entry of a home with brown brick and rendered piers')]),
  'maintenance': ('Brickwork maintenance', 'that prevents bigger jobs.',
   'Brickwork lasts for generations when small problems are fixed early. A regular check and a few minor repairs cost far less than rebuilding a wall later.',
@@ -217,7 +222,7 @@ def footer():
       <li><a href="tel:+61449824153">0449 824 153</a></li>
       <li><a href="tel:+61424767153">0424 767 153</a></li>
       <li><a href="/contact/">Send us a message</a></li>
-      <li>Adelaide, South Australia</li>
+      <li>Based in Salisbury, South Australia</li>
       <li>Mon to Sat, 7:00 am to 5:30 pm</li>
     </ul></div>
   </div>
@@ -638,7 +643,7 @@ def page_privacy():
     <h2>Complaints</h2>
     <p>If you are unhappy with how we have handled your information, please contact us first so we can put it right. If you are still not satisfied, you can contact the Office of the Australian Information Commissioner at <a href="https://www.oaic.gov.au/" target="_blank" rel="noopener">oaic.gov.au</a>.</p>
     <h2>Contact us</h2>
-    <p>Baba Bricklayer, Adelaide, South Australia<br>Phone <a href="tel:+61449824153">0449 824 153</a><br>Or send a message through <a href="/contact/">our contact form</a></p>
+    <p>Baba Bricklayer, Salisbury, South Australia<br>Phone <a href="tel:+61449824153">0449 824 153</a><br>Or send a message through <a href="/contact/">our contact form</a></p>
     <p>We may update this policy from time to time. The latest version is always on this page.</p>
   </div>
 </section>
