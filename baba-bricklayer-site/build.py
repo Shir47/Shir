@@ -4,14 +4,14 @@ import os, re, json
 from urllib.parse import quote
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-V = '20'
+V = '21'
 
 LD = json.dumps({
  "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "{{home}}/#business",
  "name": "Baba Bricklayer", "legalName": "Baba Bricklaying Pty Ltd", "taxID": "32649863838",
  "description": "Bricklaying, brick repairs and restoration for homes and businesses in Adelaide, South Australia.",
  "url": "{{home}}/", "image": "assets/img/share.jpg", "logo": "assets/img/icon-512.png",
- "telephone": "+61449824153", "email": "bababricklayer@gmail.com",
+ "telephone": "+61449824153",
  "areaServed": [{"@type": "City", "name": "Adelaide"}, {"@type": "AdministrativeArea", "name": "Northern suburbs of Adelaide"}],
  "address": {"@type": "PostalAddress", "addressLocality": "Adelaide", "addressRegion": "SA", "addressCountry": "AU"},
  "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"], "opens": "07:00", "closes": "17:30"}],
@@ -216,7 +216,7 @@ def footer():
     <div><h2>Contact</h2><ul class="ft-contact">
       <li><a href="tel:+61449824153">0449 824 153</a></li>
       <li><a href="tel:+61424767153">0424 767 153</a></li>
-      <li><a href="mailto:bababricklayer@gmail.com">bababricklayer@gmail.com</a></li>
+      <li><a href="/contact/">Send us a message</a></li>
       <li>Adelaide, South Australia</li>
       <li>Mon to Sat, 7:00 am to 5:30 pm</li>
     </ul></div>
@@ -246,7 +246,7 @@ def form(pid, job=None):
   <div class="field"><label for="{pid}-msg">Tell us about the job</label><textarea id="{pid}-msg" name="message" rows="4" required></textarea></div>
   <div class="hp" aria-hidden="true"><label for="{pid}-web">Website</label><input id="{pid}-web" name="website" type="text" tabindex="-1" autocomplete="off"></div>
   <button class="btn btn-pri btn-block" type="submit">Request a quote {I_ARROW}</button>
-  <p class="form-note">We only use your details to reply to your request. See our <a href="/privacy/">privacy policy</a>.</p>
+  <p class="form-note">For quotes and job enquiries only, please. No sales or marketing offers. We only use your details to reply to your request. See our <a href="/privacy/">privacy policy</a>.</p>
   <p class="form-msg" role="status" aria-live="polite"></p>
 </form>"""
 
@@ -265,7 +265,7 @@ def quote_section(pid, a='Tell us about', b='your job.', tag='h2', job=None):
         <p>Tell us what you need built, repaired or removed. A rough size and a suburb is enough to get started.</p>
         <ul class="q-list">
           <li>{I_PHONE}<span><small>Call us</small><a href="tel:+61449824153">0449 824 153</a><a href="tel:+61424767153">0424 767 153</a></span></li>
-          <li>{I_MAIL}<span><small>Email</small><a href="mailto:bababricklayer@gmail.com">bababricklayer@gmail.com</a></span></li>
+          <li>{I_MAIL}<span><small>Message</small>Use the form and we will reply by phone or email</span></li>
           <li>{I_CLOCK}<span><small>Hours</small>Monday to Saturday, 7:00 am to 5:30 pm</span></li>
           <li>{I_PIN}<span><small>Service area</small>Within about 20 km of Adelaide, and all northern suburbs</span></li>
           <li>{I_CHECK}<span><small>ABN</small>{ABN}</span></li>
@@ -638,7 +638,7 @@ def page_privacy():
     <h2>Complaints</h2>
     <p>If you are unhappy with how we have handled your information, please contact us first so we can put it right. If you are still not satisfied, you can contact the Office of the Australian Information Commissioner at <a href="https://www.oaic.gov.au/" target="_blank" rel="noopener">oaic.gov.au</a>.</p>
     <h2>Contact us</h2>
-    <p>Baba Bricklayer, Adelaide, South Australia<br>Phone <a href="tel:+61449824153">0449 824 153</a><br>Email <a href="mailto:bababricklayer@gmail.com">bababricklayer@gmail.com</a></p>
+    <p>Baba Bricklayer, Adelaide, South Australia<br>Phone <a href="tel:+61449824153">0449 824 153</a><br>Or send a message through <a href="/contact/">our contact form</a></p>
     <p>We may update this policy from time to time. The latest version is always on this page.</p>
   </div>
 </section>

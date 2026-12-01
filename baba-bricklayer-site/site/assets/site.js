@@ -75,7 +75,7 @@
   var want = new URLSearchParams(location.search).get('job');
   $$('.qform').forEach(function (form) {
     if (want) { var sel = form.elements.job; Array.prototype.forEach.call(sel.options, function (o) { if (o.text === want) sel.value = o.value || o.text; }); }
-    var msgEl = $('.form-msg', form), send = $('button[type=submit]', form);
+    var msgEl = $('.form-msg', form), send = $('button[type=submit]', form), opened = Date.now();
     var say = function (text, cls) { msgEl.textContent = text; msgEl.className = 'form-msg' + (cls ? ' ' + cls : ''); };
     form.addEventListener('submit', function (e) {
       e.preventDefault();
@@ -90,9 +90,16 @@
       if (firstBad) { say('Add your name, phone, a valid email and a few words about the job.', 'err'); firstBad.focus(); return; }
       var data = {};
       new FormData(form).forEach(function (v, k) { data[k] = v; });
+      data.js = 1; data.elapsed = Date.now() - opened;
       send.disabled = true; say('Sending…');
       fetch('/wp-json/baba/v1/quote', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) })
-        .then(function (r) { if (!r.ok) throw new Error(r.status); form.reset(); say('Quote request sent. We will be in touch soon.', 'ok'); })
+        .then(function (r) {
+          if (r.ok) { form.reset(); opened = Date.now(); say('Quote request sent. We will be in touch soon.', 'ok'); return; }
+          return r.json().catch(function () { return {}; }).then(function (j) {
+            say(r.status < 500 && j && j.message ? j.message : 'Your request did not send. Try again, or call 0449 824 153.', 'err');
+            if (j && j.code === 'phone') form.elements.phone.focus();
+          });
+        })
         .catch(function () { say('Your request did not send. Try again, or call 0449 824 153.', 'err'); })
         .then(function () { send.disabled = false; });
     });
