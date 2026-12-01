@@ -4,7 +4,7 @@ import os, re, json
 from urllib.parse import quote
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-V = '24'
+V = '25'
 
 LD = json.dumps({
  "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "{{home}}/#business",
@@ -89,7 +89,7 @@ FAQS = [
  ('Do you work with builders?', 'Yes. We have been bricklayers for Fairmont Homes for the past 7 years and we work with other Adelaide builders too. If you are a builder, <a href="/contact/">get in touch</a> and tell us about your next job.'),
  ('Which areas do you cover?', 'Every suburb within about 20 km of Adelaide, and all of the northern suburbs, including Salisbury, Elizabeth, Mawson Lakes, Modbury, Golden Grove and Gawler. If you are not sure, call us and ask.'),
  ('Do you charge for a quote?', 'It depends on where the job is. For jobs further away there may be a call-out charge to come and look. We tell you on the phone before we come out, so there are no surprises.'),
- ('Do you take away old bricks and rubble?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We will let you know when we quote how much to expect.'),
+ ('Do you take away old bricks and rubble?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We can tell you roughly how much rubble to expect when we quote.'),
  ('Can you match my existing bricks?', 'We find the closest match we can in colour and size, and match the mortar so repairs blend in. With older bricks an exact match is not always possible, so we show you the options first.'),
  ('Do you build retaining walls in brick and block?', 'Yes, both. Every retaining wall we build has solid footings and drainage.'),
  ('What are your hours?', 'Monday to Saturday, 7:00 am to 5:30 pm. We are closed on Sunday.'),
@@ -106,7 +106,7 @@ WHY = [('Safety on every site', 'Strict safety standards protect our team, your 
        ('Modern methods', 'Up-to-date tools and techniques, in the hands of people who have laid brick for decades.'),
        ('Current designs', 'Bonds, bricks and finishes that suit the way homes and buildings are being built now.')]
 
-JOBS = ['Brick repairs and restoration', 'Brick garage', 'Brick fence', 'Retaining wall', 'Brick removal', 'Brickwork maintenance', 'New construction or renovation', 'Something else']
+JOBS = ['Brick repairs and restorations', 'Brick garage', 'Brick fence', 'Retaining wall', 'Brick removal', 'Brickwork maintenance', 'New construction or renovation', 'Something else']
 
 
 SIGNS = [('Cracks in the bricks or mortar', 'Hairline or stepped cracks let water in and tend to grow over time.'),
@@ -121,7 +121,7 @@ SLUG = {'repairs': 'brick-repairs', 'garages': 'brick-garages', 'fences': 'brick
 
 # id: (headline a, headline b, second paragraph, included, when to call, faqs, photos)
 MORE = {
- 'repairs': ('Brick repairs', 'and restoration.',
+ 'repairs': ('Brick repairs', 'and restorations.',
   'Most damaged brickwork can be repaired without rebuilding the wall. We cut out what has failed, replace it with matching brick and mortar, and leave the repair as hard to spot as we can make it.',
   ['Cracked, broken and loose bricks cut out and replaced', 'Worn mortar raked out and repointed', 'Brick and mortar colour matched to the existing wall', 'Damaged corners, sills and window heads rebuilt', 'Older and heritage-style brickwork restored with care'],
   [('Cracks have appeared', 'Hairline or stepped cracks in the bricks or along the mortar joints.'), ('Mortar is falling out', 'Joints have worn back, or mortar is turning to sand when you touch it.'), ('Bricks are loose or flaking', 'Faces are breaking away, or bricks move in the wall.')],
@@ -149,7 +149,7 @@ MORE = {
   'Taking brickwork down is a job for people who know how it was put up. We remove walls and brickwork cleanly, with care for everything that is staying.',
   ['Brick walls, fences and piers taken down', 'Openings cut for new doors and windows', 'Damaged sections removed ahead of repairs', 'Care around the rest of the structure', 'Rubble removal is not included: you arrange the skip or disposal'],
   [('You are renovating', 'A wall has to come out, or a new opening has to go in.'), ('A wall is unsafe', 'Brickwork that is leaning, loose or beyond repair.'), ('You are starting again', 'An old fence or wall is making way for a new one.')],
-  [('Can you remove part of a wall?', 'Yes. We often take out a section for a new opening or ahead of a repair, and leave the rest of the wall sound.'), ('Is the wall load-bearing?', 'It needs to be checked before anything is removed. If a wall is structural it needs proper support and usually an engineer\'s advice first.'), ('Do you take the rubble away?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We will let you know when we quote how much to expect.'), ('Can you rebuild after removing?', 'Yes. We can take down the old brickwork and build the new work, so one team handles the whole job.')],
+  [('Can you remove part of a wall?', 'Yes. We often take out a section for a new opening or ahead of a repair, and leave the rest of the wall sound.'), ('Is the wall load-bearing?', 'It needs to be checked before anything is removed. If a wall is structural it needs proper support and usually an engineer\'s advice first.'), ('Do you take the rubble away?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We can tell you roughly how much rubble to expect when we quote.'), ('Can you rebuild after removing?', 'Yes. We can take down the old brickwork and build the new work, so one team handles the whole job.')],
   [('svc-repairs.jpg', 'Trowel repointing mortar joints in a red brick wall'), ('crew.jpg', 'Three bricklayers in hi-vis laying a red brick wall'), ('p2.jpg', 'Entry of a home with brown brick and rendered piers')]),
  'maintenance': ('Brickwork maintenance', 'that prevents bigger jobs.',
   'Brickwork lasts for generations when small problems are fixed early. A regular check and a few minor repairs cost far less than rebuilding a wall later.',
@@ -373,9 +373,9 @@ def page_area(slug):
     others = ''.join(f'<li><a href="/{k}/">{v[0]}</a></li>' for k, v in AREAS.items() if k != slug)
     faqs = [
         (f'Do you cover all of {name}?', f'Yes. We work across {name} and the suburbs around it, including {", ".join(near[:5])}. If you are not sure we come to you, call 0449 824 153 and ask.'),
-        (f'What brickwork do you do in {name}?', 'Brick repairs and restoration, brick fences, piers and letterboxes, brick garages, brick and block retaining walls, brick removal and brickwork maintenance, plus new brickwork for builders and renovations.'),
+        (f'What brickwork do you do in {name}?', 'Brick repairs and restorations, brick fences, piers and letterboxes, brick garages, brick and block retaining walls, brick removal and brickwork maintenance, plus new brickwork for builders and renovations.'),
         ('Do you charge for a quote?', 'It depends on where the job is. For jobs further away there may be a call-out charge to come and look. We tell you on the phone before we come out, so there are no surprises.'),
-        ('Do you take away old bricks and rubble?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We will let you know when we quote how much to expect.'),
+        ('Do you take away old bricks and rubble?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We can tell you roughly how much rubble to expect when we quote.'),
     ]
     fq = ''.join(f'<details{" open" if k == 0 else ""}><summary>{q}</summary><p>{x}</p></details>' for k, (q, x) in enumerate(faqs))
     ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
@@ -574,7 +574,7 @@ def page_home():
     </div>
     <div>
       <ol class="signs">{signs}</ol>
-      <a class="btn btn-dark" href="/contact/?job={quote('Brick repairs and restoration')}">Have it looked at {I_ARROW}</a>
+      <a class="btn btn-dark" href="/contact/?job={quote('Brick repairs and restorations')}">Have it looked at {I_ARROW}</a>
     </div>
   </div>
 </section>
