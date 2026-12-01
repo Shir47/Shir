@@ -4,7 +4,7 @@ import os, re, json
 from urllib.parse import quote
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-V = '25'
+V = '26'
 
 LD = json.dumps({
  "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "{{home}}/#business",
@@ -27,6 +27,7 @@ def faq_ld(items):
 
 
 GOOGLE = 'https://share.google/kLl9U1wGrtvDUYtTx'
+REVIEW = 'https://g.page/r/CYJiqI3JxZsEEBM/review'
 ABN = '32 649 863 838'
 TIKTOK = 'https://www.tiktok.com/@_ahmad.313'
 I_ARROW = '<svg class="i" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>'
@@ -302,7 +303,7 @@ def reviews_section():
       <div class="score"><strong>5.0</strong><div><span class="stars" role="img" aria-label="5 out of 5 stars">{stars}</span><p>from 5 Google reviews</p></div></div>
     </div>
     <ul class="revs">{cards}</ul>
-    <div class="reviews-btns"><a class="btn btn-dark" href="{GOOGLE}" target="_blank" rel="noopener">Read all reviews on Google {I_ARROW}</a><a class="tlink" href="{GOOGLE}" target="_blank" rel="noopener">Leave a review {I_ARROW}</a><p class="fine">Rating and reviews as shown on Google, November 2026.</p></div>
+    <div class="reviews-btns"><a class="btn btn-dark" href="{GOOGLE}" target="_blank" rel="noopener">Read all reviews on Google {I_ARROW}</a><a class="tlink" href="{REVIEW}" target="_blank" rel="noopener">Leave a review {I_ARROW}</a><p class="fine">Rating and reviews as shown on Google, November 2026.</p></div>
   </div>
 </section>"""
 
