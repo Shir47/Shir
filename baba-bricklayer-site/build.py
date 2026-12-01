@@ -4,7 +4,7 @@ import os, re, json
 from urllib.parse import quote
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-V = '22'
+V = '21'
 
 LD = json.dumps({
  "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "{{home}}/#business",
@@ -533,8 +533,8 @@ def page_projects():
 
 
 def page_about():
-    return head('About Baba Bricklayer | Adelaide Bricklayers, 25+ Years Experience', 'Baba Bricklayer has more than 25 years of bricklaying experience, over 800 completed projects and 7 years working with Fairmont Homes in Adelaide.') + header('about') + f"""<main id="main">
-{page_head('Adelaide bricklayers', 'with 25+ years on the trowel.', 'Skill, reliability and a team that takes your project as seriously as you do.', 'About', 'crew.jpg')}
+    return head('About Baba Bricklayer | Adelaide Bricklayers for 25+ Years', 'Baba Bricklayer has more than 25 years of bricklaying experience, over 800 completed projects and 7 years working with Fairmont Homes in Adelaide.') + header('about') + f"""<main id="main">
+{page_head("Adelaide's bricklayers", 'for more than 25 years.', 'Skill, reliability and a team that takes your project as seriously as you do.', 'About', 'crew.jpg')}
 {about_block(False)}
 {builders_section()}
 {reviews_section()}
