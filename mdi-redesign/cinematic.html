@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDI Homes — Residential and commercial builders</title>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#0F1A21;--ink-2:#18262F;--render:#F1F2EE;--brass:#DCA54A;--sky:#46AEE6;--mist:#B9C5CB}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:17px}
+body{font-family:"Archivo",system-ui,sans-serif;background:var(--ink);color:var(--render);line-height:1.5;-webkit-font-smoothing:antialiased}
+img{display:block;width:100%;height:100%;object-fit:cover}
+a{color:inherit;text-decoration:none}
+.pad{padding-inline:72px}
+.display{font-stretch:125%;font-weight:800;letter-spacing:-.035em;line-height:.94}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:56px;padding:0 30px;background:var(--brass);color:var(--ink);font-weight:700;border:0;font:700 1rem "Archivo";cursor:pointer;white-space:nowrap}
+.ghost{background:transparent;color:var(--render);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.7)}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+
+/* hero */
+.hero{height:900px;position:relative;overflow:hidden}
+.bg{position:absolute;inset:0}
+.hero .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(15,26,33,.72) 0,rgba(15,26,33,0) 22%,rgba(15,26,33,0) 42%,rgba(15,26,33,.9) 86%)}
+.hero .bg img{object-position:50% 38%}
+.nav{position:relative;display:flex;align-items:center;justify-content:space-between;padding-top:28px}
+.nav img{width:150px;height:auto}
+.nav ul{display:flex;gap:42px;list-style:none;font-weight:500;font-size:.95rem}
+.nav .r{display:flex;gap:24px;align-items:center;font-weight:600}
+.nav .btn{height:46px;padding:0 22px;font-size:.92rem}
+.hero-b{position:absolute;left:0;right:0;bottom:0}
+.hero h1{font-size:6.3rem}
+.hero h1 span{display:block;white-space:nowrap}
+.hero h1 .g{color:var(--brass)}
+.hero-row{display:flex;justify-content:space-between;align-items:end;margin-top:26px;padding-bottom:40px}
+.hero-row p{font-size:1.2rem;max-width:25em;color:#E3E8EA}
+.bar{display:grid;grid-template-columns:auto 1fr 1fr auto;background:rgba(15,26,33,.78);backdrop-filter:blur(14px);border-top:1px solid rgba(255,255,255,.16)}
+.bar>*{height:84px;display:flex;align-items:center}
+.bar b{padding:0 40px 0 72px;font-stretch:115%;font-size:1.05rem}
+.bar label{border-left:1px solid rgba(255,255,255,.16);padding:0 28px;color:var(--mist);font-size:.98rem}
+.bar .btn{height:84px;padding:0 44px}
+
+/* statement */
+.state{padding-block:150px 140px;display:grid;grid-template-columns:7fr 5fr;gap:96px;align-items:end}
+.state h2{font-size:4.3rem}
+.state p{color:var(--mist);font-size:1.1rem;max-width:30em}
+.state p+p{margin-top:18px}
+.figs{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid #33464F;margin-inline:72px}
+.figs div{padding:30px 0 40px}
+.figs div+div{padding-left:32px;border-left:1px solid #33464F}
+.figs b{display:block;font-size:5rem;font-stretch:125%;font-weight:800;letter-spacing:-.04em;line-height:1;color:var(--brass)}
+.figs span{display:block;margin-top:8px;color:var(--mist)}
+
+/* service takeovers */
+.svc{height:780px;position:relative;overflow:hidden;display:flex;align-items:flex-end}
+.svc .bg::after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,26,33,.9) 0,rgba(15,26,33,.55) 38%,rgba(15,26,33,0) 68%),linear-gradient(0deg,rgba(15,26,33,.6),rgba(15,26,33,0) 45%)}
+.svc.split .bg{left:42%}
+.svc.split .bg::after{background:linear-gradient(90deg,var(--ink) 0,rgba(15,26,33,0) 30%)}
+.svc.flip.split .bg{left:0;right:42%}
+.svc.flip.split .bg::after{background:linear-gradient(270deg,var(--ink) 0,rgba(15,26,33,0) 30%)}
+.svc.flip{justify-content:flex-end}
+.svc.flip:not(.split) .bg::after{background:linear-gradient(270deg,rgba(15,26,33,.9) 0,rgba(15,26,33,.55) 38%,rgba(15,26,33,0) 68%),linear-gradient(0deg,rgba(15,26,33,.6),rgba(15,26,33,0) 45%)}
+.svc .txt{position:relative;padding:0 72px 84px;width:660px}
+.svc.flip .txt{padding-right:150px}
+.svc h3{font-size:5rem}
+.svc p{margin-top:22px;font-size:1.14rem;color:#DCE3E6;max-width:24em}
+.svc .btn{margin-top:30px}
+.rail{position:absolute;right:0;padding:26px 40px 26px 28px;background:rgba(15,26,33,.82);backdrop-filter:blur(10px);top:50%;transform:translateY(-50%);list-style:none;display:grid;gap:14px;text-align:right;font-size:.82rem;font-weight:500;color:rgba(255,255,255,.78)}
+.rail li{display:flex;align-items:center;justify-content:flex-end;gap:12px}
+.rail li::after{content:"";width:18px;height:2px;background:rgba(255,255,255,.45)}
+.rail .on{color:var(--brass);font-weight:700}
+.rail .on::after{width:44px;background:var(--brass)}
+.svc-intro{padding-block:110px 70px;display:flex;justify-content:space-between;align-items:end}
+.svc-intro h2{font-size:4.3rem}
+.svc-intro p{color:var(--mist);max-width:27em;font-size:1.05rem}
+
+/* work strip */
+.work{padding-block:150px 150px;overflow:hidden}
+.work-h{display:flex;justify-content:space-between;align-items:end}
+.work h2{font-size:4.3rem}
+.strip{display:flex;gap:20px;margin-top:64px;padding-left:72px;width:max-content}
+.strip figure{height:560px;flex:none}
+.strip figcaption{margin-top:12px;font-size:.88rem;color:var(--mist)}
+.w1{width:420px}.w2{width:720px}.w3{width:380px}.w4{width:560px}
+
+/* voice */
+.voice{height:760px;position:relative;display:flex;align-items:center}
+.voice .bg::after{content:"";position:absolute;inset:0;background:rgba(15,26,33,.74)}
+.voice .in{position:relative}
+.voice blockquote{font-size:3.2rem;font-stretch:112%;font-weight:600;line-height:1.1;letter-spacing:-.03em;max-width:21em}
+.who{margin-top:28px;font-weight:700;color:var(--brass)}
+.who span{display:block;font-weight:400;color:var(--render)}
+.others{display:grid;grid-template-columns:1fr 1fr;gap:72px;margin-top:64px;padding-top:32px;border-top:1px solid rgba(255,255,255,.3);max-width:1100px}
+.others blockquote{font-size:1.05rem;font-weight:400;font-stretch:100%;letter-spacing:0;line-height:1.5}
+.others .who{margin-top:14px}
+
+/* contact */
+.contact{padding-block:150px 0;display:grid;grid-template-columns:1fr 520px;gap:96px;align-items:start}
+.contact h2{font-size:4.3rem}
+.contact h2 span{display:block;color:var(--brass)}
+.contact .intro{margin-top:28px;color:var(--mist);font-size:1.1rem;max-width:28em}
+.direct{margin-top:48px;display:grid;gap:20px}
+.direct a{font-size:2.3rem;font-stretch:118%;font-weight:700;letter-spacing:-.025em;line-height:1.1}
+.direct small{display:block;font-size:.88rem;color:var(--mist);font-weight:400;letter-spacing:0;font-stretch:100%;margin-bottom:4px}
+form.q{background:var(--ink-2);padding:44px}
+form.q h3{font-size:1.7rem;font-stretch:118%;font-weight:700;letter-spacing:-.02em}
+.f{display:block;margin-top:16px}
+.f span{display:block;font-size:.82rem;color:var(--mist);margin-bottom:6px}
+.f i{display:block;height:50px;background:#0B1419;border-bottom:2px solid #3A4E5A}
+.f i.t{height:120px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+form.q .btn{width:100%;margin-top:24px}
+.foot{margin:120px 72px 0;padding:32px 0 36px;border-top:1px solid #33464F;display:flex;justify-content:space-between;align-items:center;font-size:.9rem;color:var(--mist)}
+.foot img{width:110px;height:auto}
+.foot ul{display:flex;gap:30px;list-style:none}
+
+@media (max-width:980px){
+ .pad{padding-inline:20px}.nav ul,.rail{display:none}
+ .hero h1{font-size:2.7rem}.hero h1 span{white-space:normal}
+ .hero-row{flex-direction:column;align-items:flex-start;gap:20px}
+ .bar{grid-template-columns:1fr}.bar b{padding-left:20px}.bar>*{height:60px}
+ .state,.contact{grid-template-columns:1fr;gap:40px}
+ .state h2,.svc-intro h2,.work h2,.contact h2{font-size:2.4rem}
+ .figs{grid-template-columns:1fr 1fr;margin-inline:20px}.figs b{font-size:3.2rem}
+ .svc{height:600px}.svc .txt{width:auto;padding:0 20px 48px}.svc h3{font-size:2.6rem}.svc.split .bg,.svc.flip.split .bg{left:0;right:0}
+ .svc-intro{flex-direction:column;align-items:flex-start;gap:16px}
+ .strip{padding-left:20px;overflow-x:auto;width:auto}.strip figure{height:360px}
+ .voice{height:auto;padding-block:90px}.voice blockquote{font-size:1.8rem}.others{grid-template-columns:1fr;gap:32px}
+ .foot{margin-inline:20px;flex-direction:column;gap:18px}
+}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="bg"><img src="img/up/16.jpg" alt="Two-storey modern home with white render, timber battens and dark framed windows"></div>
+  <nav class="nav pad" aria-label="Main">
+    <a href="#"><img src="img/23.png" alt="MDI Building &amp; Construction"></a>
+    <ul><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#work">Projects</a></li><li><a href="#clients">Clients</a></li><li><a href="#contact">Contact</a></li></ul>
+    <div class="r"><a href="tel:0424969702">0424 969 702</a><a class="btn" href="#contact">Get a free quote</a></div>
+  </nav>
+  <div class="hero-b">
+    <div class="pad">
+      <h1 class="display"><span>Building your vision.</span><span class="g">Creating reality.</span></h1>
+      <div class="hero-row">
+        <p>Residential and commercial builders, delivering quality homes and commercial projects in every Australian state.</p>
+        <a class="btn ghost" href="#services">See what we build</a>
+      </div>
+    </div>
+    <form class="bar">
+      <b>Request an inspection</b>
+      <label>Name</label>
+      <label>Phone number</label>
+      <button class="btn" type="button">Send inspection request</button>
+    </form>
+  </div>
+</header>
+
+<main>
+<section id="about">
+  <div class="state pad">
+    <h2 class="display">Every build balances quality, design and function.</h2>
+    <div>
+      <p>From concept to completion, we create homes and spaces that reflect your lifestyle, your vision and your future, built to local requirements and council regulations in every state.</p>
+      <p>You are not just another project. You are a valued partner.</p>
+    </div>
+  </div>
+  <div class="figs">
+    <div><b>15+</b><span>Years in business</span></div>
+    <div><b>1.5k</b><span>Happy clients</span></div>
+    <div><b>2.5k</b><span>Projects completed</span></div>
+    <div><b>150+</b><span>Trained staff</span></div>
+  </div>
+</section>
+
+<section id="services">
+  <div class="svc-intro pad">
+    <h2 class="display">Six ways we build.</h2>
+    <p>Available across all Australian states, delivered in compliance with local building codes and council requirements.</p>
+  </div>
+
+  <article class="svc split">
+    <div class="bg"><img src="img/up/6.jpg" alt="Two-storey home with stone, timber and dark cladding" style="object-position:50% 62%"></div>
+    <div class="txt"><h3 class="display">New homes</h3><p>Custom new homes tailored to your block, budget and vision, with high-quality finishes and attention to detail.</p><a class="btn" href="#contact">Plan a new home</a></div>
+    <ul class="rail"><li class="on">New homes</li><li>Duplex developments</li><li>Knockdown and rebuild</li><li>Granny flats and studios</li><li>Commercial projects</li><li>Renovations and additions</li></ul>
+  </article>
+
+  <article class="svc">
+    <div class="bg"><img src="img/up/9.jpg" alt="Modern two-storey duplex on a corner block" style="object-position:50% 45%"></div>
+    <div class="txt"><h3 class="display">Duplex developments</h3><p>A smart way to maximise your land and investment. Live in one and rent the other, or sell both.</p><a class="btn" href="#contact">Plan a duplex</a></div>
+    <ul class="rail"><li>New homes</li><li class="on">Duplex developments</li><li>Knockdown and rebuild</li><li>Granny flats and studios</li><li>Commercial projects</li><li>Renovations and additions</li></ul>
+  </article>
+
+  <article class="svc">
+    <div class="bg"><img src="img/up/19.jpg" alt="New two-storey family home" style="object-position:50% 55%"></div>
+    <div class="txt"><h3 class="display">Knockdown and rebuild</h3><p>Love your location but not your home? We manage demolition and construction on the block you already love.</p><a class="btn" href="#contact">Plan a rebuild</a></div>
+    <ul class="rail"><li>New homes</li><li>Duplex developments</li><li class="on">Knockdown and rebuild</li><li>Granny flats and studios</li><li>Commercial projects</li><li>Renovations and additions</li></ul>
+  </article>
+
+  <article class="svc split">
+    <div class="bg"><img src="img/up/7.jpg" alt="Bright granny flat interior with kitchenette" style="object-position:50% 60%"></div>
+    <div class="txt"><h3 class="display">Granny flats and studios</h3><p>Functional, affordable extra space for family, guests or rental income that adds value to your property.</p><a class="btn" href="#contact">Plan a granny flat</a></div>
+    <ul class="rail"><li>New homes</li><li>Duplex developments</li><li>Knockdown and rebuild</li><li class="on">Granny flats and studios</li><li>Commercial projects</li><li>Renovations and additions</li></ul>
+  </article>
+
+  <article class="svc split">
+    <div class="bg"><img src="img/up/8.jpg" alt="Office fit-out with glazed meeting room and lounge" style="object-position:50% 70%"></div>
+    <div class="txt"><h3 class="display">Commercial projects</h3><p>Office fit-outs to retail refurbishments. Modern, efficient spaces that support your business.</p><a class="btn" href="#contact">Plan a fit-out</a></div>
+    <ul class="rail"><li>New homes</li><li>Duplex developments</li><li>Knockdown and rebuild</li><li>Granny flats and studios</li><li class="on">Commercial projects</li><li>Renovations and additions</li></ul>
+  </article>
+
+  <article class="svc">
+    <div class="bg"><img src="img/up/12.jpg" alt="Renovated living room opening to a courtyard" style="object-position:50% 60%"></div>
+    <div class="txt"><h3 class="display">Renovations and additions</h3><p>First-floor extensions to full home makeovers. Update and expand your space without the stress.</p><a class="btn" href="#contact">Plan a renovation</a></div>
+    <ul class="rail"><li>New homes</li><li>Duplex developments</li><li>Knockdown and rebuild</li><li>Granny flats and studios</li><li>Commercial projects</li><li class="on">Renovations and additions</li></ul>
+  </article>
+</section>
+
+<section class="work" id="work">
+  <div class="work-h pad"><h2 class="display">Recent work.</h2><a class="btn ghost" href="#">View all projects</a></div>
+  <div class="strip">
+    <figure class="w1"><img src="img/up/11.jpg" alt="Stair void with pendant lighting"><figcaption>Stair and entry void</figcaption></figure>
+    <figure class="w2"><img src="img/up/14.jpg" alt="Two-storey white rendered home at dusk"><figcaption>Two-storey custom home</figcaption></figure>
+    <figure class="w3"><img src="img/up/20.jpg" alt="Stone benchtop looking into a living area"><figcaption>Kitchen and living</figcaption></figure>
+    <figure class="w4"><img src="img/up/13.jpg" alt="Open-plan kitchen and dining"><figcaption>Open-plan kitchen and dining</figcaption></figure>
+  </div>
+</section>
+
+<section class="voice" id="clients">
+  <div class="bg"><img src="img/up/21.jpg" alt=""></div>
+  <div class="in pad">
+    <blockquote>“From the first meeting to the final handover, they kept us updated and delivered our dream home exactly how we envisioned it.”</blockquote>
+    <p class="who">Sarah and Michael<span>Knockdown and rebuild</span></p>
+    <div class="others">
+      <div><blockquote>“MDI Homes helped me turn my block into two modern duplexes. Great communication and on-time delivery.”</blockquote><p class="who">James<span>Duplex development</span></p></div>
+      <div><blockquote>“They built us a beautiful granny flat that feels like a complete home of its own.”</blockquote><p class="who">Amira<span>Granny flat build</span></p></div>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer id="contact">
+  <div class="contact pad">
+    <div>
+      <h2 class="display">Don't know where to start? <span>Start with a free consultation.</span></h2>
+      <p class="intro">Whether you are ready to build, have a question about our services, or want to talk through an idea, the MDI Homes team is here to help.</p>
+      <div class="direct">
+        <a href="tel:0424969702"><small>Phone</small>0424 969 702</a>
+        <a href="mailto:info@mdihomes.com.au"><small>Email</small>info@mdihomes.com.au</a>
+      </div>
+    </div>
+    <form class="q">
+      <h3>Get a free quote</h3>
+      <div class="row"><label class="f"><span>Name</span><i></i></label><label class="f"><span>Phone number</span><i></i></label></div>
+      <label class="f"><span>Email</span><i></i></label>
+      <label class="f"><span>Tell us about your project</span><i class="t"></i></label>
+      <button class="btn" type="button">Get a free quote</button>
+    </form>
+  </div>
+  <div class="foot">
+    <img src="img/23.png" alt="MDI Building &amp; Construction">
+    <span>Servicing all states across Australia</span>
+    <ul><li><a href="#">Facebook</a></li><li><a href="#">Instagram</a></li><li><a href="#">LinkedIn</a></li></ul>
+  </div>
+</footer>
+</body>
+</html>
