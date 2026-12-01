@@ -4,7 +4,7 @@ import os, re, json
 from urllib.parse import quote
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-V = '19'
+V = '20'
 
 LD = json.dumps({
  "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "{{home}}/#business",
@@ -223,7 +223,7 @@ def footer():
   </div>
   <div class="wrap ft-bot"><p>© <span id="yr">2026</span> Baba Bricklaying Pty Ltd, trading as Baba Bricklayer. ABN {ABN}</p><p><a href="/privacy/">Privacy policy</a> · Website by <a href="https://afgweb.com.au/" rel="noopener">AFG Web</a></p></div>
 </footer>
-<a class="float-call" href="tel:+61449824153" aria-label="Call 0449 824 153">{I_PHONE}</a>
+<div class="callbar"><a class="btn btn-pri" href="tel:+61449824153">{I_PHONE}Call now</a><a class="btn btn-dark" href="/contact/">Get a quote</a></div>
 <dialog class="lightbox" aria-label="Photo"><form method="dialog"><button class="lb-close">Close</button></form><img alt=""></dialog>
 <script src="assets/site.js?v={V}" defer></script>
 </body>
@@ -400,6 +400,7 @@ def page_head(a, b, lede, crumb, img):
     <p class="crumb"><a href="/">Home</a><span aria-hidden="true">/</span>{crumb}</p>
     {h2(a, b, 'h1')}
     <p class="lede">{lede}</p>
+    <div class="hero-btns ph-btns"><a class="btn btn-call" href="tel:+61449824153">{I_PHONE}Call 0449 824 153</a><a class="btn btn-pri" href="/contact/">Request a quote {I_ARROW}</a></div>
   </div>
 </section>"""
 
@@ -445,7 +446,7 @@ def page_home():
   <div class="wrap hero-in">
     <h1 class="h"><small class="label">Bricklayer in Adelaide · Brick repairs and new brickwork</small>Quality brickwork,<span>built to last.</span></h1>
     <p class="hero-lede">New brickwork, repairs and restoration for Adelaide homes and businesses, from a team with more than 25 years on the trowel.</p>
-    <div class="hero-btns"><a class="btn btn-pri" href="/contact/">Request a quote {I_ARROW}</a><a class="tlink light" href="/projects/">See our work {I_ARROW}</a></div>
+    <div class="hero-btns"><a class="btn btn-call" href="tel:+61449824153">{I_PHONE}Call 0449 824 153</a><a class="btn btn-pri" href="/contact/">Request a quote {I_ARROW}</a><a class="tlink light" href="/projects/">See our work {I_ARROW}</a></div>
   </div>
   <div class="trust">
     <ul class="wrap">

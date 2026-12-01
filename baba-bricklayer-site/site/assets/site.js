@@ -9,8 +9,7 @@
 
   /* header */
   var hd = $('.hd');
-  var fc = $('.float-call');
-  var onScroll = function () { if (hd) hd.classList.toggle('stuck', w.scrollY > 20); if (fc) fc.classList.toggle('show', w.scrollY > 480); };
+  var onScroll = function () { if (hd) hd.classList.toggle('stuck', w.scrollY > 20); };
   w.addEventListener('scroll', onScroll, { passive: true }); onScroll();
 
   /* mobile menu */
