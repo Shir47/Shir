@@ -282,6 +282,14 @@ h3{font:700 1.2rem/1.25 var(--head);letter-spacing:-.015em;color:var(--ink)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
 .chips li{padding:8px 14px;border:1px solid var(--line);border-radius:999px;background:var(--stone);font-size:14.500px;font-weight:500;color:var(--ink)}
 .areas-lists .fine{margin-top:12px}
+.chips.links li{padding:0;background:none;border:0}
+.chips.links li:not(:has(a)){padding:8px 14px;border:1px solid var(--line);background:var(--stone)}
+.chips.links a{display:block;padding:8px 14px;border:1px solid var(--ink);border-radius:999px;background:var(--white);font-weight:600;color:var(--ink);text-decoration:none;transition:background-color .2s,color .2s}
+.chips.links a:hover{background:var(--char);color:var(--white)}
+.near-h{margin:26px 0 12px}
+.inc-grid .p2{margin-top:14px}
+.area-btns{margin-top:28px}
+.btn-line{box-shadow:inset 0 0 0 1.500px var(--ink)}
 
 /* reviews */
 .reviews{border-top:1px solid var(--line)}

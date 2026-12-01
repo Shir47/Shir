@@ -4,7 +4,7 @@ import os, re, json
 from urllib.parse import quote
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), 'site')
-V = '23'
+V = '24'
 
 LD = json.dumps({
  "@context": "https://schema.org", "@type": "HomeAndConstructionBusiness", "@id": "{{home}}/#business",
@@ -330,8 +330,99 @@ NORTH = ['Salisbury', 'Elizabeth', 'Mawson Lakes', 'Parafield Gardens', 'Paralow
 METRO = ['Adelaide CBD', 'North Adelaide', 'Prospect', 'Enfield', 'Norwood', 'Campbelltown', 'Burnside', 'Unley', 'Mitcham', 'Marion', 'Glenelg', 'Henley Beach', 'West Lakes', 'Port Adelaide']
 
 
+# slug: (name, headline second line, intro paragraph, second paragraph, nearby suburbs, photo, photo alt)
+AREAS = {
+ 'bricklayer-salisbury': ('Salisbury', 'right on our doorstep.',
+  'Salisbury is home for us. Baba Bricklayer is based here, so jobs in Salisbury and the suburbs around it are the closest to us and the easiest to get to.',
+  'Salisbury has a mix of older brick homes and newer builds, so the work here ranges from repointing and crack repairs to new front fences, garages and retaining walls.',
+  ['Salisbury North', 'Salisbury East', 'Salisbury Downs', 'Salisbury Heights', 'Salisbury Plain', 'Salisbury Park', 'Brahma Lodge', 'Paralowie', 'Parafield Gardens', 'Burton'],
+  'svc-fences.jpg', 'Dark brick front fence with piers and steel infill panels'),
+ 'bricklayer-elizabeth': ('Elizabeth', 'and the suburbs around it.',
+  'Elizabeth is a short drive from our base in Salisbury, and we cover all of it, from Elizabeth South up to Elizabeth Downs and across to Craigmore.',
+  'Many homes in Elizabeth were built in brick decades ago. Brickwork of that age often needs repointing, crack repairs or a damaged section rebuilt, and that kind of repair work is a big part of what we do.',
+  ['Elizabeth North', 'Elizabeth South', 'Elizabeth East', 'Elizabeth Park', 'Elizabeth Grove', 'Elizabeth Downs', 'Elizabeth Vale', 'Davoren Park', 'Craigmore', 'Smithfield', 'Munno Para'],
+  'svc-repairs.jpg', 'Trowel repointing mortar joints in a red brick wall'),
+ 'bricklayer-mawson-lakes': ('Mawson Lakes', 'and the suburbs around it.',
+  'Mawson Lakes is minutes from our base in Salisbury. We work across the suburb and its neighbours, for homeowners and for builders.',
+  'Mawson Lakes is one of the newer parts of the north, with modern homes and townhouses on compact blocks. Common jobs here are front fences and piers, letterboxes, garden and retaining walls, and repairs to newer brickwork.',
+  ['Pooraka', 'Parafield', 'Parafield Gardens', 'Para Hills West', 'Para Hills', 'Ingle Farm', 'Gepps Cross', 'Cavan', 'Globe Derby Park'],
+  'p5.jpg', 'Two-storey townhouses in red brick with cream panels'),
+ 'bricklayer-golden-grove': ('Golden Grove', 'and the suburbs around it.',
+  'We cover Golden Grove and the suburbs around it, a short drive east of our base in Salisbury.',
+  'A lot of blocks in Golden Grove are on a slope, which is where brick and block retaining walls earn their keep. We also build front fences and garages here, and repair brickwork on established homes.',
+  ['Greenwith', 'Wynn Vale', 'Surrey Downs', 'Fairview Park', 'Yatala Vale', 'Gulfview Heights', 'Salisbury East', 'Salisbury Heights', 'Redwood Park'],
+  'svc-retaining.jpg', 'Concrete block retaining wall under construction with steel reinforcing'),
+ 'bricklayer-modbury': ('Modbury', 'and Tea Tree Gully.',
+  'We work across Modbury and the Tea Tree Gully area, a short drive from our base in Salisbury.',
+  'Modbury is an established area with plenty of brick homes that have been standing for decades. We repair and repoint older brickwork, rebuild damaged sections, and build new fences, garages and retaining walls.',
+  ['Modbury North', 'Modbury Heights', 'Ridgehaven', 'St Agnes', 'Hope Valley', 'Tea Tree Gully', 'Banksia Park', 'Redwood Park', 'Para Vista', 'Valley View'],
+  'p7.jpg', 'Red brick home with grey rendered portico'),
+ 'bricklayer-gawler': ('Gawler', 'and the suburbs around it.',
+  'Gawler is at the northern end of the area we cover, and we travel there for jobs of all sizes. For jobs this far out there may be a call-out charge to come and quote, and we tell you before we come.',
+  'Gawler has a mix of older buildings and new housing on its edges. We do repairs and restoration on older brickwork, and new brickwork, fences and retaining walls for new homes.',
+  ['Gawler East', 'Gawler South', 'Gawler West', 'Evanston', 'Evanston Park', 'Evanston Gardens', 'Willaston', 'Hewett', 'Angle Vale'],
+  'p4.jpg', 'Two-storey home in dark face brick with white upper level'),
+}
+AREA_SLUG = {v[0]: k for k, v in AREAS.items()}
+
+
+def page_area(slug):
+    name, b, p1, p2, near, img, alt = AREAS[slug]
+    chips = ''.join(f'<li>{x}</li>' for x in near)
+    cards = ''.join(f"""<li class="card"><a href="/services/{SLUG[i]}/"><span class="card-img"><img src="assets/img/{cimg}" alt="{calt}" loading="lazy"><b>{k:02d}</b></span><small>{CATS[i]}</small><strong>{short}</strong><em>Explore service {I_ARROW}</em></a></li>""" for k, (i, short, t, cimg, calt, d, _) in enumerate(SERVICES, 1))
+    others = ''.join(f'<li><a href="/{k}/">{v[0]}</a></li>' for k, v in AREAS.items() if k != slug)
+    faqs = [
+        (f'Do you cover all of {name}?', f'Yes. We work across {name} and the suburbs around it, including {", ".join(near[:5])}. If you are not sure we come to you, call 0449 824 153 and ask.'),
+        (f'What brickwork do you do in {name}?', 'Brick repairs and restoration, brick fences, piers and letterboxes, brick garages, brick and block retaining walls, brick removal and brickwork maintenance, plus new brickwork for builders and renovations.'),
+        ('Do you charge for a quote?', 'It depends on where the job is. For jobs further away there may be a call-out charge to come and look. We tell you on the phone before we come out, so there are no surprises.'),
+        ('Do you take away old bricks and rubble?', 'No. Removing rubble is not included in our work, so you will need to arrange a skip or disposal. We will let you know when we quote how much to expect.'),
+    ]
+    fq = ''.join(f'<details{" open" if k == 0 else ""}><summary>{q}</summary><p>{x}</p></details>' for k, (q, x) in enumerate(faqs))
+    ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": [
+        {"@type": "Service", "name": f"Bricklaying in {name}", "serviceType": "Bricklaying", "description": p1, "url": "{{home}}/" + slug + "/", "areaServed": [{"@type": "Place", "name": f"{name}, South Australia"}] + [{"@type": "Place", "name": f"{x}, South Australia"} for x in near], "provider": {"@id": "{{home}}/#business"}},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "{{home}}/"}, {"@type": "ListItem", "position": 2, "name": f"Bricklayer {name}", "item": "{{home}}/" + slug + "/"}]},
+    ]}, separators=(',', ':')) + '</script>'
+    return head(f'Bricklayer {name} SA | Brick Repairs, Fences &amp; Walls | Baba Bricklayer', f'Bricklayer in {name} and nearby suburbs. Brick repairs, fences, garages and retaining walls from a Salisbury-based team with 25+ years of experience. Call 0449 824 153.') + header('') + f"""<main id="main">
+{page_head(f'Bricklayer in {name},', b, f'Brick repairs, fences, garages and retaining walls in {name}, from a Salisbury-based team with more than 25 years of experience.', f'Bricklayer {name}', img)}
+<section class="sec">
+  <div class="wrap inc-grid">
+    <div class="inc-img"><img src="assets/img/{img}" alt="{alt}" loading="lazy"></div>
+    <div>
+      <p class="label">Bricklaying in {name}</p>
+      <h2 class="h sm">Local brickwork, done properly.</h2>
+      <p>{p1}</p>
+      <p class="p2">{p2}</p>
+      <h3 class="near-h">Suburbs we cover around {name}</h3>
+      <ul class="chips">{chips}</ul>
+      <div class="svc-btns area-btns"><a class="btn btn-call btn-line" href="tel:+61449824153">{I_PHONE}Call 0449 824 153</a><a class="btn btn-pri" href="#quote">Request a quote {I_ARROW}</a></div>
+    </div>
+  </div>
+</section>
+<section class="sec stone">
+  <div class="wrap"><div class="head"><div><p class="label">What we do in {name}</p>{h2('Brickwork for', 'every kind of job.')}</div></div></div>
+  <ul class="rail">{cards}</ul>
+</section>
+{reviews_section()}
+<section class="sec stone">
+  <div class="wrap faq-grid">
+    <div><p class="label">Questions</p>{h2(f'Bricklaying in {name},', 'answered.')}<p class="lede">Something else on your mind? Call us on <a href="tel:+61449824153">0449 824 153</a>.</p></div>
+    <div class="faq">{fq}</div>
+  </div>
+</section>{faq_ld(faqs)}
+<section class="sec">
+  <div class="wrap">
+    <div class="head"><div><p class="label">Other areas</p>{h2('We also work in', 'these northern suburbs.')}</div><a class="tlink" href="/#areas">See everywhere we work {I_ARROW}</a></div>
+    <ul class="chips links">{others}</ul>
+  </div>
+</section>
+{quote_section('r')}
+</main>
+{ld}
+""" + footer()
+
+
 def areas_section():
-    north = ''.join(f'<li>{x}</li>' for x in NORTH)
+    north = ''.join(f'<li><a href="/{AREA_SLUG[x]}/">{x}</a></li>' if x in AREA_SLUG else f'<li>{x}</li>' for x in NORTH)
     metro = ''.join(f'<li>{x}</li>' for x in METRO)
     return f"""<section class="sec areas" id="areas">
   <div class="wrap areas-grid">
@@ -342,7 +433,7 @@ def areas_section():
       <p class="areas-note">{I_PIN}<span>Not sure if we come to you? Call <a href="tel:+61449824153">0449 824 153</a> and ask.</span></p>
     </div>
     <div class="areas-lists">
-      <div><h3>Northern suburbs</h3><ul class="chips">{north}</ul><p class="fine">and every northern suburb in between.</p></div>
+      <div><h3>Northern suburbs</h3><ul class="chips links">{north}</ul><p class="fine">and every northern suburb in between.</p></div>
       <div><h3>Around Adelaide</h3><ul class="chips">{metro}</ul><p class="fine">and all suburbs within about 20 km of the city.</p></div>
     </div>
   </div>
@@ -668,6 +759,8 @@ def page_404():
 PAGES = {'index.html': page_home, 'services.html': page_services, 'projects.html': page_projects, 'about.html': page_about, 'contact.html': page_contact, 'privacy.html': page_privacy, '404.html': page_404}
 for _n, _svc in enumerate(SERVICES):
     PAGES['services-' + SLUG[_svc[0]] + '.html'] = (lambda k: (lambda: page_service(k)))(_n)
+for _slug in AREAS:
+    PAGES[_slug + '.html'] = (lambda k: (lambda: page_area(k)))(_slug)
 BIG = dict(l.split() for l in open(os.path.join(OUT, 'assets', 'img', 'sizes.txt')).read().split('\n') if l.strip())
 
 
