@@ -1,0 +1,274 @@
+<!doctype html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MDI Homes — Residential and commercial builders across Australia</title>
+<meta name="description" content="MDI Homes builds custom new homes, duplexes, knockdown rebuilds, granny flats, commercial projects and renovations across Australia.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@300..600&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#17191B;--soft:#6F7377;--line:#E3E3E0;--gold:#B8862B;--paper:#fff;--tint:#F5F4F1;--navy:#0B2540;--g:clamp(20px,5vw,72px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{font-size:16px;scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{font-family:"Geist",system-ui,-apple-system,"Segoe UI",sans-serif;color:var(--ink);background:var(--paper);line-height:1.5;-webkit-font-smoothing:antialiased;overflow-x:clip}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.w{padding-inline:var(--g)}
+.tag{display:flex;align-items:center;gap:10px;font-size:.84rem;color:var(--ink)}
+.tag::before{content:"";width:7px;height:7px;background:var(--gold);flex:none}
+.link{display:inline-block;border-bottom:1px solid currentColor;padding-bottom:3px;font-size:.95rem}
+:focus-visible{outline:2px solid var(--gold);outline-offset:4px}
+section[id]{scroll-margin-top:72px}
+
+/* nav */
+.nav{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;height:72px;background:rgba(255,255,255,.92);backdrop-filter:blur(14px);border-bottom:1px solid transparent;transition:border-color .3s}
+.nav.on{border-color:var(--line)}
+.nav img{width:104px;height:auto;filter:drop-shadow(0 0 .5px rgba(0,0,0,.25))}
+.nav ul{display:flex;gap:36px;list-style:none;font-size:.92rem}
+.nav ul a{color:var(--soft);transition:color .2s}.nav ul a:hover{color:var(--ink)}
+.nav .cta{font-size:.92rem;border-bottom:1px solid var(--ink);padding-bottom:3px}
+
+/* hero */
+.hero{padding-top:clamp(28px,6vw,84px)}
+.hero-top{display:flex;justify-content:space-between;gap:24px;font-size:.84rem;color:var(--soft)}
+h1{font-weight:500;font-size:clamp(2.7rem,9.2vw,9.4rem);line-height:.96;letter-spacing:-.05em;margin-top:clamp(18px,3vw,36px)}
+h1 span{display:block}
+h1 .b{color:#A3A6A8}
+.frame{position:relative;margin-top:clamp(28px,4.5vw,64px);background:#E9E4E2;aspect-ratio:16/8.2;overflow:hidden}
+.frame canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.frame button{position:absolute;right:16px;bottom:14px;font:inherit;font-size:.82rem;background:rgba(255,255,255,.85);color:var(--ink);border:0;padding:8px 14px;cursor:pointer;opacity:0;transition:opacity .4s}
+.frame.done button{opacity:1}
+.stage{position:absolute;left:16px;bottom:14px;font-size:.82rem;color:var(--ink);background:rgba(255,255,255,.85);padding:8px 14px}
+.insp{display:grid;grid-template-columns:1.1fr 1fr 1fr auto;gap:28px;align-items:end;padding-block:28px;border-bottom:1px solid var(--line)}
+.insp b{font-weight:500;font-size:1.05rem}
+.insp small{display:block;color:var(--soft);font-size:.84rem;margin-top:2px}
+.fld{display:block}
+.fld span{display:block;font-size:.78rem;color:var(--soft);margin-bottom:6px}
+.fld input,.fld textarea{width:100%;font:inherit;font-size:1rem;color:var(--ink);background:transparent;border:0;border-bottom:1px solid var(--ink);padding:6px 0 10px;border-radius:0;outline:0}
+.fld textarea{min-height:96px;resize:vertical}
+.btn{font:inherit;font-size:.95rem;font-weight:500;background:var(--ink);color:#fff;border:0;height:50px;padding:0 26px;cursor:pointer;white-space:nowrap}
+
+/* section head */
+.sec{padding-top:clamp(84px,12vw,190px)}
+.head{display:grid;grid-template-columns:1fr 2fr;gap:24px;align-items:start;border-top:1px solid var(--line);padding-top:22px}
+h2{font-weight:500;font-size:clamp(1.9rem,4.4vw,4rem);line-height:1.04;letter-spacing:-.04em}
+.lead{font-size:clamp(1.25rem,2.3vw,2.05rem);line-height:1.28;letter-spacing:-.022em;font-weight:400}
+.body{color:var(--soft);max-width:36em;margin-top:22px}
+.body+.body{margin-top:14px}
+
+/* about */
+.pair{display:grid;grid-template-columns:7fr 4fr;gap:clamp(12px,2.2vw,32px);align-items:end;margin-top:clamp(40px,6vw,96px)}
+.pair img{width:100%;height:100%;object-fit:cover}
+.pair figure:first-child{aspect-ratio:4/3}
+.pair figure:last-child{aspect-ratio:3/4}
+figcaption{font-size:.8rem;color:var(--soft);margin-top:10px}
+.nums{display:grid;grid-template-columns:repeat(4,1fr);margin-top:clamp(40px,6vw,96px);border-top:1px solid var(--ink)}
+.nums div{padding:22px 0 0}
+.nums div+div{padding-left:24px;border-left:1px solid var(--line)}
+.nums dt{font-weight:500;font-size:clamp(2.3rem,5.4vw,5rem);letter-spacing:-.05em;line-height:1}
+.nums dd{color:var(--soft);font-size:.9rem;margin-top:8px}
+
+/* services */
+.svc{list-style:none;margin-top:clamp(28px,4vw,56px)}
+.svc li{display:grid;grid-template-columns:1fr 2fr;gap:24px;padding:clamp(20px,2.6vw,34px) 0;border-top:1px solid var(--line);align-items:baseline}
+.svc li:last-child{border-bottom:1px solid var(--line)}
+.svc h3{font-weight:500;font-size:clamp(1.35rem,2.5vw,2.2rem);letter-spacing:-.035em;line-height:1.1}
+.svc p{color:var(--soft);max-width:38em}
+
+/* work */
+.work{display:grid;grid-template-columns:repeat(12,1fr);gap:clamp(12px,2.2vw,32px);margin-top:clamp(28px,4vw,56px);align-items:start}
+.work figure{overflow:hidden}
+.work img{width:100%;height:auto}
+.c7{grid-column:span 7}.c5{grid-column:span 5}.c4{grid-column:span 4}.c6{grid-column:span 6}.c8{grid-column:span 8}
+.s2{grid-column-start:2}.s3{grid-column-start:3}.s7{grid-column-start:7}
+.dn{margin-top:clamp(0px,7vw,120px)}
+
+/* voices */
+.quote{font-size:clamp(1.4rem,3.1vw,2.9rem);line-height:1.18;letter-spacing:-.03em;max-width:24em;margin-top:clamp(28px,4vw,56px)}
+.who{margin-top:22px;font-size:.92rem}
+.who span{color:var(--soft)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,72px);margin-top:clamp(40px,6vw,88px);border-top:1px solid var(--line);padding-top:26px}
+.two blockquote{font-size:1.06rem;line-height:1.5;max-width:32em}
+
+/* contact */
+.contact{background:var(--tint);margin-top:clamp(84px,12vw,190px);padding-block:clamp(64px,9vw,140px)}
+.cgrid{display:grid;grid-template-columns:1.2fr 1fr;gap:clamp(36px,7vw,120px);align-items:start}
+.contact h2 span{display:block;color:#9A9D9F}
+.reach{margin-top:clamp(28px,4vw,56px);display:grid;gap:18px}
+.reach a{font-size:clamp(1.3rem,2.5vw,2.1rem);letter-spacing:-.03em;font-weight:500}
+.reach small{display:block;font-size:.8rem;color:var(--soft);letter-spacing:0;font-weight:400}
+.form{display:grid;gap:22px}
+.form .r2{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.form h3{font-weight:500;font-size:1.3rem;letter-spacing:-.02em}
+.note{font-size:.84rem;color:var(--soft);min-height:1.3em}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:24px;padding-block:28px;font-size:.84rem;color:var(--soft)}
+.foot img{width:92px;height:auto}
+.foot ul{display:flex;gap:24px;list-style:none}
+
+/* reveal */
+.rv{opacity:0;transform:translateY(22px);transition:opacity .9s cubic-bezier(.2,.7,.2,1),transform .9s cubic-bezier(.2,.7,.2,1)}
+.rv.in{opacity:1;transform:none}
+
+@media (max-width:860px){
+ .nav{height:60px}.nav ul{display:none}.nav img{width:86px}
+ .hero-top span:last-child{display:none}
+ .frame{aspect-ratio:4/3.3;margin-inline:calc(var(--g)*-1)}
+ .insp{grid-template-columns:1fr;gap:18px}.insp .btn{width:100%}
+ .head{grid-template-columns:1fr;gap:16px}
+ .pair{grid-template-columns:1fr 1fr;align-items:start}.pair figure:first-child,.pair figure:last-child{aspect-ratio:3/4}
+ .nums{grid-template-columns:1fr 1fr}.nums div{padding:18px 0}.nums div:nth-child(3){padding-left:0;border-left:0}.nums div:nth-child(n+3){border-top:1px solid var(--line)}.nums div:nth-child(even){padding-left:18px}
+ .svc li{grid-template-columns:1fr;gap:8px}
+ .work{grid-template-columns:repeat(6,1fr)}
+ .work figure{grid-column:span 6!important;margin-top:0}
+ .work figure.h{grid-column:span 3!important}
+ .work figure.h img{aspect-ratio:3/4;object-fit:cover;height:100%}
+ .two{grid-template-columns:1fr}
+ .cgrid{grid-template-columns:1fr}
+ .form .r2{grid-template-columns:1fr}
+ .foot{flex-direction:column;align-items:flex-start;gap:14px}
+}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}.rv{opacity:1;transform:none;transition:none}}
+</style>
+</head>
+<body>
+
+<header class="nav w" id="nav">
+  <a href="#top" aria-label="MDI Homes, back to top"><img src="img/23.png" alt="MDI Building &amp; Construction"></a>
+  <ul><li><a href="#about">About</a></li><li><a href="#services">Services</a></li><li><a href="#work">Projects</a></li><li><a href="#clients">Clients</a></li></ul>
+  <a class="cta" href="#contact">Get a free quote</a>
+</header>
+
+<main id="top">
+<section class="hero w">
+  <div class="hero-top"><span class="tag">Residential and commercial builders</span><span>Servicing all states across Australia</span></div>
+  <h1><span>Building your vision.</span><span class="b">Creating reality.</span></h1>
+  <div class="frame" id="frame">
+    <canvas id="seq" width="1280" height="720" role="img" aria-label="An MDI home going from a line drawing, to frame and brickwork, to the finished house"></canvas>
+    <span class="stage" id="stage">Concept</span>
+    <button type="button" id="replay">Replay</button>
+  </div>
+  <form class="insp" id="insp">
+    <div><b>Send inspection request</b><small>Quick service request. We will call you back.</small></div>
+    <label class="fld"><span>Name</span><input name="name" autocomplete="name" required></label>
+    <label class="fld"><span>Phone number</span><input name="phone" type="tel" autocomplete="tel" required></label>
+    <button class="btn">Send</button>
+  </form>
+</section>
+
+<section class="sec w" id="about">
+  <div class="head rv"><span class="tag">About MDI Homes</span>
+    <div>
+      <p class="lead">At MDI Homes, we believe every build should be a balance of quality, design, and functionality. From concept to completion, our focus is simple: to create homes and spaces that reflect your lifestyle, your vision, and your future.</p>
+      <p class="body">With years of experience in residential and commercial construction across Australia, we deliver tailored building solutions that meet local requirements, council regulations, and client expectations in every state.</p>
+      <p class="body">What sets MDI Homes apart is our commitment to transparency, quality finishes, and personalised service. No matter where you’re building in Australia, you’re not just another project. You’re a valued partner.</p>
+    </div>
+  </div>
+  <div class="pair">
+    <figure class="rv"><img src="img/22.jpg" alt="MDI team member on site in front of a timber-framed home under scaffold" loading="lazy"></figure>
+    <figure class="rv"><img src="img/g5.jpg" alt="Timber stair with glass balustrade in a finished MDI home" loading="lazy"></figure>
+  </div>
+  <dl class="nums rv">
+    <div><dt>15+</dt><dd>Years in business</dd></div>
+    <div><dt>1.5k</dt><dd>Happy clients</dd></div>
+    <div><dt>2.5k</dt><dd>Projects completed</dd></div>
+    <div><dt>150+</dt><dd>Trained staff</dd></div>
+  </dl>
+</section>
+
+<section class="sec w" id="services">
+  <div class="head rv"><span class="tag">Our services</span>
+    <p class="lead">Our services are available across all Australian states, delivered in compliance with local building codes and council requirements.</p>
+  </div>
+  <ul class="svc">
+    <li class="rv"><h3>New homes</h3><p>Your home should be a reflection of your lifestyle. We design and build custom new homes tailored to your block, budget, and vision. With high-quality finishes and attention to detail, we ensure your new home is everything you’ve dreamed of, and more.</p></li>
+    <li class="rv"><h3>Duplex developments</h3><p>A duplex build is a smart way to maximise your land and investment. Whether you’re looking to live in one and rent the other, or sell both properties, we specialise in modern duplex designs that combine practicality with stunning architecture.</p></li>
+    <li class="rv"><h3>Knockdown and rebuild</h3><p>Love your location but not your current home? Our knockdown and rebuild service gives you the best of both worlds. We’ll manage the demolition and construction process, delivering a brand-new home on the block you already love.</p></li>
+    <li class="rv"><h3>Granny flats and studios</h3><p>Need extra space for family, guests, or rental income? We build functional and affordable granny flats and studios that add value to your property while giving you flexibility for the future.</p></li>
+    <li class="rv"><h3>Commercial projects</h3><p>From office fit-outs to retail refurbishments, MDI Homes brings professionalism and precision to every commercial project. We create modern, efficient spaces that support your business needs.</p></li>
+    <li class="rv"><h3>Renovations and additions</h3><p>Transform your existing home with our renovation and addition services. From first-floor extensions to full home makeovers, our team helps you update and expand your space without the stress.</p></li>
+  </ul>
+</section>
+
+<section class="sec w" id="work">
+  <div class="head rv"><span class="tag">Projects</span><h2>Let’s build your dream home.</h2></div>
+  <div class="work">
+    <figure class="c7 rv"><img src="img/16.jpg" alt="Two-storey home with white panels, timber battens and dark framed windows" loading="lazy"></figure>
+    <figure class="c4 s7 dn rv h" style="grid-column:9/13"><img src="img/g4.jpg" alt="Kitchen with dark island bench and pendant lighting" loading="lazy"></figure>
+    <figure class="c4 rv h"><img src="img/g11.jpg" alt="Two-storey rendered home from the street" loading="lazy"></figure>
+    <figure class="c7 dn rv" style="grid-column:6/13"><img src="img/13.jpg" alt="Open-plan kitchen and dining area" loading="lazy"></figure>
+    <figure class="c6 rv" style="grid-column:2/8"><img src="img/g6.jpg" alt="Kitchen with stone island and feature pendant" loading="lazy"></figure>
+    <figure class="c4 dn rv h" style="grid-column:9/13"><img src="img/20.jpg" alt="Stone benchtop looking into the living area" loading="lazy"></figure>
+    <figure class="c5 rv h"><img src="img/g2.jpg" alt="Living room opening to the garden" loading="lazy"></figure>
+    <figure class="c6 dn rv" style="grid-column:7/13"><img src="img/12.jpg" alt="Living room opening to a courtyard" loading="lazy"></figure>
+    <figure class="c8 rv" style="grid-column:3/11"><img src="img/9.jpg" alt="Two-storey home on a corner block" loading="lazy"></figure>
+  </div>
+</section>
+
+<section class="sec w" id="clients">
+  <div class="head rv"><span class="tag">What our clients have to say</span><span></span></div>
+  <blockquote class="quote rv">“We were nervous about starting such a big project, but the MDI Homes team made everything so smooth. From the first meeting to the final handover, they kept us updated and delivered our dream home exactly how we envisioned it. The quality of finishes is outstanding!”</blockquote>
+  <p class="who rv">Sarah &amp; Michael <span>/ Knockdown &amp; rebuild</span></p>
+  <div class="two">
+    <div class="rv"><blockquote>“MDI Homes helped me turn my block into two modern duplexes. The whole process was handled professionally, and I was impressed by their knowledge and attention to detail. Great communication and on-time delivery. Highly recommend them!”</blockquote><p class="who">James <span>/ Duplex development</span></p></div>
+    <div class="rv"><blockquote>“We needed extra space for family, and MDI Homes built us a beautiful granny flat that feels like a complete home of its own. The design, workmanship, and care they put into every detail exceeded our expectations. We couldn’t be happier!”</blockquote><p class="who">Amira <span>/ Granny flat build</span></p></div>
+  </div>
+</section>
+
+<section class="contact" id="contact">
+  <div class="w cgrid">
+    <div>
+      <span class="tag">Get in touch</span>
+      <h2 style="margin-top:22px">Don’t know what to start with? <span>Contact us today for a free consultation.</span></h2>
+      <p class="body">We’d love to hear from you. Whether you’re ready to start building, have a question about our services, or simply want to discuss your ideas, the team at MDI Homes is here to help.</p>
+      <div class="reach">
+        <a href="tel:0424969702"><small>Phone</small>0424 969 702</a>
+        <a href="mailto:info@mdihomes.com.au"><small>Email</small>info@mdihomes.com.au</a>
+      </div>
+    </div>
+    <form class="form" id="quote">
+      <h3>Get a free quote</h3>
+      <div class="r2">
+        <label class="fld"><span>Name</span><input name="name" autocomplete="name" required></label>
+        <label class="fld"><span>Phone number</span><input name="phone" type="tel" autocomplete="tel"></label>
+      </div>
+      <label class="fld"><span>Email</span><input name="email" type="email" autocomplete="email" required></label>
+      <label class="fld"><span>Comment or message</span><textarea name="message" required></textarea></label>
+      <button class="btn">Get a free quote</button>
+      <p class="note" id="note" role="status"></p>
+    </form>
+  </div>
+</section>
+</main>
+
+<footer class="foot w">
+  <img src="img/23.png" alt="MDI Building &amp; Construction">
+  <span>Servicing all states across Australia</span>
+  <ul><li><a href="tel:0424969702">0424 969 702</a></li><li><a href="mailto:info@mdihomes.com.au">info@mdihomes.com.au</a></li></ul>
+</footer>
+
+<script>
+(()=>{
+ const $=q=>document.querySelector(q),$$=q=>[...document.querySelectorAll(q)];
+ // header hairline once the page moves
+ const nav=$('#nav');addEventListener('scroll',()=>nav.classList.toggle('on',scrollY>8),{passive:true});
+ // gentle reveal
+ const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12,rootMargin:'0px 0px -6% 0px'});
+ $$('.rv').forEach(e=>io.observe(e));
+ // hero: the house builds itself once, then holds on the finished home
+ const N=93,c=$('#seq'),x=c.getContext('2d'),frame=$('#frame'),stage=$('#stage'),imgs=[],names=['Concept','Structure','Build','Handover'];
+ const still=matchMedia('(prefers-reduced-motion:reduce)').matches;let loaded=0,playing=false;
+ const draw=i=>{const im=imgs[i];if(im&&im.complete&&im.naturalWidth){x.drawImage(im,0,0,c.width,c.height);stage.textContent=names[Math.min(3,Math.floor(i/N*4))]}};
+ function play(){if(playing)return;playing=true;frame.classList.remove('done');let i=0,last=0;
+  (function step(t){if(t-last>52){last=t;draw(i);i++}if(i<N)requestAnimationFrame(step);else{draw(N-1);playing=false;frame.classList.add('done')}})(0)}
+ for(let i=0;i<N;i++){const im=new Image();im.onload=im.onerror=()=>{loaded++;if(i===0)draw(0);if(loaded===N){if(still){draw(N-1);frame.classList.add('done')}else setTimeout(play,350)}};im.src='seq/f'+String(i+1).padStart(3,'0')+'.jpg';imgs.push(im)}
+ $('#replay').addEventListener('click',play);
+ // forms open the visitor's email app addressed to MDI Homes
+ function mail(subject,f){const d=new FormData(f),lines=[];for(const [k,v] of d)if(v)lines.push(k[0].toUpperCase()+k.slice(1)+': '+v);location.href='mailto:info@mdihomes.com.au?subject='+encodeURIComponent(subject)+'&body='+encodeURIComponent(lines.join('\n'))}
+ $('#insp').addEventListener('submit',e=>{e.preventDefault();mail('Inspection request',e.target)});
+ $('#quote').addEventListener('submit',e=>{e.preventDefault();mail('Free quote request',e.target);$('#note').textContent='Your email app should open with the message ready to send.'});
+})();
+</script>
+</body>
+</html>
