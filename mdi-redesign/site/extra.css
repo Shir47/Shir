@@ -68,3 +68,4 @@ nav.crumbs{justify-content:flex-start;height:auto;align-items:center}
 .insp .note{grid-column:1/-1;margin:0 0 0 14px}
 .copy{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}.copy a{color:var(--ink);font-weight:600;text-decoration:underline}
 .foot p.copy{max-width:none}
+@media(max-width:860px){.foot ul{gap:2px}.foot li a{display:inline-block;padding:7px 0}.crumbs a,.crumbs span{padding:6px 0}}

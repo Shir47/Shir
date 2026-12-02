@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MDI_VER', '1.0.3' );
+define( 'MDI_VER', '1.0.4' );
 define( 'MDI_TO', 'info@mdihomes.com.au' );
 
 /** All page definitions, keyed by address ("" is the home page, "services/new-homes/" and so on). */
@@ -295,3 +295,25 @@ function mdi_enquiry( WP_REST_Request $req ) {
 	}
 	return new WP_REST_Response( array( 'ok' => true ), 200 );
 }
+
+/* Keep thin pages out of Google: site search results, author archives and "not found" pages. */
+add_filter(
+	'wp_robots',
+	function ( $robots ) {
+		if ( is_search() || is_author() || is_404() ) {
+			$robots['noindex'] = true;
+			$robots['follow']  = true;
+		}
+		return $robots;
+	}
+);
+
+/* The sitemap lists pages and posts only; user and category listings have nothing for visitors. */
+add_filter(
+	'wp_sitemaps_add_provider',
+	function ( $provider, $name ) {
+		return in_array( $name, array( 'users', 'taxonomies' ), true ) ? false : $provider;
+	},
+	10,
+	2
+);

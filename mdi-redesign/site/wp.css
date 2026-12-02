@@ -6,3 +6,6 @@
 .prose img{height:auto;border-radius:20px}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .insp .note{grid-column:1/-1;margin:0 0 0 14px}
+/* audit fixes */
+.prose a.btn{text-decoration:none}
+.why .prose{margin-top:14px}
