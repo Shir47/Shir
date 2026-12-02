@@ -71,6 +71,10 @@ ABOUT = [
  "What sets MDI Homes apart is our commitment to transparency, quality finishes, and personalised service. No matter where you’re building in Australia, you’re not just another project. You’re a valued partner.",
 ]
 
+FONT_CSS = """@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/pjs-latin-ext.woff2) format("woff2");unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:"Plus Jakarta Sans";font-style:normal;font-weight:400 800;font-display:swap;src:url(fonts/pjs-latin.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+"""
+
 # ---------------------------------------------------------------- images
 SIZES = {}
 def prep_images():
@@ -119,9 +123,7 @@ def head(root, path, title, desc, ld):
 <meta name="twitter:card" content="summary_large_image">
 <meta name="theme-color" content="#0F1720">
 <link rel="icon" href="{root}assets/img/logo.png">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="preload" href="{root}assets/fonts/pjs-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="{root}assets/site.css">
 {lds}</head>
 <body>
@@ -148,7 +150,7 @@ def contact_block(root, heading="h2"):
 <div class="r"><label><span class="sr">Name</span><input class="inp" name="name" placeholder="Name" autocomplete="name" required></label><label><span class="sr">Phone number</span><input class="inp" name="phone" type="tel" placeholder="Phone number" autocomplete="tel"></label></div>
 <label><span class="sr">Email</span><input class="inp" name="email" type="email" placeholder="Email" autocomplete="email" required></label>
 <label><span class="sr">Comment or message</span><textarea class="inp ta" name="message" placeholder="Comment or message" required></textarea></label>
-<button class="btn g">Get a free quote</button><p class="note" id="note" role="status"></p></form></section>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn g">Get a free quote</button><p class="note" id="note" role="status"></p></form></section>
 '''
 
 def footer(root):
@@ -224,7 +226,7 @@ def home(root):
 <form class="insp" id="insp"><b>Send inspection request<small>Quick service request</small></b>
 <label><span class="sr">Name</span><input class="inp" name="name" placeholder="Name" autocomplete="name" required></label>
 <label><span class="sr">Phone number</span><input class="inp" name="phone" type="tel" placeholder="Phone number" autocomplete="tel" required></label>
-<button class="btn g">Send</button></form>
+<input class="hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true"><button class="btn g">Send</button><p class="note" id="insp-note" role="status"></p></form>
 {stats()}
 
 <section class="about" id="about">
@@ -313,7 +315,9 @@ def contact(root):
 def main():
     (DIST / "assets").mkdir(parents=True, exist_ok=True)   # files are overwritten in place
     prep_images()
-    (DIST / "assets" / "site.css").write_text((HERE / "_base.css").read_text() + (HERE / "extra.css").read_text(), encoding="utf-8")
+    (DIST / "assets" / "fonts").mkdir(exist_ok=True)
+    for f in ("pjs-latin.woff2", "pjs-latin-ext.woff2"): shutil.copy(HERE / "fonts" / f, DIST / "assets" / "fonts" / f)
+    (DIST / "assets" / "site.css").write_text(FONT_CSS + (HERE / "_base.css").read_text() + (HERE / "extra.css").read_text(), encoding="utf-8")
     (DIST / "assets" / "site.js").write_text((HERE / "site.js").read_text(), encoding="utf-8")
     page("", "MDI Homes | Residential & Commercial Builders Across Australia",
          "MDI Homes builds custom new homes, duplexes, knockdown rebuilds, granny flats, commercial projects and renovations. Quality homes and commercial projects across Australia.",

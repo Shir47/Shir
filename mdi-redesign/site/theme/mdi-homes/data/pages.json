@@ -1,0 +1,1183 @@
+{
+ "": {
+  "file": "home",
+  "title": "MDI Homes | Residential & Commercial Builders Across Australia",
+  "desc": "MDI Homes builds custom new homes, duplexes, knockdown rebuilds, granny flats, commercial projects and renovations. Quality homes and commercial projects across Australia.",
+  "nav": "",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "MDI Homes",
+    "url": "https://mdihomes.com.au/"
+   }
+  ]
+ },
+ "about/": {
+  "file": "about",
+  "title": "About MDI Homes | Residential & Commercial Builders",
+  "desc": "MDI Homes balances quality, design and functionality in every build, with transparency, quality finishes and personalised service across Australia.",
+  "nav": "about/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "About",
+      "item": "https://mdihomes.com.au/about/"
+     }
+    ]
+   }
+  ]
+ },
+ "services/": {
+  "file": "services",
+  "title": "Building Services | New Homes, Duplexes, Rebuilds & More | MDI Homes",
+  "desc": "New homes, duplex developments, knockdown rebuilds, granny flats, commercial projects and renovations, delivered to local building codes across Australia.",
+  "nav": "services/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://mdihomes.com.au/services/"
+     }
+    ]
+   }
+  ]
+ },
+ "services/new-homes/": {
+  "file": "service-new-homes",
+  "title": "Custom New Home Builders | MDI Homes",
+  "desc": "MDI Homes designs and builds custom new homes tailored to your block, budget and vision, with high-quality finishes and attention to detail.",
+  "nav": "services/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "New homes",
+    "serviceType": "Custom New Home Builders",
+    "description": "MDI Homes designs and builds custom new homes tailored to your block, budget and vision, with high-quality finishes and attention to detail.",
+    "url": "https://mdihomes.com.au/services/new-homes/",
+    "provider": {
+     "@id": "https://mdihomes.com.au/#business"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://mdihomes.com.au/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "New homes",
+      "item": "https://mdihomes.com.au/services/new-homes/"
+     }
+    ]
+   }
+  ]
+ },
+ "services/duplex-developments/": {
+  "file": "service-duplex-developments",
+  "title": "Duplex Builders | MDI Homes",
+  "desc": "Duplex developments by MDI Homes. Maximise your land and investment with modern duplex designs that combine practicality with stunning architecture.",
+  "nav": "services/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Duplex developments",
+    "serviceType": "Duplex Builders",
+    "description": "Duplex developments by MDI Homes. Maximise your land and investment with modern duplex designs that combine practicality with stunning architecture.",
+    "url": "https://mdihomes.com.au/services/duplex-developments/",
+    "provider": {
+     "@id": "https://mdihomes.com.au/#business"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://mdihomes.com.au/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Duplex developments",
+      "item": "https://mdihomes.com.au/services/duplex-developments/"
+     }
+    ]
+   }
+  ]
+ },
+ "services/knockdown-rebuild/": {
+  "file": "service-knockdown-rebuild",
+  "title": "Knockdown Rebuild Builders | MDI Homes",
+  "desc": "Love your location but not your home? MDI Homes manages demolition and construction, delivering a brand-new home on the block you already love.",
+  "nav": "services/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Knockdown and rebuild",
+    "serviceType": "Knockdown Rebuild Builders",
+    "description": "Love your location but not your home? MDI Homes manages demolition and construction, delivering a brand-new home on the block you already love.",
+    "url": "https://mdihomes.com.au/services/knockdown-rebuild/",
+    "provider": {
+     "@id": "https://mdihomes.com.au/#business"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://mdihomes.com.au/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Knockdown & rebuild",
+      "item": "https://mdihomes.com.au/services/knockdown-rebuild/"
+     }
+    ]
+   }
+  ]
+ },
+ "services/granny-flats-studios/": {
+  "file": "service-granny-flats-studios",
+  "title": "Granny Flat & Studio Builders | MDI Homes",
+  "desc": "MDI Homes builds functional and affordable granny flats and studios for family, guests or rental income, adding value to your property.",
+  "nav": "services/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Granny flats and studios",
+    "serviceType": "Granny Flat and Studio Builders",
+    "description": "MDI Homes builds functional and affordable granny flats and studios for family, guests or rental income, adding value to your property.",
+    "url": "https://mdihomes.com.au/services/granny-flats-studios/",
+    "provider": {
+     "@id": "https://mdihomes.com.au/#business"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://mdihomes.com.au/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Granny flats & studios",
+      "item": "https://mdihomes.com.au/services/granny-flats-studios/"
+     }
+    ]
+   }
+  ]
+ },
+ "services/commercial-projects/": {
+  "file": "service-commercial-projects",
+  "title": "Commercial Builders & Fit-Outs | MDI Homes",
+  "desc": "Commercial projects by MDI Homes, from office fit-outs to retail refurbishments. Modern, efficient spaces delivered with professionalism and precision.",
+  "nav": "services/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Commercial projects",
+    "serviceType": "Commercial Builders and Fit-Outs",
+    "description": "Commercial projects by MDI Homes, from office fit-outs to retail refurbishments. Modern, efficient spaces delivered with professionalism and precision.",
+    "url": "https://mdihomes.com.au/services/commercial-projects/",
+    "provider": {
+     "@id": "https://mdihomes.com.au/#business"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://mdihomes.com.au/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Commercial projects",
+      "item": "https://mdihomes.com.au/services/commercial-projects/"
+     }
+    ]
+   }
+  ]
+ },
+ "services/renovations-additions/": {
+  "file": "service-renovations-additions",
+  "title": "Home Renovations & Additions | MDI Homes",
+  "desc": "Renovations and additions by MDI Homes. From first-floor extensions to full home makeovers, update and expand your space without the stress.",
+  "nav": "services/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "Service",
+    "name": "Renovations and additions",
+    "serviceType": "Home Renovations and Additions",
+    "description": "Renovations and additions by MDI Homes. From first-floor extensions to full home makeovers, update and expand your space without the stress.",
+    "url": "https://mdihomes.com.au/services/renovations-additions/",
+    "provider": {
+     "@id": "https://mdihomes.com.au/#business"
+    },
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Services",
+      "item": "https://mdihomes.com.au/services/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 3,
+      "name": "Renovations & additions",
+      "item": "https://mdihomes.com.au/services/renovations-additions/"
+     }
+    ]
+   }
+  ]
+ },
+ "projects/": {
+  "file": "projects",
+  "title": "Projects & Gallery | MDI Homes Builders",
+  "desc": "See homes, kitchens, living spaces and building sites from MDI Homes projects across Australia.",
+  "nav": "projects/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Projects",
+      "item": "https://mdihomes.com.au/projects/"
+     }
+    ]
+   }
+  ]
+ },
+ "contact-us/": {
+  "file": "contact",
+  "title": "Contact MDI Homes | Free Consultation & Quote",
+  "desc": "Contact MDI Homes for a free consultation and quote. Call 0424 969 702 or email info@mdihomes.com.au. Servicing all states across Australia.",
+  "nav": "contact-us/",
+  "ld": [
+   {
+    "@context": "https://schema.org",
+    "@type": "GeneralContractor",
+    "@id": "https://mdihomes.com.au/#business",
+    "name": "MDI Homes",
+    "alternateName": "MDI Building & Construction Pty Ltd",
+    "url": "https://mdihomes.com.au/",
+    "telephone": "+61424969702",
+    "email": "info@mdihomes.com.au",
+    "image": "https://mdihomes.com.au/assets/img/share.jpg",
+    "logo": "https://mdihomes.com.au/assets/img/logo.png",
+    "description": "Residential and commercial builders delivering quality homes and commercial projects across Australia.",
+    "areaServed": {
+     "@type": "Country",
+     "name": "Australia"
+    },
+    "hasOfferCatalog": {
+     "@type": "OfferCatalog",
+     "name": "Building services",
+     "itemListElement": [
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "New homes",
+        "url": "https://mdihomes.com.au/services/new-homes/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Duplex developments",
+        "url": "https://mdihomes.com.au/services/duplex-developments/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Knockdown and rebuild",
+        "url": "https://mdihomes.com.au/services/knockdown-rebuild/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Granny flats and studios",
+        "url": "https://mdihomes.com.au/services/granny-flats-studios/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Commercial projects",
+        "url": "https://mdihomes.com.au/services/commercial-projects/"
+       }
+      },
+      {
+       "@type": "Offer",
+       "itemOffered": {
+        "@type": "Service",
+        "name": "Renovations and additions",
+        "url": "https://mdihomes.com.au/services/renovations-additions/"
+       }
+      }
+     ]
+    }
+   },
+   {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    "itemListElement": [
+     {
+      "@type": "ListItem",
+      "position": 1,
+      "name": "Home",
+      "item": "https://mdihomes.com.au/"
+     },
+     {
+      "@type": "ListItem",
+      "position": 2,
+      "name": "Contact",
+      "item": "https://mdihomes.com.au/contact-us/"
+     }
+    ]
+   }
+  ]
+ }
+}

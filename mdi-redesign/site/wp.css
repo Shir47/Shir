@@ -1,0 +1,8 @@
+
+/* ===== WordPress additions ===== */
+.admin-bar .navwrap{top:32px}
+@media(max-width:782px){.admin-bar .navwrap{top:46px}}
+.prose h2{font-size:1.6rem;margin:28px 0 10px}.prose ul,.prose ol{margin:14px 0 14px 22px;color:#3A4653}.prose a{text-decoration:underline}
+.prose img{height:auto;border-radius:20px}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.insp .note{grid-column:1/-1;margin:0 0 0 14px}

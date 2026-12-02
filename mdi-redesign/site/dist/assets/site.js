@@ -43,11 +43,29 @@
     addEventListener('keydown', e => { if (e.key === 'Escape' && !lb.hidden) close(); });
   }
 
-  // forms open the visitor's email app addressed to MDI Homes (replaced by direct sending at launch)
-  const mail = (subject, f) => {
-    const lines = []; for (const [k, v] of new FormData(f)) if (v) lines.push(k[0].toUpperCase() + k.slice(1) + ': ' + v);
+  // forms: send straight to MDI Homes when the site can (WordPress), otherwise open the visitor's email app
+  const api = window.MDI && window.MDI.api;
+  const mail = (subject, data) => {
+    const lines = []; for (const [k, v] of Object.entries(data)) if (v && k !== 'website' && k !== 'type') lines.push(k[0].toUpperCase() + k.slice(1) + ': ' + v);
     location.href = 'mailto:info@mdihomes.com.au?subject=' + encodeURIComponent(subject) + '&body=' + encodeURIComponent(lines.join('\n'));
   };
-  const insp = $('#insp'); if (insp) insp.addEventListener('submit', e => { e.preventDefault(); mail('Inspection request', insp); });
-  const quote = $('#quote'); if (quote) quote.addEventListener('submit', e => { e.preventDefault(); mail('Free quote request', quote); $('#note').textContent = 'Your email app should open with the message ready to send.'; });
+  const wire = (form, note, type, subject) => {
+    if (!form) return;
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const data = Object.fromEntries(new FormData(form)); data.type = type;
+      const btn = form.querySelector('button'), label = btn.textContent;
+      if (!api) { mail(subject, data); note.textContent = 'Your email app should open with the message ready to send.'; return; }
+      btn.disabled = true; btn.textContent = 'Sending…'; note.textContent = '';
+      try {
+        const r = await fetch(api, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(data) });
+        const j = await r.json().catch(() => ({}));
+        if (r.ok && j.ok) { form.reset(); note.textContent = 'Thanks, your message has been sent. We will be in touch soon.'; }
+        else note.textContent = j.error || 'We could not send that. Please call 0424 969 702 or email info@mdihomes.com.au.';
+      } catch (err) { note.textContent = 'We could not send that. Please call 0424 969 702 or email info@mdihomes.com.au.'; }
+      btn.disabled = false; btn.textContent = label;
+    });
+  };
+  wire($('#insp'), $('#insp-note'), 'inspection', 'Inspection request');
+  wire($('#quote'), $('#note'), 'quote', 'Free quote request');
 })();

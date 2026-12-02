@@ -64,3 +64,5 @@ section.first,div.first{margin-top:clamp(36px,5vw,64px)}
 /* fixes */
 nav.crumbs{justify-content:flex-start;height:auto;align-items:center}
 .card h2{font-size:1.3rem;font-weight:800;letter-spacing:-.02em;line-height:1.25;margin:20px 14px 0}
+.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.insp .note{grid-column:1/-1;margin:0 0 0 14px}
