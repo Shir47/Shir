@@ -237,6 +237,42 @@ body{background:#E7E2DF}
  .x-band{padding:24px 20px;font-size:1.3rem;flex-wrap:wrap;gap:10px 18px}
 }
 @media (prefers-reduced-motion:reduce){.acc article{transition:none}}
+
+/* ===== fixes + phone layout ===== */
+html,body{overflow-x:clip}
+.end{background:var(--blue);color:var(--line)}
+@media (max-width:980px){
+ .pad{padding-inline:20px}
+ .build{height:300vh}
+ .build .pin{height:100vh;height:100svh;min-height:560px}
+ .build .nav{padding-top:14px}.build .nav img{width:104px}.build .nav ul,.build .nav .r a:first-child{display:none}
+ .build .nav .btn{height:40px;padding:0 16px;font-size:.84rem}
+ .build .bar{display:none}
+ .build .stage{display:flex;flex-direction:column}
+ #seq{position:relative;top:auto;right:auto;left:50%;transform:translateX(-50%);width:132vw;max-width:none;height:auto;display:block;flex:none;-webkit-mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 86%,transparent 100%);mask-image:linear-gradient(180deg,transparent 0,#000 12%,#000 86%,transparent 100%);-webkit-mask-composite:source-over;mask-composite:add}
+ .build .copy{position:relative;top:auto;transform:none;padding-top:4px;max-width:none}
+ .build h1{font-size:2.45rem}.build h1 span{white-space:nowrap}
+ .build .copy p{font-size:.96rem;margin-top:12px;max-width:none}
+ .cta{margin-top:18px;gap:10px;flex-wrap:nowrap}.cta .btn{flex:1;height:50px;padding:0 10px;font-size:.92rem}
+ .prog{position:relative;left:auto;bottom:auto;padding:22px 20px 0;gap:6px;font-size:.74rem}.prog li{width:auto;flex:1}
+ .x-state{padding-block:72px 64px}.x-state h2{font-size:2.05rem}.x-state-g{margin-top:28px;gap:20px}.x-state .lede{font-size:1.18rem}
+ .x-figs{margin-top:44px}.x-figs dt{font-size:2.5rem}.x-figs div{padding:22px 18px}.x-figs div:nth-child(3){border-left:0}.x-figs div:nth-child(n+3){border-top:1px solid rgba(235,242,255,.18)}
+ .x-head h2{font-size:2.05rem}.x-head p{font-size:.98rem}
+ .x-svc{padding-block:8px 72px}
+ .acc{margin-top:28px;gap:8px}.acc article{height:62px}.acc article.open{height:400px}
+ .acc .lab{font-size:1.02rem;bottom:20px}.acc .body{bottom:22px}.acc h3{font-size:1.75rem}.acc .body p{font-size:.96rem;margin-top:10px}.acc .btn{margin-top:16px;height:48px}
+ .x-how{padding-block:0 72px}.x-how .x-head{padding-top:56px}
+ .x-steps{grid-template-columns:1fr;gap:32px;margin-top:32px}.x-steps figure{height:210px}.x-steps h3{font-size:1.3rem;margin-top:14px}.x-steps p{max-width:none}
+ .x-band{padding:22px 20px;font-size:1.25rem;justify-content:flex-start;gap:8px 20px}.x-band span{width:100%}
+ .x-work{padding-block:72px}.x-feature{margin-top:32px}.x-feature figure{height:240px}.x-feature div{padding:24px}.x-feature h3{font-size:1.6rem}
+ .x-row{gap:12px;margin-top:12px}.x-row figure img{height:150px}.x-row figcaption{font-size:.8rem;margin-top:8px}.x-row figure{margin-bottom:10px}
+ .voice{padding-block:72px}.voice blockquote{font-size:1.5rem}.others{margin-top:40px;padding-top:28px}.others blockquote{font-size:1rem}
+ .contact{padding-block:72px 0}.contact h2{font-size:2.05rem}.contact .intro{font-size:1rem;margin-top:18px}
+ .direct{margin-top:28px;gap:14px}.direct a{font-size:1.12rem;overflow-wrap:anywhere}
+ form.q{padding:24px 20px}.row{grid-template-columns:1fr;gap:0}
+ .end .ghostline{display:none}
+ .foot{margin:56px 20px 0}
+}
 </style>
 </head>
 <body>
