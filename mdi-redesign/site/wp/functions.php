@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MDI_VER', '1.0.2' );
+define( 'MDI_VER', '1.0.3' );
 define( 'MDI_TO', 'info@mdihomes.com.au' );
 
 /** All page definitions, keyed by address ("" is the home page, "services/new-homes/" and so on). */

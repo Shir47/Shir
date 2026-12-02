@@ -152,3 +152,4 @@ nav.crumbs{justify-content:flex-start;height:auto;align-items:center}
 .hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
 .insp .note{grid-column:1/-1;margin:0 0 0 14px}
 .copy{display:flex;justify-content:space-between;gap:8px 24px;flex-wrap:wrap}.copy a{color:var(--ink);font-weight:600;text-decoration:underline}
+.foot p.copy{max-width:none}
