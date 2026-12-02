@@ -161,7 +161,7 @@ def footer(root):
 <div><b>Services</b><ul>{sv}</ul></div>
 <div><b>Company</b><ul><li><a href="{root}about/">About</a></li><li><a href="{root}projects/">Projects</a></li><li><a href="{root}contact/">Contact</a></li></ul></div>
 <div><b>Contact</b><ul><li><a href="tel:{PHONE_TEL}">{PHONE}</a></li><li><a href="mailto:{EMAIL}">{EMAIL}</a></li></ul></div>
-</div><p class="copy">© <span id="yr">2026</span> MDI Homes. All rights reserved.</p></footer>
+</div><p class="copy"><span>© <span id="yr">2026</span> MDI Homes. All rights reserved.</span><span>Website by <a href="https://afgweb.com.au/" target="_blank" rel="noopener">AFG Web</a></span></p></footer>
 </div>
 <div class="lb" id="lb" hidden><button type="button" class="lbx" aria-label="Close">×</button><img alt=""></div>
 <script src="{root}assets/site.js" defer></script>
