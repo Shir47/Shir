@@ -11,7 +11,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'MDI_VER', '1.0.0' );
+define( 'MDI_VER', '1.0.1' );
 define( 'MDI_TO', 'info@mdihomes.com.au' );
 
 /** All page definitions, keyed by address ("" is the home page, "services/new-homes/" and so on). */
@@ -190,6 +190,16 @@ add_action(
 	},
 	9999
 );
+
+/* The page builder also adds fonts and icon files late, in the footer. Drop those tags on the theme's pages too. */
+function mdi_only_theme_assets( $tag, $handle ) {
+	if ( ! mdi_page() || in_array( $handle, array( 'mdi-site', 'admin-bar', 'dashicons' ), true ) ) {
+		return $tag;
+	}
+	return '';
+}
+add_filter( 'style_loader_tag', 'mdi_only_theme_assets', 10, 2 );
+add_filter( 'script_loader_tag', 'mdi_only_theme_assets', 10, 2 );
 
 /* Create the six service pages under "Services" so they appear in the admin and the sitemap. Safe to run again. */
 function mdi_ensure_service_pages() {
