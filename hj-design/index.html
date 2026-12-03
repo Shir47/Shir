@@ -132,6 +132,42 @@ footer{border-top:1px solid var(--line);padding:64px 0 32px;font-size:15px}
 .fg li{padding:4px 0}
 .fg p{max-width:300px;margin-top:16px}
 .legal{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
+
+.hero{padding:48px 0 0}
+.hero .wrap{display:block}
+.hero-top{display:grid;grid-template-columns:1fr 440px;gap:80px;align-items:end;margin-bottom:48px}
+.hero h1{font-size:72px}
+.hero p{margin:0 0 26px;font-size:18.5px}
+.hero .pill{margin-bottom:22px}
+.hero .trust{display:grid;grid-template-columns:repeat(4,1fr);gap:0;margin-top:0;padding:36px 0 0;border:0}
+.hero .trust div+div{border-left:1px solid var(--line);padding-left:36px}
+.hero .trust b{font-size:38px}
+.ba{position:relative;height:340px;border-radius:var(--r);overflow:hidden;cursor:ew-resize;user-select:none}
+.ba.big{height:640px;border-radius:32px}
+.ba img{position:absolute;inset:0}
+.ba.big img{object-position:50% 62%}
+.ba .before{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--p)) 0 0)}
+.ba .before img{filter:sepia(.6) saturate(.75) brightness(.74) contrast(.9)}
+.ba .before::after{content:"";position:absolute;inset:0;mix-blend-mode:multiply;background:radial-gradient(ellipse at 18% 20%,rgba(120,95,60,.45),transparent 38%),radial-gradient(ellipse at 34% 75%,rgba(110,90,60,.35),transparent 34%),linear-gradient(rgba(150,130,95,.25),rgba(150,130,95,.25))}
+.ba .line{position:absolute;left:var(--p);top:0;bottom:0;width:3px;margin-left:-1.5px;background:#fff}
+.ba .line span{position:absolute;top:50%;left:50%;width:44px;height:44px;margin:-22px;border-radius:50%;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 8px 24px rgba(15,23,42,.3)}
+.ba.big .line span{width:64px;height:64px;margin:-32px}
+.tag{position:absolute;top:16px;background:rgba(15,23,42,.72);color:#fff;font-size:13px;font-weight:600;padding:6px 14px;border-radius:999px}
+.tag.l{left:16px}.tag.r{right:16px;background:#fff;color:var(--ink)}
+.ba.big .tag{top:24px;font-size:14.5px;padding:8px 18px}.ba.big .tag.l{left:24px}.ba.big .tag.r{right:24px}
+.hint{position:absolute;bottom:24px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);font-size:14px;font-weight:600;padding:9px 18px;border-radius:999px;box-shadow:0 8px 24px rgba(15,23,42,.25)}
+.colours .wrap{grid-template-columns:1fr 600px;gap:88px}
+.colours .chips{grid-template-columns:repeat(3,1fr);gap:12px;margin:32px 0 6px}
+.colours .chip{display:flex;align-items:center;gap:12px;padding:10px;border-radius:16px;font-size:15px;transform:none!important}
+.colours .chip i{width:48px;height:48px;border-radius:10px;margin:0;flex:none}
+.colours .chip.on{border-color:var(--blue);box-shadow:0 0 0 3px var(--blue-soft)}
+.room{position:relative;height:560px;border-radius:32px;overflow:hidden}
+.roomtag{position:absolute;left:20px;bottom:20px;background:#fff;border-radius:16px;padding:12px 18px 12px 12px;display:flex;gap:12px;align-items:center;color:var(--ink);font-weight:600;font-size:15px;line-height:1.3}
+.roomtag i{width:44px;height:44px;border-radius:10px}
+.roomtag small{display:block;font-weight:400;color:var(--text);font-size:13px}
+.pgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.pgrid h3{margin-top:20px;font-size:21px}
+.pgrid p{font-size:15px}
 </style>
 </head>
 <body>
@@ -153,21 +189,24 @@ footer{border-top:1px solid var(--line);padding:64px 0 32px;font-size:15px}
 </div></header>
 
 <section class="hero"><div class="wrap">
-  <div>
-    <div class="pill"><i></i>Licensed painters in Adelaide</div>
-    <h1>Beautifully painted homes and workplaces.</h1>
-    <p>Interior and exterior painting with careful preparation, premium paints and a clean finish. Trusted across Adelaide for more than 15 years.</p>
-    <div class="cta"><a class="btn btn-blue" href="#">Get a free quote</a><a class="btn btn-line" href="#">View our work</a></div>
-    <div class="trust">
-      <div><b>15+</b><span>years of experience</span></div>
-      <div><b>2,000</b><span>projects completed</span></div>
-      <div><b>1,000</b><span>happy clients</span></div>
-    </div>
+  <div class="hero-top">
+    <div><div class="pill"><i></i>Licensed painters in Adelaide</div>
+    <h1>See the difference a fresh coat makes.</h1></div>
+    <div><p>Interior and exterior painting with careful preparation, premium paints and a clean finish. Trusted across Adelaide for more than 15 years.</p>
+    <div class="cta"><a class="btn btn-blue" href="#">Get a free quote</a><a class="btn btn-line" href="#">View our work</a></div></div>
   </div>
-  <div class="hero-img">
-    <div class="main"><img src="assets/res.jpg" alt=""></div>
-    <div class="float b"><span><svg class="ic"><use href="#shield"/></svg></span><div>Fully insured<small>$20 million public liability</small></div></div>
-    <div class="float a"><small>Colour matching and advice</small><div class="sw"><i style="background:#F3EFE7"></i><i style="background:#C9D3CC"></i><i style="background:#7FA7A3"></i><i style="background:#17443F"></i><i style="background:#2B3140"></i></div></div>
+  <div class="ba big" style="--p:46%">
+    <img src="assets/res.jpg" alt="">
+    <div class="before"><img src="assets/res.jpg" alt=""></div>
+    <span class="tag l">Before</span><span class="tag r">After</span>
+    <div class="line"><span><svg class="ic"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div>
+    <div class="hint">Drag to compare</div>
+  </div>
+  <div class="trust">
+    <div><b>15+</b><span>years of experience</span></div>
+    <div><b>2,000</b><span>projects completed</span></div>
+    <div><b>1,000</b><span>happy clients</span></div>
+    <div><b>$20M</b><span>public liability cover</span></div>
   </div>
 </div></section>
 
@@ -205,15 +244,17 @@ footer{border-top:1px solid var(--line);padding:64px 0 32px;font-size:15px}
 </div></section>
 
 <section class="colours"><div class="wrap">
-  <div><h2>Not sure which colour?</h2><p>We help you choose. Our colour matching and consultation service finds the shade that suits your light, your furniture and your style.</p><a class="btn btn-line" href="#">Book a colour consultation</a></div>
-  <div class="chips">
-    <div class="chip"><i style="background:#F3EFE7"></i><span>Warm white</span></div>
-    <div class="chip"><i style="background:#D9CFC0"></i><span>Soft sand</span></div>
-    <div class="chip"><i style="background:#C9D3CC"></i><span>Pale sage</span></div>
-    <div class="chip"><i style="background:#7FA7A3"></i><span>Sea mist</span></div>
-    <div class="chip"><i style="background:#17443F"></i><span>Deep green</span></div>
-    <div class="chip"><i style="background:#2B3140"></i><span>Charcoal</span></div>
-  </div>
+  <div><h2>Not sure which colour?</h2><p>Pick a shade to see it on a real wall. Our colour matching and consultation service helps you find the one that suits your light, your furniture and your style.</p>
+    <div class="chips">
+      <div class="chip"><i style="background:#F3EFE7"></i>Warm white</div>
+      <div class="chip"><i style="background:#D9CFC0"></i>Soft sand</div>
+      <div class="chip"><i style="background:#C9D3CC"></i>Pale sage</div>
+      <div class="chip"><i style="background:#7FA7A3"></i>Sea mist</div>
+      <div class="chip on"><i style="background:#17443F"></i>Deep green</div>
+      <div class="chip"><i style="background:#2B3140"></i>Charcoal</div>
+    </div>
+    <a class="btn btn-line" href="#">Book a colour consultation</a></div>
+  <div class="room"><img src="assets/p0012.jpg" alt=""><div class="roomtag"><i style="background:#17443F"></i><div>Deep green<small>Feature wall, commercial fit-out</small></div></div></div>
 </div></section>
 
 <section class="process"><div class="wrap">
@@ -228,11 +269,10 @@ footer{border-top:1px solid var(--line);padding:64px 0 32px;font-size:15px}
 
 <section><div class="wrap">
   <div class="sec-head"><h2>Recent projects</h2><a class="btn btn-line" href="#">View all projects</a></div>
-  <div class="grid">
-    <figure class="tall"><img src="assets/p0012.jpg" alt=""><figcaption>Commercial fit-out</figcaption></figure>
-    <figure class="wide"><img src="assets/p0042.jpg" alt=""><figcaption>Hall interior repaint</figcaption></figure>
-    <figure><img src="assets/p0044.jpg" alt=""><figcaption>Exterior and garage</figcaption></figure>
-    <figure><img src="assets/p0032.jpg" alt=""><figcaption>Commercial exterior</figcaption></figure>
+  <div class="pgrid">
+    <article><div class="ba" style="--p:55%"><img src="assets/p0042.jpg" alt=""><div class="before"><img src="assets/p0042.jpg" alt=""></div><span class="tag l">Before</span><span class="tag r">After</span><div class="line"><span><svg class="ic"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div></div><h3>Hall interior repaint</h3><p>Walls, ceilings and trims</p></article>
+    <article><div class="ba" style="--p:42%"><img src="assets/p0044.jpg" alt=""><div class="before"><img src="assets/p0044.jpg" alt=""></div><span class="tag l">Before</span><span class="tag r">After</span><div class="line"><span><svg class="ic"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div></div><h3>Exterior and garage</h3><p>Render, fascia and garage door</p></article>
+    <article><div class="ba" style="--p:50%"><img src="assets/int.jpg" alt=""><div class="before"><img src="assets/int.jpg" alt=""></div><span class="tag l">Before</span><span class="tag r">After</span><div class="line"><span><svg class="ic"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div></div><h3>Bedroom refresh</h3><p>Walls, doors and trims</p></article>
   </div>
 </div></section>
 
@@ -267,5 +307,9 @@ footer{border-top:1px solid var(--line);padding:64px 0 32px;font-size:15px}
   </div>
   <div class="legal"><span>© 2026 HJ Painting. All rights reserved.</span><span>Privacy policy</span></div>
 </div></footer>
+<script>
+document.querySelectorAll('.ba').forEach(el=>{const set=e=>{const r=el.getBoundingClientRect();el.style.setProperty('--p',Math.max(4,Math.min(96,(e.clientX-r.left)/r.width*100))+'%')};
+el.addEventListener('pointerdown',e=>{set(e);el.setPointerCapture(e.pointerId);el.onpointermove=set});el.addEventListener('pointerup',()=>el.onpointermove=null)});
+</script>
 </body>
 </html>
