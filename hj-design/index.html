@@ -4,270 +4,268 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>HJ Painting — Painters in Adelaide</title>
-<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
-:root{
-  --cobalt:#1F45E0; --cobalt-deep:#1634B4; --ink:#0E1330; --plaster:#EFF1F5; --white:#fff;
-  --tape:#F5C331; --mute:#5C6380; --line:#D5D9E3;
-  --display:"Bricolage Grotesque",sans-serif; --body:"Instrument Sans",sans-serif;
-}
+:root{--blue:#2F5BEA;--blue-soft:#EEF2FE;--ink:#0F172A;--text:#475069;--line:#E6E9F0;--bg:#fff;--soft:#F6F7F9;--r:24px}
 *{box-sizing:border-box;margin:0;padding:0}
-body{font-family:var(--body);color:var(--ink);background:var(--plaster);font-size:18px;line-height:1.55;-webkit-font-smoothing:antialiased}
+body{font-family:"Plus Jakarta Sans",sans-serif;color:var(--text);background:var(--bg);font-size:17px;line-height:1.65;-webkit-font-smoothing:antialiased}
 img{display:block;width:100%;height:100%;object-fit:cover}
 a{color:inherit;text-decoration:none}
-.wrap{width:1240px;margin:0 auto}
-h1,h2,h3{font-family:var(--display);font-weight:800;letter-spacing:-.035em;line-height:.95}
-h2{font-size:80px}
-.btn{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:17px;padding:18px 30px;border-radius:999px}
-.btn-tape{background:var(--tape);color:var(--ink)}
-.btn-ghost{border:1.5px solid rgba(255,255,255,.55);color:#fff}
-.btn-ink{background:var(--ink);color:#fff}
+ul{list-style:none}
+.wrap{width:1200px;margin:0 auto}
+h1,h2,h3,h4{color:var(--ink);font-weight:600;letter-spacing:-.03em;line-height:1.08}
+h2{font-size:52px}
+h3{font-size:24px;letter-spacing:-.02em}
+.btn{display:inline-flex;align-items:center;justify-content:center;font-weight:600;font-size:16px;padding:16px 28px;border-radius:999px}
+.btn-blue{background:var(--blue);color:#fff;box-shadow:0 10px 24px -10px rgba(47,91,234,.7)}
+.btn-line{border:1.5px solid var(--line);color:var(--ink);background:#fff}
+section{padding:120px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;margin-bottom:56px}
+.sec-head p{max-width:420px}
+.ic{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
 
-/* nav */
-.nav{background:var(--white)}
-.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:104px}
-.brand{display:flex;align-items:center;gap:14px;font-family:var(--display);font-weight:800;font-size:26px;letter-spacing:-.03em}
-.brand img{width:52px;height:70px;object-fit:contain}
-.nav ul{display:flex;gap:40px;list-style:none;font-weight:500;font-size:16px}
-.nav-right{display:flex;align-items:center;gap:26px}
-.nav-right .tel{font-family:var(--display);font-weight:600;font-size:20px}
-.nav .btn{padding:14px 24px;font-size:16px}
+.nav .wrap{display:flex;align-items:center;justify-content:space-between;height:92px}
+.brand{display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:700;font-size:21px;letter-spacing:-.02em}
+.brand img{width:40px;height:54px;object-fit:contain}
+.nav ul{display:flex;gap:38px;font-weight:500;font-size:15.5px;color:var(--ink)}
+.nav-r{display:flex;align-items:center;gap:22px}
+.nav-r span{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600;font-size:16px}
+.nav .btn{padding:12px 22px;font-size:15px}
 
-/* hero */
-.hero{background:var(--cobalt);color:#fff;position:relative;padding:96px 0 0}
-.hero .wrap{display:grid;grid-template-columns:1fr 440px;gap:60px;position:relative;z-index:2}
-.hero h1{font-size:180px;letter-spacing:-.035em;line-height:.84;margin-left:-8px}
-.hero p.lead{font-size:23px;line-height:1.45;max-width:560px;margin:44px 0 36px;color:#E3E9FF}
-.hero .cta{display:flex;gap:14px}
-.hero .facts{margin-top:64px;padding-bottom:100px;display:flex;gap:44px;font-size:16px;color:#CFD8FF}
-.hero .facts b{display:block;font-family:var(--display);font-size:30px;color:#fff;letter-spacing:-.02em;line-height:1.1}
-.hero-photo{position:relative;height:640px;margin-top:20px;transform:rotate(2deg);box-shadow:0 40px 70px -30px rgba(5,10,60,.7);margin-bottom:-90px}
-.hero-photo .frame{height:100%;border:12px solid #fff;background:#fff}
-.tape{position:absolute;width:150px;height:40px;background:var(--tape);opacity:.93;z-index:3;
-  clip-path:polygon(0 8%,4% 0,8% 10%,12% 0,100% 0,97% 12%,100% 26%,97% 42%,100% 58%,97% 74%,100% 90%,96% 100%,0 100%,3% 84%,0 66%,3% 48%,0 30%)}
-.hero-photo .t1{top:-18px;left:-50px;transform:rotate(-34deg)}
-.hero-photo .t2{bottom:-16px;right:-52px;transform:rotate(-38deg)}
-.hero-photo figcaption{position:absolute;left:12px;right:12px;bottom:12px;background:#fff;color:var(--ink);padding:14px 18px 4px;font-size:15px;font-weight:500}
-.edge{position:absolute;left:-40px;right:-40px;bottom:-46px;height:110px;background:var(--cobalt);filter:url(#rough);z-index:1}
+.hero{padding:40px 0 0}
+.hero .wrap{display:grid;grid-template-columns:1fr 560px;gap:72px;align-items:center}
+.pill{display:inline-flex;align-items:center;gap:10px;background:var(--blue-soft);color:var(--blue);font-weight:600;font-size:14.5px;padding:8px 16px;border-radius:999px;margin-bottom:28px}
+.pill i{width:8px;height:8px;border-radius:50%;background:var(--blue)}
+.hero h1{font-size:76px;letter-spacing:-.04em;line-height:1.02}
+.hero p{font-size:19.5px;max-width:500px;margin:26px 0 36px}
+.hero .cta{display:flex;gap:12px}
+.hero .trust{display:flex;gap:40px;margin-top:56px;padding-top:32px;border-top:1px solid var(--line)}
+.hero .trust b{display:block;color:var(--ink);font-size:30px;font-weight:600;letter-spacing:-.03em;line-height:1.2}
+.hero .trust span{font-size:14.5px}
+.hero-img{position:relative;height:660px}
+.hero-img .main{height:100%;border-radius:32px;overflow:hidden}
+.float{position:absolute;background:#fff;border-radius:18px;box-shadow:0 24px 50px -18px rgba(15,23,42,.28);padding:18px 20px}
+.float.a{left:-56px;bottom:72px;width:250px}
+.float.a small{font-size:13.5px;display:block;margin-bottom:10px;color:var(--ink);font-weight:600}
+.sw{display:flex;gap:6px}
+.sw i{flex:1;height:46px;border-radius:10px}
+.float.b{right:-28px;top:56px;display:flex;align-items:center;gap:12px;color:var(--ink);font-weight:600;font-size:14.5px;line-height:1.3}
+.float.b span{width:42px;height:42px;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center}
+.float.b small{display:block;font-weight:400;color:var(--text);font-size:13px}
 
-/* credentials */
-.creds{padding:150px 0 110px}
-.creds .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:0;border-top:1.5px solid var(--ink)}
-.cred{padding:28px 28px 0 0}
-.cred + .cred{padding-left:28px;border-left:1.5px solid var(--line)}
-.cred b{display:block;font-family:var(--display);font-weight:800;font-size:44px;letter-spacing:-.04em;line-height:1;margin-bottom:12px}
-.cred span{color:var(--mute);font-size:16.5px;display:block;max-width:230px}
+.creds{padding:90px 0 0}
+.creds .wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.cred{background:var(--soft);border-radius:var(--r);padding:28px}
+.cred span{width:46px;height:46px;border-radius:14px;background:#fff;color:var(--blue);display:grid;place-items:center;margin-bottom:20px}
+.cred h4{font-size:18px;letter-spacing:-.01em;margin-bottom:6px}
+.cred p{font-size:15px;line-height:1.55}
 
-/* services — paint chips */
-.services{padding:0 0 150px}
-.head{display:grid;grid-template-columns:1fr 440px;gap:60px;align-items:end;margin-bottom:64px}
-.head p{color:var(--mute)}
-.chips{display:grid;grid-template-columns:repeat(3,1fr);gap:28px}
-.chip{background:#fff;border-radius:6px;overflow:hidden;box-shadow:0 2px 0 var(--line)}
-.chip .sw{height:400px}
-.chip:nth-child(2){transform:translateY(48px)}
-.chip .lab{padding:30px 32px 36px}
-.chip h3{font-size:38px;margin-bottom:18px}
-.chip ul{list-style:none;font-size:16.5px}
-.chip li{padding:11px 0;border-top:1px solid var(--line);display:flex;justify-content:space-between}
-.chip li::after{content:"";width:10px;height:10px;border-radius:50%;background:var(--cobalt);align-self:center}
-.chip:nth-child(2) li::after{background:var(--tape)}
-.chip:nth-child(3) li::after{background:#0F4A43}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:24px}
+.card{border:1px solid var(--line);border-radius:var(--r);padding:12px 12px 30px}
+.card .im{height:280px;border-radius:16px;overflow:hidden;margin-bottom:26px}
+.card h3,.card ul,.card a{margin-left:18px;margin-right:18px}
+.card ul{margin-top:16px;margin-bottom:24px;font-size:15.5px}
+.card li{display:flex;gap:10px;align-items:center;padding:6px 0}
+.card li svg{color:var(--blue);width:18px;height:18px;flex:none}
+.card a{color:var(--blue);font-weight:600;font-size:15.5px;display:inline-block}
 
-/* about */
-.about{background:var(--ink);color:#fff;padding:140px 0;position:relative}
-.about .wrap{display:grid;grid-template-columns:540px 1fr;gap:90px;align-items:center}
-.about .ph{position:relative;height:660px}
-.about .ph .a{position:absolute;inset:0 90px 110px 0}
-.about .ph .b{position:absolute;right:0;bottom:0;width:290px;height:330px;border:10px solid var(--ink)}
-.about .ph .tape{top:-18px;left:120px;transform:rotate(-4deg)}
-.about h2{margin-bottom:30px}
-.about p{color:#BFC6E0;max-width:560px;font-size:19px}
-.ticks{list-style:none;margin-top:40px;display:grid;grid-template-columns:1fr 1fr;gap:0 40px}
-.ticks li{padding:18px 0 18px 38px;border-top:1px solid rgba(255,255,255,.16);position:relative;font-size:16.5px;font-weight:500}
-.ticks li::before{content:"";position:absolute;left:0;top:22px;width:22px;height:12px;background:var(--tape);transform:rotate(-6deg)}
+.about{background:var(--soft)}
+.about .wrap{display:grid;grid-template-columns:520px 1fr;gap:88px;align-items:center}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:16px;height:560px}
+.duo div{border-radius:var(--r);overflow:hidden}
+.duo div:first-child{margin-bottom:56px}
+.duo div:last-child{margin-top:56px}
+.about h2{margin-bottom:22px}
+.about p{max-width:520px}
+.checks{display:grid;grid-template-columns:1fr 1fr;gap:14px 28px;margin:34px 0 40px;color:var(--ink);font-weight:500;font-size:15.5px}
+.checks li{display:flex;gap:12px;align-items:center}
+.checks span{width:26px;height:26px;border-radius:50%;background:var(--blue);color:#fff;display:grid;place-items:center;flex:none}
+.checks svg{width:14px;height:14px;stroke-width:2.6}
+.nums{display:flex;gap:56px;padding-top:32px;border-top:1px solid #DDE1EA}
+.nums b{display:block;font-size:42px;color:var(--ink);font-weight:600;letter-spacing:-.04em;line-height:1.1}
+.nums span{font-size:14.5px}
 
-/* stats band */
-.stats{background:var(--tape);padding:56px 0}
-.stats .wrap{display:flex;justify-content:space-between;align-items:baseline}
-.stats div{font-size:18px;font-weight:500}
-.stats b{font-family:var(--display);font-weight:800;font-size:96px;letter-spacing:-.05em;line-height:1;margin-right:14px}
+.colours .wrap{display:grid;grid-template-columns:400px 1fr;gap:72px;align-items:center}
+.colours h2{margin-bottom:20px}
+.colours .btn{margin-top:30px}
+.chips{display:grid;grid-template-columns:repeat(6,1fr);gap:14px}
+.chip{background:#fff;border:1px solid var(--line);border-radius:18px;padding:8px 8px 14px;font-size:13.5px;color:var(--ink);font-weight:600;line-height:1.3}
+.chip i{display:block;height:230px;border-radius:12px;margin-bottom:12px}
+.chip:nth-child(even){transform:translateY(28px)}
+.chip span{padding:0 6px;display:block}
 
-/* process */
-.process{padding:150px 0}
-.steps{display:grid;grid-template-columns:repeat(5,1fr);margin-top:20px;position:relative}
-.steps::before{content:"";position:absolute;left:0;right:0;top:34px;height:26px;background:var(--cobalt);filter:url(#rough2)}
-.step{padding-right:26px;position:relative}
-.step i{font-style:normal;font-family:var(--display);font-weight:800;font-size:30px;width:94px;height:94px;border-radius:50%;background:#fff;border:1.5px solid var(--ink);display:grid;place-items:center;margin-bottom:28px;position:relative}
-.step h3{font-size:28px;letter-spacing:-.03em;margin-bottom:10px;line-height:1.05}
-.step p{font-size:16px;color:var(--mute)}
+.process{background:var(--ink);color:#A9B2C8}
+.process h2{color:#fff}
+.steps{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}
+.step{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.09);border-radius:var(--r);padding:30px}
+.step b{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--blue);color:#fff;font-weight:600;margin-bottom:44px}
+.step h3{color:#fff;margin-bottom:10px;font-size:21px}
+.step p{font-size:15px;line-height:1.6}
 
-/* projects */
-.projects{padding:0 0 150px}
-.grid{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:150px;gap:20px}
-.grid figure{position:relative;overflow:hidden;border-radius:6px}
-.grid figcaption{position:absolute;left:14px;bottom:14px;background:#fff;padding:8px 14px;font-size:14.5px;font-weight:600;border-radius:999px}
-.g1{grid-column:1/6;grid-row:span 4}.g2{grid-column:6/13;grid-row:span 3}
-.g3{grid-column:6/10;grid-row:span 3}.g4{grid-column:10/13;grid-row:span 3}
-.g5{grid-column:1/6;grid-row:span 2}
-.projects .more{margin-top:44px;display:flex;justify-content:space-between;align-items:center;border-top:1.5px solid var(--ink);padding-top:28px}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:300px;gap:20px}
+.grid figure{position:relative;border-radius:var(--r);overflow:hidden}
+.grid .tall{grid-row:span 2}
+.grid .wide{grid-column:span 2}
+.grid figcaption{position:absolute;left:16px;bottom:16px;background:rgba(255,255,255,.94);color:var(--ink);padding:8px 14px;font-size:14px;font-weight:600;border-radius:999px}
 
-/* contact */
-.contact{background:var(--cobalt);color:#fff;padding:0 0 130px;position:relative}
-.contact .edge-top{position:absolute;left:-40px;right:-40px;top:-46px;height:100px;background:var(--cobalt);filter:url(#rough)}
-.contact .wrap{display:grid;grid-template-columns:1fr 620px;gap:80px;position:relative;padding-top:100px;align-items:start}
-.contact h2{font-size:112px;letter-spacing:-.035em;line-height:.88}
-.contact .sub{font-size:21px;color:#E3E9FF;max-width:460px;margin:34px 0 54px}
-.info{display:grid;grid-template-columns:1fr 1fr;gap:34px 30px}
-.info small{display:block;font-size:15px;color:#BFCBFF;margin-bottom:4px}
-.info b{font-family:var(--display);font-weight:600;font-size:25px;letter-spacing:-.02em;line-height:1.25;display:block}
-.form{background:#fff;color:var(--ink);border-radius:8px;padding:46px;position:relative;transform:rotate(-1deg)}
-.form .tape{top:-20px;left:50%;margin-left:-75px;transform:rotate(3deg)}
-.form h3{font-size:36px;margin-bottom:28px}
-.row{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.f{margin-bottom:16px}
-.f label{display:block;font-size:14.5px;font-weight:600;margin-bottom:7px}
-.f div{height:56px;border:1.5px solid var(--line);border-radius:6px;background:var(--plaster);padding:15px 16px;color:#8E94AB;font-size:16px}
-.f div.ta{height:124px}
-.pick{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:22px}
-.pick span{border:1.5px solid var(--line);border-radius:999px;padding:9px 18px;font-size:15px;font-weight:500}
-.pick span.on{background:var(--ink);color:#fff;border-color:var(--ink)}
-.form .btn{width:100%;justify-content:center;font-size:18px}
-.form small{display:block;text-align:center;margin-top:14px;color:var(--mute);font-size:14.5px}
+.contact{padding-top:0}
+.panel{background:var(--blue);border-radius:36px;padding:72px;display:grid;grid-template-columns:1fr 520px;gap:72px;color:#DCE4FF;align-items:center}
+.panel h2{color:#fff;font-size:56px}
+.panel>div>p{margin:20px 0 44px;max-width:400px;font-size:18px}
+.info li{display:flex;gap:16px;align-items:center;padding:16px 0;border-top:1px solid rgba(255,255,255,.18)}
+.info span{width:44px;height:44px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;display:grid;place-items:center;flex:none}
+.info small{display:block;font-size:13.5px}
+.info b{color:#fff;font-weight:600;font-size:17px}
+.form{background:#fff;border-radius:24px;padding:36px;color:var(--text)}
+.form h3{margin-bottom:22px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.f{margin-bottom:14px}
+.f label{display:block;font-size:13.5px;font-weight:600;color:var(--ink);margin-bottom:6px}
+.f div{height:52px;border:1px solid var(--line);border-radius:12px;background:var(--soft);padding:13px 16px;color:#98A0B4;font-size:15px}
+.f div.ta{height:110px}
+.form .btn{width:100%;margin-top:6px}
+.form small{display:block;text-align:center;margin-top:14px;font-size:13.5px}
 
-/* footer */
-footer{background:var(--ink);color:#fff;padding:80px 0 40px;overflow:hidden}
-.fgrid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px;font-size:16px;color:#BFC6E0}
-.fgrid h4{font-family:var(--display);font-size:18px;color:#fff;margin-bottom:14px;font-weight:600}
-.fgrid li{list-style:none;padding:4px 0}
-.word{font-family:var(--display);font-weight:800;font-size:262px;letter-spacing:-.04em;line-height:.8;margin:70px 0 0 -14px;white-space:nowrap;color:var(--cobalt)}
-.legal{display:flex;justify-content:space-between;font-size:14.5px;color:#8089AD;margin-top:50px;border-top:1px solid rgba(255,255,255,.14);padding-top:22px}
+footer{border-top:1px solid var(--line);padding:64px 0 32px;font-size:15px}
+.fg{display:grid;grid-template-columns:1.6fr 1fr 1fr 1fr;gap:40px}
+.fg h4{font-size:15px;letter-spacing:0;margin-bottom:14px}
+.fg li{padding:4px 0}
+.fg p{max-width:300px;margin-top:16px}
+.legal{display:flex;justify-content:space-between;margin-top:56px;padding-top:24px;border-top:1px solid var(--line);font-size:14px}
 </style>
 </head>
 <body>
-<svg width="0" height="0" style="position:absolute">
-  <filter id="rough" x="-5%" y="-60%" width="110%" height="220%"><feTurbulence type="fractalNoise" baseFrequency="0.012 0.09" numOctaves="3" seed="7"/><feDisplacementMap in="SourceGraphic" scale="70" xChannelSelector="R" yChannelSelector="G"/></filter>
-  <filter id="rough2" x="-5%" y="-100%" width="110%" height="300%"><feTurbulence type="fractalNoise" baseFrequency="0.02 0.4" numOctaves="2" seed="3"/><feDisplacementMap in="SourceGraphic" scale="14"/></filter>
-</svg>
+<svg width="0" height="0" style="position:absolute"><defs>
+<symbol id="check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5"/></symbol>
+<symbol id="shield" viewBox="0 0 24 24"><path d="M12 3l7 3v6c0 4.500-3 7.500-7 9-4-1.500-7-4.500-7-9V6z"/><path d="M9 12l2.200 2.200L15 10.200"/></symbol>
+<symbol id="id" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="11" r="2"/><path d="M6 16c.700-1.500 5.300-1.500 6 0M15 10h3M15 14h3"/></symbol>
+<symbol id="lift" viewBox="0 0 24 24"><path d="M4 20h16M7 20l10-9M17 20L7 11M6 11h12M8 11V5h8v6"/></symbol>
+<symbol id="clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.200 2"/></symbol>
+<symbol id="phone" viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.500 1.500a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2z"/></symbol>
+<symbol id="mail" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="3"/><path d="M4 7l8 6 8-6"/></symbol>
+<symbol id="pin" viewBox="0 0 24 24"><path d="M12 21s7-6.200 7-11a7 7 0 10-14 0c0 4.800 7 11 7 11z"/><circle cx="12" cy="10" r="2.500"/></symbol>
+</defs></svg>
 
 <header class="nav"><div class="wrap">
   <a class="brand" href="#"><img src="assets/logo.png" alt="">HJ Painting</a>
   <ul><li>Services</li><li>Projects</li><li>About</li><li>How we work</li><li>Contact</li></ul>
-  <div class="nav-right"><span class="tel">0470 531 245</span><a class="btn btn-ink" href="#">Get a free quote</a></div>
+  <div class="nav-r"><span><svg class="ic"><use href="#phone"/></svg>0470 531 245</span><a class="btn btn-blue" href="#">Get a free quote</a></div>
 </div></header>
 
-<section class="hero">
-  <div class="wrap">
-    <div>
-      <h1>A fresh coat for Adelaide.</h1>
-      <p class="lead">Interior and exterior painting for homes and businesses, finished properly by a licensed crew with more than 15 years on the tools.</p>
-      <div class="cta"><a class="btn btn-tape" href="#">Get a free quote</a><a class="btn btn-ghost" href="#">Call 0470 531 245</a></div>
-      <div class="facts">
-        <div><b>15+ years</b>painting Adelaide</div>
-        <div><b>2,000 projects</b>homes, offices, warehouses</div>
-        <div><b>$20 million</b>public liability cover</div>
-      </div>
+<section class="hero"><div class="wrap">
+  <div>
+    <div class="pill"><i></i>Licensed painters in Adelaide</div>
+    <h1>Beautifully painted homes and workplaces.</h1>
+    <p>Interior and exterior painting with careful preparation, premium paints and a clean finish. Trusted across Adelaide for more than 15 years.</p>
+    <div class="cta"><a class="btn btn-blue" href="#">Get a free quote</a><a class="btn btn-line" href="#">View our work</a></div>
+    <div class="trust">
+      <div><b>15+</b><span>years of experience</span></div>
+      <div><b>2,000</b><span>projects completed</span></div>
+      <div><b>1,000</b><span>happy clients</span></div>
     </div>
-    <figure class="hero-photo">
-      <span class="tape t1"></span><span class="tape t2"></span>
-      <div class="frame"><img src="assets/p0012.jpg" alt=""></div>
-      <figcaption>Feature wall in deep green, office fit-out</figcaption>
-    </figure>
   </div>
-  <div class="edge"></div>
-</section>
-
-<section class="creds"><div class="wrap">
-  <div class="cred"><b>Licensed</b><span>Fully licensed and insured, with WorkCover for every painter on site.</span></div>
-  <div class="cred"><b>Police checked</b><span>Every team member holds a National Police Certificate.</span></div>
-  <div class="cred"><b>EWP ticketed</b><span>Elevated work platform operators for high and hard-to-reach jobs.</span></div>
-  <div class="cred"><b>On time</b><span>We agree the dates up front, then keep you posted until handover.</span></div>
+  <div class="hero-img">
+    <div class="main"><img src="assets/res.jpg" alt=""></div>
+    <div class="float b"><span><svg class="ic"><use href="#shield"/></svg></span><div>Fully insured<small>$20 million public liability</small></div></div>
+    <div class="float a"><small>Colour matching and advice</small><div class="sw"><i style="background:#F3EFE7"></i><i style="background:#C9D3CC"></i><i style="background:#7FA7A3"></i><i style="background:#17443F"></i><i style="background:#2B3140"></i></div></div>
+  </div>
 </div></section>
 
-<section class="services"><div class="wrap">
-  <div class="head"><h2>What we paint</h2><p>One room or a whole warehouse. Every job gets the same preparation, the same premium paint and the same care at the edges.</p></div>
-  <div class="chips">
-    <article class="chip"><div class="sw"><img src="assets/res.jpg" alt=""></div><div class="lab"><h3>Residential</h3><ul><li>Interior walls and ceilings</li><li>Exterior walls and fences</li><li>Doors, windows and trims</li><li>Detailed surface preparation</li></ul></div></article>
-    <article class="chip"><div class="sw"><img src="assets/p0032.jpg" alt=""></div><div class="lab"><h3>Commercial</h3><ul><li>Offices and retail spaces</li><li>Restaurants and cafes</li><li>Warehouses and factories</li><li>Brand colour schemes</li></ul></div></article>
-    <article class="chip"><div class="sw"><img src="assets/p0022.jpg" alt=""></div><div class="lab"><h3>Finishes and protection</h3><ul><li>Feature walls and accents</li><li>Staining and varnishing</li><li>Decks and weatherproofing</li><li>Colour matching and advice</li></ul></div></article>
+<section class="creds"><div class="wrap">
+  <div class="cred"><span><svg class="ic"><use href="#shield"/></svg></span><h4>Licensed and insured</h4><p>WorkCover and $20 million public liability on every job.</p></div>
+  <div class="cred"><span><svg class="ic"><use href="#id"/></svg></span><h4>Police checked</h4><p>Our painters hold a National Police Certificate.</p></div>
+  <div class="cred"><span><svg class="ic"><use href="#lift"/></svg></span><h4>EWP experts</h4><p>Ticketed for elevated work platforms and height work.</p></div>
+  <div class="cred"><span><svg class="ic"><use href="#clock"/></svg></span><h4>Delivered on time</h4><p>Clear communication and the highest quality paints.</p></div>
+</div></section>
+
+<section><div class="wrap">
+  <div class="sec-head"><h2>Painting services</h2><p>Whether it is a fresh interior update or a full exterior transformation, our team delivers a flawless result.</p></div>
+  <div class="cards">
+    <article class="card"><div class="im"><img src="assets/int.jpg" alt=""></div><h3>Residential painting</h3>
+      <ul><li><svg class="ic"><use href="#check"/></svg>Interior walls and ceilings</li><li><svg class="ic"><use href="#check"/></svg>Exterior walls and fences</li><li><svg class="ic"><use href="#check"/></svg>Doors, windows and trims</li><li><svg class="ic"><use href="#check"/></svg>Detailed surface preparation</li></ul><a href="#">Explore residential</a></article>
+    <article class="card"><div class="im"><img src="assets/p0012.jpg" alt=""></div><h3>Commercial painting</h3>
+      <ul><li><svg class="ic"><use href="#check"/></svg>Offices and retail spaces</li><li><svg class="ic"><use href="#check"/></svg>Restaurants and cafes</li><li><svg class="ic"><use href="#check"/></svg>Warehouses and factories</li><li><svg class="ic"><use href="#check"/></svg>Custom branding and colour schemes</li></ul><a href="#">Explore commercial</a></article>
+    <article class="card"><div class="im"><img src="assets/p0044.jpg" alt=""></div><h3>Interior and exterior</h3>
+      <ul><li><svg class="ic"><use href="#check"/></svg>Feature walls and accent designs</li><li><svg class="ic"><use href="#check"/></svg>Staining and varnishing</li><li><svg class="ic"><use href="#check"/></svg>Houses, fences and decks</li><li><svg class="ic"><use href="#check"/></svg>Weatherproofing and protection</li></ul><a href="#">Explore finishes</a></article>
   </div>
 </div></section>
 
 <section class="about"><div class="wrap">
-  <div class="ph"><span class="tape"></span><div class="a"><img src="assets/p0043.jpg" alt=""></div><div class="b"><img src="assets/wall1.jpg" alt=""></div></div>
+  <div class="duo"><div><img src="assets/wall1.jpg" alt=""></div><div><img src="assets/p0022.jpg" alt=""></div></div>
   <div>
-    <h2>Painters who sweat the edges</h2>
-    <p>HJ Painting has spent over 15 years turning tired walls into rooms people are proud of. Qualified painters, top-quality paint and a tidy site, from the first drop sheet to the final walkthrough.</p>
-    <ul class="ticks">
-      <li>Licensed and insured to $20 million</li><li>Premium paints on every job</li>
-      <li>National Police Certificate</li><li>Finished on the agreed date</li>
-      <li>EWP specialists for height work</li><li>Clear updates from quote to handover</li>
+    <h2>Quality you can see in every detail</h2>
+    <p>HJ Painting is dedicated to bringing your vision to life. With over 15 years of experience, our skilled and qualified painters handle every project with precision and care, from the first drop sheet to the final coat.</p>
+    <ul class="checks">
+      <li><span><svg class="ic"><use href="#check"/></svg></span>Fully licensed and insured</li><li><span><svg class="ic"><use href="#check"/></svg></span>Highest quality paints</li>
+      <li><span><svg class="ic"><use href="#check"/></svg></span>National Police Certificate</li><li><span><svg class="ic"><use href="#check"/></svg></span>On-time delivery</li>
+      <li><span><svg class="ic"><use href="#check"/></svg></span>EWP experts</li><li><span><svg class="ic"><use href="#check"/></svg></span>Excellent communication</li>
     </ul>
+    <div class="nums"><div><b>1,000</b><span>clients</span></div><div><b>2,000</b><span>projects</span></div><div><b>3,568</b><span>repairs</span></div></div>
   </div>
 </div></section>
 
-<section class="stats"><div class="wrap">
-  <div><b>1,000</b>happy clients</div><div><b>2,000</b>projects finished</div><div><b>3,568</b>repairs made good</div>
+<section class="colours"><div class="wrap">
+  <div><h2>Not sure which colour?</h2><p>We help you choose. Our colour matching and consultation service finds the shade that suits your light, your furniture and your style.</p><a class="btn btn-line" href="#">Book a colour consultation</a></div>
+  <div class="chips">
+    <div class="chip"><i style="background:#F3EFE7"></i><span>Warm white</span></div>
+    <div class="chip"><i style="background:#D9CFC0"></i><span>Soft sand</span></div>
+    <div class="chip"><i style="background:#C9D3CC"></i><span>Pale sage</span></div>
+    <div class="chip"><i style="background:#7FA7A3"></i><span>Sea mist</span></div>
+    <div class="chip"><i style="background:#17443F"></i><span>Deep green</span></div>
+    <div class="chip"><i style="background:#2B3140"></i><span>Charcoal</span></div>
+  </div>
 </div></section>
 
 <section class="process"><div class="wrap">
-  <div class="head"><h2>From quote to last coat</h2><p>Five steps, no surprises. You always know what happens next and when we will be on site.</p></div>
+  <div class="sec-head"><h2>How we work</h2><p>A simple process with no surprises, from your first call to the final walkthrough.</p></div>
   <div class="steps">
-    <div class="step"><i>1</i><h3>Free quote</h3><p>We visit, measure up and send a fixed, itemised price.</p></div>
-    <div class="step"><i>2</i><h3>Colour advice</h3><p>Samples on your walls, matched to your light and furniture.</p></div>
-    <div class="step"><i>3</i><h3>Preparation</h3><p>Fill, sand, mask and protect floors and fittings.</p></div>
-    <div class="step"><i>4</i><h3>Painting</h3><p>Premium paints applied to the manufacturer's spec.</p></div>
-    <div class="step"><i>5</i><h3>Walkthrough</h3><p>We check every room with you, then clean up and hand over.</p></div>
+    <div class="step"><b>1</b><h3>Free quote</h3><p>We visit, measure up and send a clear, no-obligation quote.</p></div>
+    <div class="step"><b>2</b><h3>Colour and plan</h3><p>We agree colours, finishes and dates that suit you.</p></div>
+    <div class="step"><b>3</b><h3>Prepare and paint</h3><p>Surfaces are protected, prepared and painted with premium products.</p></div>
+    <div class="step"><b>4</b><h3>Final walkthrough</h3><p>We check every detail with you and leave the site clean.</p></div>
   </div>
 </div></section>
 
-<section class="projects"><div class="wrap">
-  <div class="head"><h2>Recent work</h2><p>Homes, offices and commercial builds across Adelaide, photographed on the day we packed up.</p></div>
+<section><div class="wrap">
+  <div class="sec-head"><h2>Recent projects</h2><a class="btn btn-line" href="#">View all projects</a></div>
   <div class="grid">
-    <figure class="g1"><img src="assets/p0044.jpg" alt=""><figcaption>Rendered exterior and garage</figcaption></figure>
-    <figure class="g2"><img src="assets/p0042.jpg" alt=""><figcaption>Community hall repaint</figcaption></figure>
-    <figure class="g3"><img src="assets/p0024.jpg" alt=""><figcaption>Commercial ceiling and walls</figcaption></figure>
-    <figure class="g4"><img src="assets/int.jpg" alt=""><figcaption>Doors and trims</figcaption></figure>
-    <figure class="g5"><img src="assets/p0005.jpg" alt=""><figcaption>Bedroom ceiling restoration</figcaption></figure>
+    <figure class="tall"><img src="assets/p0012.jpg" alt=""><figcaption>Commercial fit-out</figcaption></figure>
+    <figure class="wide"><img src="assets/p0042.jpg" alt=""><figcaption>Hall interior repaint</figcaption></figure>
+    <figure><img src="assets/p0044.jpg" alt=""><figcaption>Exterior and garage</figcaption></figure>
+    <figure><img src="assets/p0032.jpg" alt=""><figcaption>Commercial exterior</figcaption></figure>
   </div>
-  <div class="more"><span>More homes, offices and exteriors in the full gallery</span><a class="btn btn-ink" href="#">View all projects</a></div>
 </div></section>
 
-<section class="contact">
-  <div class="edge-top"></div>
-  <div class="wrap">
-    <div>
-      <h2>Tell us what needs painting.</h2>
-      <p class="sub">Send a few details and we will come back with a free, no-obligation quote, usually within one business day.</p>
-      <div class="info">
-        <div><small>Call us</small><b>0470 531 245</b></div>
-        <div><small>Email</small><b>info.hjpainting@gmail.com</b></div>
-        <div><small>Based in</small><b>Adelaide, South Australia</b></div>
-        <div><small>Hours</small><b>Mon–Fri 7am–4pm<br>Sat 8am–1pm</b></div>
-      </div>
-    </div>
-    <form class="form">
-      <span class="tape"></span>
-      <h3>Request a free quote</h3>
-      <div class="pick"><span class="on">Home</span><span>Business</span><span>Interior</span><span>Exterior</span><span>Not sure yet</span></div>
-      <div class="row"><div class="f"><label>First name</label><div>Sam</div></div><div class="f"><label>Last name</label><div>Taylor</div></div></div>
-      <div class="row"><div class="f"><label>Phone</label><div>04xx xxx xxx</div></div><div class="f"><label>Email</label><div>you@email.com</div></div></div>
-      <div class="f"><label>About the job</label><div class="ta">Rooms, surfaces, rough size, timing…</div></div>
-      <a class="btn btn-tape" href="#">Request my quote</a>
-      <small>No obligation. We never share your details.</small>
-    </form>
+<section class="contact"><div class="wrap"><div class="panel">
+  <div>
+    <h2>Ready to transform your space?</h2>
+    <p>Tell us about your project and we will get back to you shortly with a free, no-obligation quote.</p>
+    <ul class="info">
+      <li><span><svg class="ic"><use href="#phone"/></svg></span><div><small>Call us</small><b>0470 531 245</b></div></li>
+      <li><span><svg class="ic"><use href="#mail"/></svg></span><div><small>Email</small><b>info.hjpainting@gmail.com</b></div></li>
+      <li><span><svg class="ic"><use href="#pin"/></svg></span><div><small>Location</small><b>Adelaide, Australia</b></div></li>
+      <li><span><svg class="ic"><use href="#clock"/></svg></span><div><small>Working hours</small><b>Mon–Fri 7am–4pm, Sat 8am–1pm</b></div></li>
+    </ul>
   </div>
-</section>
+  <form class="form">
+    <h3>Request a free quote</h3>
+    <div class="row"><div class="f"><label>First name</label><div>First name</div></div><div class="f"><label>Last name</label><div>Last name</div></div></div>
+    <div class="row"><div class="f"><label>Phone</label><div>04xx xxx xxx</div></div><div class="f"><label>Email</label><div>you@email.com</div></div></div>
+    <div class="f"><label>Service</label><div>Residential painting</div></div>
+    <div class="f"><label>Message</label><div class="ta">Tell us about your project</div></div>
+    <a class="btn btn-blue" href="#">Request my quote</a>
+    <small>Free and no obligation</small>
+  </form>
+</div></div></section>
 
 <footer><div class="wrap">
-  <div class="fgrid">
-    <div><h4>HJ Painting</h4><p style="max-width:300px">Residential and commercial painters serving Adelaide for more than 15 years.</p></div>
+  <div class="fg">
+    <div><a class="brand" href="#"><img src="assets/logo.png" alt="">HJ Painting</a><p>Residential and commercial painters serving Adelaide for more than 15 years.</p></div>
     <ul><h4>Services</h4><li>Residential painting</li><li>Commercial painting</li><li>Interior painting</li><li>Exterior painting</li></ul>
     <ul><h4>Company</h4><li>About</li><li>Projects</li><li>How we work</li><li>Contact</li></ul>
-    <ul><h4>Follow</h4><li>Facebook</li><li>Instagram</li></ul>
+    <ul><h4>Contact</h4><li>0470 531 245</li><li>info.hjpainting@gmail.com</li><li>Facebook</li><li>Instagram</li></ul>
   </div>
-  <div class="word">HJ Painting</div>
-  <div class="legal"><span>© 2026 HJ Painting. Licensed and insured painters, Adelaide SA.</span><span>Privacy policy</span></div>
+  <div class="legal"><span>© 2026 HJ Painting. All rights reserved.</span><span>Privacy policy</span></div>
 </div></footer>
 </body>
 </html>
