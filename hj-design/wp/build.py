@@ -48,6 +48,8 @@ OFFER_SERVICES = ('Why choose us?',
 ROLL = ('<div class="roll"><div class="roll-in"><div class="roll-img">'
         '{{img:2665|Repainted apartment building exterior by HJ Painting in Adelaide|eager}}</div></div>'
         '<div class="roller" aria-hidden="true"></div></div>')
+CALLBAR = ('<div class="callbar"><a href="tel:+61470531245"><svg class="ic" aria-hidden="true"><use href="#phone"></use></svg>Call now</a>'
+           '<a href="{{url:contact}}"><svg class="ic" aria-hidden="true"><use href="#mail"></use></svg>Free quote</a></div>')
 FILES = {'home': 'index.html', 'services': 'services.html', 'projects': 'projects.html',
          'about': 'about.html', 'contact': 'contact.html'}
 
@@ -161,7 +163,15 @@ def page(key):
             sp['data-filter'] = 'all' if t.startswith('all') else t
     for sec in body.select('.contact'):
         sec['id'] = 'quote'
+    if key == 'home':
+        cta = body.select_one('.hero .cta')
+        cta.clear()
+        cta.append(BeautifulSoup(
+            '<a class="btn btn-blue btn-call" href="tel:+61470531245"><svg class="ic" aria-hidden="true"><use href="#phone"></use></svg>Call 0470 531 245</a>'
+            '<a class="btn btn-line" href="{{url:contact}}">Get a free quote</a>', 'html.parser'))
+        cta.insert_after(BeautifulSoup('<p class="cta-note">Mon to Fri 7am to 4pm, Sat 8am to 1pm. Free, no-obligation quotes.</p>', 'html.parser'))
     html = ''.join(str(c) for c in body.contents).strip()
+    html += CALLBAR
     html = html.replace('usually within one business day', 'shortly')
     html = html.replace('Render and fascia', 'Exterior walls and fences').replace('Height access with EWP', 'Detailed surface preparation')
     html = html.replace('A simple process with no surprises, from your first call to the final walkthrough.', '')

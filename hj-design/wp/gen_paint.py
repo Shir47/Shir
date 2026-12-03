@@ -11,22 +11,22 @@ def noise(r, n, lo, hi, smooth=6):
 
 def stroke_mask():
     # a rolled band of paint: slightly uneven long edges, soft start, the far end sits under the roller
-    r = random.Random(7); n = 250; w = 1000 / n
+    r = random.Random(7); n = 170; w = 1000 / n
     top = noise(r, n, 0, 16, 5); bot = noise(r, n, 0, 16, 5); out = []
     for i in range(n):
         t = top[i] + r.uniform(0, 2.5) + (r.uniform(4, 10) if r.random() < .05 else 0) + max(0, 14 - i * 2.5)
         b = 400 - bot[i] - r.uniform(0, 2.5) - (r.uniform(4, 10) if r.random() < .05 else 0) - max(0, 14 - i * 2.5)
-        out.append('M%.1f %.1fh%.1fV%.1fh-%.1fz' % (i * w - .2, t, w + .4, b, w + .4))
+        out.append('M%.1f %.0fh%.1fV%.0fh-%.1fz' % (i * w - .2, t, w + .4, b, w + .4))
     return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 400" preserveAspectRatio="none"><path d="%s"/></svg>' % ''.join(out))
 
 def edge_mask(seed, flip=False):
     # dry-brush edge: fine bristle marks of uneven length
-    r = random.Random(seed); n = 600; w = 1200 / n; base = noise(r, n, 9, 25, 10); pts = []
+    r = random.Random(seed); n = 320; w = 1200 / n; base = noise(r, n, 9, 25, 7); pts = []
     for i in range(n):
         y = base[i] + r.uniform(-1.5, 1.5) - (r.uniform(3, 7) if r.random() < .05 else 0)
         y = max(6, min(29, y))
-        pts.append('L%.1f %.1fL%.1f %.1f' % (i * w, y, (i + 1) * w, y))
-    d = 'M0 30' + ''.join(pts) + 'L1200 30z'
+        pts.append('V%.0fh%.2f' % (y, w))
+    d = 'M0 30' + ''.join(pts) + 'V30z'
     t = ' transform="scale(1 -1) translate(0 -30)"' if flip else ''
     return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 30" preserveAspectRatio="none"><path%s d="%s"/></svg>' % (t, d))
 
@@ -69,7 +69,7 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 
 /* hero: a deep green painted wall, the photo rolled on like a coat of paint */
 .hero{background:var(--green);color:#C9D8D2;padding:56px 0 64px}
-.hero .hero-top{align-items:end;margin-bottom:44px;grid-template-columns:1fr 400px}
+.hero .hero-top{align-items:end;margin-bottom:44px;grid-template-columns:1fr 450px;gap:56px}
 .hero h1{color:#fff;font-size:76px;line-height:1;letter-spacing:-.02em}
 .hero h1 .pill{background:none;color:var(--gold-l);padding:0;margin-bottom:26px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:500;font-size:15px;letter-spacing:.02em}
 .hero h1 .pill i{background:var(--gold);width:28px;height:1.5px;border-radius:0}
@@ -92,6 +92,13 @@ a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offse
 .hero .trust span{color:#A9C0B8}
 .hero .trust div+div{border-left:1px solid rgba(255,255,255,.16)}
 .hero+section{padding-top:124px}
+
+.btn-call{gap:10px;font-size:16.5px;padding:15px 24px}
+.hero .btn{white-space:nowrap}
+.btn-call .ic{width:19px;height:19px}
+.hero .cta{flex-wrap:wrap}
+.hero .cta-note{font-size:14px;color:#A9C0B8;margin:16px 0 0}
+.callbar{display:none}
 
 /* inner page header: same wall */
 .ph{background:var(--green);color:#C9D8D2;padding:64px 0 76px}
@@ -186,6 +193,7 @@ footer .brand img{background:#fff;border-radius:6px;padding:4px;height:46px}
   section{padding:84px 0}
   h2,.panel h2{font-size:44px}
   .nav ul{top:100%}
+  .nav-r>span{display:flex}
   .nav li a{border:0}
   .hero{padding:52px 0 48px}
   .hero .hero-top{grid-template-columns:1fr;margin-bottom:40px}
@@ -207,6 +215,12 @@ footer .brand img{background:#fff;border-radius:6px;padding:4px;height:46px}
   section{padding:64px 0}
   h2,.srow h2,.panel h2{font-size:36px}
   .nav .wrap{height:60px}
+  .nav-r>span{display:none}
+  body{padding-bottom:62px}
+  .callbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--ink);box-shadow:0 -10px 30px -12px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
+  .callbar a{display:flex;align-items:center;justify-content:center;gap:9px;height:62px;color:#fff;font-weight:600;font-size:16px}
+  .callbar a:first-child{background:var(--gold);color:var(--ink)}
+  .callbar .ic{width:19px;height:19px}
   .brand{font-size:20px;gap:10px}
   .brand img{height:38px}
   .menu-btn{width:42px;height:42px;border-radius:4px}
