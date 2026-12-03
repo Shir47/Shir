@@ -204,7 +204,7 @@ a:focus-visible,button:focus-visible,.ba:focus-visible{outline:3px solid var(--b
 img{height:auto;max-width:100%}
 .ba img,.im img,.pim img,.banner img,.room img,.duo img,.main img{height:100%}
 .brand img{height:54px}
-.h3{font-size:24px;letter-spacing:-.02em;margin-bottom:22px}
+.h3,.panel .form .h3{font-size:24px;line-height:1.25;letter-spacing:-.02em;margin-bottom:22px;color:var(--ink)}
 .crumb{display:block;font-size:14.5px;margin-bottom:18px}
 .crumb b{color:var(--ink);font-weight:600}
 .hero h1 .pill{display:flex;width:max-content;letter-spacing:0;line-height:1.65}
