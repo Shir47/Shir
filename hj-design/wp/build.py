@@ -45,6 +45,12 @@ OFFER_SERVICES = ('Why choose us?',
                   [('Experienced painters', 'Our team is skilled, experienced and committed to delivering top-quality work on every project.'),
                    ('Premium materials', 'We use only the best paints and tools to ensure a durable, beautiful finish.'),
                    ('Customer satisfaction', 'Your satisfaction is our top priority, and we work closely with you to meet and exceed your expectations.')])
+FAN = ('<div class="fan" aria-hidden="true"><i style="--c:#F3EFE7"></i><i style="--c:#F6C445"></i><i style="--c:#F28C28"></i>'
+       '<i style="--c:#2F5BEA"></i><i style="--c:#17443F"></i></div>')
+STRIP_ITEMS = ['Interior painting', 'Exterior painting', 'Residential', 'Commercial', 'Feature walls', 'Staining and varnishing',
+               'Fences and decks', 'Colour consultation']
+STRIP = ('<div class="strip" aria-hidden="true"><div class="strip-in">'
+         + ''.join('<span>%s</span>' % t for t in STRIP_ITEMS * 2) + '</div></div>')
 FILES = {'home': 'index.html', 'services': 'services.html', 'projects': 'projects.html',
          'about': 'about.html', 'contact': 'contact.html'}
 
@@ -58,7 +64,7 @@ def css():
     font = ("@font-face{font-family:'Plus Jakarta Sans';font-style:normal;font-weight:400 700;font-display:swap;"
             "src:url(fonts/plus-jakarta-sans.woff2) format('woff2')}\n"
             "html{scroll-behavior:smooth}\n")
-    extra = open(os.path.join(HERE, 'extra.css')).read()
+    extra = open(os.path.join(HERE, 'extra.css')).read() + open(os.path.join(HERE, 'paint.css')).read()
     return font + c + '\n' + extra
 
 
@@ -73,7 +79,7 @@ def page(key):
         f = ba.img['src'].split('/')[-1]
         if 'big' in ba.get('class', []):
             # no real before/after pairs exist on the current site: compare two real jobs instead
-            ba.replace_with(BeautifulSoup(HERO, 'html.parser'))
+            ba.replace_with(BeautifulSoup('<div class="hero-art">' + HERO + FAN + '</div>', 'html.parser'))
             continue
         art = ba.find_parent('article')
         if f == 'int.jpg':  # stock photo, swap for one of the client's own jobs
@@ -144,7 +150,8 @@ def page(key):
         pill.append(soup.new_tag('i')); pill.append('Licensed painters in Adelaide')
         h1.insert(0, pill)
         body.select_one('.hint').decompose() if body.select_one('.hint') else None
-        body.select_one('section.process')['id'] = 'how-we-work'
+        body.select_one('section.process')['id'] = 'what-we-offer'
+        body.select_one('section.hero').insert_after(BeautifulSoup(STRIP, 'html.parser'))
         body.select_one('.colours p').string = ('Our colour matching and consultation service helps you find '
                                                  'the shade that suits your light, your furniture and your style.')
         for c in body.select('.colours .chip'):
@@ -162,6 +169,7 @@ def page(key):
     html = html.replace('usually within one business day', 'shortly')
     html = html.replace('Render and fascia', 'Exterior walls and fences').replace('Height access with EWP', 'Detailed surface preparation')
     html = html.replace('A simple process with no surprises, from your first call to the final walkthrough.', '')
+    html = html.replace('a fresh coat makes.', 'a <span class="brush">fresh coat</span> makes.')
     return re.sub(r'\n\s*\n+', '\n', html)
 
 
