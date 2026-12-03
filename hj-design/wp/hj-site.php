@@ -96,6 +96,7 @@ if (!function_exists('hjp_pages')) {
             'telephone' => '+61470531245',
             'email' => 'info.hjpainting@gmail.com',
             'logo' => $logo,
+            'taxID' => '35677541098',
             'image' => $img,
             'description' => 'Licensed and insured residential and commercial painters in Adelaide with more than 15 years of experience.',
             'address' => array('@type' => 'PostalAddress', 'addressLocality' => 'Adelaide', 'addressRegion' => 'SA', 'addressCountry' => 'AU'),
@@ -227,7 +228,7 @@ if (!function_exists('hjp_pages')) {
     <div><p class="fh">Company</p><ul><li><a href="<?php echo esc_url(hjp_url('about')); ?>">About</a></li><li><a href="<?php echo esc_url(hjp_url('projects')); ?>">Projects</a></li><li><a href="<?php echo esc_url(hjp_url('contact')); ?>">Contact</a></li></ul></div>
     <div><p class="fh">Contact</p><ul><li><a href="tel:+61470531245">0470 531 245</a></li><li><a href="mailto:info.hjpainting@gmail.com">info.hjpainting@gmail.com</a></li><li>Adelaide, Australia</li></ul></div>
   </div>
-  <div class="legal"><span>&copy; <?php echo esc_html(gmdate('Y')); ?> HJ Painting. All rights reserved.</span></div>
+  <div class="legal"><span>&copy; <?php echo esc_html(gmdate('Y')); ?> HJ Painting. All rights reserved.</span><span>Builders Licence BLD283374 &middot; ABN 35 677 541 098</span></div>
 </div></footer>
 <?php wp_footer(); ?>
 </body>

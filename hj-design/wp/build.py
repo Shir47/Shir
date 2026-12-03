@@ -26,7 +26,25 @@ CATS = {'Hall interior repaint': 'commercial interior', 'Commercial fit-out': 'c
         'Exterior and garage': 'residential exterior', 'Commercial exterior': 'commercial exterior',
         'Bedroom refresh': 'residential interior', 'Office doors': 'commercial interior',
         'Commercial ceiling': 'commercial interior', 'Two-storey exterior': 'residential exterior',
-        'Ceiling restoration': 'residential interior'}
+        'Ceiling restoration': 'residential interior', 'Hallway repaint': 'residential interior'}
+HERO = ('<div class="ba big pair" style="--p:50%" tabindex="0" role="group" aria-label="Interior and exterior painting by HJ Painting. Use the arrow keys to move the divider.">'
+        '{{img:2665|Repainted apartment building exterior by HJ Painting|eager}}'
+        '<div class="before">{{img:2691|Freshly painted living room interior by HJ Painting|eager}}</div>'
+        '<span class="tag l">Interior</span><span class="tag r">Exterior</span>'
+        '<div class="line"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 7l-5 5 5 5M15 7l5 5-5 5"/></svg></span></div></div>')
+MAP = ('<div class="map live"><iframe title="Map of Adelaide, Australia" loading="lazy" referrerpolicy="no-referrer-when-downgrade" '
+       'src="https://maps.google.com/maps?q=Adelaide%20Australia&amp;t=m&amp;z=12&amp;output=embed&amp;iwloc=near"></iframe></div>')
+# wording taken from the current site (About: "What We Offer", Services: "Why Choose Us?")
+OFFER = ('What we offer',
+         'Top-quality painting services with a focus on professionalism, precision and customer satisfaction.',
+         [('High-quality workmanship', 'From surface preparation to the final coat, every detail is handled with care and precision, leaving a beautiful, long-lasting finish.'),
+          ('Affordable pricing', 'Competitive pricing without compromising on quality, so you get the best value for your money.'),
+          ('Customised solutions', 'We work closely with you to create tailored painting solutions that fit your style, preferences and budget.')])
+OFFER_SERVICES = ('Why choose us?',
+                  'Skilled painters, premium materials and a team that puts your satisfaction first.',
+                  [('Experienced painters', 'Our team is skilled, experienced and committed to delivering top-quality work on every project.'),
+                   ('Premium materials', 'We use only the best paints and tools to ensure a durable, beautiful finish.'),
+                   ('Customer satisfaction', 'Your satisfaction is our top priority, and we work closely with you to meet and exceed your expectations.')])
 FILES = {'home': 'index.html', 'services': 'services.html', 'projects': 'projects.html',
          'about': 'about.html', 'contact': 'contact.html'}
 
@@ -53,9 +71,32 @@ def page(key):
     # before/after sliders
     for ba in body.select('.ba'):
         f = ba.img['src'].split('/')[-1]
-        p = re.search(r'(\d+)%', ba['style']).group(1)
-        big = 'big' if 'big' in ba.get('class', []) else ''
-        ba.replace_with('{{ba:%d|%s|%s|%s}}' % (IMG[f], p, ALT[f], big))
+        if 'big' in ba.get('class', []):
+            # no real before/after pairs exist on the current site: compare two real jobs instead
+            ba.replace_with(BeautifulSoup(HERO, 'html.parser'))
+            continue
+        art = ba.find_parent('article')
+        if f == 'int.jpg':  # stock photo, swap for one of the client's own jobs
+            tok = '{{img:2692|Freshly painted hallway in an Adelaide home|lazy}}'
+            art.h3.string = 'Hallway repaint'
+        else:
+            tok = '{{img:%d|%s|lazy}}' % (IMG[f], ALT[f])
+        pim = soup.new_tag('div', attrs={'class': 'pim'})
+        pim.string = tok
+        ba.replace_with(pim)
+    for art in body.find_all('article'):
+        if art.h3 and art.h3.get_text() in CATS and art.p:
+            c = CATS[art.h3.get_text()]
+            art.p.string = ('Residential' if 'residential' in c else 'Commercial') + ' painting project, Adelaide'
+    for sec in body.select('section.process'):
+        h, p, items = OFFER_SERVICES if key == 'services' else OFFER
+        sec.select_one('.sec-head h2').string = h
+        sec.select_one('.sec-head p').string = p
+        st = sec.select_one('.steps'); st.clear(); st['class'] = ['steps', 'three']
+        for i, (t, d) in enumerate(items):
+            st.append(BeautifulSoup('<div class="step"><b>%d</b><h3>%s</h3><p>%s</p></div>' % (i + 1, t, d), 'html.parser'))
+    for m in body.select('.map'):
+        m.replace_with(BeautifulSoup(MAP, 'html.parser'))
     first = True
     for im in body.find_all('img'):
         f = im['src'].split('/')[-1]
@@ -119,6 +160,8 @@ def page(key):
         sec['id'] = 'quote'
     html = ''.join(str(c) for c in body.contents).strip()
     html = html.replace('usually within one business day', 'shortly')
+    html = html.replace('Render and fascia', 'Exterior walls and fences').replace('Height access with EWP', 'Detailed surface preparation')
+    html = html.replace('A simple process with no surprises, from your first call to the final walkthrough.', '')
     return re.sub(r'\n\s*\n+', '\n', html)
 
 

@@ -19,6 +19,14 @@ img{height:auto;max-width:100%}
 .nav a:hover{color:var(--blue)}
 .nav .btn-blue:hover{color:#fff}
 
+.ba.pair .before img{filter:none}
+.ba.pair .before::after{display:none}
+.steps.three{grid-template-columns:repeat(3,1fr)}
+.map.live{display:block;padding:0}
+.map.live::before{display:none}
+.map.live iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
+.legal small{font-size:inherit}
+
 /* WPForms inside the quote card */
 .form .wpforms-container{margin:0!important}
 .form .wpforms-field{padding:0 0 14px!important}
@@ -48,6 +56,7 @@ img{height:auto;max-width:100%}
   .hero h1,.ph h1{font-size:54px}
   .ba.big{height:480px}
   .creds .wrap,.steps{grid-template-columns:1fr 1fr}
+  .steps.three{grid-template-columns:1fr}
   .cards,.pgrid{grid-template-columns:1fr 1fr}
   .about .wrap,.colours .wrap,.srow,.story,.panel{grid-template-columns:1fr;gap:48px}
   .srow:nth-child(even) .im{order:0}
@@ -78,7 +87,7 @@ img{height:auto;max-width:100%}
   .hero .trust div+div{border:0;padding-left:0}
   .hero .trust b{font-size:30px}
   .creds{padding-top:56px}
-  .creds .wrap,.steps,.cards,.pgrid,.checks,.cinfo,.row{grid-template-columns:1fr}
+  .creds .wrap,.steps,.steps.three,.cards,.pgrid,.checks,.cinfo,.row{grid-template-columns:1fr}
   .card .im{height:220px}
   .duo{height:340px}
   .nums{gap:28px}
