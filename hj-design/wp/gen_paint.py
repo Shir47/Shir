@@ -1,9 +1,13 @@
-"""Generates paint.css: the luxury painter look layered over the base stylesheet."""
+"""Generates paint.css: the colourful painter look (paint_base.css) plus brushed edges, tape, strokes and call buttons."""
 import random, os
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 def uri(svg):
     return 'url("data:image/svg+xml,' + svg.replace('#', '%23').replace('"', "'").replace('<', '%3C').replace('>', '%3E') + '")'
+
+STROKE = "M6 24c28-10 70-14 112-12 52 2 118-8 176 1 6 5 5 12 0 18 4 5 4 11-1 16-58 8-128 2-190 6-34 2-68 5-95-1-6-5-6-12-1-17-5-3-5-8-1-11z"
+def stroke(c, op=1):
+    return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 300 60" preserveAspectRatio="none"><path fill="%s" fill-opacity="%s" d="%s"/></svg>' % (c, op, STROKE))
 
 def noise(r, n, lo, hi, smooth=6):
     raw = [r.uniform(lo, hi) for _ in range(n + smooth)]
@@ -30,227 +34,72 @@ def edge_mask(seed, flip=False):
     t = ' transform="scale(1 -1) translate(0 -30)"' if flip else ''
     return uri('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 30" preserveAspectRatio="none"><path%s d="%s"/></svg>' % (t, d))
 
-V = dict(stroke=stroke_mask(), up=edge_mask(3), down=edge_mask(5, True))
-CSS = r'''
-/* ---- luxury painter look ---- */
-@font-face{font-family:'Bodoni Moda';font-style:normal;font-weight:400 900;font-display:swap;src:url(fonts/bodoni-moda.woff2) format('woff2')}
-:root{--green:#17443F;--green-d:#0F2F2B;--gold:#C9A45C;--gold-l:#E4CE9C;--ink:#10201C;--text:#55615C;--line:#E2E6E1;--soft:#F3F5F2;--blue:#17443F;--blue-soft:#E7EEEA;--bg:#fff;--r:6px;--serif:'Bodoni Moda',Didot,'Times New Roman',serif}
-html{margin-top:0!important}
-#wpadminbar{display:none!important}
-main{overflow-x:clip}
-body{color:var(--text)}
-section{padding:112px 0}
-h1,h2,.card h3,article h3,.step h3,.hours h3,.h3{font-family:var(--serif);font-weight:500;letter-spacing:-.015em}
-h2{font-size:54px;line-height:1.08}
-.btn{border-radius:4px;padding:15px 28px;font-size:15.5px;letter-spacing:.01em}
-.btn-blue{background:var(--green);box-shadow:none;color:#fff}
-.btn-blue:hover{background:var(--green-d)}
-.btn-line{border:1px solid var(--line)}
-.btn-line:hover{border-color:var(--ink)}
-a:focus-visible,button:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+V = dict(up=edge_mask(3), down=edge_mask(5, True), sy=stroke('#F6C445'), so=stroke('#F28C28', .55), sb=stroke('#2F5BEA', .28),
+         sg=stroke('#2E9C8F', .4), sblue=stroke('#DCE6FF'))
+CSS = r"""
+/* ---- more paint: painted-on highlight, strokes behind photos, masking tape, brushed edges ---- */
+.brush::before{animation:hjpaint 1s cubic-bezier(.6,0,.2,1) .4s both}
+@keyframes hjpaint{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
 
-/* brushed edges: a coloured wall meets the next one with a dry-brush line */
-.wall-edge-b,.hero,.ph,.process{position:relative}
-.hero::after,.ph::after,.process::after,.process::before,footer::before{content:"";position:absolute;left:0;right:0;height:22px;background:inherit;pointer-events:none;z-index:2}
-.hero::after,.ph::after,.process::after{top:calc(100% - 1px);-webkit-mask:__down__ center/100% 100% no-repeat;mask:__down__ center/100% 100% no-repeat}
-.process::before,footer::before{bottom:calc(100% - 1px);-webkit-mask:__up__ center/100% 100% no-repeat;mask:__up__ center/100% 100% no-repeat}
-
-/* header */
-.nav{position:sticky;top:0;z-index:50;background:#fff;border-bottom:1px solid var(--line)}
-.nav .wrap{height:70px}
-.brand{font-family:var(--serif);font-weight:600;font-size:23px;letter-spacing:0}
-.brand img{height:44px;width:auto}
-.nav ul{gap:36px;font-size:15px}
-.nav li a{padding:6px 0;border-bottom:1.5px solid transparent}
-.nav li a:hover{color:var(--green)}
-.nav li.on a{color:var(--ink);border-color:var(--gold)}
-.nav-r span a{color:var(--ink)}
-.nav .btn{padding:11px 20px;font-size:14.5px}
-
-/* hero: a deep green painted wall, the photo rolled on like a coat of paint */
-.hero{background:var(--green);color:#C9D8D2;padding:56px 0 64px}
-.hero .hero-top{align-items:end;margin-bottom:44px;grid-template-columns:1fr 450px;gap:56px}
-.hero h1{color:#fff;font-size:76px;line-height:1;letter-spacing:-.02em}
-.hero h1 .pill{background:none;color:var(--gold-l);padding:0;margin-bottom:26px;font-family:"Plus Jakarta Sans",sans-serif;font-weight:500;font-size:15px;letter-spacing:.02em}
-.hero h1 .pill i{background:var(--gold);width:28px;height:1.5px;border-radius:0}
-.hero p{color:#C9D8D2;font-size:18px}
-.hero .btn-blue{background:#fff;color:var(--green)}
-.hero .btn-blue:hover{background:var(--gold-l)}
-.hero .btn-line{background:none;border-color:rgba(255,255,255,.35);color:#fff}
-.hero .btn-line:hover{border-color:#fff}
-.roll{position:relative;height:480px;margin-right:120px}
-.roll-img{position:absolute;inset:0;-webkit-mask:__stroke__ center/100% 100% no-repeat;mask:__stroke__ center/100% 100% no-repeat}
-.roll-img img{width:100%;height:100%;object-fit:cover;object-position:50% 45%}
-.roll-in{position:absolute;inset:0;animation:hjroll 1.5s cubic-bezier(.65,0,.2,1) .15s both}
-.roller{position:absolute;top:-14px;bottom:-14px;left:calc(100% - 18px);width:56px;border-radius:14px;background:linear-gradient(90deg,#FBFAF6,#ECE8DC 55%,#CFC9B8);box-shadow:0 18px 30px -12px rgba(0,0,0,.5);animation:hjroller 1.5s cubic-bezier(.65,0,.2,1) .15s both}
-.roller::before{content:"";position:absolute;left:100%;top:50%;width:54px;height:150px;border:5px solid var(--gold);border-left:0;border-bottom:0;border-radius:0 16px 0 0}
-.roller::after{content:"";position:absolute;left:calc(100% + 40px);top:calc(50% + 140px);width:22px;height:130px;border-radius:10px;background:linear-gradient(90deg,#1c2a27,#0c1614)}
-@keyframes hjroll{from{clip-path:inset(0 100% 0 0)}to{clip-path:inset(0 0 0 0)}}
-@keyframes hjroller{from{left:-18px}to{left:calc(100% - 18px)}}
-.hero .trust{padding:56px 0 0;margin-right:120px}
-.hero .trust b{color:#fff;font-family:var(--serif);font-weight:500;font-size:46px}
-.hero .trust span{color:#A9C0B8}
-.hero .trust div+div{border-left:1px solid rgba(255,255,255,.16)}
-.hero+section{padding-top:124px}
-
-.btn-call{gap:10px;font-size:16.5px;padding:15px 24px}
-.hero .btn{white-space:nowrap}
+/* call buttons */
+.btn-call{gap:10px}
 .btn-call .ic{width:19px;height:19px}
 .hero .cta{flex-wrap:wrap}
-.hero .cta-note{font-size:14px;color:#A9C0B8;margin:16px 0 0}
+.hero .btn{white-space:nowrap}
+.hero .cta-note{font-size:14px;margin:14px 0 0}
 .callbar{display:none}
 
-/* inner page header: same wall */
-.ph{background:var(--green);color:#C9D8D2;padding:64px 0 76px}
-.ph h1{color:#fff;font-size:72px;letter-spacing:-.02em;line-height:1.02}
-.ph p{color:#C9D8D2}
-.crumb,.crumb a{color:#A9C0B8}
-.crumb b{color:var(--gold-l)}
-.ph+section{padding-top:112px}
+/* numbers sit on a stroke of paint */
+.hero .trust b{position:relative;display:table;z-index:0}
+.hero .trust b::after{content:"";position:absolute;left:-8px;right:-14px;bottom:3px;height:16px;background:__sy__ center/100% 100% no-repeat;z-index:-1;transform:rotate(-1.5deg)}
+.hero .trust div:nth-child(1) b{color:var(--ink)}
+.hero .trust div:nth-child(2) b::after{background-image:__so__}
+.hero .trust div:nth-child(3) b::after{background-image:__sb__}
+.hero .trust div:nth-child(4) b::after{background-image:__sg__}
 
-/* credentials: a quiet ruled row */
-.creds{padding-bottom:0}
-.creds .wrap{gap:0}
-.cred{background:none;border-radius:0;padding:4px 28px;border-left:1px solid var(--line)}
-.cred:first-child{padding-left:0;border-left:0}
-.cred span{background:none;color:var(--gold);width:auto;height:auto;margin-bottom:18px;justify-content:start}
-.cred span .ic{width:30px;height:30px;stroke-width:1.4}
-.cred h3{font-size:18px;margin-bottom:8px}
-.cred p{font-size:15px;line-height:1.55}
+/* a big stroke of paint behind the photos */
+.about .duo{position:relative}
+.about .duo::before{content:"";position:absolute;left:-9%;right:-7%;top:24%;height:54%;background:__sy__ center/100% 100% no-repeat;transform:rotate(-8deg)}
+.about .duo>div{z-index:1}
+.colours .wrap>div:last-child,.colours .room{position:relative}
+.colours .wrap{position:relative}
+.colours .wrap::after{content:"";position:absolute;right:-70px;bottom:-34px;width:420px;height:150px;background:__sblue__ center/100% 100% no-repeat;transform:rotate(-7deg);z-index:0}
+.colours .wrap>*{position:relative;z-index:1}
+.srow .im{position:relative;overflow:visible}
+.srow .im img{border-radius:inherit;position:relative}
+.srow .im::before{content:"";position:absolute;left:-7%;right:-7%;top:30%;height:46%;background:__sy__ center/100% 100% no-repeat;transform:rotate(-7deg)}
+.srow:nth-child(even) .im::before{background-image:__sblue__;transform:rotate(6deg)}
 
-/* services: cards cut like paint chips, photo as the colour, name on the label */
-.sec-head{margin-bottom:60px}
-.card{border:0;border-radius:6px;padding:10px 10px 30px;background:#fff;box-shadow:0 0 0 1px var(--line),0 30px 50px -36px rgba(16,32,28,.45)}
-.card .im{height:330px;border-radius:3px;margin-bottom:28px}
-.card h3{font-size:30px;padding:0 16px;margin-bottom:16px}
-.card ul{padding:0 16px}
-.card li{border-top:1px solid var(--line);padding:11px 0;margin:0}
-.card li .ic{color:var(--gold)}
-.card>a{display:inline-block;margin:22px 16px 0;color:var(--green);font-weight:600;border-bottom:1.5px solid var(--gold);padding-bottom:3px}
+/* project photos are taped up like a job board */
+.pgrid article,.sec-head+.pgrid article,article:not(.card){position:relative}
+article:not(.card)::before{content:"";position:absolute;top:-13px;left:50%;width:104px;height:28px;margin-left:-52px;background:rgba(240,221,160,.92);box-shadow:0 2px 5px rgba(15,23,42,.18);transform:rotate(-3deg);z-index:3;clip-path:polygon(0 12%,4% 0,8% 14%,12% 2%,16% 12%,100% 0,97% 30%,100% 55%,96% 80%,100% 100%,84% 90%,80% 100%,76% 88%,0 100%,3% 70%,0 45%,3% 28%)}
+article:not(.card):nth-child(even)::before{transform:rotate(2.5deg);left:38%}
+article:not(.card):nth-child(3n)::before{transform:rotate(-1.5deg);left:60%}
 
-/* about */
-.about{background:var(--soft)}
-.duo div{border-radius:6px}
-.checks li span{background:var(--green)}
-.nums{border-color:var(--line)}
-.nums b{font-family:var(--serif);font-weight:500;color:var(--green);font-size:46px}
-
-/* colour consultation: a real fan deck */
-.colours .chips{display:block;position:relative;height:300px;margin:44px 0 20px;max-width:400px}
-.colours .chip{position:absolute;left:50%;bottom:0;width:104px;height:270px;margin-left:-52px;padding:6px;border:0;border-radius:8px;background:#fff;box-shadow:0 0 0 1px var(--line),0 16px 30px -16px rgba(16,32,28,.5);display:flex;flex-direction:column;align-items:stretch;gap:8px;font-size:12.5px;text-align:center;font-weight:600;line-height:1.25;transform-origin:50% 96%;transform:rotate(calc((var(--i) - 2.5)*17deg))!important;transition:transform .3s}
-.colours .chip i{flex:1;width:auto;height:auto;border-radius:4px;margin:0;order:2}
-.colours .chip:nth-child(1){--i:0}.colours .chip:nth-child(2){--i:1}.colours .chip:nth-child(3){--i:2}.colours .chip:nth-child(4){--i:3}.colours .chip:nth-child(5){--i:4}.colours .chip:nth-child(6){--i:5}
-.colours .chips::after{content:"";position:absolute;left:50%;bottom:8px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--gold);box-shadow:0 0 0 3px #fff,0 2px 6px rgba(0,0,0,.4);z-index:3}
-.colours .chips:hover .chip{transform:rotate(calc((var(--i) - 2.5)*20deg))!important}
-.room{border-radius:6px}
-.roomtag{border-radius:4px}
-
-/* what we offer: charcoal wall */
-.process{background:var(--ink);color:#A8B5B0}
-.process+section,.process+div+section{padding-top:136px}
-.process+div{display:none}
-.steps.three{gap:0}
-.step{background:none;border:0;border-top:1px solid rgba(255,255,255,.18);border-radius:0;padding:30px 36px 0 0;position:relative}
-.step::before{content:"";position:absolute;left:0;top:-1.5px;width:56px;height:2px;background:var(--gold)}
-.step b{display:none}
-.step h3{font-size:28px;margin-bottom:14px}
-.step p{font-size:15.5px;max-width:320px}
-
-/* projects */
-.pim{border-radius:4px;overflow:hidden}
-.pim img{transition:transform .6s}
-article:hover .pim img{transform:scale(1.04)}
-article h3{font-size:25px;margin-top:20px}
-.filters button{border-radius:4px;border-width:1px}
-.filters button.on{background:var(--green);border-color:var(--green)}
-.srow .im,.banner{border-radius:6px}
-
-/* quote */
-.panel{background:var(--green);border-radius:8px;color:#C9D8D2}
-.panel h2{font-size:54px}
-.info span{background:rgba(255,255,255,.1);color:var(--gold-l)}
-.form{border-radius:6px}
-.form .h3{font-size:28px}
-.form .wpforms-field input[type=text],.form .wpforms-field input[type=email],.form .wpforms-field input[type=number],.form .wpforms-field input[type=tel],.form .wpforms-field textarea{border-radius:4px!important}
-.form button.wpforms-submit{background:var(--green)!important;border-radius:4px!important;box-shadow:none}
-.form button.wpforms-submit:hover{background:var(--green-d)!important}
-.hours,.map{border-radius:6px}
-.hours{background:var(--soft)}
-
-/* footer */
-footer{background:var(--ink);color:#93A19C;border:0;padding:56px 0 22px;position:relative;font-size:14.5px;margin-top:30px}
-.fg{grid-template-columns:1.5fr 1fr .8fr 1.2fr;gap:32px}
-footer .fg .brand{color:#fff}
-footer .brand img{background:#fff;border-radius:6px;padding:4px;height:46px}
-.fg p{margin-top:12px;max-width:290px;line-height:1.55}
-.fg .fh{color:var(--gold-l);margin:6px 0 10px;font-size:14px;font-weight:500}
-.fg li{padding:3px 0}
-.fg a{color:inherit}
-.fg a:hover{color:#fff}
-.legal{border-top:1px solid rgba(255,255,255,.12);margin-top:32px;padding-top:18px;font-size:13px;color:#7C8A85}
+/* brushed edges where a painted section starts and stops */
+.about,.process{position:relative}
+.about::before,.about::after,.process::before,footer::after{content:"";position:absolute;left:0;right:0;height:13px;background:inherit;pointer-events:none;z-index:2}
+.about::before,.process::before,footer::after{bottom:calc(100% - 1px);-webkit-mask:__up__ center/100% 100% no-repeat;mask:__up__ center/100% 100% no-repeat}
+.about::after{top:calc(100% - 1px);-webkit-mask:__down__ center/100% 100% no-repeat;mask:__down__ center/100% 100% no-repeat}
+footer{margin-top:20px}
+footer::before{display:none}
 
 @media (max-width:1100px){
-  section{padding:84px 0}
-  h2,.panel h2{font-size:44px}
-  .nav ul{top:100%}
   .nav-r>span{display:flex}
-  .nav li a{border:0}
-  .hero{padding:52px 0 48px}
-  .hero .hero-top{grid-template-columns:1fr;margin-bottom:40px}
-  .hero h1{font-size:64px}
-  .roll{height:420px;margin-right:84px}
-  .roller::before{width:38px;height:120px}
-  .roller::after{left:calc(100% + 26px);top:calc(50% + 110px);height:110px}
-  .hero .trust{margin-right:0}
-  .hero .trust b{font-size:38px}
-  .ph h1{font-size:56px}
-  .creds .wrap{gap:36px 0}
-  .cred:nth-child(odd){padding-left:0;border-left:0}
-  .cards .card:nth-child(3):last-child{grid-column:1/-1}
-  .steps.three{gap:36px}
-  .fg{grid-template-columns:1fr 1fr 1fr;gap:28px}
-  .fg>div:first-child{grid-column:1/-1}
+  .colours .wrap::after{display:none}
 }
 @media (max-width:680px){
-  section{padding:64px 0}
-  h2,.srow h2,.panel h2{font-size:36px}
-  .nav .wrap{height:60px}
   .nav-r>span{display:none}
   body{padding-bottom:62px}
   .callbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--ink);box-shadow:0 -10px 30px -12px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
   .callbar a{display:flex;align-items:center;justify-content:center;gap:9px;height:62px;color:#fff;font-weight:600;font-size:16px}
-  .callbar a:first-child{background:var(--gold);color:var(--ink)}
+  .callbar a:first-child{background:var(--blue)}
   .callbar .ic{width:19px;height:19px}
-  .brand{font-size:20px;gap:10px}
-  .brand img{height:38px}
-  .menu-btn{width:42px;height:42px;border-radius:4px}
-  .hero{padding:36px 0 40px}
-  .hero h1{font-size:44px}
-  .hero h1 .pill{margin-bottom:18px;font-size:14px}
-  .hero .hero-top{margin-bottom:32px}
-  .roll{height:260px;margin-right:0}
-  .roller{display:none}
-  .hero .trust{padding-top:36px}
-  .hero .trust b{font-size:34px}
-  .hero .trust div+div{border:0}
-  .hero+section,.ph+section{padding-top:76px}
-  .ph{padding:36px 0 48px}
-  .ph h1{font-size:42px}
-  .cred,.cred:nth-child(odd){padding:0;border:0}
-  .card .im{height:240px}
-  .colours .chips{height:250px;margin:36px auto 16px;max-width:330px}
-  .colours .chip{width:86px;height:220px;margin-left:-43px;font-size:11.5px}
-  .process+section,.process+div+section{padding-top:92px}
-  .step{padding-right:0}
-  .panel{border-radius:6px}
-  footer{padding:44px 0 20px}
-  .fg{grid-template-columns:1fr 1fr;gap:22px 16px}
-  .fg>div:first-child,.fg>div:last-child{grid-column:1/-1}
-  .fg>div:last-child ul{display:flex;flex-wrap:wrap;gap:2px 18px}
-  .legal{margin-top:22px;gap:4px}
+  .hero .trust b::after{height:12px}
+  article:not(.card)::before{width:84px;margin-left:-42px}
 }
-@media (prefers-reduced-motion:reduce){.roll-in,.roller{animation:none}.pim img,.colours .chip{transition:none}}
-'''
+@media (prefers-reduced-motion:reduce){.brush::before{animation:none}}
+"""
 for k, v in V.items():
     CSS = CSS.replace('__%s__' % k, v)
-open(os.path.join(HERE, 'paint.css'), 'w').write(CSS)
+open(os.path.join(HERE, 'paint.css'), 'w').write(open(os.path.join(HERE, 'paint_base.css')).read() + CSS)
