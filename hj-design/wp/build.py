@@ -51,6 +51,35 @@ STRIP_ITEMS = ['Interior painting', 'Exterior painting', 'Residential', 'Commerc
                'Fences and decks', 'Colour consultation']
 STRIP = ('<div class="strip" aria-hidden="true"><div class="strip-in">'
          + ''.join('<span>%s</span>' % t for t in STRIP_ITEMS * 2) + '</div></div>')
+SWATCHES = [('Warm white', '#F3EFE7'), ('Soft sand', '#D9CFC0'), ('Butter yellow', '#F3D98B'), ('Dusty pink', '#E3B7AE'),
+            ('Sky blue', '#A9C4E6'), ('Pale sage', '#C9D3CC'), ('Sea mist', '#7FA7A3'), ('Deep green', '#17443F'), ('Charcoal', '#2B3140')]
+ROOM_START = 'Sea mist'
+ROOM_SVG = (
+    '<svg viewBox="0 0 600 560" preserveAspectRatio="xMidYMid slice" role="img" aria-label="Sample living room. Tap a colour to repaint the wall.">'
+    '<defs><linearGradient id="rl" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".28"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#0F172A" stop-opacity=".2"/></linearGradient>'
+    '<linearGradient id="rg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#CFE6FA"/><stop offset="1" stop-color="#F4FAFF"/></linearGradient>'
+    '<linearGradient id="rf" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#B98B5E"/><stop offset="1" stop-color="#D2A77C"/></linearGradient></defs>'
+    '<rect class="wall" width="600" height="400"/><rect class="wall-new" width="600" height="400"/>'
+    '<rect width="600" height="400" fill="url(#rl)"/><rect width="600" height="16" fill="#F7F5F0"/><rect y="16" width="600" height="5" fill="#0F172A" opacity=".08"/>'
+    '<rect y="400" width="600" height="160" fill="url(#rf)"/><g stroke="#8A6238" stroke-opacity=".35" stroke-width="1.5"><path d="M0 438H600M0 484H600M0 528H600M90 400v38M260 400v38M450 400v38M170 438v46M380 438v46M540 438v46M70 484v44M300 484v44M480 484v44"/></g>'
+    '<rect y="382" width="600" height="20" fill="#F7F5F0"/><rect y="402" width="600" height="6" fill="#0F172A" opacity=".14"/>'
+    '<g><rect x="38" y="70" width="170" height="226" rx="4" fill="#F7F5F0"/><rect x="50" y="82" width="146" height="202" fill="url(#rg)"/><path d="M123 82v202M50 176h146" stroke="#F7F5F0" stroke-width="8"/><rect x="30" y="294" width="186" height="12" rx="3" fill="#F7F5F0"/><rect x="30" y="306" width="186" height="5" fill="#0F172A" opacity=".1"/></g>'
+    '<g><rect x="318" y="96" width="88" height="112" rx="3" fill="#fff"/><rect x="328" y="106" width="68" height="92" fill="#F3EFE7"/><circle cx="352" cy="140" r="20" fill="#F6C445"/><path d="M328 198l26-40 20 24 12-14 10 30z" fill="#2F5BEA"/>'
+    '<rect x="424" y="96" width="88" height="112" rx="3" fill="#fff"/><rect x="434" y="106" width="68" height="92" fill="#F3EFE7"/><path d="M434 170c20-30 44-30 68-8v36h-68z" fill="#F28C28"/><circle cx="484" cy="130" r="11" fill="#17443F"/></g>'
+    '<ellipse cx="420" cy="470" rx="230" ry="46" fill="#F1EADC"/><ellipse cx="420" cy="470" rx="230" ry="46" fill="none" stroke="#0F172A" stroke-opacity=".08" stroke-width="2"/>'
+    '<g><ellipse cx="420" cy="448" rx="170" ry="12" fill="#0F172A" opacity=".2"/><path d="M286 440v10M554 440v10" stroke="#4A3320" stroke-width="8" stroke-linecap="round"/>'
+    '<rect x="278" y="268" width="284" height="130" rx="26" fill="#A9682F"/><rect x="262" y="318" width="54" height="122" rx="22" fill="#B9793F"/><rect x="524" y="318" width="54" height="122" rx="22" fill="#B9793F"/>'
+    '<rect x="306" y="352" width="228" height="62" rx="16" fill="#C98A4B"/><rect x="306" y="402" width="228" height="38" rx="12" fill="#B9793F"/><path d="M420 354v58" stroke="#8E5626" stroke-width="2" opacity=".5"/>'
+    '<rect x="318" y="300" width="74" height="62" rx="14" fill="#F3EFE7" transform="rotate(-8 355 331)"/><rect x="452" y="300" width="74" height="62" rx="14" fill="#2F5BEA" transform="rotate(7 489 331)"/></g>'
+    '<g><ellipse cx="232" cy="446" rx="34" ry="7" fill="#0F172A" opacity=".2"/><path d="M210 386h44l-6 58h-32z" fill="#F7F5F0"/><path d="M232 388c-4-50-30-76-46-84 6 30 22 60 46 84zM232 388c0-60 14-92 30-106-2 40-10 76-30 106zM232 388c14-36 36-52 56-56-10 26-28 46-56 56zM232 388c-18-24-40-32-58-30 12 18 32 28 58 30z" fill="#2E7D5B"/></g>'
+    '<g><ellipse cx="96" cy="498" rx="46" ry="9" fill="#0F172A" opacity=".2"/><rect x="58" y="430" width="76" height="68" rx="6" fill="#DDE2EA"/><rect x="58" y="446" width="76" height="34" class="can"/><ellipse cx="96" cy="430" rx="38" ry="9" fill="#C3CAD6"/><ellipse cx="96" cy="430" rx="30" ry="6" class="can"/><path d="M58 436c-14 6-14 40 0 46" fill="none" stroke="#8792A6" stroke-width="3"/>'
+    '<rect x="150" y="474" width="64" height="24" rx="12" class="can"/><path d="M214 486h14v-34h-70" fill="none" stroke="#8792A6" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></g>'
+    '</svg>')
+ROOM = ('<div class="room paint-room" style="--wall:%s">' % dict(SWATCHES)[ROOM_START] + ROOM_SVG +
+        '<div class="roomtag"><i></i><div><span>%s</span><small>Tap a colour to try it on the wall</small></div></div></div>' % ROOM_START)
+CHIPS = ''.join('<button type="button" class="chip%s" data-c="%s" aria-pressed="%s"><i style="background:%s"></i>%s</button>'
+                % (' on' if n == ROOM_START else '', c, 'true' if n == ROOM_START else 'false', c, n) for n, c in SWATCHES)
+ROLLER = '<div class="roller" aria-hidden="true"></div>'
 CALLBAR = ('<div class="callbar"><a href="tel:+61470531245"><svg class="ic" aria-hidden="true"><use href="#phone"></use></svg>Call now</a>'
            '<a href="{{url:contact}}"><svg class="ic" aria-hidden="true"><use href="#mail"></use></svg>Free quote</a></div>')
 FILES = {'home': 'index.html', 'services': 'services.html', 'projects': 'projects.html',
@@ -81,7 +110,7 @@ def page(key):
         f = ba.img['src'].split('/')[-1]
         if 'big' in ba.get('class', []):
             # no real before/after pairs exist on the current site: compare two real jobs instead
-            ba.replace_with(BeautifulSoup('<div class="hero-art">' + HERO + FAN + '</div>', 'html.parser'))
+            ba.replace_with(BeautifulSoup('<div class="hero-art">' + HERO + FAN + ROLLER + '</div>', 'html.parser'))
             continue
         art = ba.find_parent('article')
         if f == 'int.jpg':  # stock photo, swap for one of the client's own jobs
@@ -156,8 +185,11 @@ def page(key):
         body.select_one('section.hero').insert_after(BeautifulSoup(STRIP, 'html.parser'))
         body.select_one('.colours p').string = ('Our colour matching and consultation service helps you find '
                                                  'the shade that suits your light, your furniture and your style.')
-        for c in body.select('.colours .chip'):
-            c['class'] = ['chip']
+        body.select_one('.colours h2').string = 'Try a colour on the wall'
+        body.select_one('.colours p').string = ('Tap a swatch to see it in the room. Our colour matching and consultation '
+                                                 'service then helps you find the exact shade for your light and furniture.')
+        ch = body.select_one('.colours .chips'); ch.clear(); ch.append(BeautifulSoup(CHIPS, 'html.parser'))
+        body.select_one('.colours .room').replace_with(BeautifulSoup(ROOM, 'html.parser'))
     if key == 'projects':
         for art in body.select('.pgrid article'):
             art['data-cat'] = CATS[art.h3.get_text()]

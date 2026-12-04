@@ -21,6 +21,50 @@
     });
   });
 
+  // pick-your-colour room: tap a swatch, the wall is rolled in that colour
+  var room = document.querySelector('.paint-room');
+  if (room) {
+    var over = room.querySelector('.wall-new');
+    var chips = document.querySelectorAll('.colours .chip');
+    var timer, pending;
+    var settle = function () {
+      if (!pending) { return; }
+      room.style.setProperty('--wall', pending);
+      over.classList.remove('go');
+      pending = null;
+    };
+    chips.forEach(function (b) {
+      b.addEventListener('click', function () {
+        clearTimeout(timer); settle();
+        chips.forEach(function (x) {
+          x.classList.toggle('on', x === b);
+          x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+        });
+        var c = b.getAttribute('data-c');
+        room.querySelector('.roomtag span').textContent = b.textContent;
+        room.querySelector('.roomtag i').style.background = c;
+        room.querySelectorAll('.can').forEach(function (el) { el.style.fill = c; });
+        over.style.fill = c;
+        over.getBoundingClientRect();
+        over.classList.add('go');
+        pending = c;
+        timer = setTimeout(function () {
+          settle();
+          room.querySelector('.roomtag i').style.background = '';
+          room.querySelectorAll('.can').forEach(function (el) { el.style.fill = ''; });
+        }, 650);
+      });
+    });
+  }
+
+  // start the hero roller once the photo is ready
+  var art = document.querySelector('.hero-art');
+  if (art) {
+    var im = art.querySelector('img');
+    var go = function () { art.classList.add('rolled'); };
+    if (!im || im.complete) { go(); } else { im.addEventListener('load', go); im.addEventListener('error', go); }
+  }
+
   // mobile menu
   var nav = document.querySelector('.nav');
   var btn = document.querySelector('.menu-btn');
