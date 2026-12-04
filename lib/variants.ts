@@ -1,5 +1,7 @@
+import type { Variants } from 'framer-motion'
+
 type Direction = 'up' | 'down' | 'left' | 'right'
-export default function FadeIn(direction: Direction, delay: number) {
+export default function FadeIn(direction: Direction, delay: number): Variants {
   return {
     hidden: {
       y: direction === 'up' ? 80 : direction === 'down' ? -80 : 0,
