@@ -80,8 +80,9 @@ ROOM = ('<div class="room paint-room" style="--wall:%s">' % dict(SWATCHES)[ROOM_
 CHIPS = ''.join('<button type="button" class="chip%s" data-c="%s" aria-pressed="%s"><i style="background:%s"></i>%s</button>'
                 % (' on' if n == ROOM_START else '', c, 'true' if n == ROOM_START else 'false', c, n) for n, c in SWATCHES)
 ROLLER = '<div class="roller" aria-hidden="true"></div>'
-CALLBAR = ('<div class="callbar"><a href="tel:+61470531245"><svg class="ic" aria-hidden="true"><use href="#phone"></use></svg>Call now</a>'
-           '<a href="{{url:contact}}"><svg class="ic" aria-hidden="true"><use href="#mail"></use></svg>Free quote</a></div>')
+CALLBAR = ('<div class="callbar"><a class="cb-call" href="tel:+61470531245"><span class="cb-ic"><svg class="ic" aria-hidden="true"><use href="#phone"></use></svg></span>'
+           '<span><b>Call now</b><small class="cb-open">0470 531 245</small></span></a>'
+           '<a class="cb-quote" href="%s"><span class="cb-ic"></span><span><b>Free quote</b><small>No obligation</small></span></a></div>')
 FILES = {'home': 'index.html', 'services': 'services.html', 'projects': 'projects.html',
          'about': 'about.html', 'contact': 'contact.html'}
 
@@ -204,7 +205,7 @@ def page(key):
         cta.clear()
         cta.append(BeautifulSoup(
             '<a class="btn btn-blue btn-call" href="tel:+61470531245"><svg class="ic" aria-hidden="true"><use href="#phone"></use></svg>Call 0470 531 245</a>'
-            '<a class="btn btn-line" href="#quick-quote" data-tab-open="call">Request a call back</a>', 'html.parser'))
+            '<a class="btn btn-line" href="#quick-quote">Get a free quote</a>', 'html.parser'))
         cta.insert_after(BeautifulSoup(
             '<p class="open-note"><i></i><span>Mon to Fri 7am to 4pm, Sat 8am to 1pm</span></p>'
             '<ul class="ticks">' + ''.join('<li><svg class="ic" aria-hidden="true"><use href="#check"></use></svg>%s</li>' % t
@@ -215,14 +216,11 @@ def page(key):
             left.append(el.extract())
         F = json.load(open(os.path.join(HERE, 'forms.json')))
         right.replace_with(BeautifulSoup(
-            '<div class="form qq" id="quick-quote">'
-            '<div class="qq-tabs"><button type="button" class="on" aria-pressed="true" data-tab="quote">Free quote</button>'
-            '<button type="button" aria-pressed="false" data-tab="call">Call me back</button></div>'
-            '<div class="qq-pane" data-pane="quote"><p class="qq-lead">Three quick details and we will call you with a free quote.</p>{{form:%d}}</div>'
-            '<div class="qq-pane" data-pane="call" hidden><p class="qq-lead">Leave your number, pick a time and we will ring you.</p>{{form:%d}}</div>'
-            '<p class="qq-foot">We only use your number to call about your job.</p></div>' % (F['quick'], F['callback']), 'html.parser'))
+            '<div class="form qq" id="quick-quote"><p class="h3">Get a free quote</p>'
+            '<p class="qq-lead">Three quick details and we will call you with a free quote.</p>{{form:%d}}'
+            '<p class="qq-foot">We only use your number to call about your job.</p></div>' % F['quick'], 'html.parser'))
     html = ''.join(str(c) for c in body.contents).strip()
-    html += CALLBAR
+    html += CALLBAR % ('#quick-quote' if key == 'home' else '{{url:contact}}')
     html = html.replace('usually within one business day', 'shortly')
     html = html.replace('Render and fascia', 'Exterior walls and fences').replace('Height access with EWP', 'Detailed surface preparation')
     html = html.replace('A simple process with no surprises, from your first call to the final walkthrough.', '')

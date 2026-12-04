@@ -207,11 +207,19 @@ footer::before{display:none}
 }
 @media (max-width:680px){
   .nav-r>span{display:none}
-  body{padding-bottom:62px}
-  .callbar{display:grid;grid-template-columns:1fr 1fr;position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--ink);box-shadow:0 -10px 30px -12px rgba(0,0,0,.45);padding-bottom:env(safe-area-inset-bottom)}
-  .callbar a{display:flex;align-items:center;justify-content:center;gap:9px;height:62px;color:#fff;font-weight:600;font-size:16px}
-  .callbar a:first-child{background:var(--blue)}
-  .callbar .ic{width:19px;height:19px}
+  body{padding-bottom:92px}
+  .callbar{display:grid;grid-template-columns:1fr 1fr;gap:8px;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:60;padding:8px;background:#fff;border-radius:24px;box-shadow:0 18px 40px -10px rgba(15,23,42,.5),0 0 0 1px rgba(15,23,42,.07)}
+  .callbar a{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:17px;line-height:1.2;min-width:0}
+  .callbar b{display:block;font-size:15.5px;font-weight:700;white-space:nowrap}
+  .callbar small{display:block;font-size:12px;opacity:.9;white-space:nowrap}
+  .cb-call{background:var(--blue);color:#fff}
+  .cb-quote{background:var(--yellow);color:var(--ink)}
+  .cb-ic{width:36px;height:36px;flex:none;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.2)}
+  .cb-quote .cb-ic{background:rgba(15,23,42,.1)}
+  .cb-quote .cb-ic::before{content:"";width:18px;height:18px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='15' height='6' rx='2'/%3E%3Cpath d='M18 6h3v6h-9v3'/%3E%3Crect x='10.5' y='15' width='3' height='6' rx='1'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Crect x='3' y='3' width='15' height='6' rx='2'/%3E%3Cpath d='M18 6h3v6h-9v3'/%3E%3Crect x='10.5' y='15' width='3' height='6' rx='1'/%3E%3C/svg%3E") center/contain no-repeat}
+  .callbar .ic{width:18px;height:18px}
+  .cb-call .ic{animation:hjring 4s 2s infinite;transform-origin:50% 50%}
+  .cb-open.on::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#4ADE80;margin-right:6px}
   .hero .trust b::after{height:12px}
   article:not(.card)::before{width:84px;margin-left:-42px}
 }
@@ -262,6 +270,7 @@ footer::before{display:none}
 .open-note.open{color:#166534;font-weight:600}
 .open-note.open i{background:#16A34A;box-shadow:0 0 0 0 rgba(22,163,74,.5);animation:hjpulse 1.8s infinite}
 .open-note.closed i{background:var(--orange)}
+@keyframes hjring{0%,8%,100%{transform:rotate(0)}1%,5%{transform:rotate(-16deg)}3%,7%{transform:rotate(16deg)}}
 @keyframes hjpulse{70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
 .ticks{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0;padding:0}
 .ticks li{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--ink)}
@@ -271,6 +280,8 @@ footer::before{display:none}
 .qq-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border-radius:999px;margin-bottom:14px}
 .qq-tabs button{font:600 15px/1.4 inherit;font-family:inherit;color:var(--text);background:none;border:0;border-radius:999px;padding:10px 8px;cursor:pointer}
 .qq-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 4px 12px -4px rgba(15,23,42,.25)}
+
+.qq .h3{margin:4px 0 6px}
 .qq-lead{font-size:14.5px!important;margin:0 0 12px!important;max-width:none!important;color:var(--text)}
 .qq-foot{font-size:12.5px!important;margin:10px 0 0!important;text-align:center;max-width:none!important}
 .qq .wpforms-field{padding:0 0 10px!important}
@@ -281,4 +292,4 @@ footer::before{display:none}
 .qq .wpforms-confirmation-container-full p{margin:0!important;font-size:15px!important;color:inherit!important}
 @media (max-width:1100px){.hero-top{grid-template-columns:1fr;gap:32px}.qq{max-width:520px}}
 @media (max-width:680px){.qq{padding:20px 16px 16px}.hero-top>div:first-child>p{margin:18px 0 22px}}
-@media (prefers-reduced-motion:reduce){.open-note.open i{animation:none}}
+@media (prefers-reduced-motion:reduce){.open-note.open i,.cb-call .ic{animation:none}}
