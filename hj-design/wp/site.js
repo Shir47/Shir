@@ -65,6 +65,56 @@
     if (!im || im.complete) { go(); } else { im.addEventListener('load', go); im.addEventListener('error', go); }
   }
 
+  // quick quote card: tabs
+  var qq = document.querySelector('.qq');
+  var showTab = function (name) {
+    if (!qq) { return; }
+    qq.querySelectorAll('.qq-tabs button').forEach(function (b) {
+      var on = b.getAttribute('data-tab') === name;
+      b.classList.toggle('on', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    qq.querySelectorAll('.qq-pane').forEach(function (p) { p.hidden = p.getAttribute('data-pane') !== name; });
+  };
+  if (qq) {
+    qq.querySelectorAll('.qq-tabs button').forEach(function (b) {
+      b.addEventListener('click', function () { showTab(b.getAttribute('data-tab')); });
+    });
+    document.querySelectorAll('[data-tab-open]').forEach(function (a) {
+      a.addEventListener('click', function () { showTab(a.getAttribute('data-tab-open')); });
+    });
+  }
+
+  // open-now note, in Adelaide time: Mon to Fri 7am to 4pm, Sat 8am to 1pm
+  var note = document.querySelector('.open-note');
+  if (note) {
+    try {
+      var parts = {};
+      new Intl.DateTimeFormat('en-AU', { timeZone: 'Australia/Adelaide', weekday: 'short', hour: 'numeric', minute: 'numeric', hour12: false })
+        .formatToParts(new Date()).forEach(function (p) { parts[p.type] = p.value; });
+      var names = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+      var day = names.indexOf(parts.weekday.slice(0, 3));
+      var now = (parseInt(parts.hour, 10) % 24) + parseInt(parts.minute, 10) / 60;
+      var hours = function (d) { return d === 0 ? null : (d === 6 ? [8, 13] : [7, 16]); };
+      var fmt = function (h) { return (h > 12 ? h - 12 : h) + (h >= 12 ? 'pm' : 'am'); };
+      var h = hours(day);
+      var text;
+      if (day >= 0 && h && now >= h[0] && now < h[1]) {
+        note.classList.add('open');
+        text = 'Open now until ' + fmt(h[1]) + '. Call us any time before then.';
+      } else {
+        note.classList.add('closed');
+        var d = day, when = 'today';
+        if (!(h && now < h[0])) {
+          for (var i = 1; i <= 7; i++) { d = (day + i) % 7; if (hours(d)) { when = i === 1 ? 'tomorrow' : names[d]; break; } }
+        }
+        text = 'Closed now. Opens ' + when + ' at ' + fmt(hours(d)[0]) + ', or request a call back.';
+        showTab('call');
+      }
+      note.querySelector('span').textContent = text;
+    } catch (e) {}
+  }
+
   // mobile menu
   var nav = document.querySelector('.nav');
   var btn = document.querySelector('.menu-btn');

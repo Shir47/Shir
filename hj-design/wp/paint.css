@@ -254,3 +254,31 @@ footer::before{display:none}
   .colours h2{order:1;margin:0}.colours p{order:2;margin:0}.colours .wrap>.room{order:3}.colours .chips{order:4;margin:0}.colours .btn{order:5;margin:6px 0 0;justify-self:start}
 }
 @media (prefers-reduced-motion:reduce){.hero-art .ba.big::after,.roller{display:none}.paint-room .wall-new.go{transition:none}.btn-blue::after{transition:none}}
+/* ---- hero: quick quote card, call back, open-now note, trust ticks ---- */
+.hero-top{grid-template-columns:1fr 430px;gap:72px;align-items:center}
+.hero-top>div:first-child>p{margin:24px 0 26px;max-width:540px}
+.open-note{display:flex;align-items:center;gap:9px;font-size:14.5px;margin:16px 0 0!important;color:var(--text);max-width:none!important}
+.open-note i{width:10px;height:10px;border-radius:50%;background:#94A3B8;flex:none}
+.open-note.open{color:#166534;font-weight:600}
+.open-note.open i{background:#16A34A;box-shadow:0 0 0 0 rgba(22,163,74,.5);animation:hjpulse 1.8s infinite}
+.open-note.closed i{background:var(--orange)}
+@keyframes hjpulse{70%{box-shadow:0 0 0 9px rgba(22,163,74,0)}100%{box-shadow:0 0 0 0 rgba(22,163,74,0)}}
+.ticks{list-style:none;display:flex;flex-wrap:wrap;gap:8px 20px;margin:18px 0 0;padding:0}
+.ticks li{display:flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;color:var(--ink)}
+.ticks .ic{width:20px;height:20px;padding:4px;border-radius:50%;background:#DCFCE7;color:#166534;stroke-width:3}
+.qq{position:relative;padding:22px 24px 20px;border:1px solid var(--line);box-shadow:0 30px 60px -28px rgba(15,23,42,.35);scroll-margin-top:90px}
+.qq::before{content:"";position:absolute;top:-13px;left:50%;width:110px;height:28px;margin-left:-55px;background:rgba(240,221,160,.95);box-shadow:0 2px 5px rgba(15,23,42,.18);transform:rotate(-2.5deg);clip-path:polygon(0 12%,4% 0,8% 14%,12% 2%,16% 12%,100% 0,97% 30%,100% 55%,96% 80%,100% 100%,84% 90%,80% 100%,76% 88%,0 100%,3% 70%,0 45%,3% 28%)}
+.qq-tabs{display:grid;grid-template-columns:1fr 1fr;gap:4px;padding:4px;background:var(--soft);border-radius:999px;margin-bottom:14px}
+.qq-tabs button{font:600 15px/1.4 inherit;font-family:inherit;color:var(--text);background:none;border:0;border-radius:999px;padding:10px 8px;cursor:pointer}
+.qq-tabs button.on{background:#fff;color:var(--ink);box-shadow:0 4px 12px -4px rgba(15,23,42,.25)}
+.qq-lead{font-size:14.5px!important;margin:0 0 12px!important;max-width:none!important;color:var(--text)}
+.qq-foot{font-size:12.5px!important;margin:10px 0 0!important;text-align:center;max-width:none!important}
+.qq .wpforms-field{padding:0 0 10px!important}
+.qq .wpforms-field input[type=text],.form .wpforms-field select{width:100%!important;max-width:100%!important;height:48px!important;border:1px solid var(--line)!important;border-radius:12px!important;padding:0 14px!important;font:inherit!important;font-size:15.5px!important;color:var(--ink)!important;background-color:#fff!important}
+.form .wpforms-field select:focus{border-color:var(--blue)!important;outline:0}
+.qq button.wpforms-submit{background:var(--blue)!important;box-shadow:0 10px 24px -10px rgba(47,91,234,.7)!important}
+.qq .wpforms-confirmation-container-full{background:#DCFCE7!important;border:0!important;border-radius:14px!important;color:#166534!important;margin:0!important;padding:16px!important}
+.qq .wpforms-confirmation-container-full p{margin:0!important;font-size:15px!important;color:inherit!important}
+@media (max-width:1100px){.hero-top{grid-template-columns:1fr;gap:32px}.qq{max-width:520px}}
+@media (max-width:680px){.qq{padding:20px 16px 16px}.hero-top>div:first-child>p{margin:18px 0 22px}}
+@media (prefers-reduced-motion:reduce){.open-note.open i{animation:none}}

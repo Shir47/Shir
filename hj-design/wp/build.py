@@ -204,8 +204,23 @@ def page(key):
         cta.clear()
         cta.append(BeautifulSoup(
             '<a class="btn btn-blue btn-call" href="tel:+61470531245"><svg class="ic" aria-hidden="true"><use href="#phone"></use></svg>Call 0470 531 245</a>'
-            '<a class="btn btn-line" href="{{url:contact}}">Get a free quote</a>', 'html.parser'))
-        cta.insert_after(BeautifulSoup('<p class="cta-note">Mon to Fri 7am to 4pm, Sat 8am to 1pm. Free, no-obligation quotes.</p>', 'html.parser'))
+            '<a class="btn btn-line" href="#quick-quote" data-tab-open="call">Request a call back</a>', 'html.parser'))
+        cta.insert_after(BeautifulSoup(
+            '<p class="open-note"><i></i><span>Mon to Fri 7am to 4pm, Sat 8am to 1pm</span></p>'
+            '<ul class="ticks">' + ''.join('<li><svg class="ic" aria-hidden="true"><use href="#check"></use></svg>%s</li>' % t
+                                           for t in ('Free quote', 'No obligation', 'Licensed and insured')) + '</ul>', 'html.parser'))
+        top = body.select_one('.hero-top')
+        left, right = top.find_all('div', recursive=False)
+        for el in list(right.contents):
+            left.append(el.extract())
+        F = json.load(open(os.path.join(HERE, 'forms.json')))
+        right.replace_with(BeautifulSoup(
+            '<div class="form qq" id="quick-quote">'
+            '<div class="qq-tabs"><button type="button" class="on" aria-pressed="true" data-tab="quote">Free quote</button>'
+            '<button type="button" aria-pressed="false" data-tab="call">Call me back</button></div>'
+            '<div class="qq-pane" data-pane="quote"><p class="qq-lead">Three quick details and we will call you with a free quote.</p>{{form:%d}}</div>'
+            '<div class="qq-pane" data-pane="call" hidden><p class="qq-lead">Leave your number, pick a time and we will ring you.</p>{{form:%d}}</div>'
+            '<p class="qq-foot">We only use your number to call about your job.</p></div>' % (F['quick'], F['callback']), 'html.parser'))
     html = ''.join(str(c) for c in body.contents).strip()
     html += CALLBAR
     html = html.replace('usually within one business day', 'shortly')

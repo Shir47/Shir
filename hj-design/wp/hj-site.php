@@ -81,6 +81,10 @@ if (!function_exists('hjp_pages')) {
             $form = $form_id ? do_shortcode('[wpforms id="' . $form_id . '"]') : '';
             $html = str_replace('{{form}}', $form, $html);
         }
+        $html = preg_replace_callback('/\{\{form:(\d+)\}\}/', function ($m) {
+            $fid = (int) $m[1];
+            return get_post_type($fid) === 'wpforms' ? do_shortcode('[wpforms id="' . $fid . '"]') : '';
+        }, $html);
         return $html;
     }
 
