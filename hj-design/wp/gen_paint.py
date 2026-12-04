@@ -178,6 +178,19 @@ footer::before{display:none}
 @media (max-width:1100px){.hero-top{grid-template-columns:1fr;gap:32px}.qq{max-width:520px}}
 @media (max-width:680px){.qq{padding:20px 16px 16px}.hero-top>div:first-child>p{margin:18px 0 22px}}
 @media (prefers-reduced-motion:reduce){.open-note.open i,.cb-call .ic{animation:none}}
+/* ---- common questions, service pages ---- */
+.faq{display:grid;gap:12px;max-width:880px}
+.faq details{border:1px solid var(--line);border-radius:18px;background:#fff;padding:0 22px;transition:box-shadow .2s}
+.faq details[open]{box-shadow:0 20px 40px -28px rgba(15,23,42,.4)}
+.faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:16px;padding:20px 0;font-weight:600;font-size:17.5px;color:var(--ink)}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";width:32px;height:32px;flex:none;border-radius:50%;background:var(--blue-soft);color:var(--blue);display:grid;place-items:center;font-size:22px;font-weight:500;line-height:1;transition:transform .2s,background .2s}
+.faq details[open] summary::after{transform:rotate(45deg);background:var(--yellow);color:var(--ink)}
+.faq p{margin:0 0 22px;max-width:700px}
+.faqs.first{padding-top:72px}
+.cta-row{display:flex;flex-wrap:wrap;gap:12px}
+.crumb a:hover{color:var(--blue)}
+@media (max-width:680px){.faq summary{font-size:16px;padding:16px 0}.faq details{padding:0 16px}.cta-row .btn{width:100%}}
 """
 for k, v in V.items():
     CSS = CSS.replace('__%s__' % k, v)
