@@ -19,7 +19,7 @@ ALT = {'res.jpg': 'Bright bedroom with freshly painted white walls',
        'p0043.jpg': 'Two-storey house exterior being repainted from scaffold',
        'p0005.jpg': 'Painter restoring a bedroom ceiling'}
 LINKS = {'Get a free quote': 'contact', 'View our work': 'projects', 'View all projects': 'projects',
-         'Explore residential': 'services', 'Explore commercial': 'services', 'Explore finishes': 'services',
+         'Explore residential': 'residential', 'Explore commercial': 'commercial', 'Explore finishes': 'interior',
          'Book a colour consultation': 'contact', 'Quote my home': 'contact', 'Quote my business': 'contact',
          'Quote my interior': 'contact', 'Quote my exterior': 'contact'}
 CATS = {'Hall interior repaint': 'commercial interior', 'Commercial fit-out': 'commercial interior',
@@ -219,6 +219,18 @@ def page(key):
             '<div class="form qq" id="quick-quote"><p class="h3">Get a free quote</p>'
             '<p class="qq-lead">Three quick details and we will call you with a free quote.</p>{{form:%d}}'
             '<p class="qq-foot">We only use your number to call about your job.</p></div>' % F['quick'], 'html.parser'))
+    if key == 'services':
+        for row, k in zip(body.select('.srow'), ('residential', 'commercial', 'interior', 'exterior')):
+            btn = row.select_one('a.btn')
+            wrap = soup.new_tag('div'); wrap['class'] = ['cta-row']
+            btn.wrap(wrap)
+            wrap.append(BeautifulSoup('<a class="btn btn-line" href="{{url:%s}}">More about %s</a>' % (k, row.h2.get_text().lower()), 'html.parser'))
+    if key == 'home':
+        from more_pages import faq_block
+        body.select_one('section.contact').insert_before(BeautifulSoup(
+            '<section class="faqs"><div class="wrap"><div class="sec-head"><h2>Common questions</h2>'
+            '<a class="btn btn-line" href="{{url:faq}}">See all questions</a></div>%s</div></section>'
+            % faq_block(['cost', 'time', 'licence', 'colour']), 'html.parser'))
     html = ''.join(str(c) for c in body.contents).strip()
     html += CALLBAR % ('#quick-quote' if key == 'home' else '{{url:contact}}')
     html = html.replace('usually within one business day', 'shortly')
