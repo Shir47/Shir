@@ -234,6 +234,13 @@ def page(key):
     html = ''.join(str(c) for c in body.contents).strip()
     html += CALLBAR % ('#quick-quote' if key == 'home' else '{{url:contact}}')
     html = html.replace('usually within one business day', 'shortly')
+    for a, z in (('<h1>Painting services for every space.</h1>', '<h1>Painting services in Adelaide for every space.</h1>'),
+                 ('<h1>Your trusted painting experts.</h1>', '<h1>Your trusted Adelaide painting experts.</h1>'),
+                 ('<h1>Get in touch.</h1>', '<h1>Get a free painting quote in Adelaide.</h1>'),
+                 ('<h2>Painting services</h2>', '<h2>Painting services in Adelaide</h2>'),
+                 ('<h2>Recent projects</h2>', '<h2>Recent painting projects in Adelaide</h2>'),
+                 ('<h2>Why choose us?</h2>', '<h2>Why choose HJ Painting?</h2>')):
+        html = html.replace(a, z)
     html = html.replace('Render and fascia', 'Exterior walls and fences').replace('Height access with EWP', 'Detailed surface preparation')
     html = html.replace('A simple process with no surprises, from your first call to the final walkthrough.', '')
     html = html.replace('a fresh coat makes.', 'a <span class="brush">fresh coat</span> makes.')
