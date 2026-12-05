@@ -41,11 +41,18 @@ add_action( 'after_setup_theme', function () {
 add_action( 'wp_enqueue_scripts', function () {
 	$file = get_stylesheet_directory() . '/style.css';
 	wp_enqueue_style( 'evolution-group', get_stylesheet_uri(), array(), (string) filemtime( $file ) );
+	$js  = get_stylesheet_directory() . '/assets/js/';
+	$uri = get_stylesheet_directory_uri() . '/assets/js/';
+	$arg = array( 'in_footer' => true, 'strategy' => 'defer' );
+	wp_enqueue_script( 'gsap', $uri . 'gsap.min.js', array(), '3', $arg );
+	wp_enqueue_script( 'gsap-scrolltrigger', $uri . 'ScrollTrigger.min.js', array( 'gsap' ), '3', $arg );
+	wp_enqueue_script( 'lenis', $uri . 'lenis.min.js', array(), '1', $arg );
+	wp_enqueue_script( 'evolution-group', $uri . 'main.js', array( 'gsap', 'gsap-scrolltrigger', 'lenis' ), (string) filemtime( $js . 'main.js' ), $arg );
 } );
 
 add_action( 'wp_head', function () {
 	$base = get_stylesheet_directory_uri() . '/assets/fonts/';
-	foreach ( array( 'bricolage.woff2', 'figtree.woff2' ) as $font ) {
+	foreach ( array( 'bricolage.woff2', 'figtree.woff2', 'instrument-serif-italic.woff2' ) as $font ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $base . $font ) );
 	}
 	if ( is_front_page() ) {

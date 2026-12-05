@@ -1,12 +1,17 @@
 </main>
 
 <footer>
+	<div class="foot-word" aria-hidden="true">Evolution</div>
 	<div class="wrap">
-		<a class="logo" href="<?php echo esc_url( home_url( '/' ) ); ?>"><?php echo eg_mark(); // phpcs:ignore ?><div><b>Evolution Group</b><span>QLD</span></div></a>
-		<span>Tiling, epoxy flooring and painting. Brisbane, Gold Coast, Sunshine Coast.</span>
-		<a href="tel:<?php echo esc_attr( eg_detail( 'phone_link' ) ); ?>"><?php echo esc_html( eg_detail( 'phone' ) ); ?></a>
-		<a href="<?php echo esc_url( eg_detail( 'instagram' ) ); ?>">Instagram</a>
-		<a href="<?php echo esc_url( eg_detail( 'facebook' ) ); ?>">Facebook</a>
+		<div class="foot-row">
+			<span>&copy; <?php echo esc_html( gmdate( 'Y' ) ); ?> Evolution Group QLD. Tiling, epoxy flooring and painting.</span>
+			<span>Brisbane, Gold Coast, Sunshine Coast</span>
+			<span>
+				<a href="tel:<?php echo esc_attr( eg_detail( 'phone_link' ) ); ?>"><?php echo esc_html( eg_detail( 'phone' ) ); ?></a> &nbsp;
+				<a href="<?php echo esc_url( eg_detail( 'instagram' ) ); ?>">Instagram</a> &nbsp;
+				<a href="<?php echo esc_url( eg_detail( 'facebook' ) ); ?>">Facebook</a>
+			</span>
+		</div>
 	</div>
 </footer>
 

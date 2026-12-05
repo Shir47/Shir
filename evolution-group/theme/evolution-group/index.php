@@ -6,12 +6,12 @@ get_header();
 		<h1><?php echo is_404() ? 'Page not found' : esc_html( wp_get_document_title() ); ?></h1>
 		<?php if ( is_404() ) : ?>
 			<p>That page does not exist. Head back to the homepage or call us.</p>
-			<div class="cta on-dark"><a class="btn btn-brass" href="<?php echo esc_url( home_url( '/' ) ); ?>">Go to the homepage</a></div>
+			<div class="cta"><a class="btn btn-gold" href="<?php echo esc_url( home_url( '/' ) ); ?>">Go to the homepage</a></div>
 		<?php endif; ?>
 	</div>
 </section>
 <?php if ( have_posts() ) : ?>
-<section class="band">
+<section class="page-body">
 	<div class="wrap prose">
 		<?php
 		while ( have_posts() ) :
