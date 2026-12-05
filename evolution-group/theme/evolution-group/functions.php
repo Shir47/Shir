@@ -39,20 +39,15 @@ add_action( 'after_setup_theme', function () {
 } );
 
 add_action( 'wp_enqueue_scripts', function () {
-	$file = get_stylesheet_directory() . '/style.css';
-	wp_enqueue_style( 'evolution-group', get_stylesheet_uri(), array(), (string) filemtime( $file ) );
-	$js  = get_stylesheet_directory() . '/assets/js/';
-	$uri = get_stylesheet_directory_uri() . '/assets/js/';
-	$arg = array( 'in_footer' => true, 'strategy' => 'defer' );
-	wp_enqueue_script( 'gsap', $uri . 'gsap.min.js', array(), '3', $arg );
-	wp_enqueue_script( 'gsap-scrolltrigger', $uri . 'ScrollTrigger.min.js', array( 'gsap' ), '3', $arg );
-	wp_enqueue_script( 'lenis', $uri . 'lenis.min.js', array(), '1', $arg );
-	wp_enqueue_script( 'evolution-group', $uri . 'main.js', array( 'gsap', 'gsap-scrolltrigger', 'lenis' ), (string) filemtime( $js . 'main.js' ), $arg );
+	$dir = get_stylesheet_directory();
+	$uri = get_stylesheet_directory_uri();
+	wp_enqueue_style( 'evolution-group', get_stylesheet_uri(), array(), (string) filemtime( $dir . '/style.css' ) );
+	wp_enqueue_script( 'evolution-group', $uri . '/assets/js/main.js', array(), (string) filemtime( $dir . '/assets/js/main.js' ), array( 'in_footer' => true, 'strategy' => 'defer' ) );
 } );
 
 add_action( 'wp_head', function () {
 	$base = get_stylesheet_directory_uri() . '/assets/fonts/';
-	foreach ( array( 'bricolage.woff2', 'figtree.woff2', 'instrument-serif-italic.woff2' ) as $font ) {
+	foreach ( array( 'bricolage.woff2', 'figtree.woff2', 'russo.woff2' ) as $font ) {
 		printf( '<link rel="preload" href="%s" as="font" type="font/woff2" crossorigin>' . "\n", esc_url( $base . $font ) );
 	}
 	if ( is_front_page() ) {
@@ -78,29 +73,166 @@ add_action( 'wp_head', function () {
 	}
 }, 2 );
 
-/** The logo mark: a set tile whose joints form an E. */
+/** The logo mark: three stacked layers (tile, coating, paint). */
 function eg_mark() {
-	return '<svg viewBox="0 0 96 96" aria-hidden="true"><rect width="96" height="96" fill="#16272B"/><rect x="14" y="14" width="18" height="68" fill="#EEF1EC"/><rect x="37" y="14" width="45" height="18" fill="#EEF1EC"/><rect x="37" y="39" width="31" height="18" fill="#C39A4B"/><rect x="37" y="64" width="45" height="18" fill="#3E8C84"/></svg>';
+	return '<svg viewBox="0 0 400 420" aria-hidden="true"><path fill="#D9A441" d="M200 20 285 62.500 195 107.500 110 65ZM295 67.500 380 110 290 155 205 112.500ZM100 70 185 112.500 110 150 20 110ZM195 117.500 280 160 200 200 120 155Z"/><g stroke-linejoin="round" stroke-width="8"><path d="M22 142L200 231L378 142V176L200 265L22 176Z" fill="#FBF6EA" stroke="#FBF6EA"/><path d="M22 216L200 305L378 216V262L250 326V392a11 11 0 0 1-22 0V337L200 351L22 262Z M262 320h18v30a9 9 0 0 1-18 0Z" fill="#D9A441" stroke="#D9A441"/></g></svg>';
+}
+
+function eg_logo() {
+	return sprintf( '<a class="logo" href="%s" aria-label="Evolution Group QLD home">%s<span><b>EVOLUTION</b><b>GROUP</b></span></a>', esc_url( home_url( '/' ) ), eg_mark() );
+}
+
+function eg_icon( $name ) {
+	$icons = array(
+		'arrow' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 17L17 7M8 7h9v9"/></svg>',
+		'phone' => '<svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M6.6 10.800a15 15 0 006.600 6.600l2.200-2.200a1 1 0 011-.250 11.400 11.400 0 003.600.580 1 1 0 011 1V20a1 1 0 01-1 1A17 17 0 013 4a1 1 0 011-1h3.500a1 1 0 011 1c0 1.250.200 2.450.570 3.570a1 1 0 01-.250 1z"/></svg>',
+		'pin'   => '<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a7 7 0 00-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 00-7-7zm0 9.500A2.500 2.500 0 1112 6.500a2.500 2.500 0 010 5z"/></svg>',
+	);
+	return isset( $icons[ $name ] ) ? $icons[ $name ] : '';
 }
 
 /** Main navigation. Links to a page when it exists, otherwise to the homepage section. */
 function eg_nav_items() {
 	$items = array(
 		'tiling'         => 'Tiling',
+		'regrouting'     => 'Regrouting',
 		'epoxy-flooring' => 'Epoxy floors',
 		'painting'       => 'Painting',
+		'prices'         => 'Prices',
 		'projects'       => 'Projects',
 		'about'          => 'About',
 	);
 	$out = '';
 	foreach ( $items as $slug => $label ) {
 		$page    = get_page_by_path( $slug );
-		$anchor  = strtok( $slug, '-' );
-		$url     = $page ? get_permalink( $page ) : home_url( '/#' . $anchor );
+		$url     = $page ? get_permalink( $page ) : home_url( '/#' . strtok( $slug, '-' ) );
 		$current = ( $page && is_page( $page->ID ) ) ? ' aria-current="page"' : '';
 		$out    .= sprintf( '<a href="%s"%s>%s</a>', esc_url( $url ), $current, esc_html( $label ) );
 	}
 	return $out;
+}
+
+function eg_page_url( $slug, $anchor = '' ) {
+	$page = get_page_by_path( $slug );
+	return $page ? get_permalink( $page ) : home_url( '/#' . ( $anchor ? $anchor : $slug ) );
+}
+
+/**
+ * Price list. Each row: name, note, unit, price, prefix ('' | 'from' | '+').
+ * Saved rates in the `eg_prices` option replace these defaults.
+ */
+function eg_prices() {
+	$saved = get_option( 'eg_prices' );
+	if ( is_array( $saved ) && $saved ) {
+		return $saved;
+	}
+	return array(
+		'Floor tiling' => array(
+			array( 'Floor tiles 600 x 600 or 300 x 600', 'Straight lay on a prepared, flat surface', 'm²', 100, '' ),
+			array( '300 x 300 tiles', '', 'm²', 115, '' ),
+			array( '200 x 200 tiles', '', 'm²', 130, '' ),
+			array( '100 x 100 tiles', '', 'm²', 160, '' ),
+			array( 'Large-format 600 x 1200 or 900 x 900', 'Laid with a levelling clip system', 'm²', 92, '' ),
+			array( 'Slab tiles 1200 x 1200 and above', 'Two-person lift and set', 'm²', 112, '' ),
+			array( 'Outdoor, patio and paving tiles', 'External porcelain or stone-look', 'm²', 70, 'from' ),
+			array( 'Pool surrounds and paving', 'Falls set to drains where needed', 'm²', 92, '' ),
+			array( 'Pool coping or bullnose edge', '', 'lm', 60, '' ),
+			array( 'Herringbone', 'Floors and walls', 'm²', 300, '' ),
+			array( 'Diagonal or French pattern', 'Extra set-out and cutting', 'm²', 96, 'from' ),
+			array( 'Stair treads and risers', 'Cut to fit with aligned joints', 'lm', 70, '' ),
+		),
+		'Wall tiling' => array(
+			array( 'Wall tiles 300 x 600 or 600 x 600', '', 'm²', 100, '' ),
+			array( '300 x 300 tiles', '', 'm²', 115, '' ),
+			array( '200 x 200 tiles', '', 'm²', 130, '' ),
+			array( '100 x 100 tiles', '', 'm²', 160, '' ),
+			array( 'Finger tiles 45 x 250', '', 'm²', 160, '' ),
+			array( '150 x 150 tiles', '', 'm²', 85, '' ),
+			array( '150 x 75 tiles', 'Small format with more joints', 'm²', 98, '' ),
+			array( 'Subway tiles 75 x 300', 'Brick bond, stacked or vertical', 'm²', 160, '' ),
+			array( 'Herringbone or chevron', 'Including subway tiles', 'm²', 300, '' ),
+			array( 'Large-format wall tiles 600 x 1200 and above', '', 'm²', 96, '' ),
+			array( 'Mosaic sheets', 'Penny round, hexagon, fish-scale, 50 x 50', 'm²', 200, '' ),
+			array( 'Feature walls', 'Fluted, 3D, patterned or handmade tiles', 'm²', 122, 'from' ),
+			array( 'Kitchen and laundry splashbacks', 'Minimum charge applies', 'm²', 96, '' ),
+		),
+		'Details and extras' => array(
+			array( 'Tiled niche, up to 600 x 300', '', 'each', 250, '' ),
+			array( 'Large or feature niche', '', 'each', 255, '' ),
+			array( 'Tiled shower hob or step', '', 'each', 170, '' ),
+			array( 'Window sills and reveals', '', 'lm', 43, '' ),
+			array( 'Tile skirting', 'Cut from the floor tile', 'lm', 70, '' ),
+			array( 'External corner with trim', '', 'lm', 100, '' ),
+			array( 'Mitred edge', '45 degree mitred corners, no trim', 'lm', 180, '' ),
+			array( 'Floor waste, supplied and installed', '', 'each', 100, '' ),
+			array( 'Tiling around a built-in bath', '', 'each', 250, '' ),
+			array( 'Tiled half wall or ledge', '', 'each', 350, '' ),
+			array( 'Strip drain, supplied and installed', '', 'lm', 300, '' ),
+			array( 'Strip drain, install only', 'You supply the drain', 'lm', 100, '' ),
+		),
+		'Preparation' => array(
+			array( 'Sand and cement screed, up to 40 mm', 'Materials included', 'm²', 100, '' ),
+			array( 'Fall screed to a shower or wet area', 'Materials included', 'each', 400, 'from' ),
+			array( 'Self-levelling compound, up to 5 mm', 'Compound supplied', 'm²', 26, '' ),
+			array( 'Surface preparation and grinding', '', 'm²', 19, '' ),
+			array( 'Remove existing floor tiles', '', 'm²', 45, '' ),
+			array( 'Remove existing wall tiles', '', 'm²', 41, '' ),
+			array( 'Remove tiles and screed bed', 'Skip bin and disposal charged at cost', 'm²', 70, '' ),
+		),
+		'Regrouting and repairs' => array(
+			array( 'Regrout', 'Old grout raked out and replaced', 'm²', 41, '' ),
+			array( 'Remove and replace silicone', '', 'lm', 16, '' ),
+			array( 'New silicone, supplied and applied', 'Colour-matched', 'lm', 10, '' ),
+			array( 'Epoxy grout upgrade', 'Added to the tiling rate', 'm²', 41, '+' ),
+			array( 'Sealing natural stone or porous tiles', '', 'm²', 13, '' ),
+			array( 'Acid wash and clean-down after tiling', '', 'm²', 8, '' ),
+		),
+	);
+}
+
+function eg_min_charge() {
+	return 480;
+}
+
+function eg_price_label( $row ) {
+	$prefix = 'from' === $row[4] ? 'from ' : ( '+' === $row[4] ? '+' : '' );
+	return $prefix . '$' . number_format( (float) $row[3] );
+}
+
+/** Price tables. $limit shortens each group (0 shows everything). */
+function eg_price_tables( $limit = 0 ) {
+	$out  = '<div class="tabs" data-tabs><div class="tablist" role="tablist">';
+	$i    = 0;
+	$body = '';
+	foreach ( eg_prices() as $group => $rows ) {
+		$out .= sprintf( '<button type="button" role="tab" aria-selected="%s" data-tab="%d">%s</button>', 0 === $i ? 'true' : 'false', $i, esc_html( $group ) );
+		$body .= sprintf( '<div class="price-group" data-panel="%d"><h3>%s</h3><ul class="price-list">', $i, esc_html( $group ) );
+		foreach ( $limit ? array_slice( $rows, 0, $limit ) : $rows as $row ) {
+			$body .= sprintf(
+				'<li><div><b>%s</b>%s</div><span>per %s</span><strong>%s</strong></li>',
+				esc_html( $row[0] ),
+				$row[1] ? '<small>' . esc_html( $row[1] ) . '</small>' : '',
+				esc_html( $row[2] ),
+				esc_html( eg_price_label( $row ) )
+			);
+		}
+		$body .= '</ul></div>';
+		++$i;
+	}
+	return $out . '</div>' . $body . '</div>';
+}
+
+function eg_faqs() {
+	$min = eg_min_charge();
+	return array(
+		array( 'How much does tiling cost per square metre?', 'Labour starts at $100 per m² for standard 600 x 600 or 300 x 600 wall and floor tiles, plus GST. Small tiles, mosaics, patterns and feature walls cost more because of the extra cutting and set-out. A minimum charge of $' . $min . ' plus GST applies to small jobs. The full price list is on our prices page.' ),
+		array( 'Should I regrout or retile?', 'If the tiles are sound and it is the grout that looks tired, stained or cracked, regrouting is far cheaper and quicker than retiling. If tiles are loose, drummy or cracked across the room, replacing them is the better fix. Send us a few photos and we will tell you which one you need.' ),
+		array( 'Do you supply the tiles?', 'We can supply the tiles for your job, or install tiles that you or your builder have bought. Our rates cover labour, adhesive and standard grout. Tile supply is quoted separately.' ),
+		array( 'How are epoxy floors and painting priced?', 'Both are quoted per job, because the price depends on the size of the area and the condition of the surface. Send photos and rough measurements and we will give you a written quote.' ),
+		array( 'Which areas do you cover?', 'We are based in Brisbane City and work across Brisbane, the Gold Coast and the Sunshine Coast.' ),
+		array( 'Do you work with builders and property managers?', 'Yes. We take on tiling, epoxy flooring and painting for new builds, fit-outs and renovations, and we handle repairs, regrouting and repaints for rental properties.' ),
+		array( 'How do I get a quote?', 'Fill in the quote form, or call or text ' . eg_detail( 'phone' ) . ' with a few photos of the area or your plans. Quotes are free.' ),
+	);
 }
 
 /* ---------- Quote requests ---------- */
@@ -125,7 +257,7 @@ function eg_quote_form() {
 	$state = isset( $_GET['quote'] ) ? sanitize_key( wp_unslash( $_GET['quote'] ) ) : '';
 	ob_start();
 	?>
-	<form action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" id="quote-form">
+	<form class="qform" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" method="post" id="quote-form">
 		<?php if ( 'sent' === $state ) : ?>
 			<p class="notice" role="status">Quote request sent. We will be in touch shortly.</p>
 		<?php elseif ( 'error' === $state ) : ?>
@@ -134,20 +266,21 @@ function eg_quote_form() {
 		<input type="hidden" name="action" value="eg_quote">
 		<input type="hidden" name="back" value="<?php echo esc_url( home_url( add_query_arg( array() ) ) ); ?>">
 		<p class="hp" aria-hidden="true"><label>Leave this empty <input type="text" name="company_site" tabindex="-1" autocomplete="off"></label></p>
-		<div><label for="fn">First name</label><input id="fn" name="first" autocomplete="given-name" required></div>
-		<div><label for="ln">Last name</label><input id="ln" name="last" autocomplete="family-name"></div>
-		<div><label for="ph">Phone</label><input id="ph" name="phone" type="tel" autocomplete="tel" required></div>
-		<div><label for="sv">What do you need?</label>
-			<select id="sv" name="service">
-				<option>Tiling</option>
-				<option>Regrouting or tile repairs</option>
-				<option>Epoxy flooring</option>
-				<option>Painting</option>
-				<option>More than one</option>
-			</select></div>
-		<div class="full"><label for="sb">Suburb</label><input id="sb" name="suburb" autocomplete="address-level2"></div>
-		<div class="full"><label for="ms">About the job</label><textarea id="ms" name="message" placeholder="Room or area, rough size, and when you'd like it done"></textarea></div>
-		<div class="full"><button class="btn btn-brass" type="submit">Send quote request</button></div>
+		<div class="two">
+			<div><label for="fn">First name</label><input id="fn" name="first" autocomplete="given-name" required></div>
+			<div><label for="ph">Phone</label><input id="ph" name="phone" type="tel" autocomplete="tel" required></div>
+		</div>
+		<fieldset>
+			<legend>What do you need?</legend>
+			<div class="picks">
+				<?php foreach ( array( 'Tiling', 'Regrouting', 'Epoxy flooring', 'Painting' ) as $i => $service ) : ?>
+					<label><input type="radio" name="service" value="<?php echo esc_attr( $service ); ?>" <?php checked( 0, $i ); ?>><span><?php echo esc_html( $service ); ?></span></label>
+				<?php endforeach; ?>
+			</div>
+		</fieldset>
+		<div><label for="sb">Suburb</label><input id="sb" name="suburb" autocomplete="address-level2"></div>
+		<div><label for="ms">About the job</label><textarea id="ms" name="message" placeholder="Room or area, rough size, and when you'd like it done"></textarea></div>
+		<button class="btn" type="submit">Send quote request <?php echo eg_icon( 'arrow' ); // phpcs:ignore ?></button>
 	</form>
 	<?php
 	return ob_get_clean();

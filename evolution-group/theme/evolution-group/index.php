@@ -1,18 +1,20 @@
 <?php
 get_header();
 ?>
-<section class="page-head">
-	<div class="wrap">
-		<h1><?php echo is_404() ? 'Page not found' : esc_html( wp_get_document_title() ); ?></h1>
-		<?php if ( is_404() ) : ?>
-			<p>That page does not exist. Head back to the homepage or call us.</p>
-			<div class="cta"><a class="btn btn-gold" href="<?php echo esc_url( home_url( '/' ) ); ?>">Go to the homepage</a></div>
-		<?php endif; ?>
+<section class="wrap hero-wrap">
+	<div class="hero page-hero plain">
+		<div class="hero-in">
+			<h1><?php echo is_404() ? 'Page not found' : esc_html( wp_get_document_title() ); ?></h1>
+			<?php if ( is_404() ) : ?>
+				<p>That page does not exist. Head back to the homepage or call us.</p>
+				<div class="cta"><a class="btn g" href="<?php echo esc_url( home_url( '/' ) ); ?>">Go to the homepage</a></div>
+			<?php endif; ?>
+		</div>
 	</div>
 </section>
 <?php if ( have_posts() ) : ?>
-<section class="page-body">
-	<div class="wrap prose">
+<section class="sec wrap">
+	<div class="card prose">
 		<?php
 		while ( have_posts() ) :
 			the_post();
