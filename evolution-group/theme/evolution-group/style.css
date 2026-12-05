@@ -301,3 +301,4 @@ footer{background:var(--coal);padding:0 0 28px;overflow:hidden}
   .reel-end{width:320px}
 }
 @media (max-width:700px){.hero-in{padding-bottom:84px}}
+.reel > .wrap{width:100%}
