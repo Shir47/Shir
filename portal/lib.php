@@ -100,8 +100,9 @@ function db(): PDO {
         foreach (['why', 'why_note', 'why_at', 'why_file', 'why_name'] as $c) $pdo->exec("ALTER TABLE attendance ADD COLUMN $c TEXT DEFAULT ''");
         $pdo->exec('ALTER TABLE attendance ADD COLUMN why_by INTEGER');
         $pdo->exec("UPDATE attendance SET why='old' WHERE status IN ('A','L')");  // marks from before this existed need no reason
-        $pdo->exec("INSERT OR IGNORE INTO meta VALUES('reg_close','2027-01-01')");
+        $pdo->exec("INSERT OR IGNORE INTO meta VALUES('reg_close','2027-01-04')");
     }
+    if (!$pdo->query("SELECT 1 FROM meta WHERE k='rc4'")->fetchColumn()) $pdo->exec("UPDATE meta SET v='2027-01-04' WHERE k='reg_close' AND v='2027-01-01'; INSERT OR IGNORE INTO meta VALUES('rc4','1')");  // one time: the Maktab confirmed 4 January 2027
     return $pdo;
 }
 
