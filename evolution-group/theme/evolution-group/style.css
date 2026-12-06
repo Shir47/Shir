@@ -1,7 +1,7 @@
 /*
 Theme Name: Evolution Group
 Description: Custom theme for Evolution Group QLD. Tiling and regrouting, epoxy flooring and painting.
-Version: 3.1.0
+Version: 3.2.0
 Text Domain: evolution-group
 */
 @font-face{font-family:Russo;src:url(assets/fonts/russo.woff2) format("woff2");font-display:swap}
@@ -105,6 +105,10 @@ ul,ol{margin:0;padding:0;list-style:none}
 .w{flex:none;width:270px;height:350px;border-radius:var(--r);overflow:hidden;position:relative;color:#fff;scroll-snap-align:center}
 .w:after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#0000 50%,#000000cc)}
 .w figcaption{position:absolute;z-index:2;left:18px;right:18px;bottom:16px;font:800 20px/1.1 var(--disp)}
+
+.w.v{background:#000}.w.v:after{display:none}
+.w.v video{width:100%;height:100%;object-fit:cover;display:block}
+.w.v figcaption{bottom:auto;top:14px;left:14px;right:auto;max-width:80%;background:#000000a6;padding:8px 12px;border-radius:14px;font-size:15px;pointer-events:none}
 .w figcaption span{display:block;font:600 13px var(--body);color:#E0DACB;margin-top:5px}
 
 /* Prices */

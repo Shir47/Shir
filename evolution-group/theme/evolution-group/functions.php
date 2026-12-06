@@ -379,3 +379,24 @@ function eg_flake_blends() {
 		array( 'Terracotta', '#96624a', array( '#6b3a27', '#b5775a', '#d9b9a2', '#2e2a28' ) ),
 	);
 }
+
+/** Rail of short job videos saved in the `eg_videos` option: id, caption, trade. */
+function eg_video_rail() {
+	$out = '';
+	foreach ( (array) get_option( 'eg_videos', array() ) as $video ) {
+		$src = wp_get_attachment_url( (int) $video[0] );
+		if ( ! $src ) {
+			continue;
+		}
+		$poster = get_template_directory_uri() . '/assets/posters/' . (int) $video[0] . '.jpg';
+		$out   .= sprintf(
+			'<figure class="w v"><video src="%s" poster="%s" preload="none" controls muted playsinline loop aria-label="%s"></video><figcaption>%s<span>%s</span></figcaption></figure>',
+			esc_url( $src ),
+			esc_url( $poster ),
+			esc_attr( $video[1] ),
+			esc_html( $video[1] ),
+			esc_html( $video[2] )
+		);
+	}
+	return $out ? '<div class="rail">' . $out . '</div>' : '';
+}

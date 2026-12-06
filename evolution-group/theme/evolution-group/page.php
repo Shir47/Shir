@@ -41,6 +41,12 @@ while ( have_posts() ) :
 			</aside>
 		<?php endif; ?>
 	</section>
+	<?php if ( 'projects' === $slug && eg_video_rail() ) : ?>
+		<section class="sec" id="videos">
+			<div class="wrap h"><h2>On the job</h2></div>
+			<?php echo eg_video_rail(); // phpcs:ignore ?>
+		</section>
+	<?php endif; ?>
 	<?php
 endwhile;
 get_template_part( 'template-parts/quote' );

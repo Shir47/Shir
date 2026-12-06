@@ -79,6 +79,14 @@ $services = array(
 	</div>
 </section>
 
+<?php $eg_videos = eg_video_rail(); ?>
+<?php if ( $eg_videos ) : ?>
+<section class="sec" id="videos">
+	<div class="wrap h"><h2>On the job</h2></div>
+	<?php echo $eg_videos; // phpcs:ignore ?>
+</section>
+<?php endif; ?>
+
 <section class="sec wrap" id="prices">
 	<div class="h"><h2>Clear prices</h2><a href="<?php echo esc_url( eg_page_url( 'prices' ) ); ?>">Full price list</a></div>
 	<p class="lead">Tiling rates cover labour, adhesive and standard grout, and exclude GST. Painting is quoted per job.</p>
