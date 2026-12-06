@@ -83,6 +83,10 @@ function db(): PDO {
           UPDATE sub_msgs SET kind='decision' WHERE staff=1; UPDATE subs SET attempt=2 WHERE status='redo';");
     }
     if (!in_array('email', $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''");
+    if (!in_array('totp', $uc, true)) {  // two-step login and the lock after wrong tries
+        $pdo->exec("ALTER TABLE users ADD COLUMN totp TEXT DEFAULT ''; ALTER TABLE users ADD COLUMN totp_on INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN totp_last INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN fails INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN lock_until INTEGER DEFAULT 0;
+          CREATE TABLE IF NOT EXISTS tfa_codes(uid INTEGER NOT NULL, h TEXT NOT NULL); CREATE TABLE IF NOT EXISTS tfa_dev(uid INTEGER NOT NULL, h TEXT NOT NULL, exp INTEGER NOT NULL);");
+    }
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
     if (!in_array('iph', $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN iph TEXT DEFAULT ''");
     foreach (['gender', 'ename', 'ephone', 'pref', 'fam', 'fpass', 'pname'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
@@ -176,7 +180,41 @@ function logit(string $act, string $detail = '', ?array $by = null): void {
 // asks an admin for their own password again before private data leaves the portal
 function pw_again(array $u): bool { return password_verify((string)($_POST['mypw'] ?? ''), (string)val('SELECT pass FROM users WHERE id=?', [$u['id']])); }
 function pw_field(): string { return '<label>' . t('Your password, to confirm it is you', 'رمز شما، برای تأیید') . '<input type="password" name="mypw" required autocomplete="current-password"></label>'; }
-function too_many(string $k): bool { q('DELETE FROM attempts WHERE t<?', [time() - 900]); return (int)val('SELECT COUNT(*) FROM attempts WHERE k=?', [$k]) >= 8; }
+function tries(string $k, int $secs): int { q('DELETE FROM attempts WHERE t<?', [time() - 1800]); return (int)val('SELECT COUNT(*) FROM attempts WHERE k=? AND t>=?', [$k, time() - $secs]); }
+function too_many(string $k): bool { return tries($k, 900) >= 8; }
+// ---- the lock: 5 wrong tries close an account for 30 minutes; an admin (or the student's teacher) can open it sooner ----
+const LOCK_TRIES = 5; const LOCK_SECS = 1800; const TRUST_DAYS = 30;
+function locked(array $u): bool { return (int)($u['lock_until'] ?? 0) > time(); }
+function lock_msg(): string { return t('Too many wrong tries. This account is locked for 30 minutes. To open it sooner, please contact the Maktab admin or your teacher.', 'تلاش اشتباه زیاد شد. این حساب برای ۳۰ دقیقه قفل است. برای باز شدن زودتر، لطفاً با مدیر مکتب یا استاد خود تماس بگیرید.'); }
+function fail_login(array $u): bool {
+    q('UPDATE users SET fails=fails+1 WHERE id=?', [$u['id']]);
+    if ((int)val('SELECT fails FROM users WHERE id=?', [$u['id']]) < LOCK_TRIES) return false;
+    q('UPDATE users SET fails=0, lock_until=? WHERE id=?', [time() + LOCK_SECS, $u['id']]);
+    logit('Account locked', $u['login'] . ': ' . LOCK_TRIES . ' wrong tries', []);
+    $en = $u['name'] . ' (' . role_name_en($u['role']) . ') is locked after 5 wrong tries. Open to unlock.'; $fa = $u['name'] . ' بعد از ۵ تلاش اشتباه قفل شد. برای باز کردن اینجا بزنید.';
+    notify(admin_ids(), 'lock', $en, $fa, './?p=help&q=' . rawurlencode($u['login']), 'lock' . $u['id']);
+    $tch = array_column(all('SELECT DISTINCT c.teacher_id FROM students s JOIN classes c ON c.id=s.class_id WHERE s.parent_id=? AND c.teacher_id IS NOT NULL', [$u['id']]), 'teacher_id');
+    if ($tch) notify($tch, 'lock', $en, $fa, './', 'lock' . $u['id']);
+    return true;
+}
+function role_name_en(string $r): string { return ['family' => 'family', 'admin' => 'admin', 'teacher' => 'teacher', 'coordinator' => 'coordinator', 'student' => 'student'][$r] ?? $r; }
+function unlock_user(int $id): void { q('UPDATE users SET fails=0, lock_until=0 WHERE id=?', [$id]); q('DELETE FROM notes WHERE k=?', ['lock' . $id]); }
+// ---- two-step login: a 6-digit code from an authenticator app (made on the phone, works without internet) ----
+function b32(string $b): string { $a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; $bits = ''; foreach (str_split($b) as $c) $bits .= str_pad(decbin(ord($c)), 8, '0', STR_PAD_LEFT); $o = ''; foreach (str_split($bits, 5) as $x) $o .= $a[bindec(str_pad($x, 5, '0'))]; return $o; }
+function b32d(string $s): string { $a = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ234567'; $bits = ''; foreach (str_split(strtoupper($s)) as $c) { $i = strpos($a, $c); if ($i !== false) $bits .= str_pad(decbin($i), 5, '0', STR_PAD_LEFT); } $o = ''; foreach (str_split($bits, 8) as $x) if (strlen($x) === 8) $o .= chr(bindec($x)); return $o; }
+function totp_at(string $sec, int $step): string { $h = hash_hmac('sha1', pack('J', $step), b32d($sec), true); $o = ord($h[19]) & 15; $n = ((ord($h[$o]) & 127) << 24) | (ord($h[$o + 1]) << 16) | (ord($h[$o + 2]) << 8) | ord($h[$o + 3]); return str_pad((string)($n % 1000000), 6, '0', STR_PAD_LEFT); }
+// the time step a code belongs to (one step either side is fine), or 0; a code is never accepted twice
+function totp_step(string $sec, string $code, int $after = 0): int { if ($sec === '') return 0; $now = intdiv(time(), 30); for ($i = -1; $i <= 1; $i++) if ($now + $i > $after && hash_equals(totp_at($sec, $now + $i), $code)) return $now + $i; return 0; }
+function tfa_backup(int $uid): array { q('DELETE FROM tfa_codes WHERE uid=?', [$uid]); $o = []; for ($i = 0; $i < 8; $i++) { $c = substr(new_password(), 0, 8); q('INSERT INTO tfa_codes VALUES(?,?)', [$uid, hash('sha256', $c)]); $o[] = substr($c, 0, 4) . '-' . substr($c, 4); } return $o; }
+function tfa_clear(int $uid): void { q("UPDATE users SET totp='', totp_on=0, totp_last=0 WHERE id=?", [$uid]); q('DELETE FROM tfa_codes WHERE uid=?', [$uid]); q('DELETE FROM tfa_dev WHERE uid=?', [$uid]); }
+function tfa_trusted(int $uid): bool { $c = (string)($_COOKIE['mz_td'] ?? ''); return $c !== '' && (bool)val('SELECT 1 FROM tfa_dev WHERE uid=? AND h=? AND exp>?', [$uid, hash('sha256', $c), time()]); }
+function tfa_trust(int $uid): void {
+    $c = bin2hex(random_bytes(32)); $exp = time() + TRUST_DAYS * 86400;
+    q('DELETE FROM tfa_dev WHERE exp<?', [time()]); q('INSERT INTO tfa_dev VALUES(?,?,?)', [$uid, hash('sha256', $c), $exp]);
+    setcookie('mz_td', $c, ['expires' => $exp, 'path' => '/portal/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+}
+// admins must have two-step login; for teachers and coordinators it is a choice
+function tfa_must(array $u): bool { return $u['role'] === 'admin' && !$u['totp_on'] && !(getenv('PORTAL_DATA') && getenv('PORTAL_TEST_NO2FA')); }
 function new_password(): string { $a = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 10; $i++) $s .= $a[random_int(0, strlen($a) - 1)]; return $s; }
 function role_name(string $r): string { return ['family' => t('Family', 'خانواده'), 'admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'coordinator' => t('Coordinator', 'هماهنگ‌کننده'), 'student' => t('Student', 'شاگرد')][$r] ?? $r; }
 function level_name(string $l): string { return ['new' => t('Beginner', 'مبتدی'), 'read' => t('Can read the Quran', 'قرآن خوانده می‌تواند'), 'memo' => t('Memorising', 'در حال حفظ')][$l] ?? ''; }
@@ -394,14 +432,14 @@ function nice_mark($m): string { return $m === null || $m === '' ? '' : rtrim(rt
 function page(string $title, string $body, string $active = ''): void {
     $u = me(); $fa = lang() === 'fa';
     $links = [];
-    if ($u && !$u['must_change']) {
+    if ($u && !$u['must_change'] && !tfa_must($u)) {
         $links[] = ['', t('Home', 'خانه')];
         if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['families', t('Families', 'خانواده‌ها')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; $links[] = ['backup', t('Records and backup', 'سوابق و بک‌اپ')]; }
         elseif (in_array($u['role'], STAFF, true)) $links[] = ['notices', t('Notices', 'اعلان‌ها')];
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=24"><link rel="stylesheet" href="/portal/portal.css?v=17"><script src="/portal/live.js?v=1" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=24"><link rel="stylesheet" href="/portal/portal.css?v=18">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=2" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';
@@ -414,7 +452,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     if ($u) {
         echo '<details class="pp-dd pp-ud"><summary title="' . t('My account', 'حساب من') . '">' . avatar((int)$u['id'], $u['name']) . '<span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><svg class="pp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pp-ddp pp-ddu"><div class="pp-ddw"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></div>'
-            . (!$u['must_change'] ? '<a href="' . url('profile') . '">' . ico('people') . ' ' . t('My profile and picture', 'پروفایل و عکس من') . '</a>' . ($u['role'] !== 'family' ? '<a href="' . url('password') . '">' . ico('lock') . ' ' . t('Change my password', 'تغییر رمز من') . '</a>' : '') . '<a href="' . url('inbox') . '">' . ico('bell') . ' ' . t('Notifications', 'اطلاعیه‌ها') . '</a>' : '')
+            . (!$u['must_change'] ? '<a href="' . url('profile') . '">' . ico('people') . ' ' . t('My profile and picture', 'پروفایل و عکس من') . '</a>' . ($u['role'] !== 'family' ? '<a href="' . url('password') . '">' . ico('lock') . ' ' . t('Change my password', 'تغییر رمز من') . '</a>' : '') . '<a href="' . url('inbox') . '">' . ico('bell') . ' ' . t('Notifications', 'اطلاعیه‌ها') . '</a>' . (in_array($u['role'], STAFF, true) ? '<a href="' . url('twostep') . '">' . ico('lock') . ' ' . t('Two-step login', 'ورود دو مرحله‌ای') . '</a>' : '') : '')
             . '<form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . ico('swap') . ' ' . t('Sign out', 'خروج') . '</button></form></div></details>';
     }
     echo '</div></div></div><main class="pp-main"><div class="pp-in">';

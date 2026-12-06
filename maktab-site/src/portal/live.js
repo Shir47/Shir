@@ -11,6 +11,8 @@
     };
     tick(); setInterval(tick, 1000);
   }
+  var qr = document.querySelector('[data-qr]');
+  if (qr && window.qrcode) { try { var g = window.qrcode(0, 'M'); g.addData(qr.getAttribute('data-qr')); g.make(); qr.innerHTML = g.createSvgTag({ cellSize: 5, margin: 4, scalable: true }); } catch (e) {} }
   var body = document.body, n = parseInt(body.getAttribute('data-n') || '-1', 10);
   if (isNaN(n) || n < 0) return;
   var title = document.title;

@@ -223,18 +223,23 @@ if ($p === 'login') {
     if (me()) go(url());
     if ($POST) {
         $login = post('login', 60); $k = strtolower($login) . '|' . $ip;
-        if (too_many($k)) flash(t('Too many tries. Please wait 15 minutes.', 'تلاش زیاد. لطفاً ۱۵ دقیقه صبر کنید.'), 'bad');
+        $u = find_user($login); $gk = 'ghost|' . strtolower($login);
+        if ($u && in_array($u['role'], STAFF, true) !== (AREA === 'staff')) $u = null;
+        if (($u && locked($u)) || (!$u && tries($gk, LOCK_SECS) >= LOCK_TRIES)) flash(lock_msg(), 'bad');  // an unknown username gets the same answer, so nobody can test which names exist
+        elseif (too_many($k)) flash(t('Too many tries. Please wait 15 minutes.', 'تلاش زیاد. لطفاً ۱۵ دقیقه صبر کنید.'), 'bad');
         else {
-            $u = find_user($login);
-            if ($u && in_array($u['role'], STAFF, true) !== (AREA === 'staff')) $u = null;
             $ok = password_verify((string)($_POST['pw'] ?? ''), $u['pass'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
             if ($u && $ok) {
-                $l = lang(); session_regenerate_id(true); $_SESSION = ['uid' => (int)$u['id'], 'seen' => time(), 'lang' => $l, 'csrf' => bin2hex(random_bytes(24))];
-                q('DELETE FROM attempts WHERE k=?', [$k]); logit('Signed in', '', $u);
+                q('UPDATE users SET fails=0 WHERE id=?', [$u['id']]); q('DELETE FROM attempts WHERE k=?', [$k]);
+                $l = lang(); session_regenerate_id(true);
+                if ($u['totp_on'] && !tfa_trusted((int)$u['id'])) { $_SESSION = ['pre' => (int)$u['id'], 'pre_t' => time(), 'lang' => $l, 'csrf' => bin2hex(random_bytes(24))]; go(url('code')); }
+                $_SESSION = ['uid' => (int)$u['id'], 'seen' => time(), 'lang' => $l, 'csrf' => bin2hex(random_bytes(24))];
+                logit('Signed in', $u['totp_on'] ? 'trusted device' : '', $u);
                 go(url());
             }
             q('INSERT INTO attempts VALUES(?,?)', [$k, time()]); logit('Failed sign-in', 'username: ' . $login . (AREA === 'staff' ? ' (staff door)' : ''), []);
-            flash(t('The username or password is not right.', 'نام کاربری یا رمز درست نیست.'), 'bad');
+            if ($u ? fail_login($u) : (q('INSERT INTO attempts VALUES(?,?)', [$gk, time()]) && tries($gk, LOCK_SECS) >= LOCK_TRIES)) flash(lock_msg(), 'bad');
+            else flash(t('The username or password is not right. After 5 wrong tries the account is locked for 30 minutes.', 'نام کاربری یا رمز درست نیست. بعد از ۵ تلاش اشتباه، حساب برای ۳۰ دقیقه قفل می‌شود.'), 'bad');
         }
         go(url('login'));
     }
@@ -243,8 +248,74 @@ if ($p === 'login') {
     $side = '<div class="pp-side"><img src="/assets/logo-160.webp" alt=""><div><h2>' . ($staff ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</h2><p>' . t('Maktab Alzahra SA, Adelaide', 'مکتب الزهرا، ادلاید') . '</p></div><ul>'; foreach ($pts as [$ic, $tx]) $side .= '<li>' . ico($ic) . '<span>' . h($tx) . '</span></li>'; $side .= '</ul></div>';
     page(t('Sign in', 'ورود'), '<div class="pp-auth pp-split">' . $side . '<div class="pp-authm"><div class="pp-card"><span class="pill' . ($staff ? ' g' : '') . '">' . ($staff ? t('Teachers and admin', 'استادان و مدیر') : t('Students', 'شاگردان')) . '</span><h1>' . ($staff ? t('Staff sign in', 'ورود کارمندان') : t('Student sign in', 'ورود شاگردان')) . '</h1><p class="pp-mut">' . t('Use the username and password the Maktab gave you.', 'نام کاربری و رمزی را که مکتب به شما داده وارد کنید.') . '</p><form method="post" action="' . url('login') . '">' . csrf() . '<label>' . (AREA === 'staff' ? t('Username', 'نام کاربری') : t('Username, or family email or phone', 'نام کاربری، یا ایمیل یا تلفن خانواده')) . '<input name="login" required autocomplete="username" dir="ltr" autofocus></label><label>' . t('Password', 'رمز') . '<input name="pw" type="password" required autocomplete="current-password" dir="ltr"></label><button class="btn b1">' . t('Sign in', 'ورود') . '</button></form><p class="pp-mut sm">' . t('Forgot your password? Ask the Maktab for a new one.', 'رمز را فراموش کرده‌اید؟ از مکتب رمز نو بخواهید.') . '</p>' . ($staff ? '' : '<div class="pp-new"><b>' . t('New student?', 'شاگرد نو هستید؟') . '</b><a class="btn b2" href="' . url('register') . '">' . t('Register online', 'ثبت نام آنلاین') . '</a></div>') . '</div><p class="pp-mut sm pp-other">' . ($staff ? '<a class="pp-link" href="/portal/">' . t('Student sign in', 'ورود شاگردان') . '</a>' : '<a class="pp-link" href="/portal/staff/">' . t('Staff sign in', 'ورود کارمندان') . '</a>') . '</p></div></div>');
 }
+/* ---------- two-step login: the code after the password ---------- */
+if ($p === 'code') {
+    if ($u) go(url());
+    $pu = !empty($_SESSION['pre']) && time() - (int)($_SESSION['pre_t'] ?? 0) < 600 ? one('SELECT * FROM users WHERE id=? AND active=1', [$_SESSION['pre']]) : null;
+    if (!$pu || !$pu['totp_on'] || locked($pu)) { unset($_SESSION['pre'], $_SESSION['pre_t']); go(url('login')); }
+    if ($POST) {
+        if (post('do') === 'cancel') { unset($_SESSION['pre'], $_SESSION['pre_t']); go(url('login')); }
+        $code = preg_replace('/[^a-z0-9]/', '', strtolower(post('code', 20))) ?? ''; $how = '';
+        if (preg_match('/^\d{6}$/', $code)) { $st = totp_step((string)$pu['totp'], $code, (int)$pu['totp_last']); if ($st) { q('UPDATE users SET totp_last=? WHERE id=?', [$st, $pu['id']]); $how = 'code from the app'; } }
+        elseif (strlen($code) === 8 && val('SELECT 1 FROM tfa_codes WHERE uid=? AND h=?', [$pu['id'], hash('sha256', $code)])) { q('DELETE FROM tfa_codes WHERE uid=? AND h=?', [$pu['id'], hash('sha256', $code)]); $how = 'backup code'; }
+        if ($how !== '') {
+            q('UPDATE users SET fails=0 WHERE id=?', [$pu['id']]);
+            $l = lang(); session_regenerate_id(true); $_SESSION = ['uid' => (int)$pu['id'], 'seen' => time(), 'lang' => $l, 'csrf' => bin2hex(random_bytes(24))];
+            if (isset($_POST['trust'])) tfa_trust((int)$pu['id']);
+            logit('Signed in', $how, $pu);
+            if ($how === 'backup code') { $left = (int)val('SELECT COUNT(*) FROM tfa_codes WHERE uid=?', [$pu['id']]); flash(t('You used a backup code. Backup codes left:', 'شما از کد پشتیبان استفاده کردید. کدهای باقی‌مانده:') . ' <b>' . $left . '</b>. ' . t('You can make new ones under Two-step login.', 'در بخش ورود دو مرحله‌ای می‌توانید کدهای نو بسازید.')); }
+            go(url());
+        }
+        logit('Wrong two-step code', $pu['login'], []);
+        if (fail_login($pu)) { unset($_SESSION['pre'], $_SESSION['pre_t']); flash(lock_msg(), 'bad'); go(url('login')); }
+        flash(t('That code is not right. Wait for a new code in the app and try again.', 'این کد درست نیست. صبر کنید تا کد نو در اپ بیاید و دوباره تلاش کنید.'), 'bad'); go(url('code'));
+    }
+    page(t('Enter your code', 'کد خود را وارد کنید'), '<div class="pp-auth"><div class="pp-card pp-2s"><i class="pp-2i">' . ico('lock') . '</i><h1>' . t('Enter your code', 'کد خود را وارد کنید') . '</h1><p class="pp-mut">' . t('Salaam,', 'سلام،') . ' ' . h($pu['name']) . '. ' . t('Open the authenticator app on your phone and type the 6-digit code for Maktab Alzahra.', 'اپ تأیید هویت را در مبایل خود باز کنید و کد ۶ رقمی مکتب الزهرا را بنویسید.') . '</p><form method="post" action="' . url('code') . '">' . csrf() . '<label>' . t('6-digit code', 'کد ۶ رقمی') . '<input class="pp-otp" name="code" required autofocus dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="12" placeholder="000000"></label><label class="pp-ck"><input type="checkbox" name="trust" value="1"> <span>' . t('Trust this device for 30 days (only on your own phone or computer)', 'این دستگاه را ۳۰ روز به یاد داشته باش (فقط در مبایل یا کمپیوتر خودتان)') . '</span></label><button class="btn b1">' . t('Continue', 'ادامه') . '</button></form><p class="pp-mut sm">' . t('Lost your phone? Type one of your backup codes instead. No backup codes? Ask another admin to reset your two-step login.', 'مبایل را گم کرده‌اید؟ یکی از کدهای پشتیبان را بنویسید. کد پشتیبان ندارید؟ از مدیر دیگر بخواهید ورود دو مرحله‌ای شما را از نو تنظیم کند.') . '</p><form method="post" action="' . url('code') . '">' . csrf() . '<input type="hidden" name="do" value="cancel"><button class="pp-link">' . t('Back to sign in', 'بازگشت به ورود') . '</button></form></div></div>');
+}
 if ($p === 'logout') { if ($POST) { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); } go(url('login')); }
 if (!$u) go(url('login'));
+if (tfa_must($u) && !$u['must_change'] && $p !== 'twostep') go(url('twostep'));
+/* ---------- two-step login: set up, backup codes, trusted devices ---------- */
+if ($p === 'twostep') {
+    if (!in_array($u['role'], STAFF, true)) go(url());
+    if ($u['must_change']) go(url('password'));
+    $on = (bool)$u['totp_on']; $uid = (int)$u['id'];
+    if ($POST) {
+        $do = post('do');
+        if ($do === 'seen') unset($_SESSION['ts_codes']);
+        elseif ($do === 'verify' && !$on) {
+            $sec = (string)($_SESSION['ts_new'] ?? ''); $code = preg_replace('/\D/', '', post('code', 12)) ?? ''; $st = strlen($code) === 6 ? totp_step($sec, $code) : 0;
+            if (!$st) flash(t('That code is not right. Check that the app shows "Maktab Alzahra", wait for a new code and try again.', 'این کد درست نیست. ببینید اپ «Maktab Alzahra» را نشان می‌دهد، صبر کنید تا کد نو بیاید و دوباره تلاش کنید.'), 'bad');
+            else { q('UPDATE users SET totp=?, totp_on=1, totp_last=? WHERE id=?', [$sec, $st, $uid]); q('DELETE FROM tfa_dev WHERE uid=?', [$uid]); $_SESSION['ts_codes'] = tfa_backup($uid); unset($_SESSION['ts_new']); session_regenerate_id(true); logit('Turned on two-step login'); flash(t('Two-step login is on.', 'ورود دو مرحله‌ای فعال شد.')); }
+        } elseif ($on && $do === 'forget') { q('DELETE FROM tfa_dev WHERE uid=?', [$uid]); logit('Forgot trusted devices'); flash(t('Done. Every device will be asked for a code at the next sign-in.', 'انجام شد. در ورود بعدی از هر دستگاه کد خواسته می‌شود.')); }
+        elseif ($on && in_array($do, ['codes', 'again', 'off'], true)) {
+            if (!pw_again($u)) flash(t('Your password is not right.', 'رمز شما درست نیست.'), 'bad');
+            elseif ($do === 'codes') { $_SESSION['ts_codes'] = tfa_backup($uid); logit('Made new backup codes'); }
+            elseif ($do === 'off' && $u['role'] === 'admin') flash(t('Admins must keep two-step login on.', 'مدیران باید ورود دو مرحله‌ای را فعال نگه دارند.'), 'bad');
+            else { tfa_clear($uid); logit($do === 'off' ? 'Turned off two-step login' : 'Started two-step login again'); flash($do === 'off' ? t('Two-step login is off.', 'ورود دو مرحله‌ای غیرفعال شد.') : t('Now set it up on the new phone.', 'حالا آن را در مبایل نو تنظیم کنید.')); }
+        }
+        go(url('twostep'));
+    }
+    $H = '<div class="pp-head"><h1>' . t('Two-step login', 'ورود دو مرحله‌ای') . '</h1><p class="pp-mut">' . t('After your password, the portal asks for a 6-digit code from an app on your phone. A stolen password alone cannot open your account.', 'بعد از رمز، پورتال یک کد ۶ رقمی از اپ مبایل شما می‌خواهد. رمز دزدی‌شده به تنهایی حساب شما را باز نمی‌کند.') . '</p></div>';
+    if (!empty($_SESSION['ts_codes'])) {
+        $c = ''; foreach ($_SESSION['ts_codes'] as $x) $c .= '<code dir="ltr">' . h($x) . '</code>';
+        page(t('Backup codes', 'کدهای پشتیبان'), $H . '<div class="pp-card pp-2s wide"><span class="pp-chip aP">' . ico('check') . ' ' . t('Two-step login is on', 'ورود دو مرحله‌ای فعال است') . '</span><h2>' . t('Save your 8 backup codes now', 'همین حالا ۸ کد پشتیبان خود را نگه دارید') . '</h2><p class="pp-mut">' . t('If you lose your phone, one of these codes lets you in. Each code works once. Write them on paper or print this page, and keep it in a safe place. They are shown only this one time.', 'اگر مبایل را گم کنید، با یکی از این کدها وارد می‌شوید. هر کد یک بار کار می‌کند. روی کاغذ بنویسید یا این صفحه را چاپ کنید و در جای امن نگه دارید. فقط همین یک بار نشان داده می‌شود.') . '</p><div class="pp-codes">' . $c . '</div><p class="pp-mut sm">' . t('Do not keep them in a photo or message that other people can see.', 'آن‌ها را در عکس یا پیامی که دیگران می‌بینند نگه ندارید.') . '</p><form method="post" action="' . url('twostep') . '">' . csrf() . '<input type="hidden" name="do" value="seen"><button class="btn b1">' . t('I have saved them', 'نگه داشتم') . '</button></form></div>');
+    }
+    if ($on) {
+        $left = (int)val('SELECT COUNT(*) FROM tfa_codes WHERE uid=?', [$uid]); $dev = (int)val('SELECT COUNT(*) FROM tfa_dev WHERE uid=? AND exp>?', [$uid, time()]);
+        $f = fn(string $do, string $btn, string $cls = 'b2') => '<form method="post" class="pp-row" action="' . url('twostep') . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '">' . pw_field() . '<button class="btn ' . $cls . '">' . $btn . '</button></form>';
+        page(t('Two-step login', 'ورود دو مرحله‌ای'), $H . '<div class="pp-card"><h2>' . t('Status', 'وضعیت') . ' <span class="pp-chip aP">' . t('On', 'فعال') . '</span></h2><div class="pp-facts"><div><small>' . t('Backup codes left', 'کدهای پشتیبان باقی‌مانده') . '</small><b>' . $left . ' / 8</b></div><div><small>' . t('Trusted devices', 'دستگاه‌های مورد اعتماد') . '</small><b>' . $dev . '</b></div></div>' . ($dev ? '<form method="post" action="' . url('twostep') . '">' . csrf() . '<input type="hidden" name="do" value="forget"><button class="pp-link bad">' . t('Forget all trusted devices', 'فراموش کردن همه دستگاه‌ها') . '</button></form>' : '') . '</div>'
+            . '<div class="pp-card"><h2>' . t('New backup codes', 'کدهای پشتیبان نو') . '</h2><p class="pp-mut sm">' . t('Makes 8 new codes. The old ones stop working.', '۸ کد نو می‌سازد. کدهای قبلی از کار می‌افتند.') . '</p>' . $f('codes', t('Make new codes', 'ساختن کدهای نو')) . '</div>'
+            . '<div class="pp-card"><h2>' . t('New phone?', 'مبایل نو؟') . '</h2><p class="pp-mut sm">' . t('Start again and scan the square code with the new phone. The old phone stops working.', 'از نو شروع کنید و کد مربع را با مبایل نو اسکن کنید. مبایل قبلی از کار می‌افتد.') . '</p>' . $f('again', t('Set up again', 'تنظیم دوباره')) . '</div>'
+            . ($u['role'] !== 'admin' ? '<div class="pp-card"><h2>' . t('Turn off', 'غیرفعال کردن') . '</h2><p class="pp-mut sm">' . t('Your account will be protected by the password only.', 'حساب شما فقط با رمز محافظت می‌شود.') . '</p>' . $f('off', t('Turn off two-step login', 'غیرفعال کردن ورود دو مرحله‌ای'), 'b2 bad') . '</div>' : ''));
+    }
+    $sec = $_SESSION['ts_new'] ??= b32(random_bytes(20));
+    $uri = 'otpauth://totp/' . rawurlencode('Maktab Alzahra:' . $u['login']) . '?secret=' . $sec . '&issuer=' . rawurlencode('Maktab Alzahra');
+    page(t('Two-step login', 'ورود دو مرحله‌ای'), $H . ($u['role'] === 'admin' ? '<div class="pp-lock">' . ico('lock') . '<span>' . t('Admins must turn this on before using the portal. It takes about 2 minutes, one time only.', 'مدیران باید پیش از استفاده از پورتال این را فعال کنند. حدود ۲ دقیقه وقت می‌گیرد، فقط یک بار.') . '</span></div>' : '')
+        . '<div class="pp-card pp-2s wide"><ol class="pp-2l"><li><b>' . t('Get the app', 'اپ را بگیرید') . '</b><p class="pp-mut">' . t('On your phone, install "Google Authenticator" or "Microsoft Authenticator" from the App Store or Play Store. It is free. If you already have one, use it.', 'در مبایل خود «Google Authenticator» یا «Microsoft Authenticator» را از App Store یا Play Store نصب کنید. رایگان است. اگر دارید، همان را استفاده کنید.') . '</p></li>'
+        . '<li><b>' . t('Scan this square code', 'این کد مربع را اسکن کنید') . '</b><p class="pp-mut">' . t('In the app, tap + and choose "Scan a QR code". Point the camera at this square.', 'در اپ، + را بزنید و «Scan a QR code» را انتخاب کنید. کمره را به طرف این مربع بگیرید.') . '</p><div class="pp-qr" data-qr="' . h($uri) . '"></div><p class="pp-mut sm">' . t('Cannot scan? Choose "Enter a setup key" in the app and type this key:', 'اسکن نمی‌شود؟ در اپ «Enter a setup key» را انتخاب کنید و این کلید را بنویسید:') . '</p><code class="pp-key" dir="ltr">' . h(trim(chunk_split($sec, 4, ' '))) . '</code><p class="pp-mut sm"><a class="pp-link" href="' . h($uri) . '">' . t('Reading this on the same phone? Tap here to open the app.', 'همین صفحه را در همان مبایل می‌بینید؟ اینجا بزنید تا اپ باز شود.') . '</a></p></li>'
+        . '<li><b>' . t('Type the 6-digit code the app shows', 'کد ۶ رقمی اپ را بنویسید') . '</b><form method="post" action="' . url('twostep') . '">' . csrf() . '<input type="hidden" name="do" value="verify"><label>' . t('6-digit code', 'کد ۶ رقمی') . '<input class="pp-otp" name="code" required dir="ltr" inputmode="numeric" autocomplete="one-time-code" maxlength="7" placeholder="000000"></label><button class="btn b1">' . t('Turn on two-step login', 'فعال کردن ورود دو مرحله‌ای') . '</button></form></li></ol></div>');
+}
 /* ---------- profile photos: only signed-in people; a student sees their own and staff photos ---------- */
 if ($p === 'photo') {
     $t = (int)($_GET['u'] ?? 0); $tu = one('SELECT id, role FROM users WHERE id=?', [$t]);
@@ -270,7 +341,8 @@ if ($p === 'profile') {
         . '<p class="pp-mut sm">' . t('Your username never changes. Keep it safe.', 'نام کاربری شما هیچ‌وقت تغییر نمی‌کند. آن را نگه دارید.') . '</p>'
         . ($plock ? '<div class="pp-lock">' . ico('lock') . '<span>' . t('Your picture is set. You can change it on', 'عکس شما ثبت شده. تاریخ تغییر بعدی:') . ' <b>' . h($plock) . '</b>. ' . t('If it is wrong, ask the admin.', 'اگر اشتباه است، از مدیر بخواهید.') . '</span></div>' : '<form method="post" enctype="multipart/form-data" action="' . url('profile') . '">' . csrf() . '<label>' . t('Profile picture', 'عکس پروفایل') . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><p class="pp-mut sm">' . t('On a phone you can take a photo with the camera. Use a clear photo of your face. Staff at the Maktab can see it.', 'در مبایل می‌توانید با کمره عکس بگیرید. عکس واضح از چهره خود بگذارید. کارمندان مکتب آن را می‌بینند.') . ' <b>' . t('Choose carefully: after you save, you cannot change it for 6 months.', 'با دقت انتخاب کنید: بعد از ذخیره، تا ۶ ماه تغییر داده نمی‌توانید.') . '</b></p><button class="btn b1">' . ($has ? t('Change picture', 'تغییر عکس') : t('Save picture', 'ذخیره عکس')) . '</button></form>')
         . ($has && !$plock ? '<form method="post" action="' . url('profile') . '">' . csrf() . '<input type="hidden" name="do" value="del"><button class="pp-link bad">' . t('Remove my picture', 'حذف عکس من') . '</button></form>' : '')
-        . '<p class="pp-new"><b>' . t('Password', 'رمز') . '</b>' . ($pwl ? '<span class="pp-mut sm">' . t('You can change it on', 'تاریخ تغییر بعدی:') . ' ' . h($pwl) . '</span>' : '<a class="btn b2" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a>') . '</p></div></div>');
+        . '<p class="pp-new"><b>' . t('Password', 'رمز') . '</b>' . ($pwl ? '<span class="pp-mut sm">' . t('You can change it on', 'تاریخ تغییر بعدی:') . ' ' . h($pwl) . '</span>' : '<a class="btn b2" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a>') . '</p>'
+        . (in_array($u['role'], STAFF, true) ? '<p class="pp-new"><b>' . t('Two-step login', 'ورود دو مرحله‌ای') . ' <span class="pp-chip ' . ($u['totp_on'] ? 'aP">' . t('On', 'فعال') : 'aL">' . t('Off', 'غیرفعال')) . '</span></b><a class="btn b2" href="' . url('twostep') . '">' . ($u['totp_on'] ? t('Manage', 'مدیریت') : t('Turn on', 'فعال کردن')) . '</a></p>' : '') . '</div></div>');
 }
 if ($p === 'password') {
     $pwl = $u['must_change'] ? null : locked_until($u['pw_at'] ?? null, PW_LOCK_DAYS);
@@ -306,6 +378,15 @@ if ($fam) {
     }
 }
 
+if ($p === 'unlock') {
+    need('admin', 'teacher');
+    if ($POST) {
+        $tu = one('SELECT * FROM users WHERE id=?', [(int)post('id')]);
+        $mine = $tu && ($role === 'admin' || (!in_array($tu['role'], STAFF, true) && val('SELECT 1 FROM students s JOIN classes c ON c.id=s.class_id WHERE s.parent_id=? AND c.teacher_id=?', [$tu['id'], $u['id']])));
+        if ($mine) { unlock_user((int)$tu['id']); logit('Unlocked an account', $tu['login']); flash(h($tu['name']) . ': ' . t('unlocked. They can sign in again now.', 'باز شد. حالا می‌تواند دوباره وارد شود.')); }
+    }
+    go(url());
+}
 /* ---------- admin: login help (find a username, give a new temporary password, unlock a picture) ---------- */
 if ($p === 'help') {
     need('admin');
@@ -315,8 +396,9 @@ if ($p === 'help') {
         if (!$tu) flash(t('Account not found.', 'حساب پیدا نشد.'), 'bad');
         elseif ($do === 'reset') {
             if ((int)$tu['id'] === (int)$u['id']) flash(t('Use "Change my password" for your own account.', 'برای حساب خودتان از «تغییر رمز من» استفاده کنید.'), 'bad');
-            else { $pw = new_password(); q('UPDATE users SET pass=?, must_change=1, pw_at=NULL WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $tu['id']]); logit('Gave a new password', 'to ' . $tu['login']); q('DELETE FROM attempts WHERE k LIKE ?', ['login|' . strtolower($tu['login']) . '%']); flash(creds($tu['name'], $tu['login'], $pw)); }
-        } elseif ($do === 'photo') { @unlink(photo_path((int)$tu['id'])); q('UPDATE users SET photo_at=NULL WHERE id=?', [$tu['id']]); flash(t('Picture removed. They can choose a new one.', 'عکس حذف شد. می‌تواند عکس نو انتخاب کند.')); }
+            else { $pw = new_password(); q('UPDATE users SET pass=?, must_change=1, pw_at=NULL WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $tu['id']]); logit('Gave a new password', 'to ' . $tu['login']); q('DELETE FROM attempts WHERE k LIKE ?', [strtolower($tu['login']) . '|%']); unlock_user((int)$tu['id']); q('DELETE FROM tfa_dev WHERE uid=?', [$tu['id']]); flash(creds($tu['name'], $tu['login'], $pw)); }
+        } elseif ($do === 'unlock') { unlock_user((int)$tu['id']); q('DELETE FROM attempts WHERE k LIKE ?', [strtolower($tu['login']) . '|%']); logit('Unlocked an account', $tu['login']); flash(h($tu['name']) . ': ' . t('unlocked. They can sign in again now.', 'باز شد. حالا می‌تواند دوباره وارد شود.')); }
+        elseif ($do === 'photo') { @unlink(photo_path((int)$tu['id'])); q('UPDATE users SET photo_at=NULL WHERE id=?', [$tu['id']]); flash(t('Picture removed. They can choose a new one.', 'عکس حذف شد. می‌تواند عکس نو انتخاب کند.')); }
         go(url('help', $find !== '' ? ['q' => $find] : []));
     }
     $b = '<div class="pp-head"><h1>' . t('Login help', 'کمک ورود') . '</h1><p class="pp-mut">' . t('Someone forgot their username or password? Find them here. The username always stays the same. A new temporary password works once, then they choose their own.', 'کسی نام کاربری یا رمز خود را فراموش کرده؟ اینجا پیدایش کنید. نام کاربری همیشه همان می‌ماند. رمز موقت نو یک بار کار می‌کند، بعد خودش رمز انتخاب می‌کند.') . '</p></div>';
@@ -327,9 +409,9 @@ if ($p === 'help') {
         if (!$rows) $b .= '<div class="pp-card"><p class="pp-mut">' . t('Nobody found. Try part of the name or the phone number.', 'کسی پیدا نشد. بخشی از نام یا شماره تلفن را امتحان کنید.') . '</p></div>';
         foreach ($rows as $r) {
             $hasp = is_file(photo_path((int)$r['id']));
-            $b .= '<div class="pp-card pp-help"><div class="pp-pn">' . avatar((int)$r['id'], $r['name'], 'md') . '<div><h3>' . h($r['name']) . '</h3><p class="pp-mut sm">' . h(role_name($r['role'])) . ($r['cname'] ? ' · ' . h($r['cname']) : '') . ($r['guardian'] ? ' · ' . h($r['guardian']) : '') . ($r['active'] ? '' : ' · ' . t('switched off', 'غیرفعال')) . '</p></div></div>'
+            $b .= '<div class="pp-card pp-help"><div class="pp-pn">' . avatar((int)$r['id'], $r['name'], 'md') . '<div><h3>' . h($r['name']) . '</h3><p class="pp-mut sm">' . h(role_name($r['role'])) . ($r['cname'] ? ' · ' . h($r['cname']) : '') . ($r['guardian'] ? ' · ' . h($r['guardian']) : '') . ($r['active'] ? '' : ' · ' . t('switched off', 'غیرفعال')) . '</p></div>' . (locked($r) ? '<span class="pp-chip aA">' . ico('lock') . ' ' . t('Locked until', 'قفل تا') . ' ' . date('g:i a', (int)$r['lock_until']) . '</span>' : '') . '</div>'
                 . '<div class="pp-facts"><div><small>' . t('Username', 'نام کاربری') . '</small><b><code dir="ltr">' . h($r['login']) . '</code></b></div><div><small>' . t('Password', 'رمز') . '</small><b>' . ($r['must_change'] ? t('Temporary, not changed yet', 'موقت، هنوز تغییر نکرده') : t('Chosen by the person', 'خودش انتخاب کرده')) . '</b></div><div><small>' . t('Phone', 'تلفن') . '</small><b dir="ltr">' . h($r['phone'] ?: ($r['sphone'] ?? '')) . '</b></div></div>'
-                . '<div class="pp-inl" style="justify-content:flex-start">' . ((int)$r['id'] === (int)$u['id'] ? '' : '<form method="post" action="' . url('help') . '">' . csrf() . '<input type="hidden" name="q" value="' . h($find) . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn b1" name="do" value="reset">' . t('Give a new temporary password', 'دادن رمز موقت نو') . '</button></form>')
+                . '<div class="pp-inl" style="justify-content:flex-start">' . (locked($r) ? '<form method="post" action="' . url('help') . '">' . csrf() . '<input type="hidden" name="q" value="' . h($find) . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn b1" name="do" value="unlock">' . t('Unlock now', 'همین حالا باز کن') . '</button></form>' : '') . ((int)$r['id'] === (int)$u['id'] ? '' : '<form method="post" action="' . url('help') . '">' . csrf() . '<input type="hidden" name="q" value="' . h($find) . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn b1" name="do" value="reset">' . t('Give a new temporary password', 'دادن رمز موقت نو') . '</button></form>')
                 . ($hasp ? '<form method="post" action="' . url('help') . '">' . csrf() . '<input type="hidden" name="q" value="' . h($find) . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn b2" name="do" value="photo">' . t('Remove picture (lets them choose again)', 'حذف عکس (اجازه انتخاب دوباره)') . '</button></form>' : '') . '</div></div>';
         }
     }
@@ -456,8 +538,13 @@ if ($p === 'users') {
             } else { q('UPDATE users SET name=?, login=?, phone=?, role=? WHERE id=?', [$name, $login, $phone, $r, $id]); flash(t('Saved.', 'ذخیره شد.')); }
         } elseif ($do === 'reset' && $target) {
             $pw = new_password();
-            q('UPDATE users SET pass=?, must_change=1 WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $id]);
+            q('UPDATE users SET pass=?, must_change=1 WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $id]); unlock_user($id); q('DELETE FROM tfa_dev WHERE uid=?', [$id]); logit('Gave a new password', 'to ' . $target['login']);
             flash(t('New temporary password for', 'رمز موقت نو برای') . ' <b>' . h($target['name']) . '</b>: <code dir="ltr">' . h($pw) . '</code>. ' . t('It is shown only once.', 'فقط یک بار نشان داده می‌شود.'));
+        } elseif ($do === 'unlock' && $target) { unlock_user($id); logit('Unlocked an account', $target['login']); flash(h($target['name']) . ': ' . t('unlocked. They can sign in again now.', 'باز شد. حالا می‌تواند دوباره وارد شود.')); }
+        elseif ($do === 'tfa' && $target) {
+            if ($id === (int)$u['id']) flash(t('For your own account, use Two-step login in your account menu.', 'برای حساب خودتان از «ورود دو مرحله‌ای» در منوی حساب استفاده کنید.'), 'bad');
+            elseif (!pw_again($u)) flash(t('Your password is not right.', 'رمز شما درست نیست.'), 'bad');
+            else { tfa_clear($id); unlock_user($id); logit('Reset two-step login', 'for ' . $target['login']); notify($id, 'lock', $u['name'] . ' reset your two-step login.', $u['name'] . ' ورود دو مرحله‌ای شما را از نو تنظیم کرد.', './?p=twostep'); flash(t('Two-step login was reset for', 'ورود دو مرحله‌ای از نو تنظیم شد برای') . ' <b>' . h($target['name']) . '</b>. ' . ($target['role'] === 'admin' ? t('They set it up again at their next sign-in.', 'در ورود بعدی دوباره تنظیم می‌کند.') : '')); }
         } elseif ($do === 'toggle' && $target) {
             if ($id === (int)$u['id'] || $last_admin()) flash(t('You cannot switch off this account.', 'این حساب را نمی‌توانید غیرفعال کنید.'), 'bad');
             else { q('UPDATE users SET active=1-active WHERE id=?', [$id]); flash(t('Saved.', 'ذخیره شد.')); }
@@ -465,6 +552,7 @@ if ($p === 'users') {
         go(url('users'));
     }
     $edit = isset($_GET['edit']) ? one('SELECT * FROM users WHERE id=?', [(int)$_GET['edit']]) : null;
+    if (isset($_GET['tfa']) && ($tr = one("SELECT * FROM users WHERE id=? AND totp_on=1 AND role IN ('admin','teacher','coordinator')", [(int)$_GET['tfa']]))) page(t('Reset two-step login', 'تنظیم دوباره ورود دو مرحله‌ای'), '<div class="pp-auth"><div class="pp-card"><h1>' . t('Reset two-step login', 'تنظیم دوباره ورود دو مرحله‌ای') . '</h1><p class="pp-mut">' . t('Do this only when', 'این کار را فقط وقتی انجام دهید که') . ' <b>' . h($tr['name']) . '</b> ' . t('has lost their phone and backup codes, and you are sure it is really them asking (call them or see them in person).', 'مبایل و کدهای پشتیبان خود را گم کرده و مطمئن هستید واقعاً خودش درخواست می‌کند (زنگ بزنید یا حضوری ببینید).') . '</p><form method="post" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="tfa"><input type="hidden" name="id" value="' . (int)$tr['id'] . '">' . pw_field() . '<button class="btn b1">' . t('Reset two-step login', 'تنظیم دوباره') . '</button> <a class="btn b2" href="' . url('users') . '">' . t('Cancel', 'لغو') . '</a></form></div></div>', 'users');
     $roles = array_combine(STAFF, array_map('role_name', STAFF));
     if ($edit && !in_array($edit['role'], STAFF, true)) $edit = null;
     $b = '<div class="pp-head"><h1>' . t('Staff accounts', 'حساب‌های کارمندان') . '</h1><p class="pp-mut">' . t('Admins, coordinators and teachers. A coordinator sees every class and marks attendance, but cannot change marks, files or accounts. Each new person gets a temporary password and chooses their own the first time they sign in. Student logins are made on the Students page.', 'استادان و مدیران. هر نفر رمز موقت می‌گیرد و بار اول رمز خودش را انتخاب می‌کند. حساب شاگردان در صفحه شاگردان ساخته می‌شود.') . '</p></div>';
@@ -472,7 +560,7 @@ if ($p === 'users') {
     $b .= '<div class="pp-card"><div class="pp-scroll"><table class="pp-t"><thead><tr><th>' . t('Name', 'نام') . '</th><th>' . t('Username', 'نام کاربری') . '</th><th>' . t('Role', 'نقش') . '</th><th>' . t('Phone', 'تلفن') . '</th><th></th></tr></thead><tbody>';
     foreach (all("SELECT * FROM users WHERE role IN ('admin','teacher','coordinator') ORDER BY CASE role WHEN 'admin' THEN 0 WHEN 'coordinator' THEN 1 ELSE 2 END, name") as $r) {
         $f = fn(string $do, string $label, string $cls = '') => '<form method="post" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="pp-link ' . $cls . '">' . $label . '</button></form>';
-        $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><span class="pp-pn">' . avatar((int)$r['id'], $r['name'], 'sm') . '<b>' . h($r['name']) . '</b></span></td><td dir="ltr">' . h($r['login']) . '</td><td><span class="pp-chip ' . h($r['role']) . '">' . h(role_name($r['role'])) . '</span></td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('users', ['edit' => $r['id']]) . '">' . t('Edit', 'ویرایش') . '</a>' . $f('reset', t('New password', 'رمز نو')) . $f('toggle', $r['active'] ? t('Switch off', 'غیرفعال') : t('Switch on', 'فعال'), $r['active'] ? 'bad' : '') . '</td></tr>';
+        $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><span class="pp-pn">' . avatar((int)$r['id'], $r['name'], 'sm') . '<b>' . h($r['name']) . '</b></span></td><td dir="ltr">' . h($r['login']) . '</td><td><span class="pp-chip ' . h($r['role']) . '">' . h(role_name($r['role'])) . '</span> <span class="pp-chip ' . ($r['totp_on'] ? 'aP">' . t('2-step on', 'دو مرحله‌ای فعال') : 'aL">' . t('2-step off', 'دو مرحله‌ای غیرفعال')) . '</span>' . (locked($r) ? ' <span class="pp-chip aA">' . t('Locked', 'قفل') . '</span>' : '') . '</td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('users', ['edit' => $r['id']]) . '">' . t('Edit', 'ویرایش') . '</a>' . (locked($r) ? $f('unlock', t('Unlock', 'باز کردن')) : '') . $f('reset', t('New password', 'رمز نو')) . ($r['totp_on'] && (int)$r['id'] !== (int)$u['id'] ? '<a class="pp-link" href="' . url('users', ['tfa' => $r['id']]) . '">' . t('Reset 2-step', 'تنظیم دوباره دو مرحله‌ای') . '</a>' : '') . $f('toggle', $r['active'] ? t('Switch off', 'غیرفعال') : t('Switch on', 'فعال'), $r['active'] ? 'bad' : '') . '</td></tr>';
     }
     page(t('Staff accounts', 'حساب‌های کارمندان'), $b . '</tbody></table></div></div>', 'users');
 }
@@ -1225,6 +1313,14 @@ if ($role === 'teacher' || $role === 'admin') {
         $b .= '<h2 class="pp-h2">' . t('My classes', 'صنف‌های من') . '</h2><div class="pp-grid">';
         foreach ($mine as $c) $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><span class="pp-chip">' . (int)$c['n'] . ' ' . t('students', 'شاگرد') . '</span><p>' . t('Mark attendance, set homework, update units', 'حاضری، کار خانگی و بخش‌های درسی') . '</p></a>';
         $b .= ($mine ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No class has been given to you yet. Please ask the admin.', 'هنوز صنفی به شما داده نشده. لطفاً از مدیر بپرسید.') . '</p></div>') . '</div>';
+    }
+}
+if ($role === 'teacher' || $role === 'admin') {
+    $lk = all('SELECT u.* FROM users u WHERE u.lock_until>?' . ($role === 'teacher' ? " AND u.role IN ('student','family') AND EXISTS(SELECT 1 FROM students s JOIN classes c ON c.id=s.class_id WHERE s.parent_id=u.id AND c.teacher_id=" . (int)$u['id'] . ')' : '') . ' ORDER BY u.lock_until DESC LIMIT 20', [time()]);
+    if ($lk) {
+        $b .= '<div class="pp-card pp-miss"><h2>' . ico('lock') . ' ' . t('Locked accounts', 'حساب‌های قفل‌شده') . ' <span class="pp-chip aA">' . count($lk) . '</span></h2><p class="pp-mut sm">' . t('5 wrong tries lock an account for 30 minutes. If the person contacts you and you are sure it is them, unlock it here. Forgotten password? An admin gives a new one under Login help.', '۵ تلاش اشتباه حساب را ۳۰ دقیقه قفل می‌کند. اگر شخص با شما تماس گرفت و مطمئن هستید خودش است، اینجا باز کنید. رمز فراموش شده؟ مدیر در «کمک ورود» رمز نو می‌دهد.') . '</p>';
+        foreach ($lk as $r) $b .= '<div class="pp-line pp-sl"><span class="pp-pn">' . avatar((int)$r['id'], $r['name'], 'sm') . '<span><b>' . h($r['name']) . '</b><small>' . h(role_name($r['role'])) . ' · ' . t('locked until', 'قفل تا') . ' ' . date('g:i a', (int)$r['lock_until']) . '</small></span></span><form method="post" action="' . url('unlock') . '">' . csrf() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn b2">' . t('Unlock', 'باز کردن') . '</button></form></div>';
+        $b .= '</div>';
     }
 }
 if ($role === 'teacher' || $role === 'admin' || $role === 'coordinator') {
