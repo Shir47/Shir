@@ -111,8 +111,8 @@ def prayer_strip():
 def steps_card():
     return f'''<div class="card steps"><h3>{L("Your path to Quran classes", "مسیر شما به کلاس‌های قرآن")}</h3>
       <div class="step" style="margin-top:8px"><i>{L("1", "۱")}</i><div><h4>{L("Read the class information", "معلومات کلاس را بخوانید")}</h4><p>{L("Check the class notice and the materials list before you plan your visit.", "پیش از آمدن، اطلاعیه کلاس و فهرست لوازم را ببینید.")}</p></div></div>
-      <div class="step"><i>{L("2", "۲")}</i><div><h4>{L("Ask your questions", "سؤال‌های خود را بپرسید")}</h4><p>{L("Call the Maktab on", "با مکتب تماس بگیرید:")} <a class="textlink" href="{TEL}">{phone()}</a>{L(", every day from 8 am to 8 pm.", "، هر روز از ۸ صبح تا ۸ شب.")}</p></div></div>
-      <div class="step"><i>{L("3", "۳")}</i><div><h4>{L("Follow staff guidance", "رهنمایی کارمندان را دنبال کنید")}</h4><p>{L("All registrations are subject to approval by Maktab staff.", "همه ثبت نام‌ها نیاز به تأیید کارمندان مکتب دارد.")}</p></div></div>
+      <div class="step"><i>{L("2", "۲")}</i><div><h4>{L("Register online", "آنلاین ثبت نام کنید")}</h4><p>{L("Fill in the short form for each student. It takes a few minutes.", "برای هر شاگرد فورم کوتاه را پر کنید. چند دقیقه وقت می‌گیرد.")} <a class="textlink" href="/portal/?p=register&amp;lang={LANG}">{L("Open the form", "باز کردن فورم")}</a></p></div></div>
+      <div class="step"><i>{L("3", "۳")}</i><div><h4>{L("Wait for approval", "منتظر تأیید بمانید")}</h4><p>{L("Maktab staff check every registration. Once it is approved, you can sign in to the student portal.", "کارمندان مکتب هر ثبت نام را بررسی می‌کنند. بعد از تأیید، می‌توانید وارد پورتال شاگردان شوید.")}</p></div></div>
     </div>'''
 
 
@@ -269,9 +269,10 @@ def about():
 
 
 def registration():
-    prev = [L("Student’s name", "نام شاگرد"), L("Student’s age or date of birth", "سن یا تاریخ تولد شاگرد"),
-            L("School year level, for example Year 4", "صنف مکتب، مثلاً صنف ۴"), L("Address", "آدرس"),
-            L("Parent or guardian’s name (for children)", "نام والدین یا سرپرست (برای کودکان)"), L("Parent or guardian’s contact details (for children)", "شماره تماس والدین یا سرپرست (برای کودکان)")]
+    prev = [L("Student’s full name", "نام کامل شاگرد"), L("Date of birth", "تاریخ تولد"),
+            L("Quran level: beginner, can read, or memorising", "سطح قرآن: مبتدی، روخوانی یا حفظ"), L("Suburb", "منطقه سکونت"),
+            L("Parent or guardian’s name and phone number (for children)", "نام و شماره تماس والدین یا سرپرست (برای کودکان)"), L("An emergency contact", "یک شماره تماس اضطراری"),
+            L("Any health note our staff should know", "هر نکته صحی که کارمندان باید بدانند")]
     return phead(L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته"), L("Quran class registration", "ثبت نام کلاس قرآن"),
                  L("Maktab Alzahra SA offers free Quran classes for all ages, every Saturday and Sunday, insha’Allah.", "مکتب الزهرا هر شنبه و یکشنبه، ان‌شاءالله، کلاس‌های رایگان قرآن برای همه سنین برگزار می‌کند."),
                  "premium-quran.webp", DECOR(),
@@ -282,8 +283,8 @@ def registration():
   {facts()}
   <p class="small">{L("Questions about classes? Call the Maktab every day, 8 am to 8 pm:", "سؤالی درباره کلاس‌ها دارید؟ هر روز از ۸ صبح تا ۸ شب با مکتب تماس بگیرید:")} <a class="textlink" href="{TEL}">{phone()}</a></p>
   <div class="two" style="margin-top:26px">{steps_card()}{bring_card()}</div>
-  <h2 class="stitle">{L("Registration information preview", "پیش‌نمایش معلومات ثبت نام")}</h2>
-  <div class="card pad"><p>{L("The Maktab has confirmed that future registration will include school year level, address and parent or guardian information. The list below is a proposed preview, not a final list of required fields.", "مکتب تأیید کرده است که ثبت نام آینده شامل صنف مکتب، آدرس و معلومات والدین یا سرپرست خواهد بود. فهرست زیر یک پیش‌نمایش پیشنهادی است، نه فهرست نهایی.")}</p>
+  <h2 class="stitle">{L("What the form asks", "فورم چه می‌پرسد")}</h2>
+  <div class="card pad"><p>{L("Have these ready before you start. A family can register all of its children in one go.", "پیش از شروع این معلومات را آماده داشته باشید. یک خانواده می‌تواند همه فرزندانش را یکجا ثبت نام کند.")}</p>
     <ul class="ticks">{"".join(f"<li>{i}</li>" for i in prev)}</ul></div>
   <h2 class="stitle">{L("Moments from our Maktab", "لحظه‌هایی از مکتب ما")}</h2>
   {moments()}

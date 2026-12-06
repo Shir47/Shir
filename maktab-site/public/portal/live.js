@@ -1,4 +1,4 @@
-// Maktab Alzahra portal: live notification bell and registration countdown. No tracking, no outside requests.
+// Maktab Alzahra portal: live notification bell, registration countdown, confirm questions, show-password buttons and keeping typed text. No tracking, no outside requests.
 (function () {
   'use strict';
   var c = document.querySelector('[data-until]');
@@ -13,7 +13,74 @@
   }
   var qr = document.querySelector('[data-qr]');
   if (qr && window.qrcode) { try { var g = window.qrcode(0, 'M'); g.addData(qr.getAttribute('data-qr')); g.make(); qr.innerHTML = g.createSvgTag({ cellSize: 5, margin: 4, scalable: true }); } catch (e) {} }
-  var body = document.body, n = parseInt(body.getAttribute('data-n') || '-1', 10);
+  var body = document.body;
+  // ask before anything that removes, declines or archives
+  document.addEventListener('click', function (e) {
+    var el = e.target && e.target.closest ? e.target.closest('button.bad, button[data-sure]') : null;
+    if (!el) return;
+    var msg = el.getAttribute('data-sure') || ((el.textContent || '').trim() + ': ' + (body.getAttribute('data-sure') || 'Are you sure?'));
+    if (!window.confirm(msg)) e.preventDefault();
+  });
+  // attendance: one tap marks everyone present
+  var allp = document.querySelector('[data-allp]');
+  if (allp) allp.addEventListener('click', function () {
+    var rs = allp.form ? allp.form.querySelectorAll('input[type=radio][value=P]') : [];
+    for (var i = 0; i < rs.length; i++) rs[i].checked = true;
+  });
+  // a "Show" button on every password box
+  var pws = document.querySelectorAll('input[type=password]');
+  Array.prototype.forEach.call(pws, function (inp) {
+    var wrap = document.createElement('span'), btn = document.createElement('button');
+    wrap.className = 'pp-pw'; btn.type = 'button'; btn.className = 'pp-pwb';
+    btn.textContent = body.getAttribute('data-show') || 'Show'; btn.setAttribute('aria-pressed', 'false');
+    inp.parentNode.insertBefore(wrap, inp); wrap.appendChild(inp); wrap.appendChild(btn);
+    btn.addEventListener('click', function () {
+      var on = inp.type === 'password';
+      inp.type = on ? 'text' : 'password'; btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+      btn.textContent = on ? (body.getAttribute('data-hide') || 'Hide') : (body.getAttribute('data-show') || 'Show');
+    });
+    if (inp.form) inp.form.addEventListener('submit', function () { inp.type = 'password'; });
+  });
+  // if a form comes back with an error, put back what was typed (never passwords or files; kept only in this tab)
+  (function () {
+    var KEY = 'mz_typed', store;
+    try { store = window.sessionStorage; store.getItem(KEY); } catch (e) { return; }
+    var skip = function (f) { return !f.name || f.name === 'csrf' || /^(password|file|hidden|submit|button)$/.test(f.type) || f.autocomplete === 'one-time-code' || /pass|code|sum/i.test(f.name); };
+    var sig = function (form) {
+      var s = (form.getAttribute('action') || '') + '|', h = form.querySelectorAll('input[type=hidden]');
+      for (var i = 0; i < h.length; i++) if (h[i].name !== 'csrf') s += h[i].name + '=' + h[i].value + '&';
+      return s;
+    };
+    var saved = null;
+    try { saved = JSON.parse(store.getItem(KEY) || 'null'); } catch (e) {}
+    store.removeItem(KEY);
+    if (saved && document.querySelector('.pp-flash.bad')) {
+      var forms = document.querySelectorAll('form[method=post]');
+      for (var i = 0; i < forms.length; i++) {
+        if (sig(forms[i]) !== saved.sig) continue;
+        var els = forms[i].elements;
+        for (var j = 0; j < els.length; j++) {
+          var f = els[j]; if (skip(f) || !(f.name in saved.v)) continue;
+          var v = saved.v[f.name];
+          if (f.type === 'radio' || f.type === 'checkbox') f.checked = Array.isArray(v) ? v.indexOf(f.value) > -1 : v === f.value;
+          else if (f.value === '' || f.value === f.defaultValue) f.value = v;
+        }
+        break;
+      }
+    }
+    document.addEventListener('submit', function (e) {
+      var form = e.target; if (!form || (form.getAttribute('method') || '').toLowerCase() !== 'post') return;
+      var v = {}, els = form.elements, any = false;
+      for (var j = 0; j < els.length; j++) {
+        var f = els[j]; if (skip(f)) continue;
+        if (f.type === 'radio' || f.type === 'checkbox') { if (!f.checked) { if (!(f.name in v)) v[f.name] = []; continue; } if (Array.isArray(v[f.name])) v[f.name].push(f.value); else v[f.name] = [f.value]; }
+        else { v[f.name] = f.value; }
+        any = true;
+      }
+      try { if (any) store.setItem(KEY, JSON.stringify({ sig: sig(form), v: v })); } catch (e2) {}
+    });
+  })();
+  var n = parseInt(body.getAttribute('data-n') || '-1', 10);
   if (isNaN(n) || n < 0) return;
   var title = document.title;
   function show(k) {
