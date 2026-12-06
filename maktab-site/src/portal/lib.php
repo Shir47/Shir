@@ -13,6 +13,9 @@ const FILE_MAX = 10485760;
 const SUB_OK = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'docx', 'txt', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'webm', 'amr', '3gp', 'mp4'];
 const SUB_MIME = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'mp4' => 'audio/mp4', 'aac' => 'audio/aac', 'wav' => 'audio/wav', 'ogg' => 'audio/ogg', 'oga' => 'audio/ogg', 'opus' => 'audio/ogg', 'webm' => 'audio/webm'];
 const SUB_MSGS = 30;
+const SUB_EDITS = 2;  // after sending, a student may edit their work this many times
+const RATINGS = ['exc', 'good', 'sat'];
+const REASONS = ['missing', 'incomplete', 'wrong', 'unclear', 'late', 'other'];
 const LEVELS = ['new', 'read', 'memo'];
 const GENDERS = ['m', 'f'];
 const PW_LOCK_DAYS = 30;      // after choosing a password, the person waits this long before changing it again
@@ -52,6 +55,8 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS work_done(work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, PRIMARY KEY(work_id, student_id));
       CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, t INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+      CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, uid INTEGER NOT NULL, at TEXT NOT NULL, ico TEXT DEFAULT 'bell', en TEXT NOT NULL, fa TEXT NOT NULL, url TEXT DEFAULT '', seen INTEGER DEFAULT 0, k TEXT DEFAULT '');
+      CREATE INDEX IF NOT EXISTS notes_u ON notes(uid, seen);
       CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY, at TEXT NOT NULL, uid INTEGER, who TEXT DEFAULT '', act TEXT NOT NULL, detail TEXT DEFAULT '', ip TEXT DEFAULT '');
       CREATE TABLE IF NOT EXISTS subs(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, ref_id INTEGER NOT NULL, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, class_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open', sent TEXT DEFAULT '', updated TEXT, UNIQUE(kind, ref_id, student_id));
       CREATE TABLE IF NOT EXISTS sub_msgs(id INTEGER PRIMARY KEY, sub_id INTEGER NOT NULL REFERENCES subs(id) ON DELETE CASCADE, by_id INTEGER, staff INTEGER DEFAULT 0, body TEXT DEFAULT '', name TEXT DEFAULT '', stored TEXT DEFAULT '', size INTEGER DEFAULT 0, created TEXT);
@@ -69,6 +74,12 @@ function db(): PDO {
     foreach (['dob', 'level', 'guardian', 'phone', 'email', 'suburb', 'health', 'gender', 'ename', 'ephone'] as $c) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE students ADD COLUMN $c TEXT DEFAULT ''");
     $uc = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
     foreach (['pw_at', 'photo_at'] as $c) if (!in_array($c, $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c TEXT");
+    $sc = array_column($pdo->query('PRAGMA table_info(subs)')->fetchAll(), 'name');
+    if (!in_array('attempt', $sc, true)) {  // submissions became formal: attempts, two edits, a decision with a reason
+        $pdo->exec("ALTER TABLE subs ADD COLUMN attempt INTEGER DEFAULT 1; ALTER TABLE subs ADD COLUMN edits INTEGER DEFAULT 0; ALTER TABLE subs ADD COLUMN rating TEXT DEFAULT '';
+          ALTER TABLE sub_msgs ADD COLUMN attempt INTEGER DEFAULT 1; ALTER TABLE sub_msgs ADD COLUMN kind TEXT DEFAULT 'work'; ALTER TABLE sub_msgs ADD COLUMN verdict TEXT DEFAULT ''; ALTER TABLE sub_msgs ADD COLUMN rating TEXT DEFAULT ''; ALTER TABLE sub_msgs ADD COLUMN reason TEXT DEFAULT ''; ALTER TABLE sub_msgs ADD COLUMN edited INTEGER DEFAULT 0; ALTER TABLE sub_msgs ADD COLUMN edited_at TEXT DEFAULT '';
+          UPDATE sub_msgs SET kind='decision' WHERE staff=1; UPDATE subs SET attempt=2 WHERE status='redo';");
+    }
     if (!in_array('email', $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''");
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
     if (!in_array('iph', $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN iph TEXT DEFAULT ''");
@@ -286,8 +297,33 @@ function drop_subs(string $where, array $p): void {
     foreach (all('SELECT m.stored FROM sub_msgs m JOIN subs s ON s.id=m.sub_id WHERE m.stored<>\'\' AND ' . $where, $p) as $f) @unlink(files_dir() . '/' . basename($f['stored']));
     q('DELETE FROM subs WHERE id IN (SELECT s.id FROM subs s WHERE ' . $where . ')', $p);
 }
-function sub_name(string $s): string { return ['sent' => t('Submitted', 'تحویل شد'), 'ok' => t('Checked', 'بررسی شد'), 'redo' => t('Please redo', 'دوباره انجام دهید')][$s] ?? t('To do', 'باقی‌مانده'); }
+function sub_name(string $s): string { return ['sent' => t('Submitted', 'تحویل شد'), 'ok' => t('Accepted', 'قبول شد'), 'redo' => t('Sent back', 'برگردانده شد')][$s] ?? t('To do', 'باقی‌مانده'); }
 function sub_chip(string $s, string $extra = ''): string { return '<span class="pp-chip ' . (['sent' => 'sSent', 'ok' => 'aP', 'redo' => 'aA'][$s] ?? 'aL') . '">' . h(sub_name($s)) . $extra . '</span>'; }
+function rating_name(string $r): string { return ['exc' => t('Excellent', 'عالی'), 'good' => t('Good', 'خوب'), 'sat' => t('Satisfactory', 'قابل قبول')][$r] ?? ''; }
+function reason_name(string $r): string { return ['missing' => t('Work is missing', 'کار موجود نیست'), 'incomplete' => t('Incomplete', 'ناتمام'), 'wrong' => t('Wrong file or wrong work', 'فایل یا کار اشتباه'), 'unclear' => t('Cannot hear or read it', 'شنیده یا خوانده نمی‌شود'), 'late' => t('Late', 'ناوقت'), 'other' => t('Other', 'دیگر')][$r] ?? ''; }
+// ---- notifications ----
+function notify($uids, string $ico, string $en, string $fa, string $url = '', string $k = ''): void {
+    $me = me();
+    foreach (array_unique(array_map('intval', (array)$uids)) as $id) {
+        if (!$id || ($me && $id === (int)$me['id'])) continue;
+        if ($k !== '') q('DELETE FROM notes WHERE uid=? AND k=? AND seen=0', [$id, $k]);
+        q('INSERT INTO notes(uid,at,ico,en,fa,url,k) VALUES(?,?,?,?,?,?,?)', [$id, date('c'), $ico, mb_substr($en, 0, 300), mb_substr($fa, 0, 300), $url, $k]);
+    }
+    if (random_int(1, 40) === 1) q('DELETE FROM notes WHERE at<?', [date('c', time() - 120 * 86400)]);
+}
+function admin_ids(): array { return array_column(all("SELECT id FROM users WHERE role='admin' AND active=1"), 'id'); }
+// to a student, or to their family (then the child's name is added and the link opens that child)
+function notify_student(array $st, string $ico, string $en, string $fa, string $url = './', string $k = ''): void {
+    $p = (int)($st['parent_id'] ?? 0); if (!$p) return;
+    if (in_array($p, fam_ids(), true)) { $en = $st['name'] . ': ' . $en; $fa = $st['name'] . ': ' . $fa; $url .= (str_contains($url, '?') ? '&' : '?') . 'kid=' . (int)$st['id']; }
+    notify($p, $ico, $en, $fa, $url, $k);
+}
+function unseen(int $uid): int { return (int)val('SELECT COUNT(*) FROM notes WHERE uid=? AND seen=0', [$uid]); }
+function note_row(array $n): string {
+    $href = $n['url'] !== '' ? h($n['url'] . (str_contains($n['url'], '?') ? '&' : '?') . 'n=' . (int)$n['id']) : '';
+    $in = '<i class="pp-ni">' . ico(preg_match('/^[a-z]+$/', (string)$n['ico']) ? $n['ico'] : 'bell') . '</i><span><b>' . h(lang() === 'fa' ? $n['fa'] : $n['en']) . '</b><small>' . h(nice_when($n['at'])) . '</small></span>' . (!$n['seen'] && $n['k'] !== '' ? '<span class="pp-chip aL">' . t('To do', 'باقی‌مانده') . '</span>' : '');
+    return $href ? '<a class="pp-note' . ($n['seen'] ? ' seen' : '') . '" href="' . $href . '">' . $in . '</a>' : '<div class="pp-note' . ($n['seen'] ? ' seen' : '') . '">' . $in . '</div>';
+}
 function nice_when(string $c): string { $x = strtotime($c); return $x ? date('j M Y, g:i a', $x) : $c; }
 function nice_size(int $b): string { return $b >= 1048576 ? round($b / 1048576, 1) . ' MB' : max(1, (int)round($b / 1024)) . ' KB'; }
 function nice_mark($m): string { return $m === null || $m === '' ? '' : rtrim(rtrim(number_format((float)$m, 1, '.', ''), '0'), '.'); }
@@ -302,10 +338,11 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=13"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=14"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
+    if ($u && !$u['must_change']) { $nn = unseen((int)$u['id']); echo '<a class="pp-bell' . ($nn ? ' on' : '') . '" href="' . url('inbox') . '" title="' . t('Notifications', 'اطلاعیه‌ها') . '" aria-label="' . t('Notifications', 'اطلاعیه‌ها') . ($nn ? ' (' . $nn . ')' : '') . '">' . ico('bell') . ($nn ? '<b>' . ($nn > 99 ? '99+' : $nn) . '</b>' : '') . '</a>'; }
     if ($u) echo '<a class="pp-avl" href="' . url('profile') . '" title="' . t('My profile', 'پروفایل من') . '">' . avatar((int)$u['id'], $u['name']) . '</a><span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . t('Sign out', 'خروج') . '</button></form>';
     echo '</div></div></div><main class="pp-main"><div class="pp-in">';
     foreach ($_SESSION['flash'] ?? [] as [$k, $m]) echo '<div class="pp-flash ' . h($k) . '">' . $m . '</div>';

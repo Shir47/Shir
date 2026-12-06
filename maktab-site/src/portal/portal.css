@@ -387,3 +387,40 @@ a.pp-sl:hover{background:#f6faf8}
 .pp-fam.off{opacity:.6}
 .pp-fam .pp-line form{margin:0}
 @media (max-width:560px){.pp-kidc{width:calc(50% - 9px);padding:20px 10px}.pp-kidc .pp-av.xl{width:84px;height:84px;font-size:30px}}
+
+/* ---------- v14: formal submissions and notifications ---------- */
+.pp-bell{position:relative;display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:rgba(255,255,255,.14);color:#fff;font-size:19px;flex:none}
+.pp-bell:hover{background:rgba(255,255,255,.26)}
+.pp-bell b{position:absolute;top:-4px;inset-inline-end:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:999px;background:#e5484d;color:#fff;font:700 11.5px/20px system-ui,sans-serif;text-align:center;box-shadow:0 0 0 2px #0f5a33}
+.pp-note{display:flex;align-items:center;gap:12px;padding:12px 8px;border-top:1px solid var(--line);color:inherit;border-radius:12px}
+.pp-notel .pp-note:first-of-type{border-top:0}
+a.pp-note:hover{background:#f6faf8}
+.pp-note > span:nth-child(2){flex:1;min-width:0}
+.pp-note b{display:block;font-weight:600;overflow-wrap:anywhere}
+.pp-note small{color:var(--muted);font-size:13px}
+.pp-ni{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:var(--green-l);color:var(--green);font-size:18px;flex:none;position:relative}
+.pp-note:not(.seen) .pp-ni:after{content:"";position:absolute;top:-3px;inset-inline-end:-3px;width:10px;height:10px;border-radius:50%;background:#e5484d;box-shadow:0 0 0 2px #fff}
+.pp-note.seen{opacity:.6}
+.pp-note.seen b{font-weight:500}
+.pp-newn{border-color:#f3c4bf}
+.pp-verdict{display:flex;gap:12px;align-items:flex-start;border-radius:16px;padding:14px 16px;margin:14px 0;line-height:1.6}
+.pp-verdict .pp-ico{font-size:22px;margin-top:3px}
+.pp-verdict.bad{background:#fdecea;border:1.5px solid #f3c4bf;color:#7a1c15}
+.pp-verdict.ok{background:var(--green-l);border:1.5px solid #bfe0cb;color:#0b4526}
+.pp-hist{margin:16px 0;padding:6px 0 16px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pp-att-h{font-family:inherit!important;font-size:13px!important;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:16px 0 8px}
+.pp-ent{border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin-bottom:10px;background:#fbfdfc}
+.pp-ent.dec{background:#fffaf0;border-color:#ead9a6;margin-inline-start:clamp(0px,4vw,40px)}
+.pp-ent.old{opacity:.62}
+.pp-enth{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.pp-enth > span:nth-child(2){flex:1;min-width:120px}
+.pp-enth small{display:block;color:var(--muted);font-size:13px}
+.pp-ent p{overflow-wrap:anywhere}
+.pp-ent audio{display:block;width:280px;max-width:100%;margin-top:8px}
+.pp-ent form{margin-top:6px}
+.pp-rule{display:flex;gap:8px;align-items:flex-start;font-size:14.5px;color:#5c4510;background:#fff7e0;border-radius:12px;padding:10px 12px}
+.pp-chip.rexc{background:var(--gold-l);color:#7a5a12}.pp-chip.rgood{background:var(--green-l);color:var(--green)}.pp-chip.rsat{background:#eef1f5;color:#4b6075}
+.pp-chip .pp-ico{font-size:13px}
+.pp-judge:has(input[value=ok]:checked) .if-redo,.pp-judge:has(input[value=redo]:checked) .if-ok{display:none}
+.pp-head.pp-wh{align-items:flex-end;flex-wrap:wrap}
+@media (max-width:860px){.pp-bell{width:36px;height:36px}}
