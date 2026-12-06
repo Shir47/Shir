@@ -620,3 +620,7 @@ body.pp>.pp-toast{position:fixed!important;z-index:60!important}
 .pp-miss .pp-line form{margin:0}
 @media(max-width:560px){.pp-codes{grid-template-columns:repeat(2,1fr)}.pp-2l>li{padding-inline-start:42px}}
 @media print{.pp-top,.pp-foot,.pp-flash,.pp-2s form{display:none!important}}
+
+/* ---- v19: keep me signed in ---- */
+.pp-ck small{display:block;font-weight:400;color:#6b7c74;font-size:.82rem;margin-top:2px;line-height:1.45}
+.pp-new form{margin:0}
