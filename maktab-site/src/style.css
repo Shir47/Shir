@@ -912,3 +912,24 @@ body:has(.hero.full) .navwrap{background:none}
   .navwrap{padding-top:12px}
   .hero.full{margin-top:-90px}
 }
+
+/* ================= phones and tablets: language switch stays in the navbar ================= */
+@media (max-width:1020px){
+  nav .r .lang{display:flex;padding:3px;font-size:13px}
+  nav .r .lang a{padding:6px 10px}
+  nav .r{gap:8px}
+}
+@media (max-width:430px){
+  nav .r .lang a{padding:5px 8px;font-size:12.5px}
+  nav .bn small{display:none}
+  nav .bn b{font-size:15px}
+  nav .l img{width:40px;height:40px}
+}
+@media (max-width:385px){
+  nav .bn b{font-size:13.5px;white-space:nowrap}
+  nav .l{gap:7px;min-width:0}
+  nav .l img{width:34px;height:34px}
+  nav .r{gap:5px}
+  nav .r .lang a{padding:4px 6px;font-size:12px}
+}
+@media (max-width:340px){nav .bn b{font-size:12px}nav .l img{width:30px;height:30px}.burger{transform:scale(.88)}}
