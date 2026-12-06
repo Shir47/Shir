@@ -31,6 +31,7 @@
   $$('[data-pray-tom]').forEach(function(e){e.textContent=tf(T2[e.getAttribute('data-pray-tom')].text)});
   $$('[data-next-name]').forEach(function(e){e.textContent=TX.nextPrayer+(fa?'، ':', ')+PN[nextKey]+(tomorrow?(fa?'، ':', ')+TX.tomorrow:'')});
   $$('[data-next-time]').forEach(function(e){e.textContent=tf(nextTime)});
+  (function(){var src=document.querySelector('.pray .pt.next .pi'),dst=document.querySelector('.hside .nx .pi');if(src&&dst){dst.innerHTML=src.innerHTML;dst.style.background=src.style.background}})();
   $$('[data-today]').forEach(function(e){e.textContent=WD[now.wd]+(fa?' ':' ')+fd(now.d)+' '+MO[now.m-1]});
   $$('[data-hijri]').forEach(function(e){e.textContent=hText(H)+' '+TX.ah});
   $$('[data-hijri-ar]').forEach(function(e){e.textContent=ad(H.d)+' '+HMA[H.m-1]+' '+ad(H.y)});

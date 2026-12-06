@@ -66,6 +66,24 @@ SKY = {"imsak": "linear-gradient(180deg,#040f2a,#1d3f8a)", "fajr": "linear-gradi
        "sunset": "linear-gradient(180deg,#5a7fc0,#f39c55)", "maghrib": "linear-gradient(180deg,#22306b,#b0497a 60%,#f39c55)"}
 
 
+def _ic(body):
+    return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + body + '</svg>'
+
+
+PICON = {
+    "imsak": _ic('<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z" fill="currentColor" fill-opacity=".25"/><path d="M17 3.5v3M15.5 5h3"/>'),
+    "fajr": _ic('<path d="M2.5 18h19"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0" stroke-dasharray="1.6 2.6"/><path d="M12 9.5v-2M5.6 12.6 4.2 11.2M18.4 12.6l1.4-1.4" opacity=".7"/><path d="M5.5 21h13" opacity=".5"/>'),
+    "sunrise": _ic('<path d="M2.5 18h19"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0" fill="currentColor" fill-opacity=".3"/><path d="M12 10V3.5M9.3 6.2 12 3.5l2.7 2.7"/><path d="M4.5 13.5 3 12M19.5 13.5 21 12"/>'),
+    "dhuhr": _ic('<circle cx="12" cy="12" r="4.2" fill="currentColor" fill-opacity=".3"/><path d="M12 2.5v2.4M12 19.1v2.4M2.5 12h2.4M19.1 12h2.4M5.3 5.3 7 7M17 17l1.7 1.7M18.7 5.3 17 7M7 17l-1.7 1.7"/>'),
+    "sunset": _ic('<path d="M2.5 18h19"/><path d="M7.5 18a4.5 4.5 0 0 1 9 0" fill="currentColor" fill-opacity=".3"/><path d="M12 3.5V10M9.3 7.3 12 10l2.7-2.7"/><path d="M4.5 13.5 3 12M19.5 13.5 21 12"/>'),
+    "maghrib": _ic('<path d="M2.5 18.5h19"/><path d="M8.5 21.5h7" opacity=".5"/><path d="M16.2 11.6A5.2 5.2 0 0 1 10 5a5.2 5.2 0 1 0 6.2 6.6z" fill="currentColor" fill-opacity=".25"/><path d="M17.5 4.5v2.4M16.3 5.7h2.4"/>'),
+}
+
+
+def picon(k):
+    return f'<i class="pi" style="background:{SKY[k]}">{PICON[k]}</i>'
+
+
 def pnames():
     return {"imsak": L("Imsak", "امساک"), "fajr": L("Fajr", "صبح"), "sunrise": L("Sunrise", "طلوع آفتاب"),
             "dhuhr": L("Dhuhr", "ظهر"), "sunset": L("Sunset", "غروب آفتاب"), "maghrib": L("Maghrib", "مغرب")}
@@ -73,7 +91,7 @@ def pnames():
 
 def prayer_strip():
     names = pnames()
-    cells = "".join(f'<div class="pt"><span><i style="background:{SKY[k]}"></i>{names[k]}</span><b data-pray="{k}">--:--</b></div>' for k in SKY)
+    cells = "".join(f'<div class="pt">{picon(k)}<div><span>{names[k]}</span><b data-pray="{k}">--:--</b></div></div>' for k in SKY)
     return f'''<div class="wrap"><div class="card pray">
   <div class="t0"><b>{L("Prayer times <br>in Adelaide", "اوقات نماز <br>در ادلاید")}</b><span data-today></span></div>
   {cells}
@@ -130,7 +148,7 @@ def contact_panel():
 
 def home():
     return f'''
-<header class="hero"><div class="wrap"><div class="hero-g">
+<header class="hero full"><div class="hero-bg"><img src="{{A}}/cinematic-shrine.webp" alt="" fetchpriority="high"></div><div class="wrap"><div class="hero-g">
   <div>
     <span class="pill">{L("Shia Islamic education in Adelaide", "آموزش اسلامی شیعی در ادلاید")}</span>
     <h1>{L("Where faith<br>becomes light.", "جایی که ایمان<br>نور می‌شود")}</h1>
@@ -138,10 +156,8 @@ def home():
     <div class="cta"><a class="btn b1" href="{url("registration/")}">{L("See class details", "جزئیات کلاس‌ها")}</a><a class="btn b2" href="{url("about/")}">{L("Our story", "داستان ما")}</a></div>
     <div class="trust"><div><b>{L("Free", "رایگان")}</b>{L("for every family", "برای هر خانواده")}</div><div><b>{L("All ages", "همه سنین")}</b>{L("children to adults", "از کودک تا بزرگسال")}</div><div><b>{L("Sat and Sun", "شنبه و یکشنبه")}</b>{L("every weekend", "هر آخر هفته")}</div></div>
   </div>
-  <div class="art">
-    <div class="ring"></div>
-    <div class="ph"><img src="{{A}}/shrine-1200.webp" alt=""></div>
-    <div class="card nx"><i></i><div><span data-next-name>{L("Next prayer", "نماز بعدی")}</span><b data-next-time>--:--</b></div></div>
+  <div class="hside">
+    <div class="card nx"><i class="pi"></i><div><span data-next-name>{L("Next prayer", "نماز بعدی")}</span><b data-next-time>--:--</b></div></div>
     <div class="card fl"><h4>{L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته")}</h4>
       <div class="row" style="margin-top:6px"><span>{L("Arrive by", "زمان حضور")}</span><b>{L("9:40 am", "۹:۴۰ صبح")}</b></div><div class="row"><span>{L("Doors close", "بسته شدن دروازه")}</span><b>{L("10:00 am", "۱۰:۰۰ صبح")}</b></div><div class="row"><span>{L("Venue", "مکان")}</span><b>{L("Ingle Farm", "اینگل فارم")}</b></div></div>
   </div>
@@ -268,7 +284,7 @@ def registration():
 
 def prayer_times():
     names = pnames()
-    rows = "".join(f'<tr><th><i style="background:{SKY[k]}"></i>{names[k]}</th><td><b data-pray="{k}">--:--</b></td><td data-pray-tom="{k}">--:--</td></tr>' for k in SKY)
+    rows = "".join(f'<tr><th>{picon(k)}{names[k]}</th><td><b data-pray="{k}">--:--</b></td><td data-pray-tom="{k}">--:--</td></tr>' for k in SKY)
     return phead(L("Adelaide, Shia Ja‘fari method", "ادلاید، روش شیعه جعفری"), L("Prayer times", "اوقات نماز"),
                  L("A moment to pause. A day guided by prayer.", "لحظه‌ای برای درنگ. روزی در پرتو نماز."),
                  "shrine-1200.webp", "") + f'''
@@ -455,7 +471,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=16">
+<link rel="stylesheet" href="{{A}}/style.css?v=17">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -482,7 +498,7 @@ def layout(slug, title, body):
     <a class="mapc" href="{MAP}" aria-label="{L("Directions to 20 Kylie Crescent, Ingle Farm", "مسیریابی به آدرس مکتب")}">{MAPSVG}<span class="pin">{name}</span>
       <span class="addr"><span><b>{ltr("20 Kylie Crescent, Ingle Farm")}</b><small>{L("Saturday and Sunday, arrive by 9:40 am", "شنبه و یکشنبه، حضور تا ۹:۴۰ صبح")}</small></span><span class="btn b1">{L("Directions", "مسیریابی")}</span></span></a>
     <div class="prc"><div class="h"><b>{L("Today in Adelaide", "امروز در ادلاید")}</b><span data-hijri></span></div>
-      <div class="g">{"".join(f'<div class="p"><span data-label>{v}</span><b data-pray="{k}">--:--</b></div>' for k, v in pnames().items())}</div>
+      <div class="g">{"".join(f'<div class="p"><span>{PICON[k]}<em data-label>{v}</em></span><b data-pray="{k}">--:--</b></div>' for k, v in pnames().items())}</div>
       <div class="sal" lang="ar">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّد</div></div>
   </div>
   <div class="foot">
@@ -495,7 +511,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=7"></script>
+<script src="{{A}}/app.js?v=8"></script>
 <script src="{{A}}/mood.js?v=10"></script>
 </body>
 </html>
