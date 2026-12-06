@@ -81,7 +81,7 @@ $services = array(
 
 <section class="sec wrap" id="prices">
 	<div class="h"><h2>Clear prices</h2><a href="<?php echo esc_url( eg_page_url( 'prices' ) ); ?>">Full price list</a></div>
-	<p class="lead">Tiling rates cover labour, adhesive and standard grout, and exclude GST. Epoxy floors and painting are quoted per job.</p>
+	<p class="lead">Tiling rates cover labour, adhesive and standard grout, and exclude GST. Painting is quoted per job.</p>
 	<div class="card prices"><?php echo eg_price_tables( 6 ); // phpcs:ignore ?></div>
 	<div class="est-cta">
 		<div><b>Want a rough total?</b><span>Add your areas and get an estimate in a minute.</span></div>

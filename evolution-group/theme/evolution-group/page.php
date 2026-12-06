@@ -28,6 +28,8 @@ while ( have_posts() ) :
 		</div>
 	</section>
 
+	<?php if ( 'epoxy-flooring' === $slug ) { get_template_part( 'template-parts/epoxy' ); } ?>
+
 	<section class="sec wrap <?php echo $set['side'] ? 'split' : ''; ?>">
 		<div class="card prose"><?php the_content(); ?></div>
 		<?php if ( $set['side'] ) : ?>

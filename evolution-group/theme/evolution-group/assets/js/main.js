@@ -71,6 +71,93 @@
 		add();
 	}
 
+	// Carry a chosen system or colour into the quote form
+	var quoteNote = function (text) {
+		var box = $('#ms'), epoxy = $('.qform input[value="Epoxy flooring"]');
+		if (epoxy) { epoxy.checked = true; }
+		if (box && box.value.indexOf(text) < 0) { box.value = (box.value ? box.value.replace(/\s+$/, '') + '\n' : '') + text + '\n'; }
+	};
+	$$('[data-quote-note]').forEach(function (a) {
+		a.addEventListener('click', function () { quoteNote(a.getAttribute('data-quote-note')); });
+	});
+
+	// Epoxy visualiser
+	var viz = $('[data-viz]');
+	if (viz) {
+		var blends = JSON.parse(viz.getAttribute('data-blends'));
+		var stage = $('canvas', viz), close = $('.viz-close', viz), nameEl = $('[data-viz-name]', viz);
+		var picks = $$('[data-blend]', viz), current = 0;
+		var rng = function (seed) { return function () { seed = (seed * 1664525 + 1013904223) % 4294967296; return seed / 4294967296; }; };
+		var texture = function (blend, seed) {
+			var c = document.createElement('canvas'), S = 512, x = c.getContext('2d'), r = rng(seed);
+			c.width = c.height = S;
+			x.fillStyle = blend[1];
+			x.fillRect(0, 0, S, S);
+			for (var i = 0; i < 5200; i++) {
+				var px = r() * S, py = r() * S, size = 2.5 + r() * 6, n = 3 + Math.floor(r() * 3), a0 = r() * 6.28;
+				x.fillStyle = blend[2][Math.floor(r() * blend[2].length)];
+				for (var ox = -S; ox <= S; ox += S) {
+					for (var oy = -S; oy <= S; oy += S) {
+						if (px + ox < -12 || px + ox > S + 12 || py + oy < -12 || py + oy > S + 12) { continue; }
+						x.beginPath();
+						for (var k = 0; k < n; k++) {
+							var ang = a0 + k * 6.28 / n, rad = size * (.55 + ((k * 7 + i) % 5) / 9);
+							x.lineTo(px + ox + Math.cos(ang) * rad, py + oy + Math.sin(ang) * rad);
+						}
+						x.fill();
+					}
+				}
+			}
+			return c;
+		};
+		var draw = function () {
+			var blend = blends[current], tex = texture(blend, 7 + current * 31);
+			var g = stage.getContext('2d'), W = stage.width, H = stage.height, wallH = H * .5, horizon = H * .36, cx = W / 2, grad, y;
+			g.setTransform(1, 0, 0, 1, 0, 0);
+			// Back wall and roller door
+			grad = g.createLinearGradient(0, 0, 0, wallH);
+			grad.addColorStop(0, '#d9d6cf'); grad.addColorStop(1, '#efede8');
+			g.fillStyle = grad; g.fillRect(0, 0, W, wallH);
+			var dw = W * .5, dx = cx - dw / 2, dy = H * .1;
+			g.fillStyle = '#c4c1ba'; g.fillRect(dx - 10, dy - 10, dw + 20, wallH - dy + 10);
+			grad = g.createLinearGradient(0, dy, 0, wallH);
+			grad.addColorStop(0, '#fbfaf7'); grad.addColorStop(1, '#e4e1da');
+			g.fillStyle = grad; g.fillRect(dx, dy, dw, wallH - dy);
+			g.fillStyle = '#0000001c';
+			for (y = dy + 26; y < wallH - 6; y += 26) { g.fillRect(dx, y, dw, 2); }
+			// Floor in perspective
+			var pat = g.createPattern(tex, 'repeat');
+			for (y = Math.floor(wallH); y < H; y++) {
+				var s = (y - horizon) / (H - horizon) * 1.15, v = 900 / s;
+				g.setTransform(s, 0, 0, s, cx, y - s * v);
+				g.fillStyle = pat;
+				g.fillRect(-cx / s, v, W / s, 1.2 / s);
+			}
+			g.setTransform(1, 0, 0, 1, 0, 0);
+			// Gloss, depth and wall shadow
+			grad = g.createLinearGradient(0, wallH, 0, H);
+			grad.addColorStop(0, '#0000004d'); grad.addColorStop(.12, '#00000014'); grad.addColorStop(.5, '#ffffff00'); grad.addColorStop(1, '#00000026');
+			g.fillStyle = grad; g.fillRect(0, wallH, W, H - wallH);
+			grad = g.createLinearGradient(dx, 0, dx + dw, 0);
+			grad.addColorStop(0, '#ffffff00'); grad.addColorStop(.5, '#ffffff2e'); grad.addColorStop(1, '#ffffff00');
+			g.fillStyle = grad; g.fillRect(dx, wallH, dw, (H - wallH) * .6);
+			grad = g.createRadialGradient(cx, H * .6, H * .3, cx, H * .6, W * .75);
+			grad.addColorStop(0, '#00000000'); grad.addColorStop(1, '#00000040');
+			g.fillStyle = grad; g.fillRect(0, 0, W, H);
+			// Close-up
+			var c2 = close.getContext('2d');
+			c2.setTransform(1, 0, 0, 1, 0, 0);
+			c2.imageSmoothingEnabled = true;
+			c2.drawImage(tex, 0, 0, 110, 110, 0, 0, close.width, close.height);
+			nameEl.textContent = blend[0];
+			picks.forEach(function (b, i) { b.setAttribute('aria-pressed', i === current ? 'true' : 'false'); });
+		};
+		picks.forEach(function (b, i) { b.addEventListener('click', function () { current = i; draw(); }); });
+		var vq = $('[data-viz-quote]', viz);
+		if (vq) { vq.addEventListener('click', function () { quoteNote('Flake colour: ' + blends[current][0]); }); }
+		draw();
+	}
+
 	// Gentle reveal on scroll
 	var targets = $$('.sec > *, .stats');
 	if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {

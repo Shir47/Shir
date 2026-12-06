@@ -187,6 +187,10 @@ function eg_prices() {
 			array( 'Sealing natural stone or porous tiles', '', 'm²', 13, '' ),
 			array( 'Acid wash and clean-down after tiling', '', 'm²', 8, '' ),
 		),
+		'Epoxy flooring' => array(
+			array( 'Standard epoxy flake system', 'Grind, epoxy base, full flake, clear top coat', 'm²', 80, '' ),
+			array( 'Premium epoxy flake system', 'Extra build and a UV-stable top coat', 'm²', 85, '' ),
+		),
 	);
 }
 
@@ -332,3 +336,46 @@ function eg_handle_quote() {
 }
 add_action( 'admin_post_nopriv_eg_quote', 'eg_handle_quote' );
 add_action( 'admin_post_eg_quote', 'eg_handle_quote' );
+
+/** The two epoxy flake systems, priced from the price list. */
+function eg_epoxy_plans() {
+	$rates = array( 80, 85 );
+	$all   = eg_prices();
+	if ( ! empty( $all['Epoxy flooring'] ) ) {
+		foreach ( array_values( $all['Epoxy flooring'] ) as $i => $row ) {
+			if ( $i < 2 ) {
+				$rates[ $i ] = (float) $row[3];
+			}
+		}
+	}
+	return array(
+		array(
+			'name'  => 'Standard',
+			'price' => $rates[0],
+			'for'   => 'Garages, sheds and storerooms',
+			'sum'   => 'A tough, good-looking flake floor for everyday use under cover.',
+			'list'  => array( 'Concrete diamond ground and cracks repaired', 'Epoxy base coat', 'Full flake broadcast in your colour', 'One clear protective top coat', 'Light non-slip texture' ),
+		),
+		array(
+			'name'  => 'Premium',
+			'price' => $rates[1],
+			'for'   => 'Patios, driveways, workshops and busy floors',
+			'sum'   => 'Everything in Standard, built up for sun, hot tyres and heavy traffic.',
+			'list'  => array( 'Everything in the Standard system', 'Two clear top coats instead of one', 'UV-stable finish that resists yellowing in sunlight', 'Higher gloss and easier to clean', 'Better resistance to hot tyres, oil and chemicals' ),
+		),
+	);
+}
+
+/** Flake blends for the visualiser: name, base colour, chip colours. */
+function eg_flake_blends() {
+	return array(
+		array( 'Charcoal', '#3a3b3d', array( '#17181a', '#5c5e62', '#8e9196', '#e9e9e6' ) ),
+		array( 'Silver grey', '#9a9c9f', array( '#f1f1ee', '#c3c5c7', '#6f7276', '#2b2c2e' ) ),
+		array( 'Salt and pepper', '#77797c', array( '#f4f4f1', '#f4f4f1', '#1b1c1e', '#9b9da0' ) ),
+		array( 'Midnight', '#1d1e21', array( '#0c0c0d', '#2f3135', '#4a4d52', '#d8d8d5' ) ),
+		array( 'Sandstone', '#b9a283', array( '#efe6d6', '#cdb48f', '#8e7350', '#5a4630' ) ),
+		array( 'Mocha', '#6e5846', array( '#3a2c22', '#8d745e', '#c9b49b', '#f0e8dc' ) ),
+		array( 'Coastal blue', '#6f8597', array( '#2f4a63', '#8ea6b8', '#c9d3da', '#f2f3f1' ) ),
+		array( 'Terracotta', '#96624a', array( '#6b3a27', '#b5775a', '#d9b9a2', '#2e2a28' ) ),
+	);
+}
