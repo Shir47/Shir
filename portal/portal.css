@@ -677,3 +677,10 @@ body.pp>.pp-toast{position:fixed!important;z-index:60!important}
   .pp-jump a{flex:0 0 auto;min-height:40px;display:inline-flex;align-items:center}
 }
 @media print{.pp-bb,.pp-helpl,.pp-jump,.pp-pwb,.pp-allp{display:none!important}}
+
+/* v22: login help card on phones: the status chip goes under the name instead of pushing the page sideways */
+.pp-help>.pp-pn{display:flex;flex-wrap:wrap}
+.pp-help>.pp-pn>div{flex:1 1 150px;min-width:0}
+.pp-help>.pp-pn>.pp-chip{white-space:normal;display:inline-flex;align-items:center;gap:6px;flex:0 1 auto;max-width:100%;border-radius:14px;line-height:1.4}
+.pp-help>.pp-pn>.pp-chip .pp-ico{flex:0 0 16px;width:16px;height:16px}
+.pp-help .btn{max-width:100%;white-space:normal;text-align:center}
