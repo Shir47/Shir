@@ -11,6 +11,8 @@ const FILE_OK = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'txt', 'mp
 const FILE_MAX = 10485760;
 const LEVELS = ['new', 'read', 'memo'];
 const GENDERS = ['m', 'f'];
+const PW_LOCK_DAYS = 30;      // after choosing a password, the person waits this long before changing it again
+const PHOTO_LOCK_DAYS = 182;  // about 6 months for the profile picture
 const ATT = ['P', 'L', 'A', 'E'];
 
 date_default_timezone_set('Australia/Adelaide');
@@ -57,6 +59,8 @@ function db(): PDO {
     // later additions: each student signs in with their own account (students.parent_id is that account)
     $cols = array_column($pdo->query('PRAGMA table_info(students)')->fetchAll(), 'name');
     foreach (['dob', 'level', 'guardian', 'phone', 'email', 'suburb', 'health', 'gender', 'ename', 'ephone'] as $c) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE students ADD COLUMN $c TEXT DEFAULT ''");
+    $uc = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
+    foreach (['pw_at', 'photo_at'] as $c) if (!in_array($c, $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c TEXT");
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
     foreach (['gender', 'ename', 'ephone', 'pref'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
     $pdo->exec("UPDATE users SET role='student' WHERE role='parent'");
@@ -187,6 +191,8 @@ function leaderboard(int $cid): array {
     return all('SELECT s.id, s.name, COALESCE(SUM(p.amount),0) AS pts FROM students s LEFT JOIN points p ON p.student_id=s.id AND p.class_id=s.class_id' . tw('p.day') . ' WHERE s.class_id=? AND s.active=1 GROUP BY s.id ORDER BY pts DESC, s.name', [$cid]);
 }
 // ----- files live outside the website folder and are only handed out after an access check -----
+// The date a lock ends, or null when the person is free to change again.
+function locked_until(?string $at, int $days): ?string { $x = $at ? strtotime($at) : 0; if (!$x) return null; $end = $x + $days * 86400; return $end > time() ? nice_date(date('Y-m-d', $end)) : null; }
 function photos_dir(): string { $d = data_dir() . '/photos'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
 function photo_path(int $uid): string { return photos_dir() . '/' . $uid . '.jpg'; }
 // A picture if the person has one, otherwise their initials in a circle.
@@ -223,12 +229,12 @@ function page(string $title, string $body, string $active = ''): void {
     $links = [];
     if ($u && !$u['must_change']) {
         $links[] = ['', t('Home', 'خانه')];
-        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; }
+        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; }
         elseif (in_array($u['role'], STAFF, true)) $links[] = ['notices', t('Notices', 'اعلان‌ها')];
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=8"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=9"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';

@@ -121,29 +121,68 @@ if ($p === 'photo') {
     readfile($f); exit;
 }
 if ($p === 'profile') {
+    $has = is_file(photo_path((int)$u['id']));
+    $plock = $has ? locked_until($u['photo_at'] ?? null, PHOTO_LOCK_DAYS) : null;
     if ($POST) {
-        if (post('do') === 'del') { @unlink(photo_path((int)$u['id'])); flash(t('Your picture was removed.', 'عکس شما حذف شد.')); }
-        else { $e = save_photo((int)$u['id'], $_FILES['photo'] ?? []); flash($e === '' ? t('Your picture was saved.', 'عکس شما ذخیره شد.') : $e, $e === '' ? 'ok' : 'bad'); }
+        if ($plock) flash(t('Your picture is set. You can change it on', 'عکس شما ثبت شده. تاریخ تغییر بعدی:') . ' ' . h($plock) . '.', 'bad');
+        elseif (post('do') === 'del') { @unlink(photo_path((int)$u['id'])); flash(t('Your picture was removed.', 'عکس شما حذف شد.')); }
+        else { $e = save_photo((int)$u['id'], $_FILES['photo'] ?? []); if ($e === '') q('UPDATE users SET photo_at=? WHERE id=?', [date('c'), $u['id']]); flash($e === '' ? t('Your picture was saved.', 'عکس شما ذخیره شد.') : $e, $e === '' ? 'ok' : 'bad'); }
         go(url('profile'));
     }
-    $has = is_file(photo_path((int)$u['id']));
+    $pwl = locked_until($u['pw_at'] ?? null, PW_LOCK_DAYS);
     page(t('My profile', 'پروفایل من'), '<div class="pp-auth"><div class="pp-card pp-prof">' . avatar((int)$u['id'], $u['name'], 'xl') . '<h1>' . h($u['name']) . '</h1><p class="pp-mut">' . h(role_name($u['role'])) . ' · <span dir="ltr">' . h($u['login']) . '</span></p>'
-        . '<form method="post" enctype="multipart/form-data" action="' . url('profile') . '">' . csrf() . '<label>' . t('Profile picture', 'عکس پروفایل') . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><p class="pp-mut sm">' . t('On a phone you can take a photo with the camera. Use a clear photo of your face. Staff at the Maktab can see it.', 'در مبایل می‌توانید با کمره عکس بگیرید. عکس واضح از چهره خود بگذارید. کارمندان مکتب آن را می‌بینند.') . '</p><button class="btn b1">' . ($has ? t('Change picture', 'تغییر عکس') : t('Save picture', 'ذخیره عکس')) . '</button></form>'
-        . ($has ? '<form method="post" action="' . url('profile') . '">' . csrf() . '<input type="hidden" name="do" value="del"><button class="pp-link bad">' . t('Remove my picture', 'حذف عکس من') . '</button></form>' : '')
-        . '<p class="pp-new"><b>' . t('Password', 'رمز') . '</b><a class="btn b2" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a></p></div></div>');
+        . '<p class="pp-mut sm">' . t('Your username never changes. Keep it safe.', 'نام کاربری شما هیچ‌وقت تغییر نمی‌کند. آن را نگه دارید.') . '</p>'
+        . ($plock ? '<div class="pp-lock">' . ico('lock') . '<span>' . t('Your picture is set. You can change it on', 'عکس شما ثبت شده. تاریخ تغییر بعدی:') . ' <b>' . h($plock) . '</b>. ' . t('If it is wrong, ask the admin.', 'اگر اشتباه است، از مدیر بخواهید.') . '</span></div>' : '<form method="post" enctype="multipart/form-data" action="' . url('profile') . '">' . csrf() . '<label>' . t('Profile picture', 'عکس پروفایل') . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><p class="pp-mut sm">' . t('On a phone you can take a photo with the camera. Use a clear photo of your face. Staff at the Maktab can see it.', 'در مبایل می‌توانید با کمره عکس بگیرید. عکس واضح از چهره خود بگذارید. کارمندان مکتب آن را می‌بینند.') . ' <b>' . t('Choose carefully: after you save, you cannot change it for 6 months.', 'با دقت انتخاب کنید: بعد از ذخیره، تا ۶ ماه تغییر داده نمی‌توانید.') . '</b></p><button class="btn b1">' . ($has ? t('Change picture', 'تغییر عکس') : t('Save picture', 'ذخیره عکس')) . '</button></form>')
+        . ($has && !$plock ? '<form method="post" action="' . url('profile') . '">' . csrf() . '<input type="hidden" name="do" value="del"><button class="pp-link bad">' . t('Remove my picture', 'حذف عکس من') . '</button></form>' : '')
+        . '<p class="pp-new"><b>' . t('Password', 'رمز') . '</b>' . ($pwl ? '<span class="pp-mut sm">' . t('You can change it on', 'تاریخ تغییر بعدی:') . ' ' . h($pwl) . '</span>' : '<a class="btn b2" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a>') . '</p></div></div>');
 }
 if ($p === 'password') {
+    $pwl = $u['must_change'] ? null : locked_until($u['pw_at'] ?? null, PW_LOCK_DAYS);
+    if ($pwl) {
+        if ($POST) go(url('password'));
+        page(t('Password', 'رمز'), '<div class="pp-auth"><div class="pp-card"><h1>' . t('Password', 'رمز') . '</h1><div class="pp-lock">' . ico('lock') . '<span>' . t('You chose your password recently. You can change it again on', 'شما به تازگی رمز خود را انتخاب کرده‌اید. تاریخ تغییر بعدی:') . ' <b>' . h($pwl) . '</b>.</span></div><p class="pp-mut">' . t('Forgot it, or think someone else knows it? Ask the Maktab admin. They can give you a new temporary password straight away.', 'رمز را فراموش کرده‌اید یا فکر می‌کنید کسی دیگر آن را می‌داند؟ از مدیر مکتب بخواهید. او فوراً رمز موقت نو می‌دهد.') . '</p><p style="margin-top:16px"><a class="btn b2" href="' . url() . '">' . t('Back', 'بازگشت') . '</a></p></div></div>');
+    }
     if ($POST) {
         $a = (string)($_POST['pw'] ?? ''); $b = (string)($_POST['pw2'] ?? '');
         if (!password_verify((string)($_POST['old'] ?? ''), $u['pass'])) flash(t('The current password is not right.', 'رمز فعلی درست نیست.'), 'bad');
         elseif (strlen($a) < 8 || $a !== $b) flash(t('The new password needs at least 8 characters, typed the same twice.', 'رمز نو باید حداقل ۸ حرف باشد و دو بار یکسان نوشته شود.'), 'bad');
-        else { q('UPDATE users SET pass=?, must_change=0 WHERE id=?', [password_hash($a, PASSWORD_DEFAULT), $u['id']]); session_regenerate_id(true); flash(t('Your password was changed.', 'رمز شما تغییر کرد.')); go(url()); }
+        else { q('UPDATE users SET pass=?, must_change=0, pw_at=? WHERE id=?', [password_hash($a, PASSWORD_DEFAULT), date('c'), $u['id']]); session_regenerate_id(true); flash(t('Your password was changed.', 'رمز شما تغییر کرد.')); go(url()); }
         go(url('password'));
     }
-    page(t('Password', 'رمز'), '<div class="pp-auth"><div class="pp-card"><h1>' . t('Choose a new password', 'رمز نو انتخاب کنید') . '</h1>' . ($u['must_change'] ? '<p class="pp-mut">' . t('Please choose your own password before you continue.', 'لطفاً پیش از ادامه، رمز خودتان را انتخاب کنید.') . '</p>' : '') . '<form method="post" action="' . url('password') . '">' . csrf() . '<label>' . t('Current password', 'رمز فعلی') . '<input name="old" type="password" required dir="ltr" autocomplete="current-password"></label><label>' . t('New password (8 or more characters)', 'رمز نو (حداقل ۸ حرف)') . '<input name="pw" type="password" required minlength="8" dir="ltr" autocomplete="new-password"></label><label>' . t('New password again', 'تکرار رمز نو') . '<input name="pw2" type="password" required minlength="8" dir="ltr" autocomplete="new-password"></label><button class="btn b1">' . t('Save password', 'ذخیره رمز') . '</button></form></div></div>');
+    page(t('Password', 'رمز'), '<div class="pp-auth"><div class="pp-card"><h1>' . t('Choose a new password', 'رمز نو انتخاب کنید') . '</h1>' . ($u['must_change'] ? '<p class="pp-mut">' . t('Please choose your own password before you continue.', 'لطفاً پیش از ادامه، رمز خودتان را انتخاب کنید.') . '</p>' : '') . '<p class="pp-mut sm">' . t('Choose one you will remember. After you save, you cannot change it again for 30 days.', 'رمزی انتخاب کنید که یادتان بماند. بعد از ذخیره، تا ۳۰ روز تغییر داده نمی‌توانید.') . '</p>' . '<form method="post" action="' . url('password') . '">' . csrf() . '<label>' . t('Current password', 'رمز فعلی') . '<input name="old" type="password" required dir="ltr" autocomplete="current-password"></label><label>' . t('New password (8 or more characters)', 'رمز نو (حداقل ۸ حرف)') . '<input name="pw" type="password" required minlength="8" dir="ltr" autocomplete="new-password"></label><label>' . t('New password again', 'تکرار رمز نو') . '<input name="pw2" type="password" required minlength="8" dir="ltr" autocomplete="new-password"></label><button class="btn b1">' . t('Save password', 'ذخیره رمز') . '</button></form></div></div>');
 }
 need();
 $role = $u['role'];
+
+/* ---------- admin: login help (find a username, give a new temporary password, unlock a picture) ---------- */
+if ($p === 'help') {
+    need('admin');
+    $find = trim(mb_substr((string)($_GET['q'] ?? post('q', 60)), 0, 60));
+    if ($POST) {
+        $tu = one('SELECT * FROM users WHERE id=?', [(int)post('id')]); $do = post('do');
+        if (!$tu) flash(t('Account not found.', 'حساب پیدا نشد.'), 'bad');
+        elseif ($do === 'reset') {
+            if ((int)$tu['id'] === (int)$u['id']) flash(t('Use "Change my password" for your own account.', 'برای حساب خودتان از «تغییر رمز من» استفاده کنید.'), 'bad');
+            else { $pw = new_password(); q('UPDATE users SET pass=?, must_change=1, pw_at=NULL WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $tu['id']]); q('DELETE FROM attempts WHERE k LIKE ?', ['login|' . strtolower($tu['login']) . '%']); flash(creds($tu['name'], $tu['login'], $pw)); }
+        } elseif ($do === 'photo') { @unlink(photo_path((int)$tu['id'])); q('UPDATE users SET photo_at=NULL WHERE id=?', [$tu['id']]); flash(t('Picture removed. They can choose a new one.', 'عکس حذف شد. می‌تواند عکس نو انتخاب کند.')); }
+        go(url('help', $find !== '' ? ['q' => $find] : []));
+    }
+    $b = '<div class="pp-head"><h1>' . t('Login help', 'کمک ورود') . '</h1><p class="pp-mut">' . t('Someone forgot their username or password? Find them here. The username always stays the same. A new temporary password works once, then they choose their own.', 'کسی نام کاربری یا رمز خود را فراموش کرده؟ اینجا پیدایش کنید. نام کاربری همیشه همان می‌ماند. رمز موقت نو یک بار کار می‌کند، بعد خودش رمز انتخاب می‌کند.') . '</p></div>';
+    $b .= '<form method="get" action="./" class="pp-find"><input type="hidden" name="p" value="help"><input name="q" type="search" maxlength="60" autofocus value="' . h($find) . '" placeholder="' . t('Type a name, username or phone', 'نام، نام کاربری یا تلفن بنویسید') . '"><button class="btn b1">' . t('Search', 'جستجو') . '</button></form>';
+    if ($find !== '') {
+        $like = '%' . $find . '%';
+        $rows = all("SELECT u.*, s.guardian, s.phone AS sphone, c.name AS cname FROM users u LEFT JOIN students s ON s.parent_id=u.id LEFT JOIN classes c ON c.id=s.class_id WHERE u.name LIKE ? OR u.login LIKE ? OR u.phone LIKE ? OR s.phone LIKE ? OR s.guardian LIKE ? GROUP BY u.id ORDER BY u.name LIMIT 30", [$like, $like, $like, $like, $like]);
+        if (!$rows) $b .= '<div class="pp-card"><p class="pp-mut">' . t('Nobody found. Try part of the name or the phone number.', 'کسی پیدا نشد. بخشی از نام یا شماره تلفن را امتحان کنید.') . '</p></div>';
+        foreach ($rows as $r) {
+            $hasp = is_file(photo_path((int)$r['id']));
+            $b .= '<div class="pp-card pp-help"><div class="pp-pn">' . avatar((int)$r['id'], $r['name'], 'md') . '<div><h3>' . h($r['name']) . '</h3><p class="pp-mut sm">' . h(role_name($r['role'])) . ($r['cname'] ? ' · ' . h($r['cname']) : '') . ($r['guardian'] ? ' · ' . h($r['guardian']) : '') . ($r['active'] ? '' : ' · ' . t('switched off', 'غیرفعال')) . '</p></div></div>'
+                . '<div class="pp-facts"><div><small>' . t('Username', 'نام کاربری') . '</small><b><code dir="ltr">' . h($r['login']) . '</code></b></div><div><small>' . t('Password', 'رمز') . '</small><b>' . ($r['must_change'] ? t('Temporary, not changed yet', 'موقت، هنوز تغییر نکرده') : t('Chosen by the person', 'خودش انتخاب کرده')) . '</b></div><div><small>' . t('Phone', 'تلفن') . '</small><b dir="ltr">' . h($r['phone'] ?: ($r['sphone'] ?? '')) . '</b></div></div>'
+                . '<div class="pp-inl" style="justify-content:flex-start">' . ((int)$r['id'] === (int)$u['id'] ? '' : '<form method="post" action="' . url('help') . '">' . csrf() . '<input type="hidden" name="q" value="' . h($find) . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn b1" name="do" value="reset">' . t('Give a new temporary password', 'دادن رمز موقت نو') . '</button></form>')
+                . ($hasp ? '<form method="post" action="' . url('help') . '">' . csrf() . '<input type="hidden" name="q" value="' . h($find) . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn b2" name="do" value="photo">' . t('Remove picture (lets them choose again)', 'حذف عکس (اجازه انتخاب دوباره)') . '</button></form>' : '') . '</div></div>';
+        }
+    }
+    page(t('Login help', 'کمک ورود'), $b, 'help');
+}
 
 /* ---------- admin: accounts ---------- */
 if ($p === 'users') {
@@ -154,6 +193,7 @@ if ($p === 'users') {
         $last_admin = fn() => $target && $target['role'] === 'admin' && $target['active'] && (int)val("SELECT COUNT(*) FROM users WHERE role='admin' AND active=1") < 2;
         if ($do === 'add' || ($do === 'edit' && $target)) {
             $name = post('name', 80); $login = post('login', 60); $r = post('role'); $phone = post('phone', 30);
+            if ($do === 'edit') $login = $target['login'];  // a username never changes
             $clash = val('SELECT COUNT(*) FROM users WHERE login=? AND id<>?', [$login, $id]);
             if ($target && !in_array($target['role'], STAFF, true)) $r = '';
             if ($name === '' || strlen($login) < 3 || !in_array($r, STAFF, true)) flash(t('Please fill in the name, a username of 3 or more characters, and the role.', 'لطفاً نام، نام کاربری (حداقل ۳ حرف) و نقش را پر کنید.'), 'bad');
@@ -178,7 +218,7 @@ if ($p === 'users') {
     $roles = array_combine(STAFF, array_map('role_name', STAFF));
     if ($edit && !in_array($edit['role'], STAFF, true)) $edit = null;
     $b = '<div class="pp-head"><h1>' . t('Staff accounts', 'حساب‌های کارمندان') . '</h1><p class="pp-mut">' . t('Admins, coordinators and teachers. A coordinator sees every class and marks attendance, but cannot change marks, files or accounts. Each new person gets a temporary password and chooses their own the first time they sign in. Student logins are made on the Students page.', 'استادان و مدیران. هر نفر رمز موقت می‌گیرد و بار اول رمز خودش را انتخاب می‌کند. حساب شاگردان در صفحه شاگردان ساخته می‌شود.') . '</p></div>';
-    $b .= '<div class="pp-card"><h2>' . ($edit ? t('Edit account', 'ویرایش حساب') : t('Add an account', 'افزودن حساب')) . '</h2><form method="post" class="pp-row" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="' . ($edit ? 'edit' : 'add') . '"><input type="hidden" name="id" value="' . (int)($edit['id'] ?? 0) . '"><label>' . t('Full name', 'نام کامل') . '<input name="name" required maxlength="80" value="' . h($edit['name'] ?? '') . '"></label><label>' . t('Username', 'نام کاربری') . '<input name="login" required minlength="3" maxlength="60" dir="ltr" value="' . h($edit['login'] ?? '') . '"></label><label>' . t('Phone', 'تلفن') . '<input name="phone" maxlength="30" dir="ltr" value="' . h($edit['phone'] ?? '') . '"></label><label>' . t('Role', 'نقش') . '<select name="role">' . opts($roles, $edit['role'] ?? 'teacher') . '</select></label><button class="btn b1">' . ($edit ? t('Save', 'ذخیره') : t('Add account', 'افزودن')) . '</button>' . ($edit ? '<a class="btn b2" href="' . url('users') . '">' . t('Cancel', 'لغو') . '</a>' : '') . '</form></div>';
+    $b .= '<div class="pp-card"><h2>' . ($edit ? t('Edit account', 'ویرایش حساب') : t('Add an account', 'افزودن حساب')) . '</h2><form method="post" class="pp-row" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="' . ($edit ? 'edit' : 'add') . '"><input type="hidden" name="id" value="' . (int)($edit['id'] ?? 0) . '"><label>' . t('Full name', 'نام کامل') . '<input name="name" required maxlength="80" value="' . h($edit['name'] ?? '') . '"></label><label>' . t('Username', 'نام کاربری') . '<input name="login" required minlength="3" maxlength="60" dir="ltr" value="' . h($edit['login'] ?? '') . '"' . ($edit ? ' readonly title="' . t('A username never changes', 'نام کاربری تغییر نمی‌کند') . '"' : '') . '></label><label>' . t('Phone', 'تلفن') . '<input name="phone" maxlength="30" dir="ltr" value="' . h($edit['phone'] ?? '') . '"></label><label>' . t('Role', 'نقش') . '<select name="role">' . opts($roles, $edit['role'] ?? 'teacher') . '</select></label><button class="btn b1">' . ($edit ? t('Save', 'ذخیره') : t('Add account', 'افزودن')) . '</button>' . ($edit ? '<a class="btn b2" href="' . url('users') . '">' . t('Cancel', 'لغو') . '</a>' : '') . '</form></div>';
     $b .= '<div class="pp-card"><div class="pp-scroll"><table class="pp-t"><thead><tr><th>' . t('Name', 'نام') . '</th><th>' . t('Username', 'نام کاربری') . '</th><th>' . t('Role', 'نقش') . '</th><th>' . t('Phone', 'تلفن') . '</th><th></th></tr></thead><tbody>';
     foreach (all("SELECT * FROM users WHERE role<>'student' ORDER BY CASE role WHEN 'admin' THEN 0 WHEN 'coordinator' THEN 1 ELSE 2 END, name") as $r) {
         $f = fn(string $do, string $label, string $cls = '') => '<form method="post" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="pp-link ' . $cls . '">' . $label . '</button></form>';
@@ -245,8 +285,8 @@ if ($p === 'students') {
             q('UPDATE registrations SET student_id=NULL WHERE student_id=?', [$id]);
             flash(t('The student, their login and their records were removed.', 'شاگرد، حساب و سوابق او حذف شد.'));
         } elseif ($do === 'photo' && $st && $st['parent_id']) {
-            if (post('act') === 'del') { @unlink(photo_path((int)$st['parent_id'])); flash(t('Picture removed.', 'عکس حذف شد.')); }
-            else { $e = save_photo((int)$st['parent_id'], $_FILES['photo'] ?? []); flash($e === '' ? t('Picture saved.', 'عکس ذخیره شد.') : $e, $e === '' ? 'ok' : 'bad'); }
+            if (post('act') === 'del') { @unlink(photo_path((int)$st['parent_id'])); q('UPDATE users SET photo_at=NULL WHERE id=?', [$st['parent_id']]); flash(t('Picture removed. The student can choose a new one.', 'عکس حذف شد. شاگرد می‌تواند عکس نو انتخاب کند.')); }
+            else { $e = save_photo((int)$st['parent_id'], $_FILES['photo'] ?? []); if ($e === '') q('UPDATE users SET photo_at=? WHERE id=?', [date('c'), $st['parent_id']]); flash($e === '' ? t('Picture saved.', 'عکس ذخیره شد.') : $e, $e === '' ? 'ok' : 'bad'); }
             go(url('students', ['edit' => $id]));
         } elseif ($do === 'reset' && $st) {
             $pw = new_password(); $acc = $st['parent_id'] ? one("SELECT * FROM users WHERE id=? AND role='student'", [$st['parent_id']]) : null;
@@ -568,7 +608,7 @@ if ($role === 'admin') {
     foreach ([['regs', 'inbox', 'gold', t('New registrations', 'ثبت نام‌های نو'), $n("SELECT COUNT(*) FROM registrations WHERE status='new'")], ['students', 'cap', 'green', t('Students', 'شاگردان'), $nst], ['classes', 'book', 'turq', t('Classes', 'صنف‌ها'), $ncl], ['users', 'badge', 'ink', t('Staff accounts', 'حساب‌های کارمندان'), $n("SELECT COUNT(*) FROM users WHERE active=1 AND role<>'student'")]] as [$pg, $ic, $col, $label, $num])
         $b .= '<a class="pp-card pp-tile pp-stat ' . $col . '" href="' . url($pg) . '"><i>' . ico($ic) . '</i><span class="pp-big">' . $num . '</span><h3>' . h($label) . '</h3></a>';
     $b .= '</div><div class="pp-quick">';
-    foreach ([['students', 'cap', t('Add a student', 'افزودن شاگرد')], ['classes', 'book', t('Add a class', 'افزودن صنف')], ['notices', 'bell', t('Post a notice', 'نوشتن اعلان')], ['users', 'badge', t('Add a teacher', 'افزودن استاد')], ['terms', 'cal', t('Terms', 'ترم‌ها')]] as [$pg, $ic, $label]) $b .= '<a href="' . url($pg) . '">' . ico($ic) . '<span>' . h($label) . '</span></a>';
+    foreach ([['students', 'cap', t('Add a student', 'افزودن شاگرد')], ['classes', 'book', t('Add a class', 'افزودن صنف')], ['notices', 'bell', t('Post a notice', 'نوشتن اعلان')], ['users', 'badge', t('Add a teacher', 'افزودن استاد')], ['help', 'lock', t('Forgot password?', 'رمز فراموش شده؟')], ['terms', 'cal', t('Terms', 'ترم‌ها')]] as [$pg, $ic, $label]) $b .= '<a href="' . url($pg) . '">' . ico($ic) . '<span>' . h($label) . '</span></a>';
     $b .= '</div><div class="pp-cols">';
     $b .= '<div class="pp-card"><h3>' . ico('inbox') . ' ' . t('Latest registrations', 'تازه‌ترین ثبت نام‌ها') . '</h3>';
     $lr = all('SELECT * FROM registrations ORDER BY id DESC LIMIT 5');
