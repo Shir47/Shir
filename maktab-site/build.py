@@ -485,7 +485,7 @@ def layout(slug, title, body):
 </div></div>
 <div class="mmenu" aria-hidden="true" role="dialog" aria-label="{L("Menu", "منو")}">
   <div class="mm-top"><a class="l" href="{url()}"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></a><button class="x" data-menu aria-label="{L("Close", "بستن")}"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
-  <div class="mm-links">{mlinks}</div>
+  <div class="mm-links">{mlinks}<a href="/portal/?lang={LANG}"><span>{L("Family and staff login", "ورود خانواده‌ها و کارمندان")}</span><i></i></a></div>
   <div class="mm-foot">
     <a class="btn mm-call" href="{TEL}">{L("Call", "تماس")}&nbsp;&nbsp;{phone()}</a>
     <div class="mm-row"><div class="lang"><a class="{en_cls}" href="/en/{slug}">English</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div>
@@ -504,7 +504,7 @@ def layout(slug, title, body):
   <div class="foot">
     <div><div class="l"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></div><p>{L("An Islamic educational and community organisation in Adelaide.", "یک نهاد آموزشی و اجتماعی اسلامی در ادلاید.")}</p></div>
     <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم"))])}</ul></div>
-    <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}</ul></div>
+    <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Family and staff login", "ورود خانواده‌ها و کارمندان")}</a></li></ul></div>
     <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
   <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
@@ -547,6 +547,9 @@ def build():
         fh.write(open(os.path.join(fonts, "fonts.css"), encoding="utf-8").read() + open(os.path.join(ROOT, "src", "style.css"), encoding="utf-8").read())
     for f in os.listdir(os.path.join(ROOT, "src", "images")):
         shutil.copy(os.path.join(ROOT, "src", "images", f), assets)
+    portal = os.path.join(OUT, "portal")  # the family and staff portal (PHP)
+    shutil.rmtree(portal, ignore_errors=True)
+    shutil.copytree(os.path.join(ROOT, "src", "portal"), portal)
     urls = []
     for LANG in ("en", "fa"):
         for slug, fn, titles in PAGES:

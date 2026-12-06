@@ -1,0 +1,146 @@
+<?php
+declare(strict_types=1);
+// Maktab Alzahra SA portal: shared helpers (database, sign-in, safety checks, page frame).
+if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'lib.php') { http_response_code(404); exit; }
+
+const SETUP_HASH = 'fb75047c9c718505a436ff06e5c95c5c55fbcd1563b7c7dc4a985024ff490fd9';
+const ROLES = ['admin', 'teacher', 'parent'];
+const ATT = ['P', 'L', 'A', 'E'];
+
+date_default_timezone_set('Australia/Adelaide');
+
+function data_dir(): string {
+    $d = getenv('PORTAL_DATA');
+    if (!$d) $d = dirname(rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/')) . '/maktab-portal-data';
+    if (!is_dir($d)) {
+        @mkdir($d, 0700, true);
+        @file_put_contents($d . '/.htaccess', "Require all denied\n");
+    }
+    return $d;
+}
+
+function db(): PDO {
+    static $pdo = null;
+    if ($pdo) return $pdo;
+    if (!extension_loaded('pdo_sqlite')) fail('The server is missing the SQLite database module.');
+    $dir = data_dir();
+    if (!is_dir($dir) || !is_writable($dir)) fail('The portal data folder could not be created.');
+    $pdo = new PDO('sqlite:' . $dir . '/portal.sqlite');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->setAttribute(PDO::ATTR_DEFAULT_FETCH_MODE, PDO::FETCH_ASSOC);
+    $pdo->exec('PRAGMA foreign_keys=ON; PRAGMA journal_mode=WAL; PRAGMA busy_timeout=4000;');
+    $pdo->exec("
+      CREATE TABLE IF NOT EXISTS users(id INTEGER PRIMARY KEY, name TEXT NOT NULL, login TEXT NOT NULL UNIQUE COLLATE NOCASE, phone TEXT DEFAULT '', role TEXT NOT NULL, pass TEXT NOT NULL, must_change INTEGER DEFAULT 1, active INTEGER DEFAULT 1, created TEXT);
+      CREATE TABLE IF NOT EXISTS classes(id INTEGER PRIMARY KEY, name TEXT NOT NULL, teacher_id INTEGER REFERENCES users(id) ON DELETE SET NULL);
+      CREATE TABLE IF NOT EXISTS sessions(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, day INTEGER NOT NULL, start TEXT NOT NULL, finish TEXT NOT NULL, room TEXT DEFAULT '');
+      CREATE TABLE IF NOT EXISTS students(id INTEGER PRIMARY KEY, name TEXT NOT NULL, class_id INTEGER REFERENCES classes(id) ON DELETE SET NULL, parent_id INTEGER REFERENCES users(id) ON DELETE SET NULL, active INTEGER DEFAULT 1);
+      CREATE TABLE IF NOT EXISTS attendance(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, day TEXT NOT NULL, status TEXT NOT NULL, note TEXT DEFAULT '', by_id INTEGER, UNIQUE(student_id, class_id, day));
+      CREATE TABLE IF NOT EXISTS units(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, title TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'todo', pos INTEGER DEFAULT 0);
+      CREATE TABLE IF NOT EXISTS work(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, unit_id INTEGER REFERENCES units(id) ON DELETE SET NULL, title TEXT NOT NULL, details TEXT DEFAULT '', due TEXT DEFAULT '', created TEXT);
+      CREATE TABLE IF NOT EXISTS work_done(work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, PRIMARY KEY(work_id, student_id));
+      CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, t INTEGER NOT NULL);
+    ");
+    return $pdo;
+}
+
+function q(string $sql, array $p = []): PDOStatement { $s = db()->prepare($sql); $s->execute($p); return $s; }
+function one(string $sql, array $p = []) { $r = q($sql, $p)->fetch(); return $r ?: null; }
+function all(string $sql, array $p = []): array { return q($sql, $p)->fetchAll(); }
+function val(string $sql, array $p = []) { return q($sql, $p)->fetchColumn(); }
+
+function h($s): string { return htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
+function lang(): string { return $_SESSION['lang'] ?? 'en'; }
+function t(string $en, string $fa): string { return lang() === 'fa' ? $fa : $en; }
+function post(string $k, int $max = 200): string { return mb_substr(trim((string)($_POST[$k] ?? '')), 0, $max); }
+function url(string $p = '', array $x = []): string { $x = ($p ? ['p' => $p] : []) + $x; return './' . ($x ? '?' . http_build_query($x) : ''); }
+function go(string $to): void { header('Location: ' . $to); exit; }
+function flash(string $m, string $kind = 'ok'): void { $_SESSION['flash'][] = [$kind, $m]; }
+function fail(string $m): void { http_response_code(500); echo '<!doctype html><meta charset="utf-8"><title>Portal</title><p style="font:16px system-ui;padding:40px">' . h($m) . '</p>'; exit; }
+
+function start(): void {
+    $https = (($_SERVER['HTTPS'] ?? '') === 'on') || (($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https');
+    session_name('mzportal');
+    session_set_cookie_params(['lifetime' => 0, 'path' => '/portal/', 'secure' => $https, 'httponly' => true, 'samesite' => 'Lax']);
+    ini_set('session.use_strict_mode', '1');
+    session_start();
+    header('X-Frame-Options: DENY');
+    header('X-Content-Type-Options: nosniff');
+    header('Referrer-Policy: same-origin');
+    header('X-Robots-Tag: noindex, nofollow');
+    header('Cache-Control: no-store');
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+    if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fa'], true)) $_SESSION['lang'] = $_GET['lang'];
+    if (isset($_SESSION['uid'])) {
+        if (time() - ($_SESSION['seen'] ?? 0) > 8 * 3600) { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); }
+        else $_SESSION['seen'] = time();
+    }
+    if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
+    if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
+        flash(t('Your session expired. Please try again.', 'نشست شما تمام شد. لطفاً دوباره تلاش کنید.'), 'bad');
+        go(url());
+    }
+}
+
+function csrf(): string { return '<input type="hidden" name="csrf" value="' . h($_SESSION['csrf']) . '">'; }
+
+function me(): ?array {
+    static $u = false;
+    if ($u !== false) return $u;
+    $u = null;
+    if (!empty($_SESSION['uid'])) {
+        $u = one('SELECT * FROM users WHERE id=? AND active=1', [$_SESSION['uid']]);
+        if (!$u) unset($_SESSION['uid']);
+    }
+    return $u;
+}
+
+function need(string ...$roles): array {
+    $u = me();
+    if (!$u) go(url('login'));
+    if ($u['must_change'] && ($_GET['p'] ?? '') !== 'password') go(url('password'));
+    if ($roles && !in_array($u['role'], $roles, true)) { http_response_code(403); page(t('Not allowed', 'اجازه ندارید'), '<div class="pp-card"><p>' . t('You do not have access to this page.', 'شما به این صفحه دسترسی ندارید.') . '</p></div>'); }
+    return $u;
+}
+
+// teachers may only open their own classes; admins may open any
+function own_class(int $id): array {
+    $u = need('admin', 'teacher');
+    $c = one('SELECT c.*, u.name AS teacher FROM classes c LEFT JOIN users u ON u.id=c.teacher_id WHERE c.id=?', [$id]);
+    if (!$c || ($u['role'] === 'teacher' && (int)$c['teacher_id'] !== (int)$u['id'])) { http_response_code(404); page(t('Not found', 'پیدا نشد'), '<div class="pp-card"><p>' . t('This class was not found.', 'این صنف پیدا نشد.') . '</p></div>'); }
+    return $c;
+}
+
+function too_many(string $k): bool { q('DELETE FROM attempts WHERE t<?', [time() - 900]); return (int)val('SELECT COUNT(*) FROM attempts WHERE k=?', [$k]) >= 8; }
+function new_password(): string { $a = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 10; $i++) $s .= $a[random_int(0, strlen($a) - 1)]; return $s; }
+function role_name(string $r): string { return ['admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'parent' => t('Parent', 'والدین')][$r] ?? $r; }
+function day_name(int $d): string { return [t('Sunday', 'یکشنبه'), t('Monday', 'دوشنبه'), t('Tuesday', 'سه‌شنبه'), t('Wednesday', 'چهارشنبه'), t('Thursday', 'پنجشنبه'), t('Friday', 'جمعه'), t('Saturday', 'شنبه')][$d] ?? ''; }
+function att_name(string $s): string { return ['P' => t('Present', 'حاضر'), 'L' => t('Late', 'ناوقت'), 'A' => t('Absent', 'غیرحاضر'), 'E' => t('Excused', 'رخصت')][$s] ?? $s; }
+function unit_name(string $s): string { return ['todo' => t('Coming up', 'در پیش'), 'now' => t('Learning now', 'در حال آموزش'), 'done' => t('Finished', 'تمام شده')][$s] ?? $s; }
+function nice_date(string $d): string { $x = strtotime($d); return $x ? date('j M Y', $x) : $d; }
+function nice_time(string $x): string { $s = strtotime('2000-01-01 ' . $x); return $s ? date('g:i a', $s) : $x; }
+function opts(array $rows, $sel, string $empty = ''): string {
+    $o = $empty !== '' ? '<option value="">' . h($empty) . '</option>' : '';
+    foreach ($rows as $k => $v) $o .= '<option value="' . h($k) . '"' . ((string)$k === (string)$sel ? ' selected' : '') . '>' . h($v) . '</option>';
+    return $o;
+}
+
+function page(string $title, string $body, string $active = ''): void {
+    $u = me(); $fa = lang() === 'fa';
+    $links = [];
+    if ($u && !$u['must_change']) {
+        $links[] = ['', t('Home', 'خانه')];
+        if ($u['role'] === 'admin') { $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['users', t('Accounts', 'حساب‌ها')]; }
+    }
+    $q = $_GET; unset($q['lang']);
+    $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=17"><link rel="stylesheet" href="portal.css?v=1"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>Maktab Alzahra SA</b><small>' . t('Family and staff portal', 'پورتال خانواده‌ها و کارمندان') . '</small></span></a><div class="pp-nav">';
+    foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
+    echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
+    if ($u) echo '<span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . t('Sign out', 'خروج') . '</button></form>';
+    echo '</div></div></div><main class="pp-main"><div class="pp-in">';
+    foreach ($_SESSION['flash'] ?? [] as [$k, $m]) echo '<div class="pp-flash ' . h($k) . '">' . $m . '</div>';
+    unset($_SESSION['flash']);
+    echo $body . '</div></main><div class="pp-foot"><div class="pp-in"><a href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a><span>© ' . date('Y') . ' Maktab Alzahra SA</span></div></div></body></html>';
+    exit;
+}
