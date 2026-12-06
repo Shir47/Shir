@@ -312,3 +312,20 @@ img.pp-av.big{box-shadow:0 0 0 3px rgba(255,255,255,.7)}
 .pp-help .pp-pn{margin-bottom:6px}
 .pp-help h3{margin:0}
 .pp input[readonly]{background:#eef1f5;color:#4b6075}
+
+/* ---------- v10: records, backup, printable student record ---------- */
+.pp-rech{display:flex;align-items:center;gap:16px;margin-bottom:14px}
+.pp-rech > img{width:60px;height:60px;border-radius:50%}
+.pp-rech > div{flex:1}
+.pp-rech h1{font-size:clamp(26px,4vw,40px);margin:0}
+.pp-rech p{color:var(--muted);font-size:14.5px}
+.pp-days{display:flex;flex-wrap:wrap;gap:6px}
+.pp-card h2 small{font-family:inherit;font-weight:500}
+.pp-card h2 .pp-csv{font-family:inherit}
+@media print{
+  .pp-top,.pp-foot,.pp-noprint,.pp-flash{display:none!important}
+  body.pp{background:#fff;font-size:11.5pt}
+  .pp-main{padding:0}
+  .pp-card{box-shadow:none;border:1px solid #ccd;break-inside:avoid;padding:14px 16px;margin-bottom:10px}
+  .pp-chip,.pp-stats div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
