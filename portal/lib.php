@@ -21,6 +21,8 @@ const GENDERS = ['m', 'f'];
 const PW_LOCK_DAYS = 30;      // after choosing a password, the person waits this long before changing it again
 const PHOTO_LOCK_DAYS = 182;  // about 6 months for the profile picture
 const ATT = ['P', 'L', 'A', 'E'];
+const WHY = ['sick', 'doctor', 'family', 'travel', 'transport', 'other'];
+const WHY_OK = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic'];
 
 date_default_timezone_set('Australia/Adelaide');
 
@@ -85,6 +87,13 @@ function db(): PDO {
     if (!in_array('iph', $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN iph TEXT DEFAULT ''");
     foreach (['gender', 'ename', 'ephone', 'pref', 'fam', 'fpass', 'pname'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
     $pdo->exec("UPDATE users SET role='student' WHERE role='parent'");
+    $ac = array_column($pdo->query('PRAGMA table_info(attendance)')->fetchAll(), 'name');
+    if (!in_array('why', $ac, true)) {  // the reason for an absence or a late arrival
+        foreach (['why', 'why_note', 'why_at', 'why_file', 'why_name'] as $c) $pdo->exec("ALTER TABLE attendance ADD COLUMN $c TEXT DEFAULT ''");
+        $pdo->exec('ALTER TABLE attendance ADD COLUMN why_by INTEGER');
+        $pdo->exec("UPDATE attendance SET why='old' WHERE status IN ('A','L')");  // marks from before this existed need no reason
+        $pdo->exec("INSERT OR IGNORE INTO meta VALUES('reg_close','2027-01-01')");
+    }
     return $pdo;
 }
 
@@ -116,11 +125,11 @@ function start(): void {
     if ($https) header('Strict-Transport-Security: max-age=15552000');
     header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
     header('Cross-Origin-Opener-Policy: same-origin');
-    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
+    header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
     if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fa'], true)) $_SESSION['lang'] = $_GET['lang'];
     if (isset($_SESSION['uid'])) {
         if (time() - ($_SESSION['seen'] ?? 0) > (AREA === 'staff' ? 2 : 8) * 3600) { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); }
-        else $_SESSION['seen'] = time();
+        elseif (($_GET['p'] ?? '') !== 'ping') $_SESSION['seen'] = time();  // the quiet background check does not keep a session alive
     }
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
@@ -174,7 +183,7 @@ function level_name(string $l): string { return ['new' => t('Beginner', 'مبت�
 function gender_name(string $g): string { return ['m' => t('Boy / man', 'پسر / مرد'), 'f' => t('Girl / woman', 'دختر / زن')][$g] ?? ''; }
 function initials(string $name): string { $w = preg_split('/\s+/u', trim($name)) ?: []; $o = ''; foreach (array_slice($w, 0, 2) as $x) $o .= mb_strtoupper(mb_substr($x, 0, 1)); return $o !== '' ? $o : '?'; }
 function ico(string $n): string {
-    $p = ['swap' => '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', 'chat' => '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', 'clip' => '<path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/>', 'inbox' => '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', 'people' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/>', 'book' => '<path d="M4 5c3-1 5.5-.6 8 1 2.500-1.600 5-2 8-1v13c-3-1-5.500-.600-8 1-2.500-1.600-5-2-8-1z"/><path d="M12 6v13"/>', 'badge' => '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.500" cy="11" r="2"/><path d="M6.500 16c.6-1.500 1.700-2.200 3-2.200s2.400.7 3 2.200M15 10h3M15 13.500h3"/>', 'bell' => '<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', 'cal' => '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', 'check' => '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.300"/>', 'star' => '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>', 'pen' => '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', 'file' => '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/>', 'clock' => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', 'lock' => '<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>', 'cap' => '<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.800V16c1.700 1.500 3.500 2.200 5.500 2.200s3.800-.7 5.500-2.200v-4.200"/>'][$n] ?? '';
+    $p = ['swap' => '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', 'chat' => '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', 'clip' => '<path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/>', 'inbox' => '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', 'people' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/>', 'book' => '<path d="M4 5c3-1 5.5-.6 8 1 2.500-1.600 5-2 8-1v13c-3-1-5.500-.600-8 1-2.500-1.600-5-2-8-1z"/><path d="M12 6v13"/>', 'badge' => '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.500" cy="11" r="2"/><path d="M6.500 16c.6-1.500 1.700-2.200 3-2.200s2.400.7 3 2.200M15 10h3M15 13.500h3"/>', 'bell' => '<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 0 0 4 0"/>', 'cal' => '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', 'check' => '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.300"/>', 'star' => '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>', 'pen' => '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', 'file' => '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/>', 'clock' => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', 'lock' => '<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>', 'cap' => '<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.800V16c1.700 1.500 3.500 2.200 5.500 2.200s3.800-.7 5.500-2.200v-4.200"/>'][$n] ?? '';
     return '<svg class="pp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . str_replace('00', '', $p) . '</svg>';
 }
 function age_of(string $dob): string { $x = strtotime($dob); return $x ? (string)(int)floor((time() - $x) / 31557600) : ''; }
@@ -254,6 +263,31 @@ function make_student(array $d, ?int $class_id, string $want_login = ''): array 
 }
 function creds(string $name, string $login, string $pw): string { return t('Give these details to', 'این مشخصات را بدهید به') . ' <b>' . h($name) . '</b>: ' . t('username', 'نام کاربری') . ' <code dir="ltr">' . h($login) . '</code>, ' . t('temporary password', 'رمز موقت') . ' <code dir="ltr">' . h($pw) . '</code>. ' . t('It is shown only once.', 'فقط یک بار نشان داده می‌شود.'); }
 function day_name(int $d): string { return [t('Sunday', 'یکشنبه'), t('Monday', 'دوشنبه'), t('Tuesday', 'سه‌شنبه'), t('Wednesday', 'چهارشنبه'), t('Thursday', 'پنجشنبه'), t('Friday', 'جمعه'), t('Saturday', 'شنبه')][$d] ?? ''; }
+function why_name(string $w): string { return ['sick' => t('Sick', 'مریضی'), 'doctor' => t('Doctor or medical appointment', 'داکتر یا وقت طبی'), 'family' => t('Family reason', 'دلیل خانوادگی'), 'travel' => t('Travel', 'سفر'), 'transport' => t('Transport or traffic', 'ترانسپورت یا ترافیک'), 'other' => t('Other reason', 'دلیل دیگر'), 'teacher' => t('Noted by the teacher', 'یادداشت استاد')][$w] ?? ''; }
+function meta(string $k): string { return (string)val('SELECT v FROM meta WHERE k=?', [$k]); }
+// the reminder for one absence or late mark: it stays until a reason is written
+function att_alarm(int $aid): void {
+    q('DELETE FROM notes WHERE k=?', ['att:' . $aid]);
+    $a = one('SELECT a.*, s.name AS sname, s.parent_id FROM attendance a JOIN students s ON s.id=a.student_id WHERE a.id=?', [$aid]);
+    if (!$a || !in_array($a['status'], ['A', 'L'], true) || $a['why'] !== '') return;
+    $late = $a['status'] === 'L';
+    notify_student(['id' => $a['student_id'], 'name' => $a['sname'], 'parent_id' => $a['parent_id']], 'clock', ($late ? 'Late on ' : 'Absent on ') . nice_date($a['day']) . '. Please tell us why.', ($late ? 'ناوقت در ' : 'غیرحاضر در ') . nice_date($a['day']) . '. لطفاً دلیل را بنویسید.', './?p=why&id=' . $aid, 'att:' . $aid);
+}
+function reg_clock(): string {
+    $d = meta('reg_close'); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d)) return '';
+    $end = strtotime($d . ' 23:59:59'); $left = $end - time();
+    if ($left <= 0) return '<div class="pp-clock late"><i>' . ico('clock') . '</i><div class="pp-clt"><b>' . t('Registration for this term closed on', 'ثبت نام این ترم بسته شد در') . ' ' . h(nice_date($d)) . '</b><small>' . t('You can still send the form. Late registrations go on the waiting list.', 'هنوز می‌توانید فورم را بفرستید. ثبت نام‌های ناوقت در لیست انتظار می‌روند.') . '</small></div></div>';
+    $u = [['d', intdiv($left, 86400), t('days', 'روز')], ['h', intdiv($left % 86400, 3600), t('hours', 'ساعت')], ['m', intdiv($left % 3600, 60), t('minutes', 'دقیقه')], ['s', $left % 60, t('seconds', 'ثانیه')]];
+    $o = '<div class="pp-clock' . ($left < 7 * 86400 ? ' soon' : '') . '" data-until="' . $end . '"><i>' . ico('clock') . '</i><div class="pp-clt"><b>' . t('Registration closes on', 'ثبت نام بسته می‌شود در') . ' ' . h(nice_date($d)) . '</b><small>' . t('Please send your form before this date.', 'لطفاً فورم خود را پیش از این تاریخ بفرستید.') . '</small></div><div class="pp-clb" dir="ltr">';
+    foreach ($u as [$k, $v, $n]) $o .= '<span><b data-u="' . $k . '">' . ($k === 'd' ? $v : sprintf('%02d', $v)) . '</b><small>' . $n . '</small></span>';
+    return $o . '</div></div>';
+}
+function reg_thanks(bool $fam): string {
+    $st = [[t('We have your form', 'فورم شما رسید'), t('Done, just now.', 'همین حالا انجام شد.'), 'done'], [t('The Maktab checks it', 'مکتب آن را بررسی می‌کند'), t('Usually within 2 business days. Staff may call you to confirm.', 'معمولاً در ۲ روز کاری. شاید کارمندان برای تأیید زنگ بزنند.'), 'on'], [t('You can sign in', 'می‌توانید وارد شوید'), $fam ? t('Sign in with your phone number or email and the password you chose.', 'با شماره تلفن یا ایمیل و رمزی که انتخاب کردید وارد شوید.') : t('Staff will give you the student login.', 'کارمندان مشخصات ورود شاگرد را به شما می‌دهند.'), '']];
+    $o = '<div class="pp-auth pp-thanks"><div class="pp-card pp-done"><i>' . ico('check') . '</i><span class="pill">' . t('Registration received', 'ثبت نام رسید') . '</span><h1>' . t('Thank you', 'تشکر') . '</h1><p>' . ($fam ? t('The Maktab has your family details.', 'مشخصات خانواده شما به مکتب رسید.') : t('The Maktab has your details.', 'مشخصات شما به مکتب رسید.')) . '</p><ol class="pp-tl">';
+    foreach ($st as $i => [$a, $b, $c]) $o .= '<li class="' . $c . '"><i>' . ($c === 'done' ? ico('check') : $i + 1) . '</i><span><b>' . $a . '</b><small>' . $b . '</small></span></li>';
+    return $o . '</ol><div class="pp-tln">' . ico('bell') . '<span>' . t('Not approved after 1 week? Please contact the Maktab and we will help you.', 'بعد از ۱ هفته تأیید نشد؟ لطفاً با مکتب تماس بگیرید تا کمک کنیم.') . '</span></div><p class="pp-next" style="justify-content:center"><a class="btn b2" href="/' . lang() . '/contact/">' . t('Contact the Maktab', 'تماس با مکتب') . '</a><a class="btn b1" href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a></p></div></div>';
+}
 function att_name(string $s): string { return ['P' => t('Present', 'حاضر'), 'L' => t('Late', 'ناوقت'), 'A' => t('Absent', 'غیرحاضر'), 'E' => t('Excused', 'رخصت')][$s] ?? $s; }
 function unit_name(string $s): string { return ['todo' => t('Coming up', 'در پیش'), 'now' => t('Learning now', 'در حال آموزش'), 'done' => t('Finished', 'تمام شده')][$s] ?? $s; }
 function nice_date(string $d): string { $x = strtotime($d); return $x ? date('j M Y', $x) : $d; }
@@ -367,7 +401,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=16"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=17"><script src="/portal/live.js?v=1" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';
