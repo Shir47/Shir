@@ -171,3 +171,31 @@ body.pp.fa{font-family:Vazirmatn,sans-serif}
 .pp-ro .pp-flash{background:#eef1f5;color:#4b6075;border-color:#dfe5ea}
 .pp-chip.coordinator{background:#eef1f5;color:#4b6075}
 @media (max-width:860px){.pp-arow.ex{grid-template-columns:1fr 100px}.pp-arow.ex .pp-note{grid-column:1/-1}.pp-row .wide2{grid-column:1/-1}}
+
+/* header v2: brand and account on the first row, menu on its own row */
+.pp-top .pp-in{gap:8px 18px;padding-top:12px;padding-bottom:0;min-height:0}
+.pp-brand{gap:13px;padding-bottom:12px}
+.pp-brand img{width:52px;height:52px;padding:0;background:none;box-shadow:0 0 0 2px rgba(255,255,255,.85),0 6px 16px -8px rgba(0,0,0,.6);object-fit:cover;flex:none}
+.pp-brand b{font-size:21px;white-space:nowrap}
+.pp-r{padding-bottom:12px}
+.pp-nav{order:3;flex:0 0 100%;flex-wrap:nowrap;overflow-x:auto;gap:2px;border-top:1px solid rgba(255,255,255,.16);padding:7px 0;scrollbar-width:none;margin:0}
+.pp-nav::-webkit-scrollbar{display:none}
+.pp-nav:empty{display:none}
+.pp-nav a{white-space:nowrap;padding:7px 15px;font-size:14.5px;flex:none}
+.pp-out{white-space:nowrap}
+@media(max-width:560px){
+  .pp-brand img{width:42px;height:42px}
+  .pp-brand b{font-size:17px}
+  .pp-r{gap:8px}
+  .pp-lang a{padding:4px 9px;font-size:13px}
+  .pp-out{padding:6px 12px;font-size:13px}
+}
+@media(max-width:560px){
+  .pp-top .pp-in{gap:8px 10px}
+  .pp-brand{gap:8px}
+  .pp-brand img{width:38px;height:38px}
+  .pp-brand b{font-size:15.5px}
+  .pp-lang a{padding:4px 8px}
+  .pp-out{padding:6px 10px}
+}
+@media(max-width:385px){.pp-brand span{display:none}}
