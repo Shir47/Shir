@@ -15,9 +15,123 @@ if ($u && $p !== 'register' && in_array($u['role'], STAFF, true) !== (AREA === '
 if (AREA === 'staff' && $p === 'register') go('/portal/?p=register');
 
 /* ---------- public: online registration (no sign-in needed) ---------- */
+if ($p === 'register' && ($_GET['who'] ?? '') === 'fam') {
+    $fr = $_SESSION['fr'] ?? ['p' => [], 'kids' => []];
+    $U = fn(int $st, array $x = []) => url('register', ['who' => 'fam', 'step' => $st] + $x);
+    $tel = fn(string $x) => (bool)preg_match('/^[0-9+() -]{8,20}$/', $x);
+    $ready = ($fr['p']['pass'] ?? '') !== '';
+    $iph = hash('sha256', 'mz|' . $ip); $since = date('c', time() - 86400);
+    if ($POST) {
+        $do = post('do', 10);
+        if (post('website') !== '') go(url('register', ['done' => 2]));  // filled only by robots
+        if ($do === 'parent') {
+            $d = ['name' => post('name', 80), 'phone' => post('phone', 30), 'email' => strtolower(post('email', 120)), 'suburb' => post('suburb', 60), 'ename' => post('ename', 80), 'ephone' => post('ephone', 30), 'pass' => $fr['p']['pass'] ?? ''];
+            $pw = (string)($_POST['pw'] ?? ''); $pw2 = (string)($_POST['pw2'] ?? '');
+            $fr['p'] = $d; $_SESSION['fr'] = $fr;
+            $human = !empty($fr['human']);
+            if (!$human) { $hq = $_SESSION['hq'] ?? null; unset($_SESSION['hq']); $human = $hq && time() - $hq[1] >= 4 && time() - $hq[1] < 7200 && (int)strtr(post('human', 6), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9']) === $hq[0]; }
+            $np = norm_phone($d['phone']); $used = (bool)val("SELECT 1 FROM users WHERE login=? OR (?<>'' AND lower(email)=?)", [$np, $d['email'], $d['email']]);
+            if (!$used) foreach (all("SELECT phone, email FROM registrations WHERE status='new' AND fam<>''") as $w) if (norm_phone((string)$w['phone']) === $np || ($d['email'] !== '' && strtolower((string)$w['email']) === $d['email'])) $used = true;
+            if (too_many('reg|' . $ip)) flash(t('Too many tries. Please wait 15 minutes.', 'تلاش زیاد. لطفاً ۱۵ دقیقه صبر کنید.'), 'bad');
+            elseif (!$human) flash(t('Please answer the small sum at the bottom. It shows us you are a real person.', 'لطفاً جمع ساده پایین را جواب دهید. این نشان می‌دهد که شما انسان واقعی هستید.'), 'bad');
+            elseif (preg_match('~https?://|www\.|<a\s|\[url~i', implode(' ', [$d['name'], $d['suburb'], $d['ename']]))) flash(t('Please do not put website links in the form.', 'لطفاً لینک وب‌سایت در فورم ننویسید.'), 'bad');
+            elseif ($d['name'] === '') flash(t('Please type your name.', 'لطفاً نام خود را بنویسید.'), 'bad');
+            elseif (!$tel($d['phone']) || strlen($np) < 8 || strlen($np) > 15) flash(t('Please type a phone number we can call.', 'لطفاً شماره تلفنی بنویسید که بتوانیم زنگ بزنیم.'), 'bad');
+            elseif ($d['email'] !== '' && !filter_var($d['email'], FILTER_VALIDATE_EMAIL)) flash(t('The email address does not look right.', 'ایمیل درست به نظر نمی‌رسد.'), 'bad');
+            elseif ($used) { q('INSERT INTO attempts VALUES(?,?)', ['reg|' . $ip, time()]); flash(t('This phone number or email is already registered. Please sign in, or phone the Maktab for help.', 'این شماره تلفن یا ایمیل قبلاً ثبت شده است. لطفاً وارد شوید یا برای کمک به مکتب زنگ بزنید.'), 'bad'); }
+            elseif ($d['ename'] === '' || !$tel($d['ephone'])) flash(t('Please type the name and phone number of an emergency contact.', 'لطفاً نام و شماره تلفن یک تماس عاجل را بنویسید.'), 'bad');
+            elseif (norm_phone($d['ephone']) === $np) flash(t('The emergency contact should be a different phone number from yours.', 'شماره تماس عاجل باید با شماره خود شما فرق داشته باشد.'), 'bad');
+            elseif ($pw === '' && $d['pass'] !== '') { $fr['human'] = true; $_SESSION['fr'] = $fr; go($U($fr['kids'] ? 3 : 2)); }
+            elseif (strlen($pw) < 8 || $pw !== $pw2) flash(t('The password needs at least 8 characters, typed the same twice.', 'رمز باید حداقل ۸ حرف باشد و دو بار یکسان نوشته شود.'), 'bad');
+            else { $fr['p']['pass'] = password_hash($pw, PASSWORD_DEFAULT); $fr['human'] = true; $_SESSION['fr'] = $fr; go($U($fr['kids'] ? 3 : 2)); }
+            if ($human) { $fr['human'] = true; $_SESSION['fr'] = $fr; }
+            go($U(1));
+        }
+        if (!$ready) go($U(1));
+        if ($do === 'kid') {
+            $i = (int)post('i', 3);
+            $k = ['first' => post('first', 40), 'last' => post('last', 40), 'guardian' => post('guardian', 80), 'dob' => dob_post(), 'gender' => post('gender', 1), 'level' => post('level', 10), 'health' => post('health', 500)];
+            $dup = false; foreach ($fr['kids'] as $j => $o) if ($j !== $i && mb_strtolower($o['first'] . ' ' . $o['last']) === mb_strtolower($k['first'] . ' ' . $k['last']) && $o['dob'] === $k['dob']) $dup = true;
+            $e = '';
+            if ($k['first'] === '' || $k['last'] === '') $e = t('Please type the first name and the last name of the child.', 'لطفاً نام و تخلص فرزند را بنویسید.');
+            elseif (!dob_ok($k['dob'])) $e = t('Please choose the correct date of birth: day, month and year.', 'لطفاً تاریخ تولد درست را انتخاب کنید: روز، ماه و سال.');
+            elseif (!in_array($k['gender'], GENDERS, true)) $e = t('Please choose boy or girl.', 'لطفاً پسر یا دختر را انتخاب کنید.');
+            elseif (!in_array($k['level'], LEVELS, true)) $e = t('Please choose the Quran level.', 'لطفاً سطح قرآن را انتخاب کنید.');
+            elseif (preg_match('~https?://|www\.|<a\s|\[url~i', implode(' ', $k))) $e = t('Please do not put website links in the form.', 'لطفاً لینک وب‌سایت در فورم ننویسید.');
+            elseif ($dup) $e = t('This child is already in your list.', 'این فرزند قبلاً در لیست شما است.');
+            elseif (!isset($fr['kids'][$i]) && count($fr['kids']) >= 10) $e = t('You can add up to 10 children. For more, please phone the Maktab.', 'تا ۱۰ فرزند می‌توانید اضافه کنید. برای بیشتر به مکتب زنگ بزنید.');
+            if ($e !== '') { $_SESSION['frk'] = $k; flash($e, 'bad'); go($U(2, isset($fr['kids'][$i]) ? ['e' => $i] : ['add' => 1])); }
+            if (isset($fr['kids'][$i])) $fr['kids'][$i] = $k; else $fr['kids'][] = $k;
+            $_SESSION['fr'] = $fr; unset($_SESSION['frk']);
+            go(post('next', 5) === 'more' ? $U(2, ['add' => 1]) : $U(3));
+        }
+        if ($do === 'rm') { unset($fr['kids'][(int)post('i', 3)]); $fr['kids'] = array_values($fr['kids']); $_SESSION['fr'] = $fr; go($U(2)); }
+        if ($do === 'send') {
+            if (!$fr['kids']) go($U(2));
+            if (empty($_POST['agree'])) { flash(t('Please tick the box to confirm.', 'لطفاً خانه تأیید را علامت بزنید.'), 'bad'); go($U(3)); }
+            if (too_many('reg|' . $ip) || (int)val('SELECT COUNT(*) FROM registrations WHERE iph=? AND created>?', [$iph, $since]) >= 12 || (int)val('SELECT COUNT(*) FROM registrations WHERE created>?', [$since]) >= 60) { flash(t('Too many registrations today. Please try tomorrow or phone the Maktab.', 'امروز ثبت نام زیاد شده. لطفاً فردا تلاش کنید یا به مکتب زنگ بزنید.'), 'bad'); go($U(3)); }
+            $P = $fr['p']; $key = bin2hex(random_bytes(8)); $n = 0;
+            foreach ($fr['kids'] as $k) {
+                $nm = trim($k['first'] . ' ' . $k['last']);
+                if (val("SELECT 1 FROM registrations WHERE status='new' AND lower(name)=lower(?) AND dob=?", [$nm, $k['dob']])) continue;
+                q('INSERT INTO registrations(name,dob,level,guardian,phone,email,suburb,health,gender,ename,ephone,pref,created,iph,fam,fpass,pname) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$nm, $k['dob'], $k['level'], $k['guardian'] !== '' ? $k['guardian'] : $P['name'], $P['phone'], $P['email'], $P['suburb'], $k['health'], $k['gender'], $P['ename'], $P['ephone'], '', date('c'), $iph, $key, $P['pass'], $P['name']]);
+                $n++;
+            }
+            q('INSERT INTO attempts VALUES(?,?)', ['reg|' . $ip, time()]);
+            if ($n) notify(admin_ids(), 'people', 'New family registration: ' . $P['name'] . ' (' . $n . ($n === 1 ? ' child)' : ' children)'), 'ثبت نام نو خانواده: ' . $P['name'] . ' (' . $n . ' فرزند)', './?p=regs');
+            unset($_SESSION['fr'], $_SESSION['frk']);
+            go(url('register', ['done' => 2]));
+        }
+        go($U(1));
+    }
+    $step = max(1, min(3, (int)($_GET['step'] ?? 1)));
+    if ($step > 1 && !$ready) go($U(1));
+    if ($step === 3 && !$fr['kids']) go($U(2));
+    $lv = []; foreach (LEVELS as $l) $lv[$l] = level_name($l);
+    $gk = ['m' => t('Boy', 'پسر'), 'f' => t('Girl', 'دختر')];
+    $head = '<div class="pp-reg"><div class="pp-head"><span class="pill">' . t('Family registration', 'ثبت نام خانواده') . '</span><h1>' . [1 => t('About you, the parent', 'درباره شما، والدین'), 2 => t('Your children', 'فرزندان شما'), 3 => t('Check everything', 'همه چیز را بررسی کنید')][$step] . '</h1></div>' . reg_steps($step);
+    $kidcard = function (int $i, array $k, bool $edit) use ($U, $gk, $lv): string {
+        $nm = trim($k['first'] . ' ' . $k['last']);
+        return '<div class="pp-kc ' . h($k['gender']) . '"><span class="pp-av">' . h(initials($nm)) . '</span><div class="pp-kcm"><b>' . h($nm) . '</b><small>' . h(nice_date($k['dob'])) . ' · ' . h($gk[$k['gender']] ?? '') . ' · ' . h($lv[$k['level']] ?? '') . ($k['guardian'] !== '' ? ' · ' . t('Parent:', 'والدین:') . ' ' . h($k['guardian']) : '') . '</small>' . ($k['health'] !== '' ? '<small>' . t('Health note:', 'یادداشت صحی:') . ' ' . h($k['health']) . '</small>' : '') . '</div>' . age_chip($k['dob'])
+            . ($edit ? '<div class="pp-kca"><a class="pp-link" href="' . $U(2, ['e' => $i]) . '">' . t('Edit', 'ویرایش') . '</a><form method="post" action="' . $U(2) . '">' . csrf() . '<input type="hidden" name="do" value="rm"><input type="hidden" name="i" value="' . $i . '"><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form></div>' : '') . '</div>';
+    };
+    if ($step === 1) {
+        $d = $fr['p']; $v = fn(string $k) => h($d[$k] ?? '');
+        $hum = '';
+        if (empty($fr['human'])) { $ha = random_int(2, 9); $hb = random_int(1, 9); $_SESSION['hq'] = [$ha + $hb, time()]; $hum = '<div class="pp-human"><label><span>' . t('To show you are a real person: how much is', 'برای اینکه بدانیم انسان واقعی هستید: حاصل جمع') . ' <b dir="ltr">' . $ha . ' + ' . $hb . '</b> ? *</span><input name="human" required inputmode="numeric" maxlength="3" autocomplete="off" dir="ltr"></label></div>'; }
+        $has = ($d['pass'] ?? '') !== '';
+        page(t('Register', 'ثبت نام'), $head . '<div class="pp-card"><form method="post" action="' . $U(1) . '">' . csrf() . '<input type="hidden" name="do" value="parent"><input class="pp-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+            . '<h2>' . ico('people') . ' ' . t('Your details', 'مشخصات شما') . '</h2><div class="pp-row"><label>' . t('Your full name', 'نام کامل شما') . ' *<input name="name" required maxlength="80" autocomplete="name" value="' . $v('name') . '"></label><label>' . t('Mobile phone', 'تلفن همراه') . ' *<input name="phone" required maxlength="30" inputmode="tel" autocomplete="tel" dir="ltr" value="' . $v('phone') . '"></label><label>' . t('Email (optional)', 'ایمیل (اختیاری)') . '<input type="email" name="email" maxlength="120" autocomplete="email" dir="ltr" value="' . $v('email') . '"></label><label>' . t('Suburb (optional)', 'منطقه (اختیاری)') . '<input name="suburb" maxlength="60" value="' . $v('suburb') . '"></label></div>'
+            . '<h2 class="pp-h2">' . ico('lock') . ' ' . t('Your family login', 'حساب ورود خانواده') . '</h2><p class="pp-mut sm" style="margin:-6px 0 12px">' . t('You will sign in with your phone number or email and this password. One login shows all your children.', 'با شماره تلفن یا ایمیل و همین رمز وارد می‌شوید. یک حساب، همه فرزندان شما را نشان می‌دهد.') . ($has ? ' <b>' . t('Your password is saved. Leave these empty to keep it.', 'رمز شما ذخیره است. برای نگه داشتن آن، این خانه‌ها را خالی بگذارید.') . '</b>' : '') . '</p><div class="pp-row"><label>' . t('Choose a password (8 characters or more)', 'یک رمز انتخاب کنید (۸ حرف یا بیشتر)') . ($has ? '' : ' *') . '<input type="password" name="pw" minlength="8" autocomplete="new-password" dir="ltr"' . ($has ? '' : ' required') . '></label><label>' . t('Type the password again', 'رمز را دوباره بنویسید') . ($has ? '' : ' *') . '<input type="password" name="pw2" minlength="8" autocomplete="new-password" dir="ltr"' . ($has ? '' : ' required') . '></label></div>'
+            . '<h2 class="pp-h2">' . ico('bell') . ' ' . t('Emergency contact', 'تماس عاجل') . '</h2><p class="pp-mut sm" style="margin:-6px 0 12px">' . t('Another adult we can call if we cannot reach you.', 'یک بزرگسال دیگر که اگر به شما دسترسی نبود، زنگ بزنیم.') . '</p><div class="pp-row"><label>' . t('Name', 'نام') . ' *<input name="ename" required maxlength="80" value="' . $v('ename') . '"></label><label>' . t('Phone', 'تلفن') . ' *<input name="ephone" required maxlength="30" inputmode="tel" dir="ltr" value="' . $v('ephone') . '"></label></div>'
+            . $hum . '<div class="pp-next"><a class="pp-link" href="' . url('register') . '">' . t('Back', 'بازگشت') . '</a><button class="btn b1">' . t('Next: add your children', 'بعدی: افزودن فرزندان') . '</button></div></form></div></div>');
+    }
+    if ($step === 2) {
+        $e = isset($_GET['e']) && isset($fr['kids'][(int)$_GET['e']]) ? (int)$_GET['e'] : -1;
+        $form = !$fr['kids'] || $e >= 0 || isset($_GET['add']);
+        $b = $head; $list = '';
+        foreach ($fr['kids'] as $i => $k) if ($i !== $e) $list .= $kidcard($i, $k, true);
+        if ($list !== '') $b .= '<div class="pp-card"><h2>' . t('Added so far', 'تا حالا اضافه شده') . ' <span class="pp-chip aP">' . count($fr['kids']) . '</span></h2><div class="pp-kcs">' . $list . '</div></div>';
+        if ($form) {
+            $k = $_SESSION['frk'] ?? ($e >= 0 ? $fr['kids'][$e] : ['guardian' => $fr['p']['name'], 'last' => '']); unset($_SESSION['frk']);
+            $v = fn(string $x) => h($k[$x] ?? ''); $num = $e >= 0 ? $e + 1 : count($fr['kids']) + 1;
+            $seg = ''; foreach ($gk as $g => $n) $seg .= '<label><input type="radio" name="gender" value="' . $g . '" required' . (($k['gender'] ?? '') === $g ? ' checked' : '') . '><span>' . $n . '</span></label>';
+            $b .= '<div class="pp-card"><form method="post" action="' . $U(2) . '">' . csrf() . '<input type="hidden" name="do" value="kid"><input type="hidden" name="i" value="' . $e . '"><input class="pp-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+                . '<h2><span class="pp-num">' . $num . '</span> ' . ($e >= 0 ? t('Edit child', 'ویرایش فرزند') : [1 => t('First child', 'فرزند اول'), 2 => t('Second child', 'فرزند دوم'), 3 => t('Third child', 'فرزند سوم')][$num] ?? t('Child', 'فرزند') . ' ' . $num) . '</h2><div class="pp-row"><label>' . t('First name', 'نام') . ' *<input name="first" required maxlength="40" value="' . $v('first') . '"></label><label>' . t('Last name', 'تخلص') . ' *<input name="last" required maxlength="40" value="' . $v('last') . '"></label><label>' . t('Father\'s or parent\'s name', 'نام پدر یا والدین') . '<input name="guardian" maxlength="80" value="' . $v('guardian') . '"></label>'
+                . dob_field((string)($k['dob'] ?? '')) . '<div class="pp-lab"><span>' . t('Gender', 'جنسیت') . ' *</span><span class="pp-pick2">' . $seg . '</span></div><label>' . t('Quran level', 'سطح قرآن') . ' *<select name="level" required>' . opts($lv, $k['level'] ?? '', t('Choose', 'انتخاب کنید')) . '</select></label><label class="wide">' . t('Health or allergy notes (optional, seen only by Maktab admins)', 'یادداشت صحی یا حساسیت (اختیاری، فقط مدیران مکتب می‌بینند)') . '<textarea name="health" rows="2" maxlength="500">' . $v('health') . '</textarea></label></div>'
+                . '<div class="pp-next">' . ($fr['kids'] ? '<a class="pp-link" href="' . $U(2) . '">' . t('Cancel', 'لغو') . '</a>' : '<a class="pp-link" href="' . $U(1) . '">' . t('Back', 'بازگشت') . '</a>') . '<span><button class="btn b2" name="next" value="more">' . t('Save and add another child', 'ذخیره و افزودن فرزند دیگر') . '</button> <button class="btn b1" name="next" value="go">' . t('Save and continue', 'ذخیره و ادامه') . '</button></span></div></form></div>';
+        } else $b .= '<div class="pp-next"><a class="pp-link" href="' . $U(1) . '">' . t('Back', 'بازگشت') . '</a><span><a class="btn b2" href="' . $U(2, ['add' => 1]) . '">+ ' . t('Add another child', 'افزودن فرزند دیگر') . '</a> <a class="btn b1" href="' . $U(3) . '">' . t('Next: check everything', 'بعدی: بررسی') . '</a></span></div>';
+        page(t('Register', 'ثبت نام'), $b . '</div>');
+    }
+    $P = $fr['p']; $row = fn(string $k, string $val) => $val === '' ? '' : '<div><small>' . h($k) . '</small><b>' . $val . '</b></div>';
+    $list = ''; foreach ($fr['kids'] as $i => $k) $list .= $kidcard($i, $k, false);
+    page(t('Register', 'ثبت نام'), $head . '<div class="pp-card"><div class="pp-wh"><h2 style="margin:0">' . ico('people') . ' ' . t('Parent', 'والدین') . '</h2><a class="pp-link" href="' . $U(1) . '">' . t('Edit', 'ویرایش') . '</a></div><div class="pp-facts">' . $row(t('Name', 'نام'), h($P['name'])) . $row(t('Phone', 'تلفن'), '<span dir="ltr">' . h($P['phone']) . '</span>') . $row(t('Email', 'ایمیل'), '<span dir="ltr">' . h($P['email']) . '</span>') . $row(t('Suburb', 'منطقه'), h($P['suburb'])) . $row(t('Emergency contact', 'تماس عاجل'), h($P['ename']) . ' <span dir="ltr">' . h($P['ephone']) . '</span>') . $row(t('Sign in with', 'ورود با'), t('your phone or email, and the password you chose', 'تلفن یا ایمیل شما و رمزی که انتخاب کردید')) . '</div>'
+        . '<div class="pp-wh"><h2 style="margin:0">' . ico('cap') . ' ' . t('Children', 'فرزندان') . ' <span class="pp-chip aP">' . count($fr['kids']) . '</span></h2><a class="pp-link" href="' . $U(2) . '">' . t('Edit or add', 'ویرایش یا افزودن') . '</a></div><div class="pp-kcs">' . $list . '</div>'
+        . '<form method="post" action="' . $U(3) . '">' . csrf() . '<input type="hidden" name="do" value="send"><label class="pp-check pp-agree"><input type="checkbox" name="agree" required> <span>' . t('Everything above is correct. I am the parent or guardian of these children, and I agree that Maktab Alzahra SA keeps these details to run its classes.', 'همه موارد بالا درست است. من والدین یا سرپرست این فرزندان هستم و موافقم که مکتب الزهرا این مشخصات را برای اداره کلاس‌ها نگه دارد.') . '</span></label><div class="pp-next"><a class="pp-link" href="' . $U(2) . '">' . t('Back', 'بازگشت') . '</a><button class="btn b1">' . t('Send registration', 'فرستادن ثبت نام') . '</button></div></form></div></div>');
+}
 if ($p === 'register') {
     if ($POST) {
-        $d = ['name' => post('name', 80), 'dob' => post('dob', 10), 'level' => post('level', 10), 'guardian' => post('guardian', 80), 'phone' => post('phone', 30), 'email' => post('email', 120), 'suburb' => post('suburb', 60), 'health' => post('health', 500), 'gender' => post('gender', 1), 'ename' => post('ename', 80), 'ephone' => post('ephone', 30), 'pref' => post('pref', 80)];
+        $d = ['name' => post('name', 80), 'dob' => dob_post(), 'level' => post('level', 10), 'guardian' => post('guardian', 80), 'phone' => post('phone', 30), 'email' => post('email', 120), 'suburb' => post('suburb', 60), 'health' => post('health', 500), 'gender' => post('gender', 1), 'ename' => post('ename', 80), 'ephone' => post('ephone', 30), 'pref' => post('pref', 80)];
         if (!in_array($d['gender'], GENDERS, true)) $d['gender'] = '';
         $_SESSION['reg'] = $d;
         $t = strtotime($d['dob']);
@@ -43,16 +157,18 @@ if ($p === 'register') {
             notify(admin_ids(), 'inbox', 'New registration: ' . $d['name'], 'ثبت نام نو: ' . $d['name'], './?p=regs');
             unset($_SESSION['reg']); go(url('register', ['done' => 1]));
         }
-        go(url('register'));
+        go(url('register', ['who' => 'one']));
     }
+    if (($_GET['done'] ?? '') === '2') page(t('Thank you', 'تشکر'), '<div class="pp-auth"><div class="pp-card pp-done"><i>' . ico('check') . '</i><span class="pill">' . t('Registration received', 'ثبت نام رسید') . '</span><h1>' . t('Thank you', 'تشکر') . '</h1><p>' . t('The Maktab has your family details. Staff will call you to confirm the places.', 'مشخصات خانواده شما به مکتب رسید. کارمندان برای تأیید با شما تماس می‌گیرند.') . '</p><p style="margin-top:10px">' . t('After that, sign in with your phone number or email and the password you chose.', 'بعد از آن، با شماره تلفن یا ایمیل و رمزی که انتخاب کردید وارد شوید.') . '</p><p style="margin-top:18px"><a class="btn b1" href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a></p></div></div>');
     if (isset($_GET['done'])) page(t('Thank you', 'تشکر'), '<div class="pp-auth"><div class="pp-card"><span class="pill">' . t('Registration received', 'ثبت نام رسید') . '</span><h1>' . t('Thank you', 'تشکر') . '</h1><p>' . t('The Maktab has your details. Staff will call you to confirm the place and give you the student login.', 'مشخصات شما به مکتب رسید. کارمندان برای تأیید و دادن مشخصات ورود شاگرد با شما تماس می‌گیرند.') . '</p><p style="margin-top:18px"><a class="btn b1" href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a></p></div></div>');
+    if (($_GET['who'] ?? '') !== 'one') page(t('Register', 'ثبت نام'), '<div class="pp-who2"><span class="pp-hpill">' . t('Free Quran classes, all ages', 'کلاس‌های رایگان قرآن، همه سنین') . '</span><h1>' . t('Who are you registering?', 'چه کسی را ثبت نام می‌کنید؟') . '</h1><p class="pp-mut">' . t('Choose one. It takes about three minutes.', 'یکی را انتخاب کنید. حدود سه دقیقه وقت می‌گیرد.') . '</p><div class="pp-pick"><a class="pp-card pp-pk" href="' . url('register', ['who' => 'fam']) . '"><i>' . ico('people') . '</i><h3>' . t('My children', 'فرزندانم') . '</h3><p>' . t('A parent registering one, two, three or more children. One family login for all of them.', 'والدین که یک، دو، سه یا چند فرزند را ثبت نام می‌کنند. یک حساب خانواده برای همه.') . '</p><span class="btn b1">' . t('Register as a family', 'ثبت نام خانواده') . '</span></a><a class="pp-card pp-pk" href="' . url('register', ['who' => 'one']) . '"><i>' . ico('cap') . '</i><h3>' . t('Myself', 'خودم') . '</h3><p>' . t('An adult or older student registering for their own class, with their own login.', 'بزرگسال یا شاگرد بزرگ‌تر که برای کلاس خودش ثبت نام می‌کند، با حساب خودش.') . '</p><span class="btn b2">' . t('Register one student', 'ثبت نام یک شاگرد') . '</span></a></div><p class="pp-mut sm" style="margin-top:22px">' . t('Already registered?', 'قبلاً ثبت نام کرده‌اید؟') . ' <a class="pp-link" href="' . url('login') . '">' . t('Sign in', 'ورود') . '</a></p></div>');
     $d = $_SESSION['reg'] ?? []; $v = fn(string $k) => h($d[$k] ?? '');
     $ha = random_int(2, 9); $hb = random_int(1, 9); $_SESSION['hq'] = [$ha + $hb, time()];
     $lv = []; foreach (LEVELS as $l) $lv[$l] = level_name($l);
     $gn = []; foreach (GENDERS as $g) $gn[$g] = gender_name($g);
     $pc = []; foreach (all('SELECT name FROM classes ORDER BY name') as $c) $pc[$c['name']] = $c['name'];
-    page(t('Register', 'ثبت نام'), '<div class="pp-reg"><div class="pp-head"><span class="pill">' . t('Free Quran classes, all ages', 'کلاس‌های رایگان قرآن، همه سنین') . '</span><h1>' . t('Register online', 'ثبت نام آنلاین') . '</h1><p class="pp-mut">' . t('Fill in one form for each student. Maktab staff will call you to confirm the place.', 'برای هر شاگرد یک فورم پر کنید. کارمندان مکتب برای تأیید با شما تماس می‌گیرند.') . '</p></div><div class="pp-card"><form method="post" action="' . url('register') . '">' . csrf() . '<input class="pp-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
-        . '<h2>' . t('The student', 'شاگرد') . '</h2><div class="pp-row"><label>' . t('Student full name', 'نام کامل شاگرد') . ' *<input name="name" required maxlength="80" value="' . $v('name') . '"></label><label>' . t('Date of birth', 'تاریخ تولد') . ' *<input type="date" name="dob" required max="' . date('Y-m-d') . '" value="' . $v('dob') . '"></label><label>' . t('Quran level', 'سطح قرآن') . ' *<select name="level" required>' . opts($lv, $d['level'] ?? '', t('Choose', 'انتخاب کنید')) . '</select></label><label>' . t('Gender (optional)', 'جنسیت (اختیاری)') . '<select name="gender">' . opts($gn, $d['gender'] ?? '', '-') . '</select></label>' . ($pc ? '<label>' . t('Preferred class (optional)', 'صنف دلخواه (اختیاری)') . '<select name="pref">' . opts($pc, $d['pref'] ?? '', t('Not sure', 'مطمئن نیستم')) . '</select></label>' : '') . '<label class="wide">' . t('Health or allergy notes (optional, seen only by Maktab admins)', 'یادداشت صحی یا حساسیت (اختیاری، فقط مدیران مکتب می‌بینند)') . '<textarea name="health" rows="2" maxlength="500">' . $v('health') . '</textarea></label></div>'
+    page(t('Register', 'ثبت نام'), '<div class="pp-reg"><div class="pp-head"><span class="pill">' . t('Free Quran classes, all ages', 'کلاس‌های رایگان قرآن، همه سنین') . '</span><h1>' . t('Register online', 'ثبت نام آنلاین') . '</h1><p class="pp-mut">' . t('This form is for one student. Maktab staff will call you to confirm the place.', 'این فورم برای یک شاگرد است. کارمندان مکتب برای تأیید با شما تماس می‌گیرند.') . ' <a class="pp-link" href="' . url('register') . '">' . t('Registering children as a family?', 'فرزندان را به صورت خانواده ثبت نام می‌کنید؟') . '</a></p></div><div class="pp-card"><form method="post" action="' . url('register', ['who' => 'one']) . '">' . csrf() . '<input class="pp-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+        . '<h2>' . t('The student', 'شاگرد') . '</h2><div class="pp-row"><label>' . t('Student full name', 'نام کامل شاگرد') . ' *<input name="name" required maxlength="80" value="' . $v('name') . '"></label>' . dob_field((string)($d['dob'] ?? '')) . '<label>' . t('Quran level', 'سطح قرآن') . ' *<select name="level" required>' . opts($lv, $d['level'] ?? '', t('Choose', 'انتخاب کنید')) . '</select></label><label>' . t('Gender (optional)', 'جنسیت (اختیاری)') . '<select name="gender">' . opts($gn, $d['gender'] ?? '', '-') . '</select></label>' . ($pc ? '<label>' . t('Preferred class (optional)', 'صنف دلخواه (اختیاری)') . '<select name="pref">' . opts($pc, $d['pref'] ?? '', t('Not sure', 'مطمئن نیستم')) . '</select></label>' : '') . '<label class="wide">' . t('Health or allergy notes (optional, seen only by Maktab admins)', 'یادداشت صحی یا حساسیت (اختیاری، فقط مدیران مکتب می‌بینند)') . '<textarea name="health" rows="2" maxlength="500">' . $v('health') . '</textarea></label></div>'
         . '<h2 class="pp-h2">' . t('Contact details', 'مشخصات تماس') . '</h2><div class="pp-row"><label>' . t('Parent or guardian name (needed for children)', 'نام والدین یا سرپرست (برای کودکان لازم است)') . '<input name="guardian" maxlength="80" value="' . $v('guardian') . '"></label><label>' . t('Phone', 'تلفن') . ' *<input name="phone" required maxlength="30" inputmode="tel" dir="ltr" value="' . $v('phone') . '"></label><label>' . t('Email (optional)', 'ایمیل (اختیاری)') . '<input type="email" name="email" maxlength="120" dir="ltr" value="' . $v('email') . '"></label><label>' . t('Suburb (optional)', 'منطقه (اختیاری)') . '<input name="suburb" maxlength="60" value="' . $v('suburb') . '"></label></div>'
         . '<h2 class="pp-h2">' . t('Emergency contact', 'تماس عاجل') . '</h2><p class="pp-mut sm" style="margin:-6px 0 12px">' . t('Someone else we can call if we cannot reach you. Optional.', 'کسی دیگر که اگر به شما دسترسی نبود، زنگ بزنیم. اختیاری.') . '</p><div class="pp-row"><label>' . t('Name', 'نام') . '<input name="ename" maxlength="80" value="' . $v('ename') . '"></label><label>' . t('Phone', 'تلفن') . '<input name="ephone" maxlength="30" inputmode="tel" dir="ltr" value="' . $v('ephone') . '"></label></div>'
         . '<div class="pp-human"><label><span>' . t('To show you are a real person: how much is', 'برای اینکه بدانیم انسان واقعی هستید: حاصل جمع') . ' <b dir="ltr">' . $ha . ' + ' . $hb . '</b> ? *</span><input name="human" required inputmode="numeric" maxlength="3" autocomplete="off" dir="ltr"></label></div>'
@@ -404,6 +520,31 @@ if ($p === 'regs') {
     $classes = array_column(all('SELECT id,name FROM classes ORDER BY name'), 'name', 'id');
     if ($POST) {
         $do = post('do'); $r = one('SELECT * FROM registrations WHERE id=?', [(int)post('id')]);
+        if (in_array($do, ['fam_ok', 'fam_no', 'fam_del'], true)) {
+            $key = post('fam', 40); $rows = $key === '' ? [] : all("SELECT * FROM registrations WHERE fam=? AND status='new' ORDER BY id", [$key]);
+            if ($rows && $do === 'fam_ok') {
+                $r0 = $rows[0]; $pn = $r0['pname'] !== '' ? $r0['pname'] : $r0['guardian']; $np = norm_phone((string)$r0['phone']); $em = strtolower((string)$r0['email']);
+                $fu = one("SELECT * FROM users WHERE role='family' AND (login=? OR (?<>'' AND lower(email)=?))", [$np, $em, $em]);
+                if ($fu) { $fid = (int)$fu['id']; $msg = t('Approved and added to the family login that already exists for', 'تأیید شد و به حساب خانواده‌ای که قبلاً بود اضافه شد:') . ' <b>' . h($fu['name']) . '</b>.'; }
+                else {
+                    $e = fam_clash((string)$r0['phone'], $em); if ($e !== '') { flash($e, 'bad'); go(url('regs')); }
+                    if ($r0['fpass'] !== '') {
+                        q("INSERT INTO users(name,login,phone,email,role,pass,must_change,created) VALUES(?,?,?,?,'family',?,0,?)", [$pn, $np, $np, $em, $r0['fpass'], date('c')]); $fid = (int)db()->lastInsertId();
+                        $msg = t('Approved. The family login is ready for', 'تأیید شد. حساب خانواده آماده است برای') . ' <b>' . h($pn) . '</b>: ' . t('they sign in with phone', 'با این تلفن وارد می‌شوند') . ' <code dir="ltr">' . h($np) . '</code>' . ($em !== '' ? ' ' . t('or their email', 'یا ایمیل خود') : '') . ' ' . t('and the password they chose when registering. Please call and tell them.', 'و رمزی که هنگام ثبت نام انتخاب کردند. لطفاً زنگ بزنید و بگویید.');
+                    } else { [$fid, $flogin, $fpw] = make_family($pn, (string)$r0['phone'], $em); $msg = t('Approved. A family login was made.', 'تأیید شد. حساب خانواده ساخته شد.') . ' ' . creds($pn, $flogin, $fpw); }
+                    logit('Made a family login', $np);
+                }
+                foreach ($rows as $x) {
+                    $cid = (int)post('class_' . $x['id']) ?: null; if ($cid && !isset($classes[$cid])) $cid = null;
+                    $x['family_id'] = $fid; [$sid] = make_student($x, $cid);
+                    q("UPDATE registrations SET status='approved', student_id=?, fpass='' WHERE id=?", [$sid, $x['id']]);
+                }
+                logit('Approved a family registration', $pn . ' (' . count($rows) . ')');
+                flash($msg . ' ' . count($rows) . ' ' . t('children added.', 'فرزند اضافه شد.'));
+            } elseif ($rows && $do === 'fam_no') { q("UPDATE registrations SET status='declined', fpass='' WHERE fam=? AND status='new'", [$key]); flash(t('Marked as declined.', 'رد شد.')); }
+            elseif ($rows && $do === 'fam_del') { q("DELETE FROM registrations WHERE fam=? AND status='new'", [$key]); flash(t('The form was deleted.', 'فورم حذف شد.')); }
+            go(url('regs'));
+        }
         if ($r && $do === 'approve' && $r['status'] === 'new') {
             $cid = (int)post('class_id') ?: null; if ($cid && !isset($classes[$cid])) $cid = null;
             $how = post('how', 12); $fl = '';
@@ -432,8 +573,18 @@ if ($p === 'regs') {
         return '<label class="wide">' . t('Login', 'حساب ورود') . ($match ? ' <span class="pp-chip aL">' . t('This phone or email already has a family login', 'این تلفن یا ایمیل قبلاً حساب خانواده دارد') . '</span>' : '') . '<select name="how">' . opts(['new' => t('New family login for the parent (phone and email from this form)', 'حساب نو خانواده برای والدین (تلفن و ایمیل همین فورم)'), 'own' => t('The student gets their own username (for adults and older students)', 'شاگرد نام کاربری خودش را می‌گیرد (برای بزرگسالان)')] + $o, $sel) . '</select></label>';
     };
     $new = all("SELECT * FROM registrations WHERE status='new' ORDER BY id");
+    $row = fn(string $k, string $val) => $val === '' ? '' : '<div><small>' . h($k) . '</small><b>' . $val . '</b></div>';
+    $groups = []; foreach ($new as $r) if ((string)$r['fam'] !== '') $groups[$r['fam']][] = $r;
+    foreach ($groups as $key => $rows) {
+        $r = $rows[0]; $pn = $r['pname'] !== '' ? $r['pname'] : $r['guardian'];
+        $b .= '<div class="pp-card"><div class="pp-wh"><div><h2 style="margin:0">' . ico('people') . ' ' . h($pn) . '</h2><p class="pp-mut sm">' . t('Family registration', 'ثبت نام خانواده') . ' · ' . t('Sent', 'فرستاده شده') . ' ' . h(nice_date($r['created'])) . '</p></div><span class="pp-chip aL">' . count($rows) . ' ' . (count($rows) === 1 ? t('child', 'فرزند') : t('children', 'فرزند')) . '</span></div><div class="pp-facts">'
+            . $row(t('Parent', 'والدین'), h($pn)) . $row(t('Phone', 'تلفن'), '<a dir="ltr" href="tel:' . h(preg_replace('/[^0-9+]/', '', $r['phone'])) . '">' . h($r['phone']) . '</a>') . $row(t('Email', 'ایمیل'), '<span dir="ltr">' . h($r['email']) . '</span>') . $row(t('Suburb', 'منطقه'), h($r['suburb'])) . $row(t('Emergency contact', 'تماس عاجل'), h(trim($r['ename'] . ' ' . $r['ephone']))) . $row(t('Login', 'حساب ورود'), $r['fpass'] !== '' ? t('Phone or email, with the password the parent chose', 'تلفن یا ایمیل، با رمزی که والدین انتخاب کرد') : t('A temporary password will be made', 'رمز موقت ساخته می‌شود'))
+            . '</div><form method="post" action="' . url('regs') . '">' . csrf() . '<input type="hidden" name="fam" value="' . h($key) . '"><div class="pp-kcs">';
+        foreach ($rows as $x) $b .= '<div class="pp-kc ' . h((string)$x['gender']) . '"><span class="pp-av">' . h(initials($x['name'])) . '</span><div class="pp-kcm"><b>' . h($x['name']) . '</b><small>' . h(nice_date($x['dob'])) . ' · ' . h(gender_name((string)$x['gender'])) . ' · ' . h(level_name($x['level'])) . ' · ' . t('Parent:', 'والدین:') . ' ' . h($x['guardian']) . '</small>' . ($x['health'] !== '' ? '<small>' . t('Health note:', 'یادداشت صحی:') . ' ' . h($x['health']) . '</small>' : '') . '</div>' . age_chip((string)$x['dob']) . '<label class="pp-kcl">' . t('Put in class', 'صنف') . '<select name="class_' . (int)$x['id'] . '">' . opts($classes, '', t('Choose later', 'بعداً')) . '</select></label></div>';
+        $b .= '</div><div class="pp-next"><span><button class="pp-link bad" name="do" value="fam_no">' . t('Decline', 'رد کردن') . '</button> <button class="pp-link bad" name="do" value="fam_del">' . t('Delete form', 'حذف فورم') . '</button></span><button class="btn b1" name="do" value="fam_ok">' . t('Approve the family', 'تأیید خانواده') . '</button></div></form></div>';
+    }
     foreach ($new as $r) {
-        $row = fn(string $k, string $val) => $val === '' ? '' : '<div><small>' . h($k) . '</small><b>' . $val . '</b></div>';
+        if ((string)$r['fam'] !== '') continue;
         $b .= '<div class="pp-card"><div class="pp-wh"><div><h2 style="margin:0">' . h($r['name']) . '</h2><p class="pp-mut sm">' . t('Sent', 'فرستاده شده') . ' ' . h(nice_date($r['created'])) . '</p></div><span class="pp-chip aL">' . t('New', 'نو') . '</span></div><div class="pp-facts">'
             . $row(t('Date of birth', 'تاریخ تولد'), h(nice_date($r['dob'])) . ' (' . h(age_of($r['dob'])) . ' ' . t('years', 'ساله') . ')') . $row(t('Quran level', 'سطح قرآن'), h(level_name($r['level']))) . $row(t('Gender', 'جنسیت'), h(gender_name((string)$r['gender']))) . $row(t('Preferred class', 'صنف دلخواه'), h((string)$r['pref'])) . $row(t('Parent or guardian', 'والدین یا سرپرست'), h($r['guardian'])) . $row(t('Emergency contact', 'تماس عاجل'), h(trim($r['ename'] . ' ' . $r['ephone']))) . $row(t('Phone', 'تلفن'), '<a dir="ltr" href="tel:' . h(preg_replace('/[^0-9+]/', '', $r['phone'])) . '">' . h($r['phone']) . '</a>') . $row(t('Email', 'ایمیل'), '<span dir="ltr">' . h($r['email']) . '</span>') . $row(t('Suburb', 'منطقه'), h($r['suburb'])) . $row(t('Health or allergy notes', 'یادداشت صحی'), nl2br(h($r['health'])))
             . '</div><form method="post" class="pp-row" action="' . url('regs') . '">' . csrf() . '<input type="hidden" name="do" value="approve"><input type="hidden" name="id" value="' . (int)$r['id'] . '">' . $howsel($r) . '<label>' . t('Put in class', 'صنف') . '<select name="class_id">' . opts($classes, '', t('Choose later', 'بعداً')) . '</select></label><label>' . t('Username (optional)', 'نام کاربری (اختیاری)') . '<input name="login" maxlength="40" dir="ltr"></label><button class="btn b1">' . t('Approve', 'تأیید') . '</button></form><form method="post" action="' . url('regs') . '" class="pp-del">' . csrf() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="pp-link bad" name="do" value="decline">' . t('Decline', 'رد کردن') . '</button><button class="pp-link bad" name="do" value="del">' . t('Delete form', 'حذف فورم') . '</button></form></div>';
