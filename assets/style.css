@@ -1320,3 +1320,30 @@ nav .r .btn.reg{padding:13px 22px}
   footer a{padding-block:6px}
   .lang a{min-height:40px;display:inline-flex;align-items:center}
 }
+
+/* ================= inner pages: the photo fills the top, like the home page ================= */
+.phead.img{margin-top:-104px;padding:176px 0 96px;color:#fff;isolation:isolate}
+.phead.img:before{display:none}
+.phead.img .hero-bg img{object-position:50% 38%;animation:heroin 1.8s cubic-bezier(.2,.8,.2,1) both}
+.phead.img .hero-bg:after,[dir=rtl] .phead.img .hero-bg:after{background:
+  linear-gradient(90deg,rgba(5,26,20,.93) 0%,rgba(5,26,20,.8) 34%,rgba(5,26,20,.42) 66%,rgba(5,26,20,.3) 100%),
+  linear-gradient(180deg,rgba(5,26,20,.6) 0%,rgba(5,26,20,0) 26%,rgba(5,26,20,0) 66%,rgba(5,26,20,.72) 100%)}
+[dir=rtl] .phead.img .hero-bg:after{background:
+  linear-gradient(270deg,rgba(5,26,20,.93) 0%,rgba(5,26,20,.8) 34%,rgba(5,26,20,.42) 66%,rgba(5,26,20,.3) 100%),
+  linear-gradient(180deg,rgba(5,26,20,.6) 0%,rgba(5,26,20,0) 26%,rgba(5,26,20,0) 66%,rgba(5,26,20,.72) 100%)}
+.phead.img h1{color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.4)}
+.phead.img p.lead{color:#e3eee9;max-width:600px}
+.phead.img .small{color:#cfe0d8}
+.phead.img .pill{background:rgba(255,255,255,.14);color:#f3dc98;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.phead.img .btn.b1{background:#f3dc98;color:#10321f;box-shadow:0 16px 30px -16px rgba(0,0,0,.7)}
+.phead.img .btn.b2{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.phead.img .btn.b2:hover{background:rgba(255,255,255,.2)}
+.phead.img .ph{box-shadow:0 0 0 7px rgba(255,255,255,.16),0 0 0 8px rgba(243,220,152,.35),0 50px 80px -40px rgba(0,0,0,.85)}
+body:has(.phead.img) .navwrap{background:none}
+@media (min-width:1021px){.phead.img{margin-top:-90px}}
+@media (max-width:1020px){
+  .phead.img{margin-top:-80px;padding:112px 0 56px}
+  .phead.img .hero-bg:after,[dir=rtl] .phead.img .hero-bg:after{background:linear-gradient(180deg,rgba(5,26,20,.74) 0%,rgba(5,26,20,.66) 45%,rgba(5,26,20,.9) 100%)}
+}
+.phead.img{margin-bottom:46px}
+@media (max-width:1020px){.phead.img{margin-bottom:30px}}
