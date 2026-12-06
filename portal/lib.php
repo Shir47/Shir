@@ -4,8 +4,10 @@ declare(strict_types=1);
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'lib.php') { http_response_code(404); exit; }
 
 const SETUP_HASH = 'fb75047c9c718505a436ff06e5c95c5c55fbcd1563b7c7dc4a985024ff490fd9';
-const ROLES = ['admin', 'teacher', 'student'];
-const STAFF = ['admin', 'teacher'];
+const ROLES = ['admin', 'teacher', 'coordinator', 'student'];
+const STAFF = ['admin', 'teacher', 'coordinator'];
+const FILE_OK = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'txt', 'mp3'];
+const FILE_MAX = 10485760;
 const LEVELS = ['new', 'read', 'memo'];
 const ATT = ['P', 'L', 'A', 'E'];
 
@@ -41,6 +43,12 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS work(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, unit_id INTEGER REFERENCES units(id) ON DELETE SET NULL, title TEXT NOT NULL, details TEXT DEFAULT '', due TEXT DEFAULT '', created TEXT);
       CREATE TABLE IF NOT EXISTS work_done(work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, PRIMARY KEY(work_id, student_id));
       CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS terms(id INTEGER PRIMARY KEY, name TEXT NOT NULL, start TEXT NOT NULL, finish TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active');
+      CREATE TABLE IF NOT EXISTS exams(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, title TEXT NOT NULL, day TEXT NOT NULL, max REAL NOT NULL DEFAULT 100);
+      CREATE TABLE IF NOT EXISTS results(exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, mark REAL, feedback TEXT DEFAULT '', PRIMARY KEY(exam_id, student_id));
+      CREATE TABLE IF NOT EXISTS points(id INTEGER PRIMARY KEY, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, amount INTEGER NOT NULL, reason TEXT NOT NULL, by_id INTEGER, day TEXT NOT NULL);
+      CREATE TABLE IF NOT EXISTS notices(id INTEGER PRIMARY KEY, class_id INTEGER REFERENCES classes(id) ON DELETE CASCADE, title TEXT NOT NULL, body TEXT DEFAULT '', by_id INTEGER, created TEXT);
+      CREATE TABLE IF NOT EXISTS files(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, student_id INTEGER REFERENCES students(id) ON DELETE CASCADE, title TEXT NOT NULL, name TEXT NOT NULL, stored TEXT NOT NULL, size INTEGER NOT NULL, by_id INTEGER, created TEXT);
       CREATE TABLE IF NOT EXISTS registrations(id INTEGER PRIMARY KEY, name TEXT NOT NULL, dob TEXT DEFAULT '', level TEXT DEFAULT '', guardian TEXT DEFAULT '', phone TEXT DEFAULT '', email TEXT DEFAULT '', suburb TEXT DEFAULT '', health TEXT DEFAULT '', status TEXT NOT NULL DEFAULT 'new', student_id INTEGER, created TEXT);
     ");
     // later additions: each student signs in with their own account (students.parent_id is that account)
@@ -111,7 +119,7 @@ function need(string ...$roles): array {
 
 // teachers may only open their own classes; admins may open any
 function own_class(int $id): array {
-    $u = need('admin', 'teacher');
+    $u = need('admin', 'teacher', 'coordinator');
     $c = one('SELECT c.*, u.name AS teacher FROM classes c LEFT JOIN users u ON u.id=c.teacher_id WHERE c.id=?', [$id]);
     if (!$c || ($u['role'] === 'teacher' && (int)$c['teacher_id'] !== (int)$u['id'])) { http_response_code(404); page(t('Not found', 'پیدا نشد'), '<div class="pp-card"><p>' . t('This class was not found.', 'این صنف پیدا نشد.') . '</p></div>'); }
     return $c;
@@ -119,7 +127,7 @@ function own_class(int $id): array {
 
 function too_many(string $k): bool { q('DELETE FROM attempts WHERE t<?', [time() - 900]); return (int)val('SELECT COUNT(*) FROM attempts WHERE k=?', [$k]) >= 8; }
 function new_password(): string { $a = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 10; $i++) $s .= $a[random_int(0, strlen($a) - 1)]; return $s; }
-function role_name(string $r): string { return ['admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'student' => t('Student', 'شاگرد')][$r] ?? $r; }
+function role_name(string $r): string { return ['admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'coordinator' => t('Coordinator', 'هماهنگ‌کننده'), 'student' => t('Student', 'شاگرد')][$r] ?? $r; }
 function level_name(string $l): string { return ['new' => t('Beginner', 'مبتدی'), 'read' => t('Can read the Quran', 'قرآن خوانده می‌تواند'), 'memo' => t('Memorising', 'در حال حفظ')][$l] ?? ''; }
 function age_of(string $dob): string { $x = strtotime($dob); return $x ? (string)(int)floor((time() - $x) / 31557600) : ''; }
 function free_login(string $want, string $name): string {
@@ -149,16 +157,41 @@ function opts(array $rows, $sel, string $empty = ''): string {
     return $o;
 }
 
+// ----- terms: records belong to a term by their date -----
+function terms(): array { static $t = null; return $t ??= all('SELECT * FROM terms ORDER BY start DESC'); }
+function term(): ?array {
+    foreach (terms() as $t) if ((int)$t['id'] === (int)($_GET['term'] ?? 0)) return $t;
+    foreach (terms() as $t) if ($t['status'] === 'active') return $t;
+    return null;
+}
+function tw(string $col): string { $t = term(); return $t ? " AND $col BETWEEN " . db()->quote($t['start']) . ' AND ' . db()->quote($t['finish']) : ''; }
+function term_bar(string $p, array $x = []): string {
+    if (!terms()) return '';
+    $cur = term(); $o = '<div class="pp-terms"><span>' . t('Term', 'ترم') . '</span>';
+    foreach (terms() as $t) $o .= '<a href="' . url($p, $x + ['term' => $t['id']]) . '"' . ($cur && $cur['id'] === $t['id'] ? ' class="on"' : '') . '>' . h($t['name']) . ($t['status'] === 'archived' ? ' <small>' . t('archived', 'بایگانی') . '</small>' : '') . '</a>';
+    return $o . '</div>';
+}
+// ----- points: one place works out the totals, used by staff and students alike -----
+function leaderboard(int $cid): array {
+    return all('SELECT s.id, s.name, COALESCE(SUM(p.amount),0) AS pts FROM students s LEFT JOIN points p ON p.student_id=s.id AND p.class_id=s.class_id' . tw('p.day') . ' WHERE s.class_id=? AND s.active=1 GROUP BY s.id ORDER BY pts DESC, s.name', [$cid]);
+}
+// ----- files live outside the website folder and are only handed out after an access check -----
+function files_dir(): string { $d = data_dir() . '/files'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
+function drop_files(string $where, array $p): void { foreach (all('SELECT id, stored FROM files WHERE ' . $where, $p) as $f) { @unlink(files_dir() . '/' . $f['stored']); q('DELETE FROM files WHERE id=?', [$f['id']]); } }
+function nice_size(int $b): string { return $b >= 1048576 ? round($b / 1048576, 1) . ' MB' : max(1, (int)round($b / 1024)) . ' KB'; }
+function nice_mark($m): string { return $m === null || $m === '' ? '' : rtrim(rtrim(number_format((float)$m, 1, '.', ''), '0'), '.'); }
+
 function page(string $title, string $body, string $active = ''): void {
     $u = me(); $fa = lang() === 'fa';
     $links = [];
     if ($u && !$u['must_change']) {
         $links[] = ['', t('Home', 'خانه')];
-        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; }
+        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; }
+        elseif (in_array($u['role'], STAFF, true)) $links[] = ['notices', t('Notices', 'اعلان‌ها')];
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=22"><link rel="stylesheet" href="/portal/portal.css?v=2"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=22"><link rel="stylesheet" href="/portal/portal.css?v=3"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>Maktab Alzahra SA</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';

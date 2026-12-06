@@ -128,10 +128,10 @@ if ($p === 'users') {
     $edit = isset($_GET['edit']) ? one('SELECT * FROM users WHERE id=?', [(int)$_GET['edit']]) : null;
     $roles = array_combine(STAFF, array_map('role_name', STAFF));
     if ($edit && !in_array($edit['role'], STAFF, true)) $edit = null;
-    $b = '<div class="pp-head"><h1>' . t('Staff accounts', 'حساب‌های کارمندان') . '</h1><p class="pp-mut">' . t('Teachers and admins. Each new person gets a temporary password and chooses their own the first time they sign in. Student logins are made on the Students page.', 'استادان و مدیران. هر نفر رمز موقت می‌گیرد و بار اول رمز خودش را انتخاب می‌کند. حساب شاگردان در صفحه شاگردان ساخته می‌شود.') . '</p></div>';
+    $b = '<div class="pp-head"><h1>' . t('Staff accounts', 'حساب‌های کارمندان') . '</h1><p class="pp-mut">' . t('Admins, coordinators and teachers. A coordinator sees every class and marks attendance, but cannot change marks, files or accounts. Each new person gets a temporary password and chooses their own the first time they sign in. Student logins are made on the Students page.', 'استادان و مدیران. هر نفر رمز موقت می‌گیرد و بار اول رمز خودش را انتخاب می‌کند. حساب شاگردان در صفحه شاگردان ساخته می‌شود.') . '</p></div>';
     $b .= '<div class="pp-card"><h2>' . ($edit ? t('Edit account', 'ویرایش حساب') : t('Add an account', 'افزودن حساب')) . '</h2><form method="post" class="pp-row" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="' . ($edit ? 'edit' : 'add') . '"><input type="hidden" name="id" value="' . (int)($edit['id'] ?? 0) . '"><label>' . t('Full name', 'نام کامل') . '<input name="name" required maxlength="80" value="' . h($edit['name'] ?? '') . '"></label><label>' . t('Username', 'نام کاربری') . '<input name="login" required minlength="3" maxlength="60" dir="ltr" value="' . h($edit['login'] ?? '') . '"></label><label>' . t('Phone', 'تلفن') . '<input name="phone" maxlength="30" dir="ltr" value="' . h($edit['phone'] ?? '') . '"></label><label>' . t('Role', 'نقش') . '<select name="role">' . opts($roles, $edit['role'] ?? 'teacher') . '</select></label><button class="btn b1">' . ($edit ? t('Save', 'ذخیره') : t('Add account', 'افزودن')) . '</button>' . ($edit ? '<a class="btn b2" href="' . url('users') . '">' . t('Cancel', 'لغو') . '</a>' : '') . '</form></div>';
     $b .= '<div class="pp-card"><div class="pp-scroll"><table class="pp-t"><thead><tr><th>' . t('Name', 'نام') . '</th><th>' . t('Username', 'نام کاربری') . '</th><th>' . t('Role', 'نقش') . '</th><th>' . t('Phone', 'تلفن') . '</th><th></th></tr></thead><tbody>';
-    foreach (all("SELECT * FROM users WHERE role IN ('admin','teacher') ORDER BY CASE role WHEN 'admin' THEN 0 WHEN 'teacher' THEN 1 ELSE 2 END, name") as $r) {
+    foreach (all("SELECT * FROM users WHERE role<>'student' ORDER BY CASE role WHEN 'admin' THEN 0 WHEN 'coordinator' THEN 1 ELSE 2 END, name") as $r) {
         $f = fn(string $do, string $label, string $cls = '') => '<form method="post" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="pp-link ' . $cls . '">' . $label . '</button></form>';
         $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><b>' . h($r['name']) . '</b></td><td dir="ltr">' . h($r['login']) . '</td><td><span class="pp-chip ' . h($r['role']) . '">' . h(role_name($r['role'])) . '</span></td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('users', ['edit' => $r['id']]) . '">' . t('Edit', 'ویرایش') . '</a>' . $f('reset', t('New password', 'رمز نو')) . $f('toggle', $r['active'] ? t('Switch off', 'غیرفعال') : t('Switch on', 'فعال'), $r['active'] ? 'bad' : '') . '</td></tr>';
     }
@@ -181,6 +181,7 @@ if ($p === 'students') {
         $cid = (int)post('class_id') ?: null; if ($cid && !isset($classes[$cid])) $cid = null;
         $st = $id ? one('SELECT * FROM students WHERE id=?', [$id]) : null;
         if ($do === 'del' && $st) {
+            drop_files('student_id=?', [$id]);
             q('DELETE FROM students WHERE id=?', [$id]);
             if ($st['parent_id']) q("DELETE FROM users WHERE id=? AND role='student'", [$st['parent_id']]);
             q('UPDATE registrations SET student_id=NULL WHERE student_id=?', [$id]);
@@ -217,6 +218,68 @@ if ($p === 'students') {
     page(t('Students', 'شاگردان'), $b . '</tbody></table></div></div>', 'students');
 }
 
+/* ---------- admin: terms ---------- */
+if ($p === 'terms') {
+    need('admin');
+    if ($POST) {
+        $do = post('do'); $id = (int)post('id');
+        if ($do === 'add') {
+            $name = post('name', 60); $a = post('start', 10); $z = post('finish', 10); $ok = fn($d) => preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) && strtotime($d);
+            if ($name === '' || !$ok($a) || !$ok($z) || $z <= $a) flash(t('Please type a name, a start date and a later finish date.', 'لطفاً نام، تاریخ شروع و تاریخ ختم را درست بنویسید.'), 'bad');
+            else { q("UPDATE terms SET status='archived'"); q("INSERT INTO terms(name,start,finish,status) VALUES(?,?,?,'active')", [$name, $a, $z]); flash(t('The new term is now the current term. Earlier terms were archived, nothing was deleted.', 'ترم نو حالا ترم جاری است. ترم‌های قبلی بایگانی شد و چیزی حذف نشد.')); }
+        } elseif ($do === 'active' && $id) { q("UPDATE terms SET status='archived'"); q("UPDATE terms SET status='active' WHERE id=?", [$id]); flash(t('Saved.', 'ذخیره شد.')); }
+        elseif ($do === 'archive' && $id) { q("UPDATE terms SET status='archived' WHERE id=?", [$id]); flash(t('Archived. Its records are kept.', 'بایگانی شد. سوابق آن نگه داشته می‌شود.')); }
+        elseif ($do === 'del' && $id) { q('DELETE FROM terms WHERE id=?', [$id]); flash(t('The term name was removed. Attendance, results and points were not deleted.', 'نام ترم حذف شد. حاضری، نتایج و امتیازها حذف نشد.')); }
+        go(url('terms'));
+    }
+    $b = '<div class="pp-head"><h1>' . t('Terms', 'ترم‌ها') . '</h1><p class="pp-mut">' . t('Attendance, homework, results and points are grouped by term using their dates. Starting a new term archives the old one; nothing is deleted.', 'حاضری، کار خانگی، نتایج و امتیازها بر اساس تاریخ در ترم‌ها دسته‌بندی می‌شود. شروع ترم نو، ترم قبلی را بایگانی می‌کند و چیزی حذف نمی‌شود.') . '</p></div><div class="pp-card"><h2>' . t('Start a new term', 'شروع ترم نو') . '</h2><form method="post" class="pp-row" action="' . url('terms') . '">' . csrf() . '<input type="hidden" name="do" value="add"><label>' . t('Name', 'نام') . '<input name="name" required maxlength="60" placeholder="' . t('Term 1, 2027', 'ترم ۱، ۲۰۲۷') . '"></label><label>' . t('First day', 'روز اول') . '<input type="date" name="start" required></label><label>' . t('Last day', 'روز آخر') . '<input type="date" name="finish" required></label><button class="btn b1">' . t('Start term', 'شروع ترم') . '</button></form></div><div class="pp-card">';
+    foreach (terms() as $t) {
+        $f = fn(string $do, string $label, string $cls = '') => '<form method="post" action="' . url('terms') . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$t['id'] . '"><button class="pp-link ' . $cls . '">' . $label . '</button></form>';
+        $b .= '<div class="pp-urow"><b>' . h($t['name']) . '</b><span>' . h(nice_date($t['start'])) . ' - ' . h(nice_date($t['finish'])) . '</span><span class="pp-chip ' . ($t['status'] === 'active' ? 'aP' : 'aE') . '">' . ($t['status'] === 'active' ? t('Current', 'جاری') : t('Archived', 'بایگانی')) . '</span>' . ($t['status'] === 'active' ? $f('archive', t('Archive', 'بایگانی')) : $f('active', t('Make current', 'جاری کردن')) . $f('del', t('Remove name', 'حذف نام'), 'bad')) . '</div>';
+    }
+    page(t('Terms', 'ترم‌ها'), $b . (terms() ? '' : '<p class="pp-mut">' . t('No terms yet. Until you add one, everything is shown together.', 'هنوز ترمی نیست. تا وقتی اضافه نکنید، همه چیز با هم نشان داده می‌شود.') . '</p>') . '</div>', 'terms');
+}
+
+/* ---------- staff: notices for students ---------- */
+if ($p === 'notices') {
+    need('admin', 'teacher', 'coordinator');
+    $wide = $role !== 'teacher';
+    $cls = array_column($wide ? all('SELECT id,name FROM classes ORDER BY name') : all('SELECT id,name FROM classes WHERE teacher_id=? ORDER BY name', [$u['id']]), 'name', 'id');
+    if ($POST) {
+        $do = post('do');
+        if ($do === 'add') {
+            $title = post('title', 120); $cid = (int)post('class_id') ?: null;
+            if ($cid && !isset($cls[$cid])) $cid = null;
+            if ($title === '') flash(t('Please type a title.', 'لطفاً عنوان بنویسید.'), 'bad');
+            elseif (!$cid && !$wide) flash(t('Please choose one of your classes.', 'لطفاً یکی از صنف‌های خود را انتخاب کنید.'), 'bad');
+            else { q('INSERT INTO notices(class_id,title,body,by_id,created) VALUES(?,?,?,?,?)', [$cid, $title, post('body', 1000), $u['id'], date('c')]); flash(t('The notice is now on the students\' home page.', 'اعلان حالا در صفحه شاگردان است.')); }
+        } elseif ($do === 'del') { $role === 'admin' ? q('DELETE FROM notices WHERE id=?', [(int)post('id')]) : q('DELETE FROM notices WHERE id=? AND by_id=?', [(int)post('id'), $u['id']]); flash(t('Removed.', 'حذف شد.')); }
+        go(url('notices'));
+    }
+    $b = '<div class="pp-head"><h1>' . t('Notices', 'اعلان‌ها') . '</h1><p class="pp-mut">' . t('A notice appears at the top of the home page for the students you choose.', 'اعلان در بالای صفحه شاگردانی که انتخاب می‌کنید نشان داده می‌شود.') . '</p></div><div class="pp-card"><h2>' . t('Post a notice', 'گذاشتن اعلان') . '</h2><form method="post" class="pp-row" action="' . url('notices') . '">' . csrf() . '<input type="hidden" name="do" value="add"><label>' . t('Title', 'عنوان') . '<input name="title" required maxlength="120"></label><label>' . t('For', 'برای') . '<select name="class_id"' . ($wide ? '' : ' required') . '>' . opts($cls, '', $wide ? t('Everyone', 'همه') : t('Choose a class', 'صنف را انتخاب کنید')) . '</select></label><label class="wide">' . t('Message', 'پیام') . '<textarea name="body" rows="3" maxlength="1000"></textarea></label><button class="btn b1">' . t('Post notice', 'گذاشتن اعلان') . '</button></form></div>';
+    $rows = $wide ? all('SELECT n.*, c.name AS cname, w.name AS who FROM notices n LEFT JOIN classes c ON c.id=n.class_id LEFT JOIN users w ON w.id=n.by_id ORDER BY n.id DESC LIMIT 60') : all('SELECT n.*, c.name AS cname, w.name AS who FROM notices n LEFT JOIN classes c ON c.id=n.class_id LEFT JOIN users w ON w.id=n.by_id WHERE n.class_id IS NULL OR c.teacher_id=? ORDER BY n.id DESC LIMIT 60', [$u['id']]);
+    foreach ($rows as $n) $b .= '<div class="pp-card"><div class="pp-wh"><div><h3>' . h($n['title']) . '</h3><p class="pp-mut sm">' . h($n['cname'] ?? t('Everyone', 'همه')) . ' · ' . h(nice_date($n['created'])) . ' · ' . h($n['who'] ?? '') . '</p></div>' . ($role === 'admin' || (int)$n['by_id'] === (int)$u['id'] ? '<form method="post" action="' . url('notices') . '">' . csrf() . '<input type="hidden" name="do" value="del"><input type="hidden" name="id" value="' . (int)$n['id'] . '"><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form>' : '') . '</div>' . ($n['body'] !== '' ? '<p>' . nl2br(h($n['body'])) . '</p>' : '') . '</div>';
+    page(t('Notices', 'اعلان‌ها'), $b . ($rows ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No notices yet.', 'هنوز اعلانی نیست.') . '</p></div>'), 'notices');
+}
+
+/* ---------- file download: checked against who is asking, every time ---------- */
+if ($p === 'file') {
+    $f = one('SELECT f.*, c.teacher_id FROM files f JOIN classes c ON c.id=f.class_id WHERE f.id=?', [(int)($_GET['id'] ?? 0)]);
+    $ok = false;
+    if ($f) {
+        if ($role === 'admin' || $role === 'coordinator') $ok = true;
+        elseif ($role === 'teacher') $ok = (int)$f['teacher_id'] === (int)$u['id'];
+        else $ok = (bool)val('SELECT 1 FROM students WHERE parent_id=? AND active=1 AND class_id=? AND (? IS NULL OR id=?)', [$u['id'], $f['class_id'], $f['student_id'], $f['student_id']]);
+    }
+    $path = $f ? files_dir() . '/' . basename($f['stored']) : '';
+    if (!$ok || !is_file($path)) { http_response_code(404); page(t('Not found', 'پیدا نشد'), '<div class="pp-card"><p>' . t('This file was not found.', 'این فایل پیدا نشد.') . '</p></div>'); }
+    header_remove('Content-Security-Policy');
+    header('Content-Type: application/octet-stream');
+    header('Content-Disposition: attachment; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '_', $f['name']) . '"; filename*=UTF-8\'\'' . rawurlencode($f['name']));
+    header('Content-Length: ' . filesize($path));
+    readfile($path); exit;
+}
+
 /* ---------- admin: classes list ---------- */
 if ($p === 'classes') {
     need('admin');
@@ -237,7 +300,7 @@ if ($p === 'classes') {
 /* ---------- staff: one class (attendance, work, units, timetable) ---------- */
 if ($p === 'class') {
     $c = own_class((int)($_GET['id'] ?? 0)); $cid = (int)$c['id'];
-    $tab = in_array($_GET['tab'] ?? '', ['att', 'work', 'units', 'time'], true) ? $_GET['tab'] : 'att';
+    $tab = in_array($_GET['tab'] ?? '', ['att', 'work', 'units', 'exams', 'points', 'files', 'time'], true) ? $_GET['tab'] : 'att';
     $studs = all('SELECT * FROM students WHERE class_id=? AND active=1 ORDER BY name', [$cid]);
     $sids = array_map('intval', array_column($studs, 'id'));
     $day = (string)($_GET['day'] ?? date('Y-m-d'));
@@ -245,6 +308,7 @@ if ($p === 'class') {
     $back = fn(array $x = []) => url('class', ['id' => $cid, 'tab' => $tab] + $x);
     if ($POST) {
         $do = post('do');
+        if ($role === 'coordinator' && $do !== 'att') { flash(t('Coordinators can mark attendance. Other changes are for the teacher or admin.', 'هماهنگ‌کننده می‌تواند حاضری بگیرد. تغییرات دیگر برای استاد یا مدیر است.'), 'bad'); go($back()); }
         if ($do === 'att') {
             $d = post('day'); if (!preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || $d > date('Y-m-d')) $d = date('Y-m-d');
             foreach ($sids as $sid) {
@@ -274,6 +338,40 @@ if ($p === 'class') {
         }
         if ($do === 'unit_set' && in_array(post('status'), ['todo', 'now', 'done'], true)) q('UPDATE units SET status=? WHERE id=? AND class_id=?', [post('status'), (int)post('unit_id'), $cid]);
         if ($do === 'unit_del') q('DELETE FROM units WHERE id=? AND class_id=?', [(int)post('unit_id'), $cid]);
+        if ($do === 'exam_add') {
+            $title = post('title', 120); $d = post('day', 10); $max = (float)post('max');
+            if ($title === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d) || !strtotime($d) || $max <= 0 || $max > 1000) flash(t('Please type a title, a date and what the exam is marked out of.', 'لطفاً عنوان، تاریخ و نمره کامل امتحان را بنویسید.'), 'bad');
+            else { q('INSERT INTO exams(class_id,title,day,max) VALUES(?,?,?,?)', [$cid, $title, $d, $max]); flash(t('Exam added. Enter the marks below.', 'امتحان افزوده شد. نمره‌ها را پایین وارد کنید.')); }
+        }
+        if ($do === 'exam_save' && ($ex = one('SELECT * FROM exams WHERE id=? AND class_id=?', [(int)post('exam_id'), $cid]))) {
+            foreach ($sids as $sid) {  // one row per student, never shared
+                $raw = trim((string)($_POST['m'][$sid] ?? '')); $fb = mb_substr(trim((string)($_POST['f'][$sid] ?? '')), 0, 300);
+                $mark = $raw === '' || !is_numeric($raw) ? null : max(0, min((float)$ex['max'], (float)$raw));
+                if ($mark === null && $fb === '') q('DELETE FROM results WHERE exam_id=? AND student_id=?', [$ex['id'], $sid]);
+                else q('INSERT INTO results(exam_id,student_id,mark,feedback) VALUES(?,?,?,?) ON CONFLICT(exam_id,student_id) DO UPDATE SET mark=excluded.mark, feedback=excluded.feedback', [$ex['id'], $sid, $mark, $fb]);
+            }
+            flash(t('Results saved.', 'نتایج ذخیره شد.'));
+        }
+        if ($do === 'exam_del') { q('DELETE FROM exams WHERE id=? AND class_id=?', [(int)post('exam_id'), $cid]); flash(t('The exam and its results were removed.', 'امتحان و نتایج آن حذف شد.')); }
+        if ($do === 'pts_add') {
+            $amt = (int)post('amount'); $why = post('reason', 120); $who = array_values(array_filter($sids, fn($sid) => isset($_POST['w'][$sid])));
+            if ($amt < 1 || $amt > 100 || $why === '' || !$who) flash(t('Please tick at least one student, choose the points and type the reason.', 'لطفاً حداقل یک شاگرد را علامت بزنید، امتیاز را انتخاب و دلیل را بنویسید.'), 'bad');
+            else { foreach ($who as $sid) q('INSERT INTO points(student_id,class_id,amount,reason,by_id,day) VALUES(?,?,?,?,?,?)', [$sid, $cid, $amt, $why, $u['id'], date('Y-m-d')]); flash(t('Points given.', 'امتیاز داده شد.')); }
+        }
+        if ($do === 'pts_del') { q('DELETE FROM points WHERE id=? AND class_id=?', [(int)post('pid'), $cid]); flash(t('Removed.', 'حذف شد.')); }
+        if ($do === 'file_add') {
+            $f = $_FILES['file'] ?? null; $sid = (int)post('student_id') ?: null; if ($sid && !in_array($sid, $sids, true)) $sid = null;
+            $ext = strtolower(pathinfo((string)($f['name'] ?? ''), PATHINFO_EXTENSION));
+            if (!$f || ($f['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name']) || $f['size'] > FILE_MAX || $f['size'] < 1) flash(t('Please choose a file of up to 10 MB.', 'لطفاً فایلی تا ۱۰ مگابایت انتخاب کنید.'), 'bad');
+            elseif (!in_array($ext, FILE_OK, true)) flash(t('This kind of file is not allowed. Allowed:', 'این نوع فایل اجازه نیست. اجازه:') . ' ' . h(implode(', ', FILE_OK)), 'bad');
+            elseif ((int)val('SELECT COALESCE(SUM(size),0) FROM files WHERE class_id=?', [$cid]) + $f['size'] > 300 * 1048576) flash(t('This class has reached its 300 MB of files. Please remove old files first.', 'این صنف به ۳۰۰ مگابایت رسیده. لطفاً اول فایل‌های قدیمی را حذف کنید.'), 'bad');
+            else {
+                $stored = bin2hex(random_bytes(16));
+                if (move_uploaded_file($f['tmp_name'], files_dir() . '/' . $stored)) { $nm = mb_substr(basename((string)$f['name']), -120); q('INSERT INTO files(class_id,student_id,title,name,stored,size,by_id,created) VALUES(?,?,?,?,?,?,?,?)', [$cid, $sid, post('title', 120) ?: $nm, $nm, $stored, (int)$f['size'], $u['id'], date('c')]); flash(t('File added.', 'فایل افزوده شد.')); }
+                else flash(t('The file could not be saved. Please try again.', 'فایل ذخیره نشد. لطفاً دوباره تلاش کنید.'), 'bad');
+            }
+        }
+        if ($do === 'file_del') { $role === 'admin' ? drop_files('id=? AND class_id=?', [(int)post('fid'), $cid]) : drop_files('id=? AND class_id=? AND by_id=?', [(int)post('fid'), $cid, $u['id']]); flash(t('Removed.', 'حذف شد.')); }
         if ($role === 'admin') {
             if ($do === 'time_add') {
                 $d = (int)post('wday'); $a = post('start'); $z = post('finish');
@@ -288,19 +386,20 @@ if ($p === 'class') {
             }
             if ($do === 'class_del') {
                 if ($studs) flash(t('Move the students to another class first.', 'اول شاگردان را به صنف دیگر ببرید.'), 'bad');
-                else { q('DELETE FROM classes WHERE id=?', [$cid]); flash(t('Class removed.', 'صنف حذف شد.')); go(url('classes')); }
+                else { drop_files('class_id=?', [$cid]); q('DELETE FROM classes WHERE id=?', [$cid]); flash(t('Class removed.', 'صنف حذف شد.')); go(url('classes')); }
             }
         }
         go($back());
     }
-    $tabs = ['att' => t('Attendance', 'حاضری'), 'work' => t('Homework', 'کار خانگی'), 'units' => t('Units', 'بخش‌های درسی'), 'time' => t('Timetable', 'تقسیم اوقات')];
+    $tabs = ['att' => t('Attendance', 'حاضری'), 'work' => t('Homework', 'کار خانگی'), 'units' => t('Units', 'بخش‌های درسی'), 'exams' => t('Exams', 'امتحانات'), 'points' => t('Points', 'امتیازها'), 'files' => t('Files', 'فایل‌ها'), 'time' => t('Timetable', 'تقسیم اوقات')];
     $b = '<div class="pp-head"><span class="pill">' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</span><h1>' . h($c['name']) . '</h1><p class="pp-mut">' . count($studs) . ' ' . t('students', 'شاگرد') . '</p></div><div class="pp-tabs">';
     foreach ($tabs as $k => $n) $b .= '<a href="' . url('class', ['id' => $cid, 'tab' => $k]) . '"' . ($tab === $k ? ' class="on"' : '') . '>' . h($n) . '</a>';
     $b .= '</div>';
+    if (in_array($tab, ['att', 'work', 'exams', 'points'], true)) $b .= term_bar('class', ['id' => $cid, 'tab' => $tab]);
     $none = '<p class="pp-mut">' . t('This class has no students yet. An admin can add them under Students.', 'این صنف هنوز شاگرد ندارد. مدیر می‌تواند از بخش شاگردان اضافه کند.') . '</p>';
     if ($tab === 'att') {
         $got = []; foreach (all('SELECT * FROM attendance WHERE class_id=? AND day=?', [$cid, $day]) as $r) $got[(int)$r['student_id']] = $r;
-        $tot = []; foreach (all('SELECT student_id, status, COUNT(*) n FROM attendance WHERE class_id=? GROUP BY student_id, status', [$cid]) as $r) $tot[(int)$r['student_id']][$r['status']] = (int)$r['n'];
+        $tot = []; foreach (all('SELECT student_id, status, COUNT(*) n FROM attendance WHERE class_id=?' . tw('day') . ' GROUP BY student_id, status', [$cid]) as $r) $tot[(int)$r['student_id']][$r['status']] = (int)$r['n'];
         $b .= '<div class="pp-card"><form method="get" class="pp-row" action="./"><input type="hidden" name="p" value="class"><input type="hidden" name="id" value="' . $cid . '"><label>' . t('Class date', 'تاریخ درس') . '<input type="date" name="day" value="' . h($day) . '" max="' . date('Y-m-d') . '"></label><button class="btn b2">' . t('Show', 'نمایش') . '</button></form>';
         if (!$studs) $b .= $none;
         else {
@@ -322,7 +421,7 @@ if ($p === 'class') {
     if ($tab === 'work') {
         $units = array_column(all('SELECT id,title FROM units WHERE class_id=? ORDER BY pos', [$cid]), 'title', 'id');
         $b .= '<div class="pp-card"><h2>' . t('Set homework', 'دادن کار خانگی') . '</h2><form method="post" class="pp-row" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="work_add"><label>' . t('Title', 'عنوان') . '<input name="title" required maxlength="120"></label><label>' . t('Due date', 'تاریخ تحویل') . '<input type="date" name="due"></label><label>' . t('Unit', 'بخش') . '<select name="unit_id">' . opts($units, '', t('None', 'هیچ')) . '</select></label><label class="wide">' . t('Details', 'جزئیات') . '<textarea name="details" maxlength="1000" rows="2"></textarea></label><button class="btn b1">' . t('Add homework', 'افزودن') . '</button></form></div>';
-        $works = all('SELECT w.*, un.title AS unit FROM work w LEFT JOIN units un ON un.id=w.unit_id WHERE w.class_id=? ORDER BY w.id DESC', [$cid]);
+        $works = all('SELECT w.*, un.title AS unit FROM work w LEFT JOIN units un ON un.id=w.unit_id WHERE w.class_id=?' . tw('substr(w.created,1,10)') . ' ORDER BY w.id DESC', [$cid]);
         foreach ($works as $w) {
             $done = array_map('intval', array_column(all('SELECT student_id FROM work_done WHERE work_id=?', [$w['id']]), 'student_id'));
             $b .= '<div class="pp-card"><div class="pp-wh"><div><h3>' . h($w['title']) . '</h3><p class="pp-mut">' . ($w['due'] ? t('Due', 'تحویل') . ' ' . h(nice_date($w['due'])) : t('No due date', 'بدون تاریخ')) . ($w['unit'] ? ' · ' . h($w['unit']) : '') . '</p></div><form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="work_del"><input type="hidden" name="work_id" value="' . (int)$w['id'] . '"><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form></div>' . ($w['details'] !== '' ? '<p>' . nl2br(h($w['details'])) . '</p>' : '');
@@ -353,6 +452,43 @@ if ($p === 'class') {
             $b .= '<div class="pp-card"><h2>' . t('Class settings', 'تنظیمات صنف') . '</h2><form method="post" class="pp-row" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="class_edit"><label>' . t('Class name', 'نام صنف') . '<input name="name" required maxlength="80" value="' . h($c['name']) . '"></label><label>' . t('Teacher', 'استاد') . '<select name="teacher_id">' . opts($teachers, $c['teacher_id'] ?? '', t('Choose later', 'بعداً')) . '</select></label><button class="btn b1">' . t('Save', 'ذخیره') . '</button></form><form method="post" action="' . $back() . '" class="pp-del">' . csrf() . '<input type="hidden" name="do" value="class_del"><label class="pp-check"><input type="checkbox" required> ' . t('Yes, remove this class with its homework, units and attendance', 'بله، این صنف با کار خانگی، بخش‌ها و حاضری حذف شود') . '</label><button class="pp-link bad">' . t('Remove class', 'حذف صنف') . '</button></form></div>';
         }
     }
+    if ($tab === 'exams') {
+        $b .= '<div class="pp-card"><h2>' . t('Add an exam', 'افزودن امتحان') . '</h2><form method="post" class="pp-row" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="exam_add"><label>' . t('Title', 'عنوان') . '<input name="title" required maxlength="120"></label><label>' . t('Date', 'تاریخ') . '<input type="date" name="day" required value="' . date('Y-m-d') . '"></label><label>' . t('Marked out of', 'نمره کامل') . '<input type="number" name="max" required min="1" max="1000" step="1" value="20" dir="ltr"></label><button class="btn b1">' . t('Add exam', 'افزودن') . '</button></form></div>';
+        $exs = all('SELECT * FROM exams WHERE class_id=?' . tw('day') . ' ORDER BY day DESC, id DESC', [$cid]);
+        foreach ($exs as $ex) {
+            $res = []; foreach (all('SELECT * FROM results WHERE exam_id=?', [$ex['id']]) as $r) $res[(int)$r['student_id']] = $r;
+            $b .= '<div class="pp-card"><div class="pp-wh"><div><h3>' . h($ex['title']) . '</h3><p class="pp-mut">' . h(nice_date($ex['day'])) . ' · ' . t('out of', 'از') . ' ' . h(nice_mark($ex['max'])) . '</p></div><form method="post" action="' . $back() . '" class="pp-inl">' . csrf() . '<input type="hidden" name="do" value="exam_del"><input type="hidden" name="exam_id" value="' . (int)$ex['id'] . '"><label class="pp-check"><input type="checkbox" required> ' . t('Remove for all students', 'حذف برای همه شاگردان') . '</label><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form></div>';
+            if ($studs) {
+                $b .= '<form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="exam_save"><input type="hidden" name="exam_id" value="' . (int)$ex['id'] . '"><div class="pp-att">';
+                foreach ($studs as $st) { $sid = (int)$st['id']; $b .= '<div class="pp-arow ex"><b>' . h($st['name']) . '</b><input type="number" name="m[' . $sid . ']" min="0" max="' . h(nice_mark($ex['max'])) . '" step="0.5" dir="ltr" placeholder="' . t('Mark', 'نمره') . '" value="' . h(nice_mark($res[$sid]['mark'] ?? null)) . '"><input class="pp-note" name="f[' . $sid . ']" maxlength="300" placeholder="' . t('Feedback for this student', 'نظر برای این شاگرد') . '" value="' . h($res[$sid]['feedback'] ?? '') . '"></div>'; }
+                $b .= '</div><button class="btn b1">' . t('Save results', 'ذخیره نتایج') . '</button></form>';
+            } else $b .= $none;
+            $b .= '</div>';
+        }
+        if (!$exs) $b .= '<div class="pp-card"><p class="pp-mut">' . t('No exams in this term yet.', 'در این ترم هنوز امتحانی نیست.') . '</p></div>';
+    }
+    if ($tab === 'points') {
+        $b .= '<div class="pp-card"><h2>' . t('Give points', 'دادن امتیاز') . '</h2>';
+        if ($studs) {
+            $b .= '<form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="pts_add"><div class="pp-ticks">';
+            foreach ($studs as $st) $b .= '<label class="pp-check"><input type="checkbox" name="w[' . (int)$st['id'] . ']"> ' . h($st['name']) . '</label>';
+            $b .= '</div><div class="pp-row"><label>' . t('Points', 'امتیاز') . '<select name="amount">' . opts([1 => 1, 2 => 2, 5 => 5, 10 => 10, 20 => 20], 5) . '</select></label><label class="wide2">' . t('Reason', 'دلیل') . '<input name="reason" required maxlength="120" placeholder="' . t('For example: memorised Surah al-Ikhlas', 'مثلاً: حفظ سوره اخلاص') . '"></label><button class="btn b1">' . t('Give points', 'دادن امتیاز') . '</button></div></form>';
+        } else $b .= $none;
+        $b .= '</div><div class="pp-card"><h2>' . t('Leaderboard', 'جدول امتیازها') . '</h2>';
+        foreach (leaderboard($cid) as $i => $r) $b .= '<div class="pp-urow"><span class="pp-n' . ($i < 3 && $r['pts'] > 0 ? ' top' : '') . '">' . ($i + 1) . '</span><b>' . h($r['name']) . '</b><span class="pp-pts">' . (int)$r['pts'] . '</span></div>';
+        $b .= '</div><div class="pp-card"><h2>' . t('Points given', 'امتیازهای داده شده') . '</h2>';
+        $ps = all('SELECT p.*, s.name FROM points p JOIN students s ON s.id=p.student_id WHERE p.class_id=?' . tw('p.day') . ' ORDER BY p.id DESC LIMIT 40', [$cid]);
+        foreach ($ps as $r) $b .= '<div class="pp-urow"><b>' . h($r['name']) . '</b><span>' . h($r['reason']) . '</span><span class="pp-mut sm">' . h(nice_date($r['day'])) . '</span><span class="pp-chip aP">+' . (int)$r['amount'] . '</span><form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="pts_del"><input type="hidden" name="pid" value="' . (int)$r['id'] . '"><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form></div>';
+        $b .= ($ps ? '' : '<p class="pp-mut">' . t('No points given in this term yet.', 'در این ترم هنوز امتیازی داده نشده.') . '</p>') . '</div>';
+    }
+    if ($tab === 'files') {
+        $so = array_column($studs, 'name', 'id');
+        $b .= '<div class="pp-card"><h2>' . t('Add a file', 'افزودن فایل') . '</h2><form method="post" enctype="multipart/form-data" class="pp-row" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="file_add"><label>' . t('Title', 'عنوان') . '<input name="title" maxlength="120"></label><label>' . t('For', 'برای') . '<select name="student_id">' . opts($so, '', t('The whole class', 'همه صنف')) . '</select></label><label>' . t('File (up to 10 MB)', 'فایل (تا ۱۰ مگابایت)') . '<input type="file" name="file" required accept=".' . implode(',.', FILE_OK) . '"></label><button class="btn b1">' . t('Add file', 'افزودن') . '</button></form><p class="pp-mut sm" style="margin-top:12px">' . t('A file for one student is seen only by that student. Allowed:', 'فایلِ یک شاگرد را فقط همان شاگرد می‌بیند. اجازه:') . ' ' . h(implode(', ', FILE_OK)) . '</p></div><div class="pp-card">';
+        $fs = all('SELECT f.*, s.name AS sname FROM files f LEFT JOIN students s ON s.id=f.student_id WHERE f.class_id=? ORDER BY f.id DESC', [$cid]);
+        foreach ($fs as $f) $b .= '<div class="pp-urow"><b><a class="pp-link" href="' . url('file', ['id' => $f['id']]) . '">' . h($f['title']) . '</a></b><span class="pp-chip' . ($f['sname'] ? ' aL' : '') . '">' . h($f['sname'] ?? t('Whole class', 'همه صنف')) . '</span><span class="pp-mut sm">' . h(nice_size((int)$f['size'])) . ' · ' . h(nice_date($f['created'])) . '</span>' . ($role === 'admin' || (int)$f['by_id'] === (int)$u['id'] ? '<form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="file_del"><input type="hidden" name="fid" value="' . (int)$f['id'] . '"><button class="pp-link bad">' . t('Delete', 'حذف') . '</button></form>' : '') . '</div>';
+        $b .= ($fs ? '' : '<p class="pp-mut">' . t('No files yet.', 'هنوز فایلی نیست.') . '</p>') . '</div>';
+    }
+    if ($role === 'coordinator' && $tab !== 'att') $b = '<div class="pp-ro"><div class="pp-flash">' . t('You can look at this page. Changes here are made by the teacher or admin.', 'شما این صفحه را دیده می‌توانید. تغییرات را استاد یا مدیر انجام می‌دهد.') . '</div>' . $b . '</div>';
     page($c['name'], $b, $role === 'admin' ? 'classes' : '');
 }
 
@@ -373,21 +509,33 @@ if ($role === 'teacher' || $role === 'admin') {
         $b .= ($mine ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No class has been given to you yet. Please ask the admin.', 'هنوز صنفی به شما داده نشده. لطفاً از مدیر بپرسید.') . '</p></div>') . '</div>';
     }
 }
+if ($role === 'coordinator') {
+    $b .= '<h2 class="pp-h2">' . t('All classes', 'همه صنف‌ها') . '</h2><div class="pp-grid">';
+    foreach (all('SELECT c.*, t.name AS teacher, (SELECT COUNT(*) FROM students s WHERE s.class_id=c.id AND s.active=1) AS n FROM classes c LEFT JOIN users t ON t.id=c.teacher_id ORDER BY c.name') as $c) $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><h3>' . h($c['name']) . '</h3><p>' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</p><span class="pp-chip">' . (int)$c['n'] . ' ' . t('students', 'شاگرد') . '</span></a>';
+    $b .= '</div>';
+}
 if ($role === 'student') {
+    $b .= term_bar('');
+    $ns = all('SELECT n.*, c.name AS cname FROM notices n LEFT JOIN classes c ON c.id=n.class_id WHERE n.class_id IS NULL OR n.class_id IN (SELECT class_id FROM students WHERE parent_id=? AND active=1) ORDER BY n.id DESC LIMIT 5', [$u['id']]);
+    if ($ns) {
+        $b .= '<div class="pp-card pp-notes"><h2>' . t('Notices', 'اعلان‌ها') . '</h2>';
+        foreach ($ns as $n) $b .= '<div class="pp-note1"><b>' . h($n['title']) . '</b><small>' . h(nice_date($n['created'])) . ($n['cname'] ? ' · ' . h($n['cname']) : '') . '</small>' . ($n['body'] !== '' ? '<p>' . nl2br(h($n['body'])) . '</p>' : '') . '</div>';
+        $b .= '</div>';
+    }
     $kids = all('SELECT s.*, c.name AS cname, t.name AS teacher FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users t ON t.id=c.teacher_id WHERE s.parent_id=? AND s.active=1 ORDER BY s.name', [$u['id']]);
     if (!$kids) $b .= '<div class="pp-card"><p class="pp-mut">' . t('Your record is not set up yet. Please ask the Maktab.', 'سوابق شما هنوز آماده نشده. لطفاً از مکتب بپرسید.') . '</p></div>';
     foreach ($kids as $k) {
         $sid = (int)$k['id']; $cid = (int)$k['class_id'];
         $b .= '<section class="pp-kid"><div class="pp-kh"><h2>' . h($k['name']) . '</h2><p>' . h($k['cname'] ?? t('No class yet', 'هنوز صنف ندارد')) . ($k['teacher'] ? ' · ' . t('Teacher:', 'استاد:') . ' ' . h($k['teacher']) : '') . '</p></div><div class="pp-cols">';
-        $tot = array_fill_keys(ATT, 0); foreach (all('SELECT status, COUNT(*) n FROM attendance WHERE student_id=? GROUP BY status', [$sid]) as $r) $tot[$r['status']] = (int)$r['n'];
+        $tot = array_fill_keys(ATT, 0); foreach (all('SELECT status, COUNT(*) n FROM attendance WHERE student_id=?' . tw('day') . ' GROUP BY status', [$sid]) as $r) $tot[$r['status']] = (int)$r['n'];
         $b .= '<div class="pp-card"><h3>' . t('Attendance', 'حاضری') . '</h3><div class="pp-stats">';
         foreach (ATT as $a) $b .= '<div class="a' . $a . '"><b>' . $tot[$a] . '</b><span>' . h(att_name($a)) . '</span></div>';
         $b .= '</div>';
-        $rec = all('SELECT * FROM attendance WHERE student_id=? ORDER BY day DESC LIMIT 8', [$sid]);
+        $rec = all('SELECT * FROM attendance WHERE student_id=?' . tw('day') . ' ORDER BY day DESC LIMIT 8', [$sid]);
         foreach ($rec as $r) $b .= '<div class="pp-line"><span>' . h(nice_date($r['day'])) . ($r['note'] !== '' ? '<small>' . h($r['note']) . '</small>' : '') . '</span><span class="pp-chip a' . h($r['status']) . '">' . h(att_name($r['status'])) . '</span></div>';
         $b .= ($rec ? '' : '<p class="pp-mut">' . t('No attendance has been marked yet.', 'هنوز حاضری ثبت نشده.') . '</p>') . '</div>';
         $b .= '<div class="pp-card"><h3>' . t('Homework', 'کار خانگی') . '</h3>';
-        $ws = $cid ? all('SELECT w.*, (SELECT 1 FROM work_done d WHERE d.work_id=w.id AND d.student_id=?) AS done FROM work w WHERE w.class_id=? ORDER BY w.id DESC LIMIT 12', [$sid, $cid]) : [];
+        $ws = $cid ? all('SELECT w.*, (SELECT 1 FROM work_done d WHERE d.work_id=w.id AND d.student_id=?) AS done FROM work w WHERE w.class_id=?' . tw('substr(w.created,1,10)') . ' ORDER BY w.id DESC LIMIT 12', [$sid, $cid]) : [];
         foreach ($ws as $w) $b .= '<div class="pp-line"><span><b>' . h($w['title']) . '</b><small>' . ($w['due'] ? t('Due', 'تحویل') . ' ' . h(nice_date($w['due'])) : '') . ($w['details'] !== '' ? ($w['due'] ? ' · ' : '') . h($w['details']) : '') . '</small></span><span class="pp-chip ' . ($w['done'] ? 'aP' : 'aL') . '">' . ($w['done'] ? t('Done', 'انجام شد') : t('To do', 'باقی‌مانده')) . '</span></div>';
         $b .= ($ws ? '' : '<p class="pp-mut">' . t('No homework right now.', 'فعلاً کار خانگی نیست.') . '</p>') . '</div>';
         $b .= '<div class="pp-card"><h3>' . t('Units', 'بخش‌های درسی') . '</h3>';
@@ -397,7 +545,25 @@ if ($role === 'student') {
         $b .= '<div class="pp-card"><h3>' . t('Class timetable', 'تقسیم اوقات') . '</h3>';
         $ss = $cid ? all('SELECT * FROM sessions WHERE class_id=? ORDER BY (day+1)%7, start', [$cid]) : [];
         foreach ($ss as $s) $b .= '<div class="pp-line"><span><b>' . h(day_name((int)$s['day'])) . '</b>' . ($s['room'] !== '' ? '<small>' . h($s['room']) . '</small>' : '') . '</span><span dir="ltr">' . h(nice_time($s['start'])) . ' - ' . h(nice_time($s['finish'])) . '</span></div>';
-        $b .= ($ss ? '' : '<p class="pp-mut">' . t('Class times will appear here.', 'اوقات صنف اینجا نشان داده می‌شود.') . '</p>') . '</div></div></section>';
+        $b .= ($ss ? '' : '<p class="pp-mut">' . t('Class times will appear here.', 'اوقات صنف اینجا نشان داده می‌شود.') . '</p>') . '</div>';
+        $b .= '<div class="pp-card"><h3>' . t('Exams and results', 'امتحانات و نتایج') . '</h3>';
+        $exs = $cid ? all('SELECT e.*, r.mark, r.feedback FROM exams e LEFT JOIN results r ON r.exam_id=e.id AND r.student_id=? WHERE e.class_id=?' . tw('e.day') . ' ORDER BY e.day DESC, e.id DESC LIMIT 12', [$sid, $cid]) : [];
+        foreach ($exs as $e) $b .= '<div class="pp-line"><span><b>' . h($e['title']) . '</b><small>' . h(nice_date($e['day'])) . ((string)$e['feedback'] !== '' ? ' · ' . h($e['feedback']) : '') . '</small></span><span class="pp-chip ' . ($e['mark'] === null ? 'aE' : 'aP') . '" dir="ltr">' . ($e['mark'] === null ? t('Not marked yet', 'هنوز نمره ندارد') : h(nice_mark($e['mark'])) . ' / ' . h(nice_mark($e['max']))) . '</span></div>';
+        $b .= ($exs ? '' : '<p class="pp-mut">' . t('No exams yet.', 'هنوز امتحانی نیست.') . '</p>') . '</div>';
+        $lb = $cid ? leaderboard($cid) : []; $mine = 0; $rank = 0;
+        foreach ($lb as $i => $r) if ((int)$r['id'] === $sid) { $mine = (int)$r['pts']; $rank = $i + 1; }
+        $b .= '<div class="pp-card"><h3>' . t('Points', 'امتیازها') . '</h3><div class="pp-stats two"><div class="aP"><b>' . $mine . '</b><span>' . t('My points', 'امتیاز من') . '</span></div><div class="aL"><b>' . ($rank && $mine > 0 ? $rank : '-') . '</b><span>' . t('Place in class', 'مقام در صنف') . '</span></div></div>';
+        foreach (array_slice($lb, 0, 5) as $i => $r) if ($r['pts'] > 0) $b .= '<div class="pp-line' . ((int)$r['id'] === $sid ? ' me' : '') . '"><span><i class="pp-n' . ($i < 3 ? ' top' : '') . '">' . ($i + 1) . '</i> ' . h(strtok($r['name'], ' ')) . '</span><span class="pp-pts">' . (int)$r['pts'] . '</span></div>';
+        foreach (all('SELECT * FROM points WHERE student_id=? AND class_id=?' . tw('day') . ' ORDER BY id DESC LIMIT 5', [$sid, $cid]) as $r) $b .= '<div class="pp-line"><span>' . h($r['reason']) . '<small>' . h(nice_date($r['day'])) . '</small></span><span class="pp-chip aP">+' . (int)$r['amount'] . '</span></div>';
+        $b .= '</div>';
+        $fs = $cid ? all('SELECT * FROM files WHERE class_id=? AND (student_id IS NULL OR student_id=?) ORDER BY id DESC LIMIT 20', [$cid, $sid]) : [];
+        if ($fs) {
+            $b .= '<div class="pp-card"><h3>' . t('Files from my teacher', 'فایل‌های استاد') . '</h3>';
+            foreach ($fs as $f) $b .= '<div class="pp-line"><span><a class="pp-link" href="' . url('file', ['id' => $f['id']]) . '">' . h($f['title']) . '</a><small>' . h(nice_size((int)$f['size'])) . ' · ' . h(nice_date($f['created'])) . '</small></span>' . ($f['student_id'] ? '<span class="pp-chip aL">' . t('Only for me', 'فقط برای من') . '</span>' : '') . '</div>';
+            $b .= '</div>';
+        }
+        $b .= '</div></section>';
+
     }
 }
 $b .= '<p class="pp-mut sm"><a class="pp-link" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a></p>';
