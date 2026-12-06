@@ -9,6 +9,10 @@ const ROLES = ['admin', 'teacher', 'coordinator', 'student'];
 const STAFF = ['admin', 'teacher', 'coordinator'];
 const FILE_OK = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'txt', 'mp3'];
 const FILE_MAX = 10485760;
+// what a student or teacher may attach to homework: documents, photos and voice recordings
+const SUB_OK = ['pdf', 'jpg', 'jpeg', 'png', 'webp', 'heic', 'docx', 'txt', 'mp3', 'm4a', 'aac', 'wav', 'ogg', 'oga', 'opus', 'webm', 'amr', '3gp', 'mp4'];
+const SUB_MIME = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp', 'mp3' => 'audio/mpeg', 'm4a' => 'audio/mp4', 'mp4' => 'audio/mp4', 'aac' => 'audio/aac', 'wav' => 'audio/wav', 'ogg' => 'audio/ogg', 'oga' => 'audio/ogg', 'opus' => 'audio/ogg', 'webm' => 'audio/webm'];
+const SUB_MSGS = 30;
 const LEVELS = ['new', 'read', 'memo'];
 const GENDERS = ['m', 'f'];
 const PW_LOCK_DAYS = 30;      // after choosing a password, the person waits this long before changing it again
@@ -48,6 +52,8 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS work_done(work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, PRIMARY KEY(work_id, student_id));
       CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, t INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+      CREATE TABLE IF NOT EXISTS subs(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, ref_id INTEGER NOT NULL, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, class_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open', sent TEXT DEFAULT '', updated TEXT, UNIQUE(kind, ref_id, student_id));
+      CREATE TABLE IF NOT EXISTS sub_msgs(id INTEGER PRIMARY KEY, sub_id INTEGER NOT NULL REFERENCES subs(id) ON DELETE CASCADE, by_id INTEGER, staff INTEGER DEFAULT 0, body TEXT DEFAULT '', name TEXT DEFAULT '', stored TEXT DEFAULT '', size INTEGER DEFAULT 0, created TEXT);
       CREATE TABLE IF NOT EXISTS invites(h TEXT PRIMARY KEY, used TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS terms(id INTEGER PRIMARY KEY, name TEXT NOT NULL, start TEXT NOT NULL, finish TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active');
       CREATE TABLE IF NOT EXISTS exams(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, title TEXT NOT NULL, day TEXT NOT NULL, max REAL NOT NULL DEFAULT 100);
@@ -142,7 +148,7 @@ function level_name(string $l): string { return ['new' => t('Beginner', 'مبت�
 function gender_name(string $g): string { return ['m' => t('Boy / man', 'پسر / مرد'), 'f' => t('Girl / woman', 'دختر / زن')][$g] ?? ''; }
 function initials(string $name): string { $w = preg_split('/\s+/u', trim($name)) ?: []; $o = ''; foreach (array_slice($w, 0, 2) as $x) $o .= mb_strtoupper(mb_substr($x, 0, 1)); return $o !== '' ? $o : '?'; }
 function ico(string $n): string {
-    $p = ['inbox' => '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', 'people' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/>', 'book' => '<path d="M4 5c3-1 5.5-.6 8 1 2.500-1.600 5-2 8-1v13c-3-1-5.500-.600-8 1-2.500-1.600-5-2-8-1z"/><path d="M12 6v13"/>', 'badge' => '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.500" cy="11" r="2"/><path d="M6.500 16c.6-1.500 1.700-2.200 3-2.200s2.400.7 3 2.200M15 10h3M15 13.500h3"/>', 'bell' => '<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', 'cal' => '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', 'check' => '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.300"/>', 'star' => '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>', 'pen' => '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', 'file' => '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/>', 'clock' => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', 'lock' => '<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>', 'cap' => '<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.800V16c1.700 1.500 3.500 2.200 5.500 2.200s3.800-.7 5.500-2.200v-4.200"/>'][$n] ?? '';
+    $p = ['chat' => '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', 'clip' => '<path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/>', 'inbox' => '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', 'people' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/>', 'book' => '<path d="M4 5c3-1 5.5-.6 8 1 2.500-1.600 5-2 8-1v13c-3-1-5.500-.600-8 1-2.500-1.600-5-2-8-1z"/><path d="M12 6v13"/>', 'badge' => '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.500" cy="11" r="2"/><path d="M6.500 16c.6-1.500 1.700-2.200 3-2.200s2.400.7 3 2.200M15 10h3M15 13.500h3"/>', 'bell' => '<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', 'cal' => '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', 'check' => '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.300"/>', 'star' => '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>', 'pen' => '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', 'file' => '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/>', 'clock' => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', 'lock' => '<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>', 'cap' => '<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.800V16c1.700 1.500 3.500 2.200 5.500 2.200s3.800-.7 5.500-2.200v-4.200"/>'][$n] ?? '';
     return '<svg class="pp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . str_replace('00', '', $p) . '</svg>';
 }
 function age_of(string $dob): string { $x = strtotime($dob); return $x ? (string)(int)floor((time() - $x) / 31557600) : ''; }
@@ -222,6 +228,14 @@ function save_photo(int $uid, array $f): string {
 }
 function files_dir(): string { $d = data_dir() . '/files'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
 function drop_files(string $where, array $p): void { foreach (all('SELECT id, stored FROM files WHERE ' . $where, $p) as $f) { @unlink(files_dir() . '/' . $f['stored']); q('DELETE FROM files WHERE id=?', [$f['id']]); } }
+// removes submissions (and their files) that match
+function drop_subs(string $where, array $p): void {
+    foreach (all('SELECT m.stored FROM sub_msgs m JOIN subs s ON s.id=m.sub_id WHERE m.stored<>\'\' AND ' . $where, $p) as $f) @unlink(files_dir() . '/' . basename($f['stored']));
+    q('DELETE FROM subs WHERE id IN (SELECT s.id FROM subs s WHERE ' . $where . ')', $p);
+}
+function sub_name(string $s): string { return ['sent' => t('Submitted', 'تحویل شد'), 'ok' => t('Checked', 'بررسی شد'), 'redo' => t('Please redo', 'دوباره انجام دهید')][$s] ?? t('To do', 'باقی‌مانده'); }
+function sub_chip(string $s, string $extra = ''): string { return '<span class="pp-chip ' . (['sent' => 'sSent', 'ok' => 'aP', 'redo' => 'aA'][$s] ?? 'aL') . '">' . h(sub_name($s)) . $extra . '</span>'; }
+function nice_when(string $c): string { $x = strtotime($c); return $x ? date('j M Y, g:i a', $x) : $c; }
 function nice_size(int $b): string { return $b >= 1048576 ? round($b / 1048576, 1) . ' MB' : max(1, (int)round($b / 1024)) . ' KB'; }
 function nice_mark($m): string { return $m === null || $m === '' ? '' : rtrim(rtrim(number_format((float)$m, 1, '.', ''), '0'), '.'); }
 
@@ -235,7 +249,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=10"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=11"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
