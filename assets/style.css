@@ -435,7 +435,7 @@ footer{padding:70px 0 34px}
 .foot li{list-style:none;font-size:15.5px;color:var(--muted);margin:7px 0}
 .fb{display:flex;justify-content:space-between;border-top:1px solid #d5e1e1;margin-top:44px;padding-top:20px;font-size:14px;color:var(--muted)}
 
-@media (max-width:760px){
+@media (max-width:1020px){
   body{font-size:16.5px}
   .wrap{padding:0 18px}
   .sec{padding:68px 0}
@@ -612,7 +612,7 @@ table.tt tr.today td:first-child{border-radius:14px 0 0 14px}table.tt tr.today t
 [dir=rtl] .cal .c b{font-size:20px}
 [dir=rtl] .amts span{font-size:20px}
 
-@media (max-width:760px){
+@media (max-width:1020px){
   .mmenu{display:none;position:fixed;inset:0;z-index:50;background:var(--green);color:#fff;padding:90px 26px 30px;flex-direction:column;gap:6px;overflow:auto}
   .mmenu.open{display:flex}
   .mmenu a{font-family:var(--display);font-weight:var(--dw);font-size:30px;padding:10px 0;border-bottom:1px solid rgba(255,255,255,.16)}
@@ -718,7 +718,7 @@ nav .m a:hover:after,nav .m a.on:after{transform:scaleX(1)}
 .sup-g > .rv:nth-child(3),.moments > .rv:nth-child(3),.grid3 > .rv:nth-child(3),.facts > .rv:nth-child(3){transition-delay:.16s}
 .facts > .rv:nth-child(4){transition-delay:.24s}
 
-@media (max-width:760px){
+@media (max-width:1020px){
   /* header: solid backdrop so page content never shows through around the bar */
   .navwrap{padding:10px 0;background:linear-gradient(180deg,var(--bg) 70%,rgba(244,248,247,0))}
   nav{height:60px;padding:0 8px 0 10px;box-shadow:0 10px 30px -16px rgba(14,42,68,.4)}
@@ -772,13 +772,13 @@ nav .m a:hover:after,nav .m a.on:after{transform:scaleX(1)}
 .bn b{font-weight:700}
 .bn small{font:500 12px/1.3 Figtree,sans-serif;color:var(--muted);letter-spacing:.01em;margin-top:2px}
 [dir=rtl] .bn small{text-align:right}
-@media (max-width:760px){.bn small{font-size:11px}.mm-top .bn small{color:#cfe3d6}}
+@media (max-width:1020px){.bn small{font-size:11px}.mm-top .bn small{color:#cfe3d6}}
 
 .legal{display:grid;grid-template-columns:auto 1fr;gap:40px;align-items:center}
 .legal h3{white-space:nowrap}
 [dir=rtl] .legal h3{font-family:'DM Serif Display',serif;font-weight:400;font-size:28px;text-align:right}
 .foot .bn small{color:var(--muted)}
-@media (max-width:760px){.legal{grid-template-columns:1fr;gap:12px}.legal h3{white-space:normal;font-size:24px}}
+@media (max-width:1020px){.legal{grid-template-columns:1fr;gap:12px}.legal h3{white-space:normal;font-size:24px}}
 
 /* ================= Shia prayer timetable: Imsak, Fajr, Sunrise, Dhuhr, Sunset, Maghrib ================= */
 .pray{grid-template-columns:200px repeat(6,1fr) 200px;padding:24px 30px}
@@ -802,7 +802,7 @@ table.pt2 tr.next{background:var(--green-l)}
 table.pt2 tr.next th,table.pt2 tr.next td b{color:var(--green)}
 table.pt2 tr.next th:after{content:"";width:8px;height:8px;border-radius:50%;background:var(--green)}
 [dir=rtl] table.pt2 td b{font-size:26px}
-@media (max-width:760px){
+@media (max-width:1020px){
   .pray{grid-template-columns:repeat(3,1fr);padding:18px 14px;row-gap:10px}
   .pray .pt{align-items:center;padding:8px 0;text-align:center}
   .pray .pt.next{padding:8px 0}
@@ -875,7 +875,7 @@ table.pt2 tr.next th:after{content:"";width:8px;height:8px;border-radius:50%;bac
 .moodintro.mourn .mi-big{color:#fff}
 .moodintro.mourn .mi-rule{background:#9fb1c4}
 .moodintro.mourn .mi-in button{background:#fff;color:#0e2a44}
-@media (max-width:760px){
+@media (max-width:1020px){
   .mzgrid{grid-template-columns:1fr;gap:16px}
   .mzr{grid-template-columns:80px 1fr auto}
   .moodbar{font-size:13px;padding:9px 14px;gap:10px}
@@ -916,7 +916,7 @@ table.pt2 tr.next th:after{content:"";width:8px;height:8px;border-radius:50%;bac
 .prc .p.next span{color:#5d430a;font-weight:600}
 .prc .sal{margin-top:auto;padding-top:18px;font-family:Amiri,serif;direction:rtl;text-align:center;font-size:27px;line-height:1.8;color:#f3dc98}
 [dir=rtl] .prc .p b{font-size:21px}
-@media (max-width:760px){
+@media (max-width:1020px){
   .ftop{grid-template-columns:1fr;gap:16px;margin-bottom:40px}
   .mapc{min-height:280px;border-radius:26px}
   .mapc .addr{flex-direction:column;align-items:stretch;left:12px;right:12px;bottom:12px}
@@ -956,7 +956,7 @@ footer{background:#fff;border-radius:40px 40px 0 0;margin-top:30px;padding:56px 
 .fsoc a{font-size:14px;font-weight:600;color:var(--ink);background:var(--bg);border-radius:999px;padding:8px 14px;transition:background .2s,color .2s}
 .fsoc a:hover{background:var(--green);color:#fff}
 [dir=rtl] .fcall{font-size:22px}
-@media (max-width:760px){
+@media (max-width:1020px){
   footer{border-radius:30px 30px 0 0;padding:32px 0 24px;margin-top:10px}
   .foot{grid-template-columns:1fr 1fr;gap:26px 18px;padding:0}
   .foot > div:first-child{grid-column:1/-1;padding-bottom:20px;border-bottom:1px solid var(--line)}
@@ -975,8 +975,8 @@ footer{background:#fff;border-radius:40px 40px 0 0;margin-top:30px;padding:56px 
 
 /* ================= audit fixes ================= */
 .pray .hij .ar{white-space:nowrap;direction:rtl}
-@media (max-width:760px){.pray .hij{align-items:center;gap:12px}.pray .hij .ar{font-size:20px}.pray .hij span{text-align:end}}
-@media (max-width:760px){
+@media (max-width:1020px){.pray .hij{align-items:center;gap:12px}.pray .hij .ar{font-size:20px}.pray .hij span{text-align:end}}
+@media (max-width:1020px){
   .bank.big .v{width:100%;justify-content:space-between;gap:12px}
   .bank.big .v .copy{flex:none}
 }
@@ -1009,7 +1009,7 @@ a.cp-r:hover{background:rgba(255,255,255,.14)}
 .cp-soc{display:flex;align-items:center;gap:12px;margin-top:22px;font-size:14.5px}
 .cp-soc a{color:#cfe0d6;text-decoration:underline;text-underline-offset:4px;text-decoration-color:rgba(255,255,255,.3)}
 .cp-soc span{width:4px;height:4px;border-radius:50%;background:rgba(255,255,255,.35)}
-@media (max-width:760px){
+@media (max-width:1020px){
   .cpanel{display:block;min-height:0;border-radius:30px}
   .cp-ph,[dir=rtl] .cp-ph{position:relative;inset:auto;height:230px;background-position:center 78%}
   .cp-ph:after,[dir=rtl] .cp-ph:after{background:linear-gradient(180deg,rgba(15,77,44,0) 35%,#0f4d2c 100%)}
@@ -1024,4 +1024,133 @@ a.cp-r:hover{background:rgba(255,255,255,.14)}
   .cp-r i{width:36px;height:36px}
   .cp-r b{font-size:14.5px}
   .cp-soc{justify-content:center;margin-top:18px}
+}
+
+/* ================= wide screens: use the screen, don't sit in a narrow centre column ================= */
+.wrap{max-width:1480px;padding:0 clamp(18px,3.4vw,56px)}
+@media (min-width:1800px){body{zoom:1.14}}
+@media (min-width:2200px){body{zoom:1.3}}
+@media (min-width:2700px){body{zoom:1.5}}
+
+/* ================= prayer icons: a clear picture for each time ================= */
+.pi{display:grid;place-items:center;flex:none;width:44px;height:44px;border-radius:14px;color:#fff;box-shadow:inset 0 0 0 1px rgba(255,255,255,.18),0 8px 16px -10px rgba(14,42,68,.6)}
+.pi svg{width:26px;height:26px;display:block}
+.pray .pt{flex-direction:row;align-items:center;gap:12px;padding:6px 0 6px 16px}
+.pray .pt > div{min-width:0}
+.pray .pt span{display:block;font-size:14.5px;line-height:1.2}
+.pray .pt.next{padding:10px 0 10px 14px}
+[dir=rtl] .pray .pt{padding:6px 16px 6px 0}
+[dir=rtl] .pray .pt.next{padding:10px 14px 10px 0}
+@media (min-width:1381px){.pray{grid-template-columns:190px repeat(6,1fr) 200px}}
+@media (max-width:1380px) and (min-width:1021px){
+  .pray{grid-template-columns:repeat(6,1fr);row-gap:16px}
+  .pray .t0{grid-column:1/4}.pray .t0 br{display:none}
+  .pray .hij{grid-column:4/-1;border:0;padding:0}
+  .pray .pt:nth-child(2),[dir=rtl] .pray .pt:nth-child(2){border:0}
+}
+@media (max-width:1100px) and (min-width:1021px){
+  .pray .pt{flex-direction:column;align-items:flex-start;gap:8px}
+}
+table.pt2 tbody th .pi{width:46px;height:46px;border-radius:14px}
+.prc .p span{display:flex;align-items:center;gap:6px}
+.prc .p span svg{width:17px;height:17px;flex:none;color:#f3dc98}
+.prc .p span em{font-style:normal}
+.prc .p.next span svg{color:#5d430a}
+@media (max-width:1020px){
+  .pi{width:40px;height:40px;border-radius:12px}
+  .pi svg{width:23px;height:23px}
+  .pray .pt,[dir=rtl] .pray .pt{flex-direction:column;gap:6px;padding:10px 0;text-align:center}
+  .pray .pt.next,[dir=rtl] .pray .pt.next{padding:10px 0}
+  .pray .pt span{font-size:12.5px}
+  table.pt2 tbody th .pi{width:36px;height:36px;border-radius:11px}
+  table.pt2 tbody th .pi svg{width:21px;height:21px}
+  .prc .p span svg{width:14px;height:14px}
+}
+
+/* ================= hero: the shrine photo fills the whole background ================= */
+.hero.full{margin-top:-104px;padding:190px 0 150px;min-height:min(100vh,940px);display:flex;align-items:center;color:#fff;overflow:hidden;isolation:isolate}
+.hero.full:before{display:none}
+.hero.full > .wrap{width:100%}
+.hero-bg{position:absolute;inset:0;z-index:-1;background:#06231a}
+.hero-bg img{width:100%;height:100%;object-fit:cover;object-position:62% 40%}
+.hero-bg:after{content:"";position:absolute;inset:0;background:
+  linear-gradient(90deg,rgba(5,26,20,.92) 0%,rgba(5,26,20,.78) 30%,rgba(5,26,20,.3) 58%,rgba(5,26,20,.05) 100%),
+  linear-gradient(180deg,rgba(5,26,20,.55) 0%,rgba(5,26,20,0) 24%,rgba(5,26,20,0) 70%,rgba(5,26,20,.6) 100%)}
+[dir=rtl] .hero-bg img{object-position:38% 40%;transform:none}
+[dir=rtl] .hero-bg:after{background:
+  linear-gradient(270deg,rgba(5,26,20,.92) 0%,rgba(5,26,20,.78) 30%,rgba(5,26,20,.3) 58%,rgba(5,26,20,.05) 100%),
+  linear-gradient(180deg,rgba(5,26,20,.55) 0%,rgba(5,26,20,0) 24%,rgba(5,26,20,0) 70%,rgba(5,26,20,.6) 100%)}
+.hero.full .hero-g{grid-template-columns:minmax(0,1.15fr) minmax(300px,380px);gap:60px;align-items:end}
+.hero.full h1{color:#fff;text-shadow:0 2px 30px rgba(0,0,0,.35)}
+.hero.full p.lead{color:#dfeae5;max-width:560px}
+.hero.full .pill{background:rgba(255,255,255,.14);color:#f3dc98;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.2)}
+.hero.full .btn.b1{background:#f3dc98;color:#10321f;box-shadow:0 16px 30px -16px rgba(0,0,0,.7)}
+.hero.full .btn.b2{background:rgba(255,255,255,.1);color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.5);backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+.hero.full .btn.b2:hover{background:rgba(255,255,255,.2)}
+.hero.full .trust{color:#cfe0d8}
+.hero.full .trust b{color:#fff}
+.hero.full .trust div+div{border-color:rgba(255,255,255,.28)}
+.hside{display:grid;gap:14px;justify-items:end}
+.hside .card{background:rgba(255,255,255,.94);color:var(--ink);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:0 30px 60px -30px rgba(0,0,0,.8)}
+.hside .nx{display:flex;gap:14px;align-items:center;padding:14px 20px 14px 14px;border-radius:22px}
+.hside .nx .pi{width:50px;height:50px;border-radius:16px;background:linear-gradient(180deg,#22306b,#b0497a 60%,#f39c55)}
+.hside .nx .pi svg{width:29px;height:29px}
+.hside .nx span{display:block;font-size:14px;color:var(--muted);line-height:1.2}
+.hside .nx b{font-family:var(--display);font-weight:var(--dw);font-size:28px;line-height:1.1}
+.hside .fl{width:100%;padding:24px 26px}
+.hside .fl h4{font-size:25px}
+.hside .fl .row:last-child{border:0;padding-bottom:0}
+[dir=rtl] .hside .fl h4{font-size:20px}
+[dir=rtl] .hside .nx b{font-size:23px;line-height:1.3}
+.anim .hside .card{animation:rise .8s cubic-bezier(.2,.8,.2,1) .5s both}
+.anim .hside .fl{animation-delay:.65s}
+.anim .hero-bg img{animation:heroin 1.8s cubic-bezier(.2,.8,.2,1) both}
+@keyframes heroin{from{transform:scale(1.07);opacity:.4}to{transform:none;opacity:1}}
+/* the prayer strip overlaps the bottom of the photo */
+.hero.full + .wrap{margin-top:-70px}
+body:has(.hero.full) .navwrap{background:none}
+@media (max-width:1000px){
+  .hero.full .hero-g{grid-template-columns:1fr;gap:30px;align-items:start}
+  .hside{grid-template-columns:1fr 1fr;justify-items:stretch;align-items:stretch}
+  .hside .nx{align-self:stretch}
+}
+@media (max-width:1020px){
+  .hero.full{margin-top:-80px;padding:118px 0 96px;min-height:0}
+  .hero-bg img,[dir=rtl] .hero-bg img{object-position:46% 30%}
+  .hero-bg:after,[dir=rtl] .hero-bg:after{background:linear-gradient(180deg,rgba(5,26,20,.72) 0%,rgba(5,26,20,.62) 45%,rgba(5,26,20,.9) 100%)}
+  .hside{grid-template-columns:1fr}
+  .hside .nx{justify-self:start;padding:10px 16px 10px 10px}
+  .hside .nx .pi{width:42px;height:42px;border-radius:13px}
+  .hside .nx b{font-size:23px}
+  .hside .fl{padding:18px 20px}
+  .hside .fl h4{font-size:21px}
+  .hside .fl .row{padding:9px 0}
+  .hero.full + .wrap{margin-top:-56px}
+}
+
+/* ================= small laptops: keep the menu on one line ================= */
+@media (max-width:1260px) and (min-width:1021px){
+  nav .r .btn{display:none}
+  nav .m{gap:22px;font-size:15.5px}
+  nav .bn small{display:none}
+}
+/* ================= tablets: two columns instead of one long phone column ================= */
+@media (max-width:1020px) and (min-width:640px){
+  .wrap{padding:0 28px}
+  .hero.full{padding:140px 0 110px}
+  .hero.full h1{font-size:64px}
+  .hside{grid-template-columns:1fr 1.4fr;align-items:stretch}
+  .hside .nx{justify-self:stretch}
+  .pray{grid-template-columns:repeat(6,1fr)}
+  .facts,.grid2,.sup-g,.two,.days,.ftop{grid-template-columns:1fr 1fr}
+  .grid3,.moments{grid-template-columns:repeat(3,1fr)}
+  .cls,.about{grid-template-columns:1fr 1fr;gap:28px;align-items:center}
+  .foot{grid-template-columns:1fr 1fr 1fr}
+  .cp-ph{height:300px}
+}
+.hero.full + .wrap{position:relative;z-index:3}
+@media (max-width:1020px) and (min-width:640px){
+  .sup-g > :last-child{grid-column:1/-1}
+  .hero.full .cta{flex-direction:row}
+  .hero.full .cta .btn{width:auto;flex:none;padding-inline:30px}
 }
