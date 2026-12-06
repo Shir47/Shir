@@ -69,6 +69,7 @@ function db(): PDO {
     foreach (['dob', 'level', 'guardian', 'phone', 'email', 'suburb', 'health', 'gender', 'ename', 'ephone'] as $c) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE students ADD COLUMN $c TEXT DEFAULT ''");
     $uc = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
     foreach (['pw_at', 'photo_at'] as $c) if (!in_array($c, $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c TEXT");
+    if (!in_array('email', $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''");
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
     if (!in_array('iph', $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN iph TEXT DEFAULT ''");
     foreach (['gender', 'ename', 'ephone', 'pref'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
@@ -157,15 +158,49 @@ function pw_again(array $u): bool { return password_verify((string)($_POST['mypw
 function pw_field(): string { return '<label>' . t('Your password, to confirm it is you', 'رمز شما، برای تأیید') . '<input type="password" name="mypw" required autocomplete="current-password"></label>'; }
 function too_many(string $k): bool { q('DELETE FROM attempts WHERE t<?', [time() - 900]); return (int)val('SELECT COUNT(*) FROM attempts WHERE k=?', [$k]) >= 8; }
 function new_password(): string { $a = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 10; $i++) $s .= $a[random_int(0, strlen($a) - 1)]; return $s; }
-function role_name(string $r): string { return ['admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'coordinator' => t('Coordinator', 'هماهنگ‌کننده'), 'student' => t('Student', 'شاگرد')][$r] ?? $r; }
+function role_name(string $r): string { return ['family' => t('Family', 'خانواده'), 'admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'coordinator' => t('Coordinator', 'هماهنگ‌کننده'), 'student' => t('Student', 'شاگرد')][$r] ?? $r; }
 function level_name(string $l): string { return ['new' => t('Beginner', 'مبتدی'), 'read' => t('Can read the Quran', 'قرآن خوانده می‌تواند'), 'memo' => t('Memorising', 'در حال حفظ')][$l] ?? ''; }
 function gender_name(string $g): string { return ['m' => t('Boy / man', 'پسر / مرد'), 'f' => t('Girl / woman', 'دختر / زن')][$g] ?? ''; }
 function initials(string $name): string { $w = preg_split('/\s+/u', trim($name)) ?: []; $o = ''; foreach (array_slice($w, 0, 2) as $x) $o .= mb_strtoupper(mb_substr($x, 0, 1)); return $o !== '' ? $o : '?'; }
 function ico(string $n): string {
-    $p = ['chat' => '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', 'clip' => '<path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/>', 'inbox' => '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', 'people' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/>', 'book' => '<path d="M4 5c3-1 5.5-.6 8 1 2.500-1.600 5-2 8-1v13c-3-1-5.500-.600-8 1-2.500-1.600-5-2-8-1z"/><path d="M12 6v13"/>', 'badge' => '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.500" cy="11" r="2"/><path d="M6.500 16c.6-1.500 1.700-2.200 3-2.200s2.400.7 3 2.200M15 10h3M15 13.500h3"/>', 'bell' => '<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', 'cal' => '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', 'check' => '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.300"/>', 'star' => '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>', 'pen' => '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', 'file' => '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/>', 'clock' => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', 'lock' => '<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>', 'cap' => '<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.800V16c1.700 1.500 3.500 2.200 5.500 2.200s3.800-.7 5.500-2.200v-4.200"/>'][$n] ?? '';
+    $p = ['swap' => '<path d="M4 8h13l-3-3M20 16H7l3 3"/>', 'chat' => '<path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/>', 'clip' => '<path d="M20 11l-8 8a5 5 0 01-7-7l8-8a3.5 3.5 0 015 5l-8 8a2 2 0 01-3-3l7-7"/>', 'inbox' => '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', 'people' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/>', 'book' => '<path d="M4 5c3-1 5.5-.6 8 1 2.500-1.600 5-2 8-1v13c-3-1-5.500-.600-8 1-2.500-1.600-5-2-8-1z"/><path d="M12 6v13"/>', 'badge' => '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.500" cy="11" r="2"/><path d="M6.500 16c.6-1.500 1.700-2.200 3-2.200s2.400.7 3 2.200M15 10h3M15 13.500h3"/>', 'bell' => '<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', 'cal' => '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', 'check' => '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.300"/>', 'star' => '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>', 'pen' => '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', 'file' => '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/>', 'clock' => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', 'lock' => '<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>', 'cap' => '<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.800V16c1.700 1.500 3.500 2.200 5.500 2.200s3.800-.7 5.500-2.200v-4.200"/>'][$n] ?? '';
     return '<svg class="pp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . str_replace('00', '', $p) . '</svg>';
 }
 function age_of(string $dob): string { $x = strtotime($dob); return $x ? (string)(int)floor((time() - $x) / 31557600) : ''; }
+// ---- family logins: one sign-in (email or phone + password) for all the children of a family ----
+function norm_phone(string $s): string { $d = preg_replace('/\D/', '', $s) ?? ''; if (strlen($d) === 11 && str_starts_with($d, '61')) $d = '0' . substr($d, 2); return $d; }
+function fam_ids(): array { static $f = null; return $f ??= array_map('intval', array_column(all("SELECT id FROM users WHERE role='family'"), 'id')); }
+// whose picture to show for a student row: their own account, or (in a family) the child
+function pid(array $s): int { $p = (int)($s['parent_id'] ?? 0); return $p && in_array($p, fam_ids(), true) ? -(int)($s['student_id'] ?? $s['id']) : $p; }
+function find_user(string $in): ?array {
+    if (str_contains($in, '@')) return one("SELECT * FROM users WHERE role='family' AND active=1 AND email<>'' AND lower(email)=lower(?)", [$in]);
+    $u = one('SELECT * FROM users WHERE login=? AND active=1', [$in]);
+    if (!$u && strlen($n = norm_phone($in)) >= 8) $u = one("SELECT * FROM users WHERE role='family' AND active=1 AND login=?", [$n]);
+    return $u;
+}
+// '' when the phone and email are free to use, otherwise why not
+function fam_clash(string $phone, string $email, int $skip = 0): string {
+    $n = norm_phone($phone);
+    if (strlen($n) < 8 || strlen($n) > 15) return t('Please type a correct phone number.', 'لطفاً شماره تلفن درست بنویسید.');
+    if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) return t('The email address does not look right.', 'ایمیل درست به نظر نمی‌رسد.');
+    $x = one("SELECT name FROM users WHERE id<>? AND (login=? OR (?<>'' AND lower(email)=lower(?)))", [$skip, $n, $email, $email]);
+    return $x ? t('This phone number or email is already used by the login of', 'این شماره تلفن یا ایمیل قبلاً برای حساب این شخص استفاده شده:') . ' <b>' . h($x['name']) . '</b>. ' . t('One phone and one email can have only one login. Add the child to that family instead.', 'یک تلفن و یک ایمیل فقط یک حساب می‌تواند داشته باشد. شاگرد را به همان خانواده اضافه کنید.') : '';
+}
+function make_family(string $name, string $phone, string $email): array {
+    $pw = new_password(); $n = norm_phone($phone);
+    q("INSERT INTO users(name,login,phone,email,role,pass,must_change,created) VALUES(?,?,?,?,'family',?,1,?)", [$name, $n, $n, strtolower($email), password_hash($pw, PASSWORD_DEFAULT), date('c')]);
+    return [(int)db()->lastInsertId(), $n, $pw];
+}
+// moves a student into a family login; their own student login (if any) is closed
+function join_family(array $st, int $fid): void {
+    $old = $st['parent_id'] ? one('SELECT * FROM users WHERE id=?', [$st['parent_id']]) : null;
+    if ($old && $old['role'] === 'student') {
+        $pf = photo_path((int)$old['id']); if (is_file($pf)) @rename($pf, photo_path(-(int)$st['id']));
+        q('UPDATE sub_msgs SET by_id=? WHERE by_id=?', [$fid, $old['id']]);
+        q("DELETE FROM users WHERE id=? AND role='student'", [$old['id']]);
+    }
+    q('UPDATE students SET parent_id=? WHERE id=?', [$fid, $st['id']]);
+}
 function free_login(string $want, string $name): string {
     $base = strtolower(preg_replace('/[^A-Za-z0-9._-]/', '', $want));
     if (strlen($base) < 3) { $base = strtolower(preg_replace('/[^A-Za-z]/', '', strtok($name, ' ') ?: '')); if (strlen($base) < 3) $base = 'student'; }
@@ -175,6 +210,10 @@ function free_login(string $want, string $name): string {
 }
 // creates the student and their own sign-in; returns [student id, username, temporary password]
 function make_student(array $d, ?int $class_id, string $want_login = ''): array {
+    if ($fid = (int)($d['family_id'] ?? 0)) {  // joins an existing family login: no new username
+        q('INSERT INTO students(name,class_id,parent_id,dob,level,guardian,phone,email,suburb,health,gender,ename,ephone) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', [$d['name'], $class_id, $fid, $d['dob'] ?? '', $d['level'] ?? '', $d['guardian'] ?? '', $d['phone'] ?? '', $d['email'] ?? '', $d['suburb'] ?? '', $d['health'] ?? '', $d['gender'] ?? '', $d['ename'] ?? '', $d['ephone'] ?? '']);
+        return [(int)db()->lastInsertId(), '', ''];
+    }
     $login = free_login($want_login, $d['name']); $pw = new_password();
     q("INSERT INTO users(name,login,phone,role,pass,must_change,created) VALUES(?,?,?,'student',?,1,?)", [$d['name'], $login, $d['phone'] ?? '', password_hash($pw, PASSWORD_DEFAULT), date('c')]);
     $uid = (int)db()->lastInsertId();
@@ -215,7 +254,7 @@ function leaderboard(int $cid): array {
 // The date a lock ends, or null when the person is free to change again.
 function locked_until(?string $at, int $days): ?string { $x = $at ? strtotime($at) : 0; if (!$x) return null; $end = $x + $days * 86400; return $end > time() ? nice_date(date('Y-m-d', $end)) : null; }
 function photos_dir(): string { $d = data_dir() . '/photos'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
-function photo_path(int $uid): string { return photos_dir() . '/' . $uid . '.jpg'; }
+function photo_path(int $uid): string { return photos_dir() . '/' . ($uid < 0 ? 's' . (-$uid) : $uid) . '.jpg'; }  // a negative number is a child in a family login
 // A picture if the person has one, otherwise their initials in a circle.
 function avatar(int $uid, string $name, string $cls = ''): string {
     $f = $uid ? photo_path($uid) : '';
@@ -258,12 +297,12 @@ function page(string $title, string $body, string $active = ''): void {
     $links = [];
     if ($u && !$u['must_change']) {
         $links[] = ['', t('Home', 'خانه')];
-        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; $links[] = ['backup', t('Records and backup', 'سوابق و بک‌اپ')]; }
+        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['families', t('Families', 'خانواده‌ها')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; $links[] = ['backup', t('Records and backup', 'سوابق و بک‌اپ')]; }
         elseif (in_array($u['role'], STAFF, true)) $links[] = ['notices', t('Notices', 'اعلان‌ها')];
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=12"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=13"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
