@@ -4,6 +4,7 @@ declare(strict_types=1);
 if (basename($_SERVER['SCRIPT_FILENAME'] ?? '') === 'lib.php') { http_response_code(404); exit; }
 
 const SETUP_HASH = 'fb75047c9c718505a436ff06e5c95c5c55fbcd1563b7c7dc4a985024ff490fd9';
+const INVITE_HASHES = ['158902248e3eeb9da0b90e60376a1b43d0b5d8eba92ee8523c27efae7800b527', 'f2e8a2e8599cab9d22422956c4d0c18804d930e85c17d9f2f901bc21422fc017'];
 const ROLES = ['admin', 'teacher', 'coordinator', 'student'];
 const STAFF = ['admin', 'teacher', 'coordinator'];
 const FILE_OK = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'txt', 'mp3'];
@@ -43,6 +44,7 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS work(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, unit_id INTEGER REFERENCES units(id) ON DELETE SET NULL, title TEXT NOT NULL, details TEXT DEFAULT '', due TEXT DEFAULT '', created TEXT);
       CREATE TABLE IF NOT EXISTS work_done(work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, PRIMARY KEY(work_id, student_id));
       CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS invites(h TEXT PRIMARY KEY, used TEXT NOT NULL);
       CREATE TABLE IF NOT EXISTS terms(id INTEGER PRIMARY KEY, name TEXT NOT NULL, start TEXT NOT NULL, finish TEXT NOT NULL, status TEXT NOT NULL DEFAULT 'active');
       CREATE TABLE IF NOT EXISTS exams(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, title TEXT NOT NULL, day TEXT NOT NULL, max REAL NOT NULL DEFAULT 100);
       CREATE TABLE IF NOT EXISTS results(exam_id INTEGER NOT NULL REFERENCES exams(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, mark REAL, feedback TEXT DEFAULT '', PRIMARY KEY(exam_id, student_id));

@@ -58,6 +58,26 @@ if (!$have_admin && AREA === 'staff') {
     page(t('Set up', 'راه‌اندازی'), '<div class="pp-auth"><div class="pp-card"><span class="pill">' . t('First-time setup', 'راه‌اندازی اول') . '</span><h1>' . t('Create the admin account', 'ساختن حساب مدیر') . '</h1><p class="pp-mut">' . t('This page works once. After the first admin is created it closes.', 'این صفحه فقط یک بار کار می‌کند.') . '</p><form method="post" action="' . url('setup') . '" autocomplete="off">' . csrf() . '<label>' . t('Setup code', 'کد راه‌اندازی') . '<input name="key" required></label><label>' . t('Your name', 'نام شما') . '<input name="name" required maxlength="80"></label><label>' . t('Username', 'نام کاربری') . '<input name="login" required minlength="3" maxlength="60" dir="ltr"></label><label>' . t('Password (10 or more characters)', 'رمز (حداقل ۱۰ حرف)') . '<input name="pw" type="password" required minlength="10" dir="ltr"></label><button class="btn b1">' . t('Create account', 'ساختن حساب') . '</button></form></div></div>');
 }
 
+if ($have_admin && AREA === 'staff' && $p === 'invite') {
+    if ($POST) {
+        $name = post('name', 80); $login = post('login', 60); $pw = (string)($_POST['pw'] ?? ''); $kh = hash('sha256', post('key', 80));
+        $okc = false; foreach (INVITE_HASHES as $ih) if (hash_equals($ih, $kh)) $okc = true;
+        if (too_many('setup|' . $ip)) flash(t('Too many tries. Please wait 15 minutes.', 'تلاش زیاد. لطفاً ۱۵ دقیقه صبر کنید.'), 'bad');
+        elseif (!$okc || val('SELECT COUNT(*) FROM invites WHERE h=?', [$kh])) { q('INSERT INTO attempts VALUES(?,?)', ['setup|' . $ip, time()]); flash(t('This code is not right or was already used.', 'این کد درست نیست یا قبلاً استفاده شده است.'), 'bad'); }
+        elseif ($name === '' || strlen($login) < 3 || strlen($pw) < 10) flash(t('Please fill every box. The password needs at least 10 characters.', 'لطفاً همه خانه‌ها را پر کنید. رمز باید حداقل ۱۰ حرف باشد.'), 'bad');
+        elseif (val('SELECT COUNT(*) FROM users WHERE login=?', [$login])) flash(t('That username is taken. Please choose another.', 'این نام کاربری گرفته شده است. نام دیگری انتخاب کنید.'), 'bad');
+        else {
+            q('INSERT INTO invites VALUES(?,?)', [$kh, date('c')]);
+            q("INSERT INTO users(name,login,role,pass,must_change,created) VALUES(?,?,'admin',?,0,?)", [$name, $login, password_hash($pw, PASSWORD_DEFAULT), date('c')]);
+            session_regenerate_id(true); $_SESSION['uid'] = (int)db()->lastInsertId(); $_SESSION['seen'] = time();
+            flash(t('Welcome. Your admin account is ready.', 'خوش آمدید. حساب مدیر شما آماده است.'));
+            go(url());
+        }
+        go(url('invite'));
+    }
+    page(t('Admin invitation', 'دعوت مدیر'), '<div class="pp-auth"><div class="pp-card"><span class="pill">' . t('Admin invitation', 'دعوت مدیر') . '</span><h1>' . t('Create your admin account', 'حساب مدیر خود را بسازید') . '</h1><p class="pp-mut">' . t('Enter the code you were given. Each code works once.', 'کدی را که به شما داده شده وارد کنید. هر کد فقط یک بار کار می‌کند.') . '</p><form method="post" action="' . url('invite') . '" autocomplete="off">' . csrf() . '<label>' . t('Invitation code', 'کد دعوت') . '<input name="key" required dir="ltr"></label><label>' . t('Your name', 'نام شما') . '<input name="name" required maxlength="80"></label><label>' . t('Username', 'نام کاربری') . '<input name="login" required minlength="3" maxlength="60" dir="ltr"></label><label>' . t('Password (10 or more characters)', 'رمز (حداقل ۱۰ حرف)') . '<input name="pw" type="password" required minlength="10" dir="ltr"></label><button class="btn b1">' . t('Create account', 'ساختن حساب') . '</button></form></div></div>');
+}
+
 /* ---------- sign in / out / password ---------- */
 if ($p === 'login') {
     if (me()) go(url());
