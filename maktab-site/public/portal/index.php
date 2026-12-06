@@ -11,6 +11,13 @@ $ip = (string)($_SERVER['REMOTE_ADDR'] ?? '');
 
 /* ---------- first-time setup: creates the first admin, then closes for good ---------- */
 $u = me();
+if ($p === 'ping') {  // the page asks quietly every few seconds whether something new arrived
+    header('Content-Type: application/json');
+    if (!$u) { echo '{"out":1}'; exit; }
+    $ln = one('SELECT * FROM notes WHERE uid=? AND seen=0 ORDER BY id DESC LIMIT 1', [$u['id']]);
+    echo json_encode(['n' => unseen((int)$u['id']), 't' => $ln ? (lang() === 'fa' ? $ln['fa'] : $ln['en']) : '', 'u' => $ln && $ln['url'] !== '' ? $ln['url'] . (str_contains($ln['url'], '?') ? '&' : '?') . 'n=' . (int)$ln['id'] : './?p=inbox']);
+    exit;
+}
 if ($u && $p !== 'register' && in_array($u['role'], STAFF, true) !== (AREA === 'staff')) go(AREA === 'staff' ? '/portal/' : '/portal/staff/');
 if (AREA === 'staff' && $p === 'register') go('/portal/?p=register');
 
@@ -89,7 +96,7 @@ if ($p === 'register' && ($_GET['who'] ?? '') === 'fam') {
     if ($step === 3 && !$fr['kids']) go($U(2));
     $lv = []; foreach (LEVELS as $l) $lv[$l] = level_name($l);
     $gk = ['m' => t('Boy', 'پسر'), 'f' => t('Girl', 'دختر')];
-    $head = '<div class="pp-reg"><div class="pp-head"><span class="pill">' . t('Family registration', 'ثبت نام خانواده') . '</span><h1>' . [1 => t('About you, the parent', 'درباره شما، والدین'), 2 => t('Your children', 'فرزندان شما'), 3 => t('Check everything', 'همه چیز را بررسی کنید')][$step] . '</h1></div>' . reg_steps($step);
+    $head = '<div class="pp-reg">' . ($step === 1 ? reg_clock() : '') . '<div class="pp-head"><span class="pill">' . t('Family registration', 'ثبت نام خانواده') . '</span><h1>' . [1 => t('About you, the parent', 'درباره شما، والدین'), 2 => t('Your children', 'فرزندان شما'), 3 => t('Check everything', 'همه چیز را بررسی کنید')][$step] . '</h1></div>' . reg_steps($step);
     $kidcard = function (int $i, array $k, bool $edit) use ($U, $gk, $lv): string {
         $nm = trim($k['first'] . ' ' . $k['last']);
         return '<div class="pp-kc ' . h($k['gender']) . '"><span class="pp-av">' . h(initials($nm)) . '</span><div class="pp-kcm"><b>' . h($nm) . '</b><small>' . h(nice_date($k['dob'])) . ' · ' . h($gk[$k['gender']] ?? '') . ' · ' . h($lv[$k['level']] ?? '') . ($k['guardian'] !== '' ? ' · ' . t('Parent:', 'والدین:') . ' ' . h($k['guardian']) : '') . '</small>' . ($k['health'] !== '' ? '<small>' . t('Health note:', 'یادداشت صحی:') . ' ' . h($k['health']) . '</small>' : '') . '</div>' . age_chip($k['dob'])
@@ -159,15 +166,15 @@ if ($p === 'register') {
         }
         go(url('register', ['who' => 'one']));
     }
-    if (($_GET['done'] ?? '') === '2') page(t('Thank you', 'تشکر'), '<div class="pp-auth"><div class="pp-card pp-done"><i>' . ico('check') . '</i><span class="pill">' . t('Registration received', 'ثبت نام رسید') . '</span><h1>' . t('Thank you', 'تشکر') . '</h1><p>' . t('The Maktab has your family details. Staff will call you to confirm the places.', 'مشخصات خانواده شما به مکتب رسید. کارمندان برای تأیید با شما تماس می‌گیرند.') . '</p><p style="margin-top:10px">' . t('After that, sign in with your phone number or email and the password you chose.', 'بعد از آن، با شماره تلفن یا ایمیل و رمزی که انتخاب کردید وارد شوید.') . '</p><p style="margin-top:18px"><a class="btn b1" href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a></p></div></div>');
-    if (isset($_GET['done'])) page(t('Thank you', 'تشکر'), '<div class="pp-auth"><div class="pp-card"><span class="pill">' . t('Registration received', 'ثبت نام رسید') . '</span><h1>' . t('Thank you', 'تشکر') . '</h1><p>' . t('The Maktab has your details. Staff will call you to confirm the place and give you the student login.', 'مشخصات شما به مکتب رسید. کارمندان برای تأیید و دادن مشخصات ورود شاگرد با شما تماس می‌گیرند.') . '</p><p style="margin-top:18px"><a class="btn b1" href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a></p></div></div>');
-    if (($_GET['who'] ?? '') !== 'one') page(t('Register', 'ثبت نام'), '<div class="pp-who2"><span class="pp-hpill">' . t('Free Quran classes, all ages', 'کلاس‌های رایگان قرآن، همه سنین') . '</span><h1>' . t('Who are you registering?', 'چه کسی را ثبت نام می‌کنید؟') . '</h1><p class="pp-mut">' . t('Choose one. It takes about three minutes.', 'یکی را انتخاب کنید. حدود سه دقیقه وقت می‌گیرد.') . '</p><div class="pp-pick"><a class="pp-card pp-pk" href="' . url('register', ['who' => 'fam']) . '"><i>' . ico('people') . '</i><h3>' . t('My children', 'فرزندانم') . '</h3><p>' . t('A parent registering one, two, three or more children. One family login for all of them.', 'والدین که یک، دو، سه یا چند فرزند را ثبت نام می‌کنند. یک حساب خانواده برای همه.') . '</p><span class="btn b1">' . t('Register as a family', 'ثبت نام خانواده') . '</span></a><a class="pp-card pp-pk" href="' . url('register', ['who' => 'one']) . '"><i>' . ico('cap') . '</i><h3>' . t('Myself', 'خودم') . '</h3><p>' . t('An adult or older student registering for their own class, with their own login.', 'بزرگسال یا شاگرد بزرگ‌تر که برای کلاس خودش ثبت نام می‌کند، با حساب خودش.') . '</p><span class="btn b2">' . t('Register one student', 'ثبت نام یک شاگرد') . '</span></a></div><p class="pp-mut sm" style="margin-top:22px">' . t('Already registered?', 'قبلاً ثبت نام کرده‌اید؟') . ' <a class="pp-link" href="' . url('login') . '">' . t('Sign in', 'ورود') . '</a></p></div>');
+    if (($_GET['done'] ?? '') === '2') page(t('Thank you', 'تشکر'), reg_thanks(true));
+    if (isset($_GET['done'])) page(t('Thank you', 'تشکر'), reg_thanks(false));
+    if (($_GET['who'] ?? '') !== 'one') page(t('Register', 'ثبت نام'), '<div class="pp-who2"><span class="pp-hpill">' . t('Free Quran classes, all ages', 'کلاس‌های رایگان قرآن، همه سنین') . '</span><h1>' . t('Who are you registering?', 'چه کسی را ثبت نام می‌کنید؟') . '</h1><p class="pp-mut">' . t('Choose one. It takes about three minutes.', 'یکی را انتخاب کنید. حدود سه دقیقه وقت می‌گیرد.') . '</p>' . reg_clock() . '<div class="pp-pick"><a class="pp-card pp-pk" href="' . url('register', ['who' => 'fam']) . '"><i>' . ico('people') . '</i><h3>' . t('My children', 'فرزندانم') . '</h3><p>' . t('A parent registering one, two, three or more children. One family login for all of them.', 'والدین که یک، دو، سه یا چند فرزند را ثبت نام می‌کنند. یک حساب خانواده برای همه.') . '</p><span class="btn b1">' . t('Register as a family', 'ثبت نام خانواده') . '</span></a><a class="pp-card pp-pk" href="' . url('register', ['who' => 'one']) . '"><i>' . ico('cap') . '</i><h3>' . t('Myself', 'خودم') . '</h3><p>' . t('An adult or older student registering for their own class, with their own login.', 'بزرگسال یا شاگرد بزرگ‌تر که برای کلاس خودش ثبت نام می‌کند، با حساب خودش.') . '</p><span class="btn b2">' . t('Register one student', 'ثبت نام یک شاگرد') . '</span></a></div><p class="pp-mut sm" style="margin-top:22px">' . t('Already registered?', 'قبلاً ثبت نام کرده‌اید؟') . ' <a class="pp-link" href="' . url('login') . '">' . t('Sign in', 'ورود') . '</a></p></div>');
     $d = $_SESSION['reg'] ?? []; $v = fn(string $k) => h($d[$k] ?? '');
     $ha = random_int(2, 9); $hb = random_int(1, 9); $_SESSION['hq'] = [$ha + $hb, time()];
     $lv = []; foreach (LEVELS as $l) $lv[$l] = level_name($l);
     $gn = []; foreach (GENDERS as $g) $gn[$g] = gender_name($g);
     $pc = []; foreach (all('SELECT name FROM classes ORDER BY name') as $c) $pc[$c['name']] = $c['name'];
-    page(t('Register', 'ثبت نام'), '<div class="pp-reg"><div class="pp-head"><span class="pill">' . t('Free Quran classes, all ages', 'کلاس‌های رایگان قرآن، همه سنین') . '</span><h1>' . t('Register online', 'ثبت نام آنلاین') . '</h1><p class="pp-mut">' . t('This form is for one student. Maktab staff will call you to confirm the place.', 'این فورم برای یک شاگرد است. کارمندان مکتب برای تأیید با شما تماس می‌گیرند.') . ' <a class="pp-link" href="' . url('register') . '">' . t('Registering children as a family?', 'فرزندان را به صورت خانواده ثبت نام می‌کنید؟') . '</a></p></div><div class="pp-card"><form method="post" action="' . url('register', ['who' => 'one']) . '">' . csrf() . '<input class="pp-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
+    page(t('Register', 'ثبت نام'), '<div class="pp-reg">' . reg_clock() . '<div class="pp-head"><span class="pill">' . t('Free Quran classes, all ages', 'کلاس‌های رایگان قرآن، همه سنین') . '</span><h1>' . t('Register online', 'ثبت نام آنلاین') . '</h1><p class="pp-mut">' . t('This form is for one student. Maktab staff will call you to confirm the place.', 'این فورم برای یک شاگرد است. کارمندان مکتب برای تأیید با شما تماس می‌گیرند.') . ' <a class="pp-link" href="' . url('register') . '">' . t('Registering children as a family?', 'فرزندان را به صورت خانواده ثبت نام می‌کنید؟') . '</a></p></div><div class="pp-card"><form method="post" action="' . url('register', ['who' => 'one']) . '">' . csrf() . '<input class="pp-hp" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">'
         . '<h2>' . t('The student', 'شاگرد') . '</h2><div class="pp-row"><label>' . t('Student full name', 'نام کامل شاگرد') . ' *<input name="name" required maxlength="80" value="' . $v('name') . '"></label>' . dob_field((string)($d['dob'] ?? '')) . '<label>' . t('Quran level', 'سطح قرآن') . ' *<select name="level" required>' . opts($lv, $d['level'] ?? '', t('Choose', 'انتخاب کنید')) . '</select></label><label>' . t('Gender (optional)', 'جنسیت (اختیاری)') . '<select name="gender">' . opts($gn, $d['gender'] ?? '', '-') . '</select></label>' . ($pc ? '<label>' . t('Preferred class (optional)', 'صنف دلخواه (اختیاری)') . '<select name="pref">' . opts($pc, $d['pref'] ?? '', t('Not sure', 'مطمئن نیستم')) . '</select></label>' : '') . '<label class="wide">' . t('Health or allergy notes (optional, seen only by Maktab admins)', 'یادداشت صحی یا حساسیت (اختیاری، فقط مدیران مکتب می‌بینند)') . '<textarea name="health" rows="2" maxlength="500">' . $v('health') . '</textarea></label></div>'
         . '<h2 class="pp-h2">' . t('Contact details', 'مشخصات تماس') . '</h2><div class="pp-row"><label>' . t('Parent or guardian name (needed for children)', 'نام والدین یا سرپرست (برای کودکان لازم است)') . '<input name="guardian" maxlength="80" value="' . $v('guardian') . '"></label><label>' . t('Phone', 'تلفن') . ' *<input name="phone" required maxlength="30" inputmode="tel" dir="ltr" value="' . $v('phone') . '"></label><label>' . t('Email (optional)', 'ایمیل (اختیاری)') . '<input type="email" name="email" maxlength="120" dir="ltr" value="' . $v('email') . '"></label><label>' . t('Suburb (optional)', 'منطقه (اختیاری)') . '<input name="suburb" maxlength="60" value="' . $v('suburb') . '"></label></div>'
         . '<h2 class="pp-h2">' . t('Emergency contact', 'تماس عاجل') . '</h2><p class="pp-mut sm" style="margin:-6px 0 12px">' . t('Someone else we can call if we cannot reach you. Optional.', 'کسی دیگر که اگر به شما دسترسی نبود، زنگ بزنیم. اختیاری.') . '</p><div class="pp-row"><label>' . t('Name', 'نام') . '<input name="ename" maxlength="80" value="' . $v('ename') . '"></label><label>' . t('Phone', 'تلفن') . '<input name="ephone" maxlength="30" inputmode="tel" dir="ltr" value="' . $v('ephone') . '"></label></div>'
@@ -417,8 +424,10 @@ if ($p === 'record') {
         if ($ex) { $b .= '<h3 class="pp-h2">' . t('Exams and results', 'امتحانات و نتایج') . '</h3>'; foreach ($ex as $e) $b .= '<div class="pp-line"><span><b>' . h($e['title']) . '</b><small>' . h(nice_date($e['day'])) . ((string)$e['feedback'] !== '' ? ' · ' . h($e['feedback']) : '') . '</small></span><span class="pp-chip aP" dir="ltr">' . ($e['mark'] === null ? '-' : h(nice_mark($e['mark']))) . ' / ' . h(nice_mark($e['max'])) . '</span></div>'; }
         if ($hw) { $b .= '<h3 class="pp-h2">' . t('Homework', 'کار خانگی') . '</h3>'; foreach ($hw as $w) $b .= '<div class="pp-line"><span><b>' . h($w['title']) . '</b><small>' . h(nice_date(substr((string)$w['created'], 0, 10))) . '</small></span><span class="pp-chip ' . ($w['done'] ? 'aP' : 'aL') . '">' . ($w['done'] ? t('Done', 'انجام شد') : t('Not done', 'انجام نشده')) . '</span></div>'; }
         if ($pts) { $b .= '<h3 class="pp-h2">' . t('Points', 'امتیازها') . '</h3>'; foreach ($pts as $r) $b .= '<div class="pp-line"><span>' . h($r['reason']) . '<small>' . h(nice_date($r['day'])) . '</small></span><span class="pp-chip aP">+' . (int)$r['amount'] . '</span></div>'; }
-        $days = all('SELECT day, status, note FROM attendance WHERE student_id=? AND day BETWEEN ? AND ? ORDER BY day', [$sid, $ps, $pf]);
+        $days = all('SELECT day, status, note, why, why_note FROM attendance WHERE student_id=? AND day BETWEEN ? AND ? ORDER BY day', [$sid, $ps, $pf]);
+        $whys = ''; foreach ($days as $d) if (in_array($d['status'], ['A', 'L'], true) && $d['why'] !== 'old') $whys .= '<div class="pp-line"><span>' . h(nice_date($d['day'])) . ' · ' . h(att_name($d['status'])) . ($d['why_note'] !== '' ? '<small>' . h($d['why_note']) . '</small>' : '') . '</span><span class="pp-chip ' . ($d['why'] === '' ? 'aA' : 'aP') . '">' . ($d['why'] === '' ? t('No reason given', 'بدون دلیل') : h(why_name($d['why']))) . '</span></div>';
         if ($days) { $b .= '<h3 class="pp-h2">' . t('Attendance by day', 'حاضری روزانه') . '</h3><div class="pp-days">'; foreach ($days as $d) $b .= '<span class="pp-chip a' . h($d['status']) . '">' . h(date('j M', strtotime($d['day']))) . ' · ' . h(att_name($d['status'])) . '</span>'; $b .= '</div>'; }
+        if ($whys !== '') $b .= '<h3 class="pp-h2">' . t('Reasons for absences and lates', 'دلایل غیرحاضری و ناوقتی') . '</h3>' . $whys;
         $b .= '</div>';
     }
     $b .= '</div>';
@@ -520,6 +529,7 @@ if ($p === 'regs') {
     $classes = array_column(all('SELECT id,name FROM classes ORDER BY name'), 'name', 'id');
     if ($POST) {
         $do = post('do'); $r = one('SELECT * FROM registrations WHERE id=?', [(int)post('id')]);
+        if ($do === 'reg_close') { $dc = post('close', 10); q('INSERT OR REPLACE INTO meta VALUES(?,?)', ['reg_close', preg_match('/^\d{4}-\d{2}-\d{2}$/', $dc) ? $dc : '']); logit('Changed the registration closing date', $dc); flash(t('Saved. The countdown on the registration page now uses this date.', 'ذخیره شد. شمارش معکوس صفحه ثبت نام حالا از این تاریخ استفاده می‌کند.')); go(url('regs')); }
         if (in_array($do, ['fam_ok', 'fam_no', 'fam_del'], true)) {
             $key = post('fam', 40); $rows = $key === '' ? [] : all("SELECT * FROM registrations WHERE fam=? AND status='new' ORDER BY id", [$key]);
             if ($rows && $do === 'fam_ok') {
@@ -564,6 +574,8 @@ if ($p === 'regs') {
         go(url('regs'));
     }
     $b = '<div class="pp-head"><h1>' . t('Registrations', 'ثبت نام‌ها') . '</h1><p class="pp-mut">' . t('Forms sent from the website. Call the family, then approve to create the student and their login.', 'فورم‌هایی که از وب‌سایت آمده. با خانواده تماس بگیرید، بعد تأیید کنید تا شاگرد و حساب او ساخته شود.') . '</p></div>';
+    $rcl = meta('reg_close'); $islate = fn(array $r) => $rcl !== '' && substr((string)$r['created'], 0, 10) > $rcl ? ' <span class="pp-chip aA">' . t('Late', 'ناوقت') . '</span>' : '';
+    $b .= '<div class="pp-card pp-rset"><form method="post" class="pp-row" action="' . url('regs') . '">' . csrf() . '<input type="hidden" name="do" value="reg_close"><label>' . ico('clock') . ' ' . t('Registration closes on (shows a countdown to families)', 'ثبت نام بسته می‌شود در (شمارش معکوس به خانواده‌ها نشان داده می‌شود)') . '<input type="date" name="close" value="' . h($rcl) . '"></label><button class="btn b2">' . t('Save date', 'ذخیره تاریخ') . '</button></form><p class="pp-mut sm" style="margin-top:8px">' . t('Leave it empty to hide the countdown. Forms sent after this date are marked Late.', 'برای پنهان کردن شمارش معکوس، خالی بگذارید. فورم‌های بعد از این تاریخ با «ناوقت» نشان داده می‌شوند.') . '</p></div>';
     $fams = all("SELECT id, name, login, email FROM users WHERE role='family' ORDER BY name");
     $howsel = function (array $r) use ($fams): string {
         $np = norm_phone((string)$r['phone']); $match = 0; $o = [];
@@ -577,7 +589,7 @@ if ($p === 'regs') {
     $groups = []; foreach ($new as $r) if ((string)$r['fam'] !== '') $groups[$r['fam']][] = $r;
     foreach ($groups as $key => $rows) {
         $r = $rows[0]; $pn = $r['pname'] !== '' ? $r['pname'] : $r['guardian'];
-        $b .= '<div class="pp-card"><div class="pp-wh"><div><h2 style="margin:0">' . ico('people') . ' ' . h($pn) . '</h2><p class="pp-mut sm">' . t('Family registration', 'ثبت نام خانواده') . ' · ' . t('Sent', 'فرستاده شده') . ' ' . h(nice_date($r['created'])) . '</p></div><span class="pp-chip aL">' . count($rows) . ' ' . (count($rows) === 1 ? t('child', 'فرزند') : t('children', 'فرزند')) . '</span></div><div class="pp-facts">'
+        $b .= '<div class="pp-card"><div class="pp-wh"><div><h2 style="margin:0">' . ico('people') . ' ' . h($pn) . '</h2><p class="pp-mut sm">' . t('Family registration', 'ثبت نام خانواده') . ' · ' . t('Sent', 'فرستاده شده') . ' ' . h(nice_date($r['created'])) . '</p></div><span class="pp-chip aL">' . count($rows) . ' ' . (count($rows) === 1 ? t('child', 'فرزند') : t('children', 'فرزند')) . '</span>' . $islate($r) . '</div><div class="pp-facts">'
             . $row(t('Parent', 'والدین'), h($pn)) . $row(t('Phone', 'تلفن'), '<a dir="ltr" href="tel:' . h(preg_replace('/[^0-9+]/', '', $r['phone'])) . '">' . h($r['phone']) . '</a>') . $row(t('Email', 'ایمیل'), '<span dir="ltr">' . h($r['email']) . '</span>') . $row(t('Suburb', 'منطقه'), h($r['suburb'])) . $row(t('Emergency contact', 'تماس عاجل'), h(trim($r['ename'] . ' ' . $r['ephone']))) . $row(t('Login', 'حساب ورود'), $r['fpass'] !== '' ? t('Phone or email, with the password the parent chose', 'تلفن یا ایمیل، با رمزی که والدین انتخاب کرد') : t('A temporary password will be made', 'رمز موقت ساخته می‌شود'))
             . '</div><form method="post" action="' . url('regs') . '">' . csrf() . '<input type="hidden" name="fam" value="' . h($key) . '"><div class="pp-kcs">';
         foreach ($rows as $x) $b .= '<div class="pp-kc ' . h((string)$x['gender']) . '"><span class="pp-av">' . h(initials($x['name'])) . '</span><div class="pp-kcm"><b>' . h($x['name']) . '</b><small>' . h(nice_date($x['dob'])) . ' · ' . h(gender_name((string)$x['gender'])) . ' · ' . h(level_name($x['level'])) . ' · ' . t('Parent:', 'والدین:') . ' ' . h($x['guardian']) . '</small>' . ($x['health'] !== '' ? '<small>' . t('Health note:', 'یادداشت صحی:') . ' ' . h($x['health']) . '</small>' : '') . '</div>' . age_chip((string)$x['dob']) . '<label class="pp-kcl">' . t('Put in class', 'صنف') . '<select name="class_' . (int)$x['id'] . '">' . opts($classes, '', t('Choose later', 'بعداً')) . '</select></label></div>';
@@ -585,7 +597,7 @@ if ($p === 'regs') {
     }
     foreach ($new as $r) {
         if ((string)$r['fam'] !== '') continue;
-        $b .= '<div class="pp-card"><div class="pp-wh"><div><h2 style="margin:0">' . h($r['name']) . '</h2><p class="pp-mut sm">' . t('Sent', 'فرستاده شده') . ' ' . h(nice_date($r['created'])) . '</p></div><span class="pp-chip aL">' . t('New', 'نو') . '</span></div><div class="pp-facts">'
+        $b .= '<div class="pp-card"><div class="pp-wh"><div><h2 style="margin:0">' . h($r['name']) . '</h2><p class="pp-mut sm">' . t('Sent', 'فرستاده شده') . ' ' . h(nice_date($r['created'])) . '</p></div><span><span class="pp-chip aL">' . t('New', 'نو') . '</span>' . $islate($r) . '</span></div><div class="pp-facts">'
             . $row(t('Date of birth', 'تاریخ تولد'), h(nice_date($r['dob'])) . ' (' . h(age_of($r['dob'])) . ' ' . t('years', 'ساله') . ')') . $row(t('Quran level', 'سطح قرآن'), h(level_name($r['level']))) . $row(t('Gender', 'جنسیت'), h(gender_name((string)$r['gender']))) . $row(t('Preferred class', 'صنف دلخواه'), h((string)$r['pref'])) . $row(t('Parent or guardian', 'والدین یا سرپرست'), h($r['guardian'])) . $row(t('Emergency contact', 'تماس عاجل'), h(trim($r['ename'] . ' ' . $r['ephone']))) . $row(t('Phone', 'تلفن'), '<a dir="ltr" href="tel:' . h(preg_replace('/[^0-9+]/', '', $r['phone'])) . '">' . h($r['phone']) . '</a>') . $row(t('Email', 'ایمیل'), '<span dir="ltr">' . h($r['email']) . '</span>') . $row(t('Suburb', 'منطقه'), h($r['suburb'])) . $row(t('Health or allergy notes', 'یادداشت صحی'), nl2br(h($r['health'])))
             . '</div><form method="post" class="pp-row" action="' . url('regs') . '">' . csrf() . '<input type="hidden" name="do" value="approve"><input type="hidden" name="id" value="' . (int)$r['id'] . '">' . $howsel($r) . '<label>' . t('Put in class', 'صنف') . '<select name="class_id">' . opts($classes, '', t('Choose later', 'بعداً')) . '</select></label><label>' . t('Username (optional)', 'نام کاربری (اختیاری)') . '<input name="login" maxlength="40" dir="ltr"></label><button class="btn b1">' . t('Approve', 'تأیید') . '</button></form><form method="post" action="' . url('regs') . '" class="pp-del">' . csrf() . '<input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="pp-link bad" name="do" value="decline">' . t('Decline', 'رد کردن') . '</button><button class="pp-link bad" name="do" value="del">' . t('Delete form', 'حذف فورم') . '</button></form></div>';
     }
@@ -715,6 +727,55 @@ if ($p === 'notices') {
 }
 
 /* ---------- notifications ---------- */
+/* ---------- the reason for an absence or a late arrival ---------- */
+if ($p === 'why' || $p === 'whyfile') {
+    $a = one('SELECT a.*, s.name AS sname, s.parent_id, c.name AS cname, c.teacher_id FROM attendance a JOIN students s ON s.id=a.student_id JOIN classes c ON c.id=a.class_id WHERE a.id=?', [(int)($_GET['id'] ?? 0)]);
+    $staff = in_array($role, STAFF, true);
+    $ok = $a && ($role === 'admin' || $role === 'coordinator' || ($role === 'teacher' && (int)$a['teacher_id'] === (int)$u['id']) || (!$staff && (int)$a['parent_id'] === (int)$u['id']));
+    if (!$ok) { http_response_code(404); page(t('Not found', 'پیدا نشد'), '<div class="pp-card"><p>' . t('This page was not found.', 'این صفحه پیدا نشد.') . '</p></div>'); }
+    if ($p === 'whyfile') {
+        $path = $a['why_file'] !== '' ? files_dir() . '/' . basename($a['why_file']) : '';
+        if ($path === '' || !is_file($path)) { http_response_code(404); page(t('Not found', 'پیدا نشد'), '<div class="pp-card"><p>' . t('This file was not found.', 'این فایل پیدا نشد.') . '</p></div>'); }
+        $mime = ['jpg' => 'image/jpeg', 'jpeg' => 'image/jpeg', 'png' => 'image/png', 'webp' => 'image/webp'][strtolower(pathinfo((string)$a['why_name'], PATHINFO_EXTENSION))] ?? '';
+        header_remove('Content-Security-Policy'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: private, no-store');
+        header('Content-Type: ' . ($mime ?: 'application/octet-stream')); header('Content-Length: ' . filesize($path));
+        header('Content-Disposition: ' . ($mime ? 'inline' : 'attachment') . '; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '_', $a['why_name']) . '"');
+        readfile($path); exit;
+    }
+    $aid = (int)$a['id']; $self = url('why', ['id' => $aid]); $late = $a['status'] === 'L';
+    $needs = in_array($a['status'], ['A', 'L'], true); $open = $needs && $a['why'] === '';
+    if ($POST) {
+        if (!$needs || (!$staff && !$open)) { flash(t('A reason is already recorded for this day.', 'برای این روز قبلاً دلیل ثبت شده است.')); go($self); }
+        $w = post('why', 12); $note = post('note', 500); $f = $_FILES['file'] ?? null; $hasf = $f && ($f['error'] ?? 4) !== UPLOAD_ERR_NO_FILE; $e = '';
+        $ext = $hasf ? strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION)) : '';
+        if (!in_array($w, WHY, true)) $e = t('Please choose a reason.', 'لطفاً یک دلیل انتخاب کنید.');
+        elseif ($w === 'other' && $note === '') $e = t('Please write a few words about the reason.', 'لطفاً چند کلمه درباره دلیل بنویسید.');
+        elseif (!$staff && empty($_POST['sure'])) $e = t('Please tick the box to confirm.', 'لطفاً خانه تأیید را علامت بزنید.');
+        elseif ($hasf && (($f['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name']) || $f['size'] > FILE_MAX || $f['size'] < 1)) $e = t('Please choose a file of up to 10 MB.', 'لطفاً فایلی تا ۱۰ مگابایت انتخاب کنید.');
+        elseif ($hasf && !in_array($ext, WHY_OK, true)) $e = t('Please send a photo or a PDF of the certificate.', 'لطفاً عکس یا PDF تصدیق را بفرستید.');
+        if ($e !== '') { flash($e, 'bad'); go($self); }
+        $stored = (string)$a['why_file']; $fname = (string)$a['why_name'];
+        if ($hasf) { $new = bin2hex(random_bytes(16)); if (move_uploaded_file($f['tmp_name'], files_dir() . '/' . $new)) { if ($stored !== '') @unlink(files_dir() . '/' . basename($stored)); $stored = $new; $fname = mb_substr(basename((string)$f['name']), -120); } }
+        q('UPDATE attendance SET why=?, why_note=?, why_by=?, why_at=?, why_file=?, why_name=? WHERE id=?', [$w, $note, $u['id'], date('c'), $stored, $fname, $aid]);
+        q('DELETE FROM notes WHERE k=?', ['att:' . $aid]);
+        $what = ($late ? 'late on ' : 'absent on ') . nice_date($a['day']); $whatf = ($late ? 'ناوقت در ' : 'غیرحاضر در ') . nice_date($a['day']);
+        if ($staff) { logit('Wrote a reason for an absence', $a['sname'] . ', ' . $a['day']); notify_student(['id' => $a['student_id'], 'name' => $a['sname'], 'parent_id' => $a['parent_id']], 'check', 'The Maktab recorded the reason for ' . nice_date($a['day']) . '. Nothing more to do.', 'مکتب دلیل ' . nice_date($a['day']) . ' را ثبت کرد. کار دیگری لازم نیست.', './?p=why&id=' . $aid); }
+        else notify(array_merge([(int)$a['teacher_id']], admin_ids()), 'check', 'Reason given: ' . $a['sname'] . ', ' . $what . ' (' . ['sick' => 'Sick', 'doctor' => 'Doctor', 'family' => 'Family reason', 'travel' => 'Travel', 'transport' => 'Transport', 'other' => 'Other'][$w] . ')' . ($stored !== '' ? ', with a certificate' : ''), 'دلیل داده شد: ' . $a['sname'] . '، ' . $whatf, './?p=why&id=' . $aid);
+        flash($staff ? t('The reason was saved. The reminder for the family is cleared.', 'دلیل ذخیره شد. یادآوری خانواده پاک شد.') : t('Thank you. The reason was sent to the teacher and the reminder is cleared.', 'تشکر. دلیل به استاد فرستاده شد و یادآوری پاک شد.'));
+        go($staff ? $self : url());
+    }
+    $by = $a['why_by'] ? one('SELECT name, role FROM users WHERE id=?', [$a['why_by']]) : null;
+    $b = '<p><a class="pp-link" href="' . url() . '">' . t('Back', 'بازگشت') . '</a></p><div class="pp-reg"><div class="pp-card pp-why ' . ($open ? 'open' : '') . '"><div class="pp-wh"><div><span class="pp-chip a' . h($a['status']) . '">' . h(att_name($a['status'])) . '</span><h1 style="margin:10px 0 4px">' . h($a['sname']) . '</h1><p class="pp-mut">' . h(date('l', strtotime($a['day']))) . ', ' . h(nice_date($a['day'])) . ' · ' . h($a['cname']) . '</p></div>' . ($needs ? ($open ? '<span class="pp-chip aA">' . t('Reason needed', 'دلیل لازم است') . '</span>' : '<span class="pp-chip aP">' . t('Reason recorded', 'دلیل ثبت شده') . '</span>') : '') . '</div>';
+    if ($needs && !$open && $a['why'] !== 'old') $b .= '<div class="pp-facts"><div><small>' . t('Reason', 'دلیل') . '</small><b>' . h(why_name($a['why'])) . '</b></div>' . ($a['why_note'] !== '' ? '<div><small>' . t('Message', 'پیام') . '</small><b>' . nl2br(h($a['why_note'])) . '</b></div>' : '') . ($by ? '<div><small>' . t('Written by', 'نوشته شده توسط') . '</small><b>' . h($by['name']) . ' (' . h(role_name($by['role'])) . ')</b></div>' : '') . ($a['why_at'] !== '' ? '<div><small>' . t('When', 'زمان') . '</small><b>' . h(nice_when($a['why_at'])) . '</b></div>' : '') . ($a['why_file'] !== '' ? '<div><small>' . t('Certificate', 'تصدیق') . '</small><b><a href="' . url('whyfile', ['id' => $aid]) . '">' . ico('clip') . ' ' . h($a['why_name']) . '</a></b></div>' : '') . '</div>';
+    if (!$needs) $b .= '<p class="pp-mut">' . t('No reason is needed for this day.', 'برای این روز دلیل لازم نیست.') . '</p>';
+    elseif ($open || $staff) {
+        $wn = []; foreach (WHY as $x) $wn[$x] = why_name($x);
+        $b .= '<h2 class="pp-h2">' . ($staff ? t('Write the reason', 'نوشتن دلیل') : ($late ? t('Why was the student late?', 'چرا شاگرد ناوقت آمد؟') : t('Why was the student absent?', 'چرا شاگرد غیرحاضر بود؟'))) . '</h2>' . ($staff ? '<p class="pp-mut sm" style="margin:-6px 0 12px">' . t('For example when the parent phoned you. Saving clears the reminder for the family.', 'مثلاً وقتی والدین زنگ زدند. با ذخیره، یادآوری خانواده پاک می‌شود.') . '</p>' : '')
+            . '<form method="post" enctype="multipart/form-data" action="' . $self . '">' . csrf() . '<div class="pp-row"><label>' . t('Reason', 'دلیل') . ' *<select name="why" required>' . opts($wn, in_array($a['why'], WHY, true) ? $a['why'] : '', t('Choose', 'انتخاب کنید')) . '</select></label><label class="wide2">' . t('Doctor certificate or note (optional photo or PDF)', 'تصدیق داکتر یا یادداشت (عکس یا PDF، اختیاری)') . '<input type="file" name="file" accept=".pdf,image/*"></label><label class="wide">' . t('Message', 'پیام') . '<textarea name="note" rows="3" maxlength="500" placeholder="' . t('A few words for the teacher', 'چند کلمه برای استاد') . '">' . h(in_array($a['why'], WHY, true) ? $a['why_note'] : '') . '</textarea></label></div>'
+            . ($staff ? '' : '<label class="pp-check pp-agree"><input type="checkbox" name="sure" required> <span>' . ($fam ? t('I am the parent or guardian and I confirm this reason is true.', 'من والدین یا سرپرست هستم و تأیید می‌کنم که این دلیل درست است.') : t('I confirm this reason is true.', 'تأیید می‌کنم که این دلیل درست است.')) . '</span></label>') . '<button class="btn b1">' . ($staff ? t('Save the reason', 'ذخیره دلیل') : t('Send the reason', 'فرستادن دلیل')) . '</button></form>';
+    }
+    page(t('Reason for absence', 'دلیل غیرحاضری'), $b . '</div></div>');
+}
 if ($p === 'inbox') {
     if ($POST) { q('UPDATE notes SET seen=1 WHERE uid=?', [$u['id']]); go(url('inbox')); }
     $rows = all('SELECT * FROM notes WHERE uid=? ORDER BY seen, id DESC LIMIT 150', [$u['id']]); $nn = unseen((int)$u['id']);
@@ -932,7 +993,11 @@ if ($p === 'class') {
             foreach ($sids as $sid) {
                 $st = (string)($_POST['s'][$sid] ?? '');
                 if (!in_array($st, ATT, true)) continue;
-                q('INSERT INTO attendance(student_id,class_id,day,status,note,by_id) VALUES(?,?,?,?,?,?) ON CONFLICT(student_id,class_id,day) DO UPDATE SET status=excluded.status, note=excluded.note, by_id=excluded.by_id', [$sid, $cid, $d, $st, mb_substr(trim((string)($_POST['n'][$sid] ?? '')), 0, 120), $u['id']]);
+                $old = one('SELECT id, status, why FROM attendance WHERE student_id=? AND class_id=? AND day=?', [$sid, $cid, $d]); $an = mb_substr(trim((string)($_POST['n'][$sid] ?? '')), 0, 120);
+                q('INSERT INTO attendance(student_id,class_id,day,status,note,by_id) VALUES(?,?,?,?,?,?) ON CONFLICT(student_id,class_id,day) DO UPDATE SET status=excluded.status, note=excluded.note, by_id=excluded.by_id', [$sid, $cid, $d, $st, $an, $u['id']]);
+                $aid = (int)val('SELECT id FROM attendance WHERE student_id=? AND class_id=? AND day=?', [$sid, $cid, $d]); $setwhy = false;
+                if (in_array($st, ['A', 'L'], true) && $an !== '' && (!$old || $old['why'] === '')) { q("UPDATE attendance SET why='teacher', why_note=?, why_by=?, why_at=? WHERE id=?", [$an, $u['id'], date('c'), $aid]); $setwhy = true; }  // the teacher wrote the reason while marking
+                if (!$old || $old['status'] !== $st || $setwhy) att_alarm($aid);
             }
             flash(t('Attendance saved for', 'حاضری ذخیره شد برای') . ' ' . h(nice_date($d)) . '.'); go($back(['day' => $d]));
         }
@@ -1125,6 +1190,7 @@ if ($p === 'class') {
 /* ---------- home ---------- */
 $tm = term();
 $b = '<div class="pp-hero"><div><span class="pp-hpill">' . h(role_name($u['role'])) . '</span><h1>' . t('Salaam,', 'سلام،') . ' ' . h($u['name']) . '</h1><p>' . h(nice_date(date('Y-m-d'))) . ($tm ? ' · ' . h($tm['name']) : '') . '</p></div><a href="' . url('profile') . '">' . avatar((int)$u['id'], $u['name'], 'big') . '</a></div>';
+$b .= '<!--alarm-->';
 $newn = all('SELECT * FROM notes WHERE uid=? AND seen=0 ORDER BY id DESC LIMIT 5', [$u['id']]);
 if ($newn) {
     $nall = unseen((int)$u['id']);
@@ -1161,6 +1227,14 @@ if ($role === 'teacher' || $role === 'admin') {
         $b .= ($mine ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No class has been given to you yet. Please ask the admin.', 'هنوز صنفی به شما داده نشده. لطفاً از مدیر بپرسید.') . '</p></div>') . '</div>';
     }
 }
+if ($role === 'teacher' || $role === 'admin' || $role === 'coordinator') {
+    $miss = all("SELECT a.*, s.name AS sname, s.parent_id, c.name AS cname FROM attendance a JOIN students s ON s.id=a.student_id JOIN classes c ON c.id=a.class_id WHERE a.status IN ('A','L') AND a.why=''" . ($role === 'teacher' ? ' AND c.teacher_id=' . (int)$u['id'] : '') . ' ORDER BY a.day DESC, a.id DESC LIMIT 12');
+    if ($miss) {
+        $b .= '<div class="pp-card pp-miss"><h2>' . ico('clock') . ' ' . t('Absent or late, no reason yet', 'غیرحاضر یا ناوقت، هنوز بدون دلیل') . ' <span class="pp-chip aA">' . count($miss) . '</span></h2><p class="pp-mut sm">' . t('The family has a reminder that stays until they answer. If they told you the reason, open the line and write it.', 'خانواده یک یادآوری دارد که تا جواب ندهند می‌ماند. اگر دلیل را به شما گفتند، خط را باز کنید و بنویسید.') . '</p>';
+        foreach ($miss as $r) $b .= '<a class="pp-line pp-sl" href="' . url('why', ['id' => $r['id']]) . '"><span class="pp-pn">' . avatar(pid($r), $r['sname'], 'sm') . '<span><b>' . h($r['sname']) . '</b><small>' . h($r['cname']) . ' · ' . h(nice_date($r['day'])) . '</small></span></span><span class="pp-chip a' . h($r['status']) . '">' . h(att_name($r['status'])) . '</span></a>';
+        $b .= '</div>';
+    }
+}
 if ($role === 'teacher' || $role === 'admin') {
     $wait = all("SELECT b.*, s.name AS sname, s.parent_id, c.name AS cname, COALESCE(w.title, un.title) AS title FROM subs b JOIN students s ON s.id=b.student_id JOIN classes c ON c.id=b.class_id LEFT JOIN work w ON b.kind='work' AND w.id=b.ref_id LEFT JOIN units un ON b.kind='unit' AND un.id=b.ref_id WHERE b.status='sent'" . ($role === 'teacher' ? ' AND c.teacher_id=' . (int)$u['id'] : '') . ' ORDER BY b.sent LIMIT 10');
     if ($wait) {
@@ -1184,6 +1258,7 @@ if ($role === 'student') {
     }
     $kids = all('SELECT s.*, c.name AS cname, t.name AS teacher, t.id AS tid FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users t ON t.id=c.teacher_id WHERE s.parent_id=? AND s.active=1' . ($kid ? ' AND s.id=' . $kid : '') . ' ORDER BY s.name', [$u['id']]);
     if ($fam && $kids) $b .= '<div class="pp-view"><span class="pp-pn">' . avatar(pid($kids[0]), $kids[0]['name'], 'md') . '<span><small>' . t('You are looking at', 'شما صفحه این فرزند را می‌بینید') . '</small><b>' . h($kids[0]['name']) . '</b></span></span>' . (count($famkids) > 1 ? '<a class="btn b2" href="' . url('kid') . '">' . ico('swap') . ' ' . t('Switch child', 'تغییر فرزند') . '</a>' : '') . '</div>';
+    foreach ($kids as $k0) foreach (all("SELECT * FROM attendance WHERE student_id=? AND status IN ('A','L') AND why='' ORDER BY day DESC LIMIT 5", [$k0['id']]) as $a0) $b = str_replace('<!--alarm-->', '<!--alarm--><a class="pp-alarm" href="' . url('why', ['id' => $a0['id']]) . '"><i>' . ico('bell') . '</i><span><b>' . h($k0['name']) . ' ' . ($a0['status'] === 'L' ? t('was late on', 'ناوقت آمد در') : t('was absent on', 'غیرحاضر بود در')) . ' ' . h(nice_date($a0['day'])) . '</b><small>' . t('Please tell us why. This reminder stays until a reason is given.', 'لطفاً دلیل را بنویسید. این یادآوری تا وقتی دلیل داده نشود می‌ماند.') . '</small></span><span class="btn b1">' . t('Give the reason', 'نوشتن دلیل') . '</span></a>', $b);
     if (!$kids) $b .= '<div class="pp-card"><p class="pp-mut">' . t('Your record is not set up yet. Please ask the Maktab.', 'سوابق شما هنوز آماده نشده. لطفاً از مکتب بپرسید.') . '</p></div>';
     foreach ($kids as $k) {
         $sid = (int)$k['id']; $cid = (int)$k['class_id'];
