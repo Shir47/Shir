@@ -371,6 +371,7 @@ if ($p === 'password') {
     if ($POST) {
         $a = (string)($_POST['pw'] ?? ''); $b = (string)($_POST['pw2'] ?? '');
         if (!password_verify((string)($_POST['old'] ?? ''), $u['pass'])) flash(t('The current password is not right.', 'رمز فعلی درست نیست.'), 'bad');
+        elseif (strtolower($a) === strtolower((string)$u['login'])) flash(t('The password cannot be the same as your username.', 'رمز نمی‌تواند همان نام کاربری باشد.'), 'bad');
         elseif ($a === (string)($_POST['old'] ?? '')) flash(t('Please choose a password that is different from the current one.', 'لطفاً رمزی انتخاب کنید که با رمز فعلی فرق داشته باشد.'), 'bad');
         elseif (strlen($a) < 8 || $a !== $b) flash(t('The new password needs at least 8 characters, typed the same twice.', 'رمز نو باید حداقل ۸ حرف باشد و دو بار یکسان نوشته شود.'), 'bad');
         else { q('UPDATE users SET pass=?, must_change=0, pw_at=? WHERE id=?', [password_hash($a, PASSWORD_DEFAULT), date('c'), $u['id']]); out_all((int)$u['id']); $_SESSION['sv'] = (int)val('SELECT sess_v FROM users WHERE id=?', [$u['id']]); $_SESSION['pw_t'] = time(); keep_cookie('', 1); session_regenerate_id(true); flash(t('Your password was changed.', 'رمز شما تغییر کرد.')); go(url()); }
@@ -785,7 +786,7 @@ if ($p === 'students') {
     $find = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 60)); $like = '%' . $find . '%';
     $rows = all('SELECT s.*, c.name AS cname, u.login FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users u ON u.id=s.parent_id WHERE (?=\'\' OR s.name LIKE ? OR s.guardian LIKE ? OR s.phone LIKE ? OR u.login LIKE ? OR c.name LIKE ?) ORDER BY s.active DESC, c.name, s.name', [$find, $like, $like, $like, $like, $like]);
     foreach ($rows as $r) $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><span class="pp-pn">' . avatar(pid($r), $r['name'], 'sm') . '<b>' . h($r['name']) . '</b></span></td><td>' . h($r['cname'] ?? '-') . '</td><td dir="ltr">' . h($r['login'] ?? '-') . '</td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('students', ['edit' => $r['id']]) . '">' . t('Open', 'باز کردن') . '</a></td></tr>';
-    if (!$rows) $b .= '<tr><td colspan="5" class="pp-mut">' . t('No students yet.', 'هنوز شاگردی نیست.') . '</td></tr>';
+    if (!$rows) $b .= '<tr><td colspan="5" class="pp-mut">' . (trim((string)($_GET['q'] ?? '')) !== '' ? t('No student matches your search.', 'هیچ شاگردی با جستجوی شما پیدا نشد.') . ' <a class="pp-link" href="' . url('students') . '">' . t('Clear search', 'پاک کردن جستجو') . '</a>' : t('No students yet.', 'هنوز شاگردی نیست.')) . '</td></tr>';
     page(t('Students', 'شاگردان'), $b . '</tbody></table></div></div>', 'students');
 }
 
@@ -1079,7 +1080,7 @@ if ($p === 'classes') {
     }
     $b = '<div class="pp-head"><h1>' . t('Classes', 'صنف‌ها') . '</h1></div><div class="pp-card"><h2>' . t('Add a class', 'افزودن صنف') . '</h2><form method="post" class="pp-row" action="' . url('classes') . '">' . csrf() . '<label>' . t('Class name', 'نام صنف') . '<input name="name" required maxlength="80"></label><label>' . t('Teacher', 'استاد') . '<select name="teacher_id">' . opts($teachers, '', t('Choose later', 'بعداً')) . '</select></label><button class="btn b1">' . t('Add class', 'افزودن') . '</button></form></div><div class="pp-grid">';
     foreach (all('SELECT c.*, u.name AS teacher, (SELECT COUNT(*) FROM students s WHERE s.class_id=c.id AND s.active=1) AS n FROM classes c LEFT JOIN users u ON u.id=c.teacher_id ORDER BY c.name') as $c)
-        $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><p>' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</p><span class="pp-chip">' . (int)$c['n'] . ' ' . t('students', 'شاگرد') . '</span></a>';
+        $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><p>' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</p><span class="pp-chip">' . (int)$c['n'] . ' ' . ((int)$c['n'] === 1 ? t('student', 'شاگرد') : t('students', 'شاگرد')) . '</span></a>';
     page(t('Classes', 'صنف‌ها'), $b . '</div>', 'classes');
 }
 
@@ -1116,7 +1117,7 @@ if ($p === 'class') {
             else { q('INSERT INTO work(class_id,unit_id,title,details,due,created) VALUES(?,?,?,?,?,?)', [$cid, $uid, $title, post('details', 1000), $due, date('c')]); $wid = (int)db()->lastInsertId();
                 foreach ($studs as $s) notify_student($s, 'pen', 'New homework: "' . $title . '"' . ($due ? ' - due ' . nice_date($due) : ''), 'کار خانگی نو: «' . $title . '»' . ($due ? ' - تحویل ' . nice_date($due) : ''), url('sub', ['k' => 'work', 'r' => $wid]));
                 notify(admin_ids(), 'pen', $u['name'] . ' set homework "' . $title . '" for ' . $c['name'], $u['name'] . ' کار خانگی «' . $title . '» را به ' . $c['name'] . ' داد', url('class', ['id' => $cid, 'tab' => 'work']));
-                flash(t('Work added.', 'کار خانگی افزوده شد.')); }
+                flash(t('Homework added.', 'کار خانگی افزوده شد.')); }
         }
         if ($do === 'work_done' && ($w = one('SELECT id FROM work WHERE id=? AND class_id=?', [(int)post('work_id'), $cid]))) {
             q('DELETE FROM work_done WHERE work_id=?', [$w['id']]);
@@ -1192,7 +1193,7 @@ if ($p === 'class') {
         go($back());
     }
     $tabs = ['att' => t('Attendance', 'حاضری'), 'work' => t('Homework', 'کار خانگی'), 'units' => t('Units', 'بخش‌های درسی'), 'exams' => t('Exams', 'امتحانات'), 'points' => t('Points', 'امتیازها'), 'files' => t('Files', 'فایل‌ها'), 'time' => t('Timetable', 'تقسیم اوقات')];
-    $b = '<div class="pp-head"><span class="pill">' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</span><h1>' . h($c['name']) . '</h1><p class="pp-mut">' . count($studs) . ' ' . t('students', 'شاگرد') . '</p></div><div class="pp-tabs">';
+    $b = '<div class="pp-head"><span class="pill">' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</span><h1>' . h($c['name']) . '</h1><p class="pp-mut">' . count($studs) . ' ' . (count($studs) === 1 ? t('student', 'شاگرد') : t('students', 'شاگرد')) . '</p></div><div class="pp-tabs">';
     foreach ($tabs as $k => $n) $b .= '<a href="' . url('class', ['id' => $cid, 'tab' => $k]) . '"' . ($tab === $k ? ' class="on"' : '') . '>' . h($n) . '</a>';
     $b .= '</div>';
     if (in_array($tab, ['att', 'work', 'exams', 'points'], true)) $b .= term_bar('class', ['id' => $cid, 'tab' => $tab]);
@@ -1330,7 +1331,7 @@ if ($role === 'teacher' || $role === 'admin') {
     $mine = all('SELECT c.*, (SELECT COUNT(*) FROM students s WHERE s.class_id=c.id AND s.active=1) AS n FROM classes c WHERE c.teacher_id=? ORDER BY c.name', [$u['id']]);
     if ($mine || $role === 'teacher') {
         $b .= '<h2 class="pp-h2">' . t('My classes', 'صنف‌های من') . '</h2><div class="pp-grid">';
-        foreach ($mine as $c) $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><span class="pp-chip">' . (int)$c['n'] . ' ' . t('students', 'شاگرد') . '</span><p>' . t('Mark attendance, set homework, update units', 'حاضری، کار خانگی و بخش‌های درسی') . '</p></a>';
+        foreach ($mine as $c) $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><span class="pp-chip">' . (int)$c['n'] . ' ' . ((int)$c['n'] === 1 ? t('student', 'شاگرد') : t('students', 'شاگرد')) . '</span><p>' . t('Mark attendance, set homework, update units', 'حاضری، کار خانگی و بخش‌های درسی') . '</p></a>';
         $b .= ($mine ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No class has been given to you yet. Please ask the admin.', 'هنوز صنفی به شما داده نشده. لطفاً از مدیر بپرسید.') . '</p></div>') . '</div>';
     }
 }
@@ -1360,7 +1361,7 @@ if ($role === 'teacher' || $role === 'admin') {
 }
 if ($role === 'coordinator') {
     $b .= '<h2 class="pp-h2">' . t('All classes', 'همه صنف‌ها') . '</h2><div class="pp-grid">';
-    foreach (all('SELECT c.*, t.name AS teacher, (SELECT COUNT(*) FROM students s WHERE s.class_id=c.id AND s.active=1) AS n FROM classes c LEFT JOIN users t ON t.id=c.teacher_id ORDER BY c.name') as $c) $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><p>' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</p><span class="pp-chip">' . (int)$c['n'] . ' ' . t('students', 'شاگرد') . '</span></a>';
+    foreach (all('SELECT c.*, t.name AS teacher, (SELECT COUNT(*) FROM students s WHERE s.class_id=c.id AND s.active=1) AS n FROM classes c LEFT JOIN users t ON t.id=c.teacher_id ORDER BY c.name') as $c) $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><p>' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</p><span class="pp-chip">' . (int)$c['n'] . ' ' . ((int)$c['n'] === 1 ? t('student', 'شاگرد') : t('students', 'شاگرد')) . '</span></a>';
     $b .= '</div>';
 }
 if ($role === 'student') {

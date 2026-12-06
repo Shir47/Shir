@@ -145,6 +145,7 @@ function start(): void {
     }
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
+        if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576) { flash(t('That file is too big. The limit is 10 MB.', 'این فایل بسیار بزرگ است. حد آن ۱۰ مگابایت است.'), 'bad'); go('./' . ($_SERVER['QUERY_STRING'] ?? '' ? '?' . $_SERVER['QUERY_STRING'] : '')); }
         flash(t('Your session expired. Please try again.', 'نشست شما تمام شد. لطفاً دوباره تلاش کنید.'), 'bad');
         go(url());
     }
@@ -194,7 +195,7 @@ function too_many(string $k): bool { return tries($k, 900) >= 8; }
 // ---- the lock: 5 wrong tries close an account for 30 minutes; an admin (or the student's teacher) can open it sooner ----
 const LOCK_TRIES = 5; const LOCK_SECS = 1800; const TRUST_DAYS = 30;
 function locked(array $u): bool { return (int)($u['lock_until'] ?? 0) > time(); }
-function lock_msg(): string { return t('Too many wrong tries. This account is locked for 30 minutes. To open it sooner, please contact the Maktab admin or your teacher.', 'تلاش اشتباه زیاد شد. این حساب برای ۳۰ دقیقه قفل است. برای باز شدن زودتر، لطفاً با مدیر مکتب یا استاد خود تماس بگیرید.'); }
+function lock_msg(): string { return t('Too many wrong tries. This account is locked for 30 minutes. To open it sooner, please contact the Maktab admin' . (AREA === 'staff' ? '.' : ' or your teacher.'), 'تلاش اشتباه زیاد شد. این حساب برای ۳۰ دقیقه قفل است. برای باز شدن زودتر، لطفاً با مدیر مکتب' . (AREA === 'staff' ? ' تماس بگیرید.' : ' یا استاد خود تماس بگیرید.')); }
 function fail_login(array $u): bool {
     q('UPDATE users SET fails=fails+1 WHERE id=?', [$u['id']]);
     if ((int)val('SELECT fails FROM users WHERE id=?', [$u['id']]) < LOCK_TRIES) return false;

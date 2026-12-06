@@ -145,6 +145,7 @@ function start(): void {
     }
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
+        if (!$_POST && (int)($_SERVER['CONTENT_LENGTH'] ?? 0) > 1048576) { flash(t('That file is too big. The limit is 10 MB.', 'این فایل بسیار بزرگ است. حد آن ۱۰ مگابایت است.'), 'bad'); go('./' . ($_SERVER['QUERY_STRING'] ?? '' ? '?' . $_SERVER['QUERY_STRING'] : '')); }
         flash(t('Your session expired. Please try again.', 'نشست شما تمام شد. لطفاً دوباره تلاش کنید.'), 'bad');
         go(url());
     }
@@ -194,7 +195,7 @@ function too_many(string $k): bool { return tries($k, 900) >= 8; }
 // ---- the lock: 5 wrong tries close an account for 30 minutes; an admin (or the student's teacher) can open it sooner ----
 const LOCK_TRIES = 5; const LOCK_SECS = 1800; const TRUST_DAYS = 30;
 function locked(array $u): bool { return (int)($u['lock_until'] ?? 0) > time(); }
-function lock_msg(): string { return t('Too many wrong tries. This account is locked for 30 minutes. To open it sooner, please contact the Maktab admin or your teacher.', 'تلاش اشتباه زیاد شد. این حساب برای ۳۰ دقیقه قفل است. برای باز شدن زودتر، لطفاً با مدیر مکتب یا استاد خود تماس بگیرید.'); }
+function lock_msg(): string { return t('Too many wrong tries. This account is locked for 30 minutes. To open it sooner, please contact the Maktab admin' . (AREA === 'staff' ? '.' : ' or your teacher.'), 'تلاش اشتباه زیاد شد. این حساب برای ۳۰ دقیقه قفل است. برای باز شدن زودتر، لطفاً با مدیر مکتب' . (AREA === 'staff' ? ' تماس بگیرید.' : ' یا استاد خود تماس بگیرید.')); }
 function fail_login(array $u): bool {
     q('UPDATE users SET fails=fails+1 WHERE id=?', [$u['id']]);
     if ((int)val('SELECT fails FROM users WHERE id=?', [$u['id']]) < LOCK_TRIES) return false;
@@ -344,14 +345,15 @@ function reg_clock(): string {
     return $o . '</div></div>';
 }
 function reg_thanks(bool $fam): string {
-    $st = [[t('We have your form', 'فورم شما رسید'), t('Done, just now.', 'همین حالا انجام شد.'), 'done'], [t('The Maktab checks it', 'مکتب آن را بررسی می‌کند'), t('Usually within 2 business days. Staff may call you to confirm.', 'معمولاً در ۲ روز کاری. شاید کارمندان برای تأیید زنگ بزنند.'), 'on'], [t('You can sign in', 'می‌توانید وارد شوید'), $fam ? t('Sign in with your phone number or email and the password you chose.', 'با شماره تلفن یا ایمیل و رمزی که انتخاب کردید وارد شوید.') : t('Staff will give you the student login.', 'کارمندان مشخصات ورود شاگرد را به شما می‌دهند.'), '']];
+    $st = [[t('We have your form', 'فورم شما رسید'), t('Done, just now.', 'همین حالا انجام شد.'), 'done'], [t('The Maktab checks it', 'مکتب آن را بررسی می‌کند'), t('Usually within 2 business days. Staff may call you to confirm.', 'معمولاً در ۲ روز کاری. شاید کارمندان برای تأیید زنگ بزنند.'), 'on'], [t('Then you can sign in', 'بعد می‌توانید وارد شوید'), $fam ? t('After the Maktab approves your form, sign in with your phone number or email and the password you chose. Before that, signing in will not work.', 'بعد از تأیید مکتب، با شماره تلفن یا ایمیل و رمزی که انتخاب کردید وارد شوید. پیش از آن، ورود کار نمی‌کند.') : t('Staff will give you the student login.', 'کارمندان مشخصات ورود شاگرد را به شما می‌دهند.'), '']];
     $o = '<div class="pp-auth pp-thanks"><div class="pp-card pp-done"><i>' . ico('check') . '</i><span class="pill">' . t('Registration received', 'ثبت نام رسید') . '</span><h1>' . t('Thank you', 'تشکر') . '</h1><p>' . ($fam ? t('The Maktab has your family details.', 'مشخصات خانواده شما به مکتب رسید.') : t('The Maktab has your details.', 'مشخصات شما به مکتب رسید.')) . '</p><ol class="pp-tl">';
     foreach ($st as $i => [$a, $b, $c]) $o .= '<li class="' . $c . '"><i>' . ($c === 'done' ? ico('check') : $i + 1) . '</i><span><b>' . $a . '</b><small>' . $b . '</small></span></li>';
     return $o . '</ol><div class="pp-tln">' . ico('bell') . '<span>' . t('Not approved after 1 week? Please contact the Maktab and we will help you.', 'بعد از ۱ هفته تأیید نشد؟ لطفاً با مکتب تماس بگیرید تا کمک کنیم.') . '</span></div><p class="pp-next" style="justify-content:center"><a class="btn b2" href="/' . lang() . '/contact/">' . t('Contact the Maktab', 'تماس با مکتب') . '</a><a class="btn b1" href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a></p></div></div>';
 }
 function att_name(string $s): string { return ['P' => t('Present', 'حاضر'), 'L' => t('Late', 'ناوقت'), 'A' => t('Absent', 'غیرحاضر'), 'E' => t('Excused', 'رخصت')][$s] ?? $s; }
 function unit_name(string $s): string { return ['todo' => t('Coming up', 'در پیش'), 'now' => t('Learning now', 'در حال آموزش'), 'done' => t('Finished', 'تمام شده')][$s] ?? $s; }
-function nice_date(string $d): string { $x = strtotime($d); return $x ? date('j M Y', $x) : $d; }
+function ltr_keep(string $s): string { return lang() === 'fa' ? "\u{2066}" . $s . "\u{2069}" : $s; }  // in a right-to-left page, English dates and numbers stay in one piece
+function nice_date(string $d): string { $x = strtotime($d); return $x ? ltr_keep(date('j M Y', $x)) : $d; }
 function nice_time(string $x): string { $s = strtotime('2000-01-01 ' . $x); return $s ? date('g:i a', $s) : $x; }
 function opts(array $rows, $sel, string $empty = ''): string {
     $o = $empty !== '' ? '<option value="">' . h($empty) . '</option>' : '';
@@ -448,7 +450,7 @@ function ago(string $c): string {
     if ($d < 172800) return t('Yesterday', 'دیروز') . ', ' . date('g:i a', $x);
     return nice_when($c);
 }
-function nice_when(string $c): string { $x = strtotime($c); return $x ? date('j M Y, g:i a', $x) : $c; }
+function nice_when(string $c): string { $x = strtotime($c); return $x ? ltr_keep(date('j M Y, g:i a', $x)) : $c; }
 function nice_size(int $b): string { return $b >= 1048576 ? round($b / 1048576, 1) . ' MB' : max(1, (int)round($b / 1024)) . ' KB'; }
 function nice_mark($m): string { return $m === null || $m === '' ? '' : rtrim(rtrim(number_format((float)$m, 1, '.', ''), '0'), '.'); }
 
@@ -462,7 +464,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=19">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=2" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=20">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=2" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';

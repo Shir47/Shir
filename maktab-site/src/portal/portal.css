@@ -632,3 +632,5 @@ body.pp>.pp-toast{position:fixed!important;z-index:60!important}
 .pp-rule>span{flex:1;min-width:0}
 .pp-rule svg{flex:none;margin-top:2px}
 @media (max-width:860px){.pp-kidc .pp-av,.pp-prof .pp-av,.pp-kids .pp-av{display:grid}.pp-kidc img.pp-av,.pp-prof img.pp-av{display:block}}
+.pp-pn{min-width:0}.pp-pn b,.pp-pn small,.pp-tile h3,.pp-t td b{overflow-wrap:anywhere}
+.pp-line>*{min-width:0}
