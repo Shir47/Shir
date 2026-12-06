@@ -194,14 +194,14 @@ if ($p === 'backup') {
         $z = new ZipArchive(); $z->open($zf, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $z->addFile($snap, 'database/portal.sqlite');
         $safe = fn($x) => preg_match('/^[=+\-@\t\r]/', (string)$x) ? "'" . $x : (string)$x;
-        foreach (['students', 'classes', 'registrations', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'users'] as $tb) {
+        foreach (['students', 'classes', 'registrations', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
             $rows = all('SELECT * FROM ' . $tb); $mem = fopen('php://temp', 'w+'); fwrite($mem, "\xEF\xBB\xBF");
             $first = true;
             foreach ($rows as $r) { unset($r['pass']); if ($first) { fputcsv($mem, array_keys($r)); $first = false; } fputcsv($mem, array_map($safe, $r)); }
             rewind($mem); $z->addFromString('spreadsheets/' . $tb . '.csv', (string)stream_get_contents($mem)); fclose($mem);
         }
         foreach (['files', 'photos'] as $sub) { $d = data_dir() . '/' . $sub; if (is_dir($d)) foreach (scandir($d) as $f) if ($f[0] !== '.' && is_file($d . '/' . $f)) $z->addFile($d . '/' . $f, $sub . '/' . $f); }
-        $z->addFromString('READ-ME.txt', "Maktab Alzahra SA portal backup, made " . date('j M Y, g:i a') . "\r\n\r\nspreadsheets/  One file per list. Open with Excel or Google Sheets.\r\n               students.csv, attendance.csv, results.csv, exams.csv, work.csv (homework), points.csv and more.\r\ndatabase/      portal.sqlite is the complete database. A developer can restore the whole portal from it.\r\nfiles/         Files that teachers uploaded. The real file names are listed in spreadsheets/files.csv.\r\nphotos/        Profile pictures. The file name is the account id (see users.csv).\r\n\r\nThis backup holds private details of children and families. Keep it in a safe place, do not email it, and do not share it.\r\nPasswords are not included in the spreadsheets.\r\n");
+        $z->addFromString('READ-ME.txt', "Maktab Alzahra SA portal backup, made " . date('j M Y, g:i a') . "\r\n\r\nspreadsheets/  One file per list. Open with Excel or Google Sheets.\r\n               students.csv, attendance.csv, results.csv, exams.csv, work.csv (homework), points.csv and more.\r\ndatabase/      portal.sqlite is the complete database. A developer can restore the whole portal from it.\r\nfiles/         Files that teachers uploaded. The real file names are listed in spreadsheets/files.csv, and for work sent by students in spreadsheets/sub_msgs.csv.\r\nphotos/        Profile pictures. The file name is the account id (see users.csv).\r\n\r\nThis backup holds private details of children and families. Keep it in a safe place, do not email it, and do not share it.\r\nPasswords are not included in the spreadsheets.\r\n");
         $z->close(); @unlink($snap); @unlink($tmp);
         q('INSERT OR REPLACE INTO meta VALUES(?,?)', ['backup_at', date('c')]);
         header_remove('Content-Security-Policy'); header('Content-Type: application/zip'); header('Content-Disposition: attachment; filename="maktab-portal-backup-' . date('Y-m-d') . '.zip"'); header('Content-Length: ' . filesize($zf));
@@ -351,7 +351,7 @@ if ($p === 'students') {
         $cid = (int)post('class_id') ?: null; if ($cid && !isset($classes[$cid])) $cid = null;
         $st = $id ? one('SELECT * FROM students WHERE id=?', [$id]) : null;
         if ($do === 'del' && $st) {
-            drop_files('student_id=?', [$id]);
+            drop_files('student_id=?', [$id]); drop_subs('s.student_id=?', [$id]);
             q('DELETE FROM students WHERE id=?', [$id]);
             if ($st['parent_id']) { @unlink(photo_path((int)$st['parent_id'])); q("DELETE FROM users WHERE id=? AND role='student'", [$st['parent_id']]); }
             q('UPDATE registrations SET student_id=NULL WHERE student_id=?', [$id]);
@@ -440,6 +440,128 @@ if ($p === 'notices') {
     page(t('Notices', 'اعلان‌ها'), $b . ($rows ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No notices yet.', 'هنوز اعلانی نیست.') . '</p></div>'), 'notices');
 }
 
+/* ---------- homework and unit submissions: a supervised thread between one student and the teacher ---------- */
+if ($p === 'sub') {
+    $k = ($_GET['k'] ?? '') === 'unit' ? 'unit' : 'work'; $rid = (int)($_GET['r'] ?? 0);
+    $it = $k === 'work' ? one('SELECT w.*, un.title AS unit FROM work w LEFT JOIN units un ON un.id=w.unit_id WHERE w.id=?', [$rid]) : one('SELECT * FROM units WHERE id=?', [$rid]);
+    $nf = function () { http_response_code(404); page(t('Not found', 'پیدا نشد'), '<div class="pp-card"><p>' . t('This was not found.', 'پیدا نشد.') . '</p></div>'); };
+    if (!$it) $nf();
+    $cid = (int)$it['class_id']; $staff = $role !== 'student';
+    $kname = $k === 'work' ? t('Homework', 'کار خانگی') : t('Unit', 'بخش درسی');
+    $head = '<div class="pp-card pp-subh"><span class="pp-hpill">' . h($kname) . '</span><h1>' . h($it['title']) . '</h1><p class="pp-mut">' . ($k === 'work' ? ($it['due'] ? t('Due', 'تحویل') . ' ' . h(nice_date($it['due'])) : t('No due date', 'بدون تاریخ')) . ($it['unit'] ? ' · ' . h($it['unit']) : '') : h(unit_name($it['status']))) . '</p>' . ($k === 'work' && $it['details'] !== '' ? '<p>' . nl2br(h($it['details'])) . '</p>' : '') . '</div>';
+    if ($staff) {
+        $c = own_class($cid);
+        $st = one('SELECT * FROM students WHERE id=? AND class_id=?', [(int)($_GET['s'] ?? 0), $cid]);
+        if (!$st) {  // the list: who has submitted, who has not
+            $rows = all('SELECT s.*, b.status AS sst, b.sent, b.updated, (SELECT COUNT(*) FROM sub_msgs m WHERE m.sub_id=b.id) AS nm FROM students s LEFT JOIN subs b ON b.student_id=s.id AND b.kind=? AND b.ref_id=? WHERE s.class_id=? AND s.active=1 ORDER BY CASE b.status WHEN \'sent\' THEN 0 WHEN \'redo\' THEN 1 WHEN \'ok\' THEN 3 ELSE 2 END, s.name', [$k, $rid, $cid]);
+            $b = '<p><a class="pp-link" href="' . url('class', ['id' => $cid, 'tab' => $k === 'work' ? 'work' : 'units']) . '">' . t('Back to', 'بازگشت به') . ' ' . h($c['name']) . '</a></p>' . $head . '<div class="pp-card"><h2>' . ico('inbox') . ' ' . t('Submissions', 'تحویل‌ها') . '</h2>';
+            foreach ($rows as $r) {
+                $late = $k === 'work' && $it['due'] && $r['sent'] && substr((string)$r['sent'], 0, 10) > $it['due'];
+                $b .= '<a class="pp-line pp-sl" href="' . url('sub', ['k' => $k, 'r' => $rid, 's' => $r['id']]) . '"><span class="pp-pn">' . avatar((int)$r['parent_id'], $r['name'], 'sm') . '<span><b>' . h($r['name']) . '</b><small>' . ($r['sent'] ? t('Sent', 'ارسال') . ' ' . h(nice_when($r['sent'])) . ($late ? ' · ' . t('late', 'ناوقت') : '') : t('Nothing sent yet', 'هنوز چیزی نفرستاده')) . ((int)$r['nm'] ? ' · ' . (int)$r['nm'] . ' ' . t('messages', 'پیام') : '') . '</small></span></span>' . sub_chip((string)$r['sst']) . '</a>';
+            }
+            $b .= ($rows ? '' : '<p class="pp-mut">' . t('No students in this class yet.', 'هنوز شاگردی در این صنف نیست.') . '</p>') . '</div>';
+            page($it['title'], $b);
+        }
+    } else {
+        $st = one('SELECT * FROM students WHERE parent_id=? AND active=1 AND class_id=?', [$u['id'], $cid]);
+        if (!$st) $nf();
+    }
+    $sid = (int)$st['id']; $self = url('sub', ['k' => $k, 'r' => $rid] + ($staff ? ['s' => $sid] : []));
+    $sub = one('SELECT * FROM subs WHERE kind=? AND ref_id=? AND student_id=?', [$k, $rid, $sid]);
+    $can = $staff ? in_array($role, ['admin', 'teacher'], true) : (!$sub || $sub['status'] !== 'ok');
+    if ($POST) {
+        $do = post('do');
+        if ($do === 'msg_del' && $role === 'admin' && $sub) {
+            $m = one('SELECT * FROM sub_msgs WHERE id=? AND sub_id=?', [(int)post('mid'), $sub['id']]);
+            if ($m) { if ($m['stored'] !== '') @unlink(files_dir() . '/' . basename($m['stored'])); q('DELETE FROM sub_msgs WHERE id=?', [$m['id']]); flash(t('Message removed.', 'پیام حذف شد.')); }
+            go($self);
+        }
+        if (!$can) { flash(t('This cannot be changed now.', 'فعلاً قابل تغییر نیست.'), 'bad'); go($self); }
+        $body = post('body', 1500); $f = $_FILES['file'] ?? null; $hasf = $f && ($f['error'] ?? 4) !== UPLOAD_ERR_NO_FILE;
+        $act = $staff && in_array(post('act'), ['ok', 'redo'], true) ? post('act') : '';
+        $pts = $staff ? max(0, min(20, (int)post('pts'))) : 0;
+        $err = '';
+        if ($hasf) {
+            $ext = strtolower(pathinfo((string)$f['name'], PATHINFO_EXTENSION));
+            if (($f['error'] ?? 1) !== UPLOAD_ERR_OK || !is_uploaded_file($f['tmp_name']) || $f['size'] > FILE_MAX || $f['size'] < 1) $err = t('Please choose a file of up to 10 MB.', 'لطفاً فایلی تا ۱۰ مگابایت انتخاب کنید.');
+            elseif (!in_array($ext, SUB_OK, true)) $err = t('This kind of file is not allowed. You can send a photo, a PDF, a Word file or a voice recording.', 'این نوع فایل اجازه نیست. می‌توانید عکس، PDF، فایل Word یا صدای ضبط‌شده بفرستید.');
+            elseif ((int)val('SELECT COALESCE(SUM(m.size),0) FROM sub_msgs m JOIN subs s ON s.id=m.sub_id WHERE s.class_id=?', [$cid]) + $f['size'] > 1024 * 1048576) $err = t('This class has no room left for files. Please tell the Maktab.', 'این صنف جای خالی برای فایل ندارد. لطفاً به مکتب بگویید.');
+        }
+        if ($err === '' && !$staff && $body === '' && !$hasf) $err = t('Please write a message or choose a file.', 'لطفاً پیامی بنویسید یا فایلی انتخاب کنید.');
+        if ($err === '' && $staff && $body === '' && !$hasf && $act === '' && !$pts) $err = t('Please write a reply or choose Checked or Please redo.', 'لطفاً پاسخی بنویسید یا «بررسی شد» یا «دوباره» را انتخاب کنید.');
+        if ($err === '' && $sub && (int)val('SELECT COUNT(*) FROM sub_msgs WHERE sub_id=? AND staff=?', [$sub['id'], $staff ? 1 : 0]) >= SUB_MSGS) $err = t('There are too many messages here. Please speak to the teacher in class.', 'پیام‌ها اینجا بسیار زیاد شده. لطفاً در صنف با استاد صحبت کنید.');
+        if ($err !== '') { flash($err, 'bad'); go($self); }
+        $now = date('c');
+        if (!$sub) { q('INSERT INTO subs(kind,ref_id,student_id,class_id,status,updated) VALUES(?,?,?,?,?,?)', [$k, $rid, $sid, $cid, 'open', $now]); $sub = one('SELECT * FROM subs WHERE kind=? AND ref_id=? AND student_id=?', [$k, $rid, $sid]); }
+        $stored = ''; $nm = ''; $size = 0;
+        if ($hasf) { $stored = bin2hex(random_bytes(16)); if (!move_uploaded_file($f['tmp_name'], files_dir() . '/' . $stored)) { flash(t('The file could not be saved. Please try again.', 'فایل ذخیره نشد. لطفاً دوباره تلاش کنید.'), 'bad'); go($self); } $nm = mb_substr(basename((string)$f['name']), -120); $size = (int)$f['size']; }
+        if ($body !== '' || $hasf) q('INSERT INTO sub_msgs(sub_id,by_id,staff,body,name,stored,size,created) VALUES(?,?,?,?,?,?,?,?)', [$sub['id'], $u['id'], $staff ? 1 : 0, $body, $nm, $stored, $size, $now]);
+        if (!$staff) { q("UPDATE subs SET status='sent', sent=?, updated=? WHERE id=?", [$now, $now, $sub['id']]); flash(t('Sent to your teacher. Well done!', 'به استاد فرستاده شد. آفرین!')); }
+        else {
+            if ($act !== '') {
+                q('UPDATE subs SET status=?, updated=? WHERE id=?', [$act, $now, $sub['id']]);
+                if ($k === 'work') { if ($act === 'ok') q('INSERT OR IGNORE INTO work_done VALUES(?,?)', [$rid, $sid]); else q('DELETE FROM work_done WHERE work_id=? AND student_id=?', [$rid, $sid]); }
+            } else q('UPDATE subs SET updated=? WHERE id=?', [$now, $sub['id']]);
+            if ($pts) q('INSERT INTO points(student_id,class_id,amount,reason,by_id,day) VALUES(?,?,?,?,?,?)', [$sid, $cid, $pts, mb_substr($it['title'], 0, 110), $u['id'], date('Y-m-d')]);
+            flash(t('Saved.', 'ذخیره شد.'));
+        }
+        go($self);
+    }
+    $status = (string)($sub['status'] ?? '');
+    $late = $k === 'work' && $it['due'] && $sub && $sub['sent'] && substr((string)$sub['sent'], 0, 10) > $it['due'];
+    $b = '<p><a class="pp-link" href="' . ($staff ? url('sub', ['k' => $k, 'r' => $rid]) : url('')) . '">' . ($staff ? t('Back to all submissions', 'بازگشت به همه تحویل‌ها') : t('Back to my page', 'بازگشت به صفحه من')) . '</a></p>' . $head;
+    $b .= '<div class="pp-card"><div class="pp-wh"><span class="pp-pn">' . avatar((int)$st['parent_id'], $st['name'], 'md') . '<span><b>' . h($st['name']) . '</b><small class="pp-mut sm" style="display:block">' . ($sub && $sub['sent'] ? t('Sent', 'ارسال') . ' ' . h(nice_when($sub['sent'])) : t('Nothing sent yet', 'هنوز چیزی نفرستاده')) . '</small></span></span><span>' . sub_chip($status) . ($late ? ' <span class="pp-chip aL">' . t('Late', 'ناوقت') . '</span>' : '') . '</span></div><div class="pp-thread">';
+    $msgs = $sub ? all('SELECT m.*, x.name AS who, x.role AS wrole FROM sub_msgs m LEFT JOIN users x ON x.id=m.by_id WHERE m.sub_id=? ORDER BY m.id', [$sub['id']]) : [];
+    foreach ($msgs as $m) {
+        $mine = (int)$m['by_id'] === (int)$u['id']; $ext = strtolower(pathinfo((string)$m['name'], PATHINFO_EXTENSION)); $mime = SUB_MIME[$ext] ?? ''; $fu = url('subfile', ['id' => $m['id']]);
+        $att = '';
+        if ($m['stored'] !== '') {
+            if (str_starts_with($mime, 'audio/')) $att .= '<audio controls preload="none" src="' . $fu . '"></audio>';
+            elseif (str_starts_with($mime, 'image/')) $att .= '<a href="' . $fu . '"><img class="pp-mimg" src="' . $fu . '" alt="" loading="lazy"></a>';
+            $att .= '<a class="pp-mfile" href="' . $fu . '&dl=1">' . ico('clip') . '<span>' . h($m['name']) . '</span><small>' . h(nice_size((int)$m['size'])) . '</small></a>';
+        }
+        $b .= '<div class="pp-msg' . ($m['staff'] ? ' t' : '') . ($mine ? ' me' : '') . '">' . avatar((int)$m['by_id'], (string)($m['who'] ?? '?'), 'sm') . '<div class="pp-bub"><small><b>' . h($m['who'] ?? t('Removed account', 'حساب حذف‌شده')) . '</b>' . ($m['staff'] ? ' · ' . h(role_name((string)$m['wrole'])) : '') . ' · ' . h(nice_when($m['created'])) . '</small>' . ($m['body'] !== '' ? '<p>' . nl2br(h($m['body'])) . '</p>' : '') . $att
+            . ($role === 'admin' ? '<form method="post" action="' . $self . '">' . csrf() . '<input type="hidden" name="do" value="msg_del"><input type="hidden" name="mid" value="' . (int)$m['id'] . '"><button class="pp-link bad sm">' . t('Remove', 'حذف') . '</button></form>' : '') . '</div></div>';
+    }
+    if (!$msgs) $b .= '<p class="pp-mut">' . ($staff ? t('This student has not sent anything yet.', 'این شاگرد هنوز چیزی نفرستاده.') : t('You have not sent anything yet. Use the box below.', 'هنوز چیزی نفرستاده‌اید. از بخش پایین استفاده کنید.')) . '</p>';
+    $b .= '</div>';
+    $filein = '<label><span>' . ico('clip') . ' ' . t('Add a file (optional)', 'افزودن فایل (اختیاری)') . '</span><input type="file" name="file" accept=".pdf,.jpg,.jpeg,.png,.webp,.heic,.docx,.txt,audio/*,image/*"></label><p class="pp-mut sm">' . t('A photo of your page, a PDF, or a voice recording of your recitation. Up to 10 MB.', 'عکس صفحه، PDF، یا صدای ضبط‌شده تلاوت شما. تا ۱۰ مگابایت.') . '</p>';
+    if (!$staff) {
+        if ($status === 'ok') $b .= '<div class="pp-flash">' . ico('check') . ' ' . t('Your teacher has checked this. Well done!', 'استاد این را بررسی کرده. آفرین!') . '</div>';
+        else $b .= ($status === 'redo' ? '<div class="pp-lock">' . ico('pen') . '<span>' . t('Your teacher asked you to do this again. Read the reply above, then send your new work.', 'استاد خواسته این را دوباره انجام دهید. پاسخ بالا را بخوانید و کار نو را بفرستید.') . '</span></div>' : '')
+            . '<form method="post" enctype="multipart/form-data" action="' . $self . '" class="pp-send">' . csrf() . '<input type="hidden" name="do" value="send"><h3>' . ($status === '' || $status === 'open' ? t('Submit my work', 'تحویل کار من') : t('Send again or add a message', 'ارسال دوباره یا افزودن پیام')) . '</h3><label>' . t('Message to your teacher', 'پیام به استاد') . '<textarea name="body" rows="3" maxlength="1500" placeholder="' . t('For example: I finished it, here is my work.', 'مثلاً: تمام کردم، این کار من است.') . '"></textarea></label>' . $filein . '<button class="btn b1">' . t('Send to teacher', 'ارسال به استاد') . '</button></form>';
+    } elseif ($can) {
+        $b .= '<form method="post" enctype="multipart/form-data" action="' . $self . '" class="pp-send">' . csrf() . '<input type="hidden" name="do" value="reply"><h3>' . t('Check and reply', 'بررسی و پاسخ') . '</h3><div class="pp-seg pp-seg3"><label class="aP"><input type="radio" name="act" value="ok"><span>' . t('Checked', 'بررسی شد') . '</span></label><label class="aA"><input type="radio" name="act" value="redo"><span>' . t('Please redo', 'دوباره انجام دهید') . '</span></label><label class="aE"><input type="radio" name="act" value="" checked><span>' . t('Reply only', 'فقط پاسخ') . '</span></label></div><label>' . t('Reply to the student', 'پاسخ به شاگرد') . '<textarea name="body" rows="3" maxlength="1500"></textarea></label><div class="pp-row"><label>' . t('Points for good work (optional)', 'امتیاز برای کار خوب (اختیاری)') . '<select name="pts">' . opts([0 => t('None', 'هیچ'), 1 => '+1', 2 => '+2', 5 => '+5', 10 => '+10'], 0) . '</select></label><label><span>' . ico('clip') . ' ' . t('Add a file (optional)', 'افزودن فایل (اختیاری)') . '</span><input type="file" name="file"></label></div><button class="btn b1">' . t('Save', 'ذخیره') . '</button></form>';
+    }
+    $b .= '<p class="pp-mut sm pp-safe">' . ico('lock') . ' ' . t('Messages here are only about this work. The Maktab admin can read them.', 'پیام‌های اینجا فقط درباره همین کار است. مدیر مکتب می‌تواند آن‌ها را بخواند.') . '</p></div>';
+    page($it['title'], $b);
+}
+if ($p === 'subfile') {
+    $m = one('SELECT m.*, s.student_id, c.teacher_id FROM sub_msgs m JOIN subs s ON s.id=m.sub_id JOIN classes c ON c.id=s.class_id WHERE m.id=? AND m.stored<>\'\'', [(int)($_GET['id'] ?? 0)]);
+    $ok = false;
+    if ($m) {
+        if ($role === 'admin' || $role === 'coordinator') $ok = true;
+        elseif ($role === 'teacher') $ok = (int)$m['teacher_id'] === (int)$u['id'];
+        else $ok = (bool)val('SELECT 1 FROM students WHERE id=? AND parent_id=? AND active=1', [$m['student_id'], $u['id']]);
+    }
+    $path = $m ? files_dir() . '/' . basename($m['stored']) : '';
+    if (!$ok || !is_file($path)) { http_response_code(404); page(t('Not found', 'پیدا نشد'), '<div class="pp-card"><p>' . t('This file was not found.', 'این فایل پیدا نشد.') . '</p></div>'); }
+    $mime = SUB_MIME[strtolower(pathinfo((string)$m['name'], PATHINFO_EXTENSION))] ?? ''; $inline = $mime !== '' && empty($_GET['dl']);
+    $size = filesize($path); $from = 0; $to = $size - 1;
+    header_remove('Content-Security-Policy'); header('X-Content-Type-Options: nosniff'); header('Cache-Control: private, max-age=3600'); header('Accept-Ranges: bytes');
+    header('Content-Type: ' . ($inline ? $mime : 'application/octet-stream'));
+    header('Content-Disposition: ' . ($inline ? 'inline' : 'attachment') . '; filename="' . preg_replace('/[^A-Za-z0-9._-]/', '_', $m['name']) . '"; filename*=UTF-8\'\'' . rawurlencode($m['name']));
+    if (preg_match('/^bytes=(\d*)-(\d*)$/', (string)($_SERVER['HTTP_RANGE'] ?? ''), $r) && ($r[1] !== '' || $r[2] !== '')) {  // phones need this to play sound
+        if ($r[1] === '') { $from = max(0, $size - (int)$r[2]); } else { $from = (int)$r[1]; if ($r[2] !== '') $to = min($to, (int)$r[2]); }
+        if ($from > $to) { http_response_code(416); header('Content-Range: bytes */' . $size); exit; }
+        http_response_code(206); header('Content-Range: bytes ' . $from . '-' . $to . '/' . $size);
+    }
+    header('Content-Length: ' . ($to - $from + 1));
+    $fh = fopen($path, 'rb'); fseek($fh, $from); $left = $to - $from + 1;
+    while ($left > 0 && !feof($fh)) { $chunk = fread($fh, min(65536, $left)); echo $chunk; $left -= strlen($chunk); }
+    exit;
+}
+
 /* ---------- file download: checked against who is asking, every time ---------- */
 if ($p === 'file') {
     $f = one('SELECT f.*, c.teacher_id FROM files f JOIN classes c ON c.id=f.class_id WHERE f.id=?', [(int)($_GET['id'] ?? 0)]);
@@ -508,13 +630,14 @@ if ($p === 'class') {
             foreach ($sids as $sid) if (isset($_POST['d'][$sid])) q('INSERT INTO work_done VALUES(?,?)', [$w['id'], $sid]);
             flash(t('Saved.', 'ذخیره شد.'));
         }
-        if ($do === 'work_del') { q('DELETE FROM work WHERE id=? AND class_id=?', [(int)post('work_id'), $cid]); flash(t('Removed.', 'حذف شد.')); }
+        if ($do === 'work_del') { drop_subs("s.kind='work' AND s.ref_id=? AND s.class_id=?", [(int)post('work_id'), $cid]); q('DELETE FROM work WHERE id=? AND class_id=?', [(int)post('work_id'), $cid]); flash(t('Removed.', 'حذف شد.')); }
         if ($do === 'unit_add') {
             $title = post('title', 120);
             if ($title === '') flash(t('Please type a title.', 'لطفاً عنوان بنویسید.'), 'bad');
             else q('INSERT INTO units(class_id,title,pos) VALUES(?,?,?)', [$cid, $title, (int)val('SELECT COALESCE(MAX(pos),0)+1 FROM units WHERE class_id=?', [$cid])]);
         }
         if ($do === 'unit_set' && in_array(post('status'), ['todo', 'now', 'done'], true)) q('UPDATE units SET status=? WHERE id=? AND class_id=?', [post('status'), (int)post('unit_id'), $cid]);
+        if ($do === 'unit_del') drop_subs("s.kind='unit' AND s.ref_id=? AND s.class_id=?", [(int)post('unit_id'), $cid]);
         if ($do === 'unit_del') q('DELETE FROM units WHERE id=? AND class_id=?', [(int)post('unit_id'), $cid]);
         if ($do === 'exam_add') {
             $title = post('title', 120); $d = post('day', 10); $max = (float)post('max');
@@ -564,7 +687,7 @@ if ($p === 'class') {
             }
             if ($do === 'class_del') {
                 if ($studs) flash(t('Move the students to another class first.', 'اول شاگردان را به صنف دیگر ببرید.'), 'bad');
-                else { drop_files('class_id=?', [$cid]); q('DELETE FROM classes WHERE id=?', [$cid]); flash(t('Class removed.', 'صنف حذف شد.')); go(url('classes')); }
+                else { drop_files('class_id=?', [$cid]); drop_subs('s.class_id=?', [$cid]); q('DELETE FROM classes WHERE id=?', [$cid]); flash(t('Class removed.', 'صنف حذف شد.')); go(url('classes')); }
             }
         }
         go($back());
@@ -603,8 +726,10 @@ if ($p === 'class') {
         foreach ($works as $w) {
             $done = array_map('intval', array_column(all('SELECT student_id FROM work_done WHERE work_id=?', [$w['id']]), 'student_id'));
             $b .= '<div class="pp-card"><div class="pp-wh"><div><h3>' . h($w['title']) . '</h3><p class="pp-mut">' . ($w['due'] ? t('Due', 'تحویل') . ' ' . h(nice_date($w['due'])) : t('No due date', 'بدون تاریخ')) . ($w['unit'] ? ' · ' . h($w['unit']) : '') . '</p></div><form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="work_del"><input type="hidden" name="work_id" value="' . (int)$w['id'] . '"><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form></div>' . ($w['details'] !== '' ? '<p>' . nl2br(h($w['details'])) . '</p>' : '');
+            $ns = (int)val("SELECT COUNT(*) FROM subs WHERE kind='work' AND ref_id=? AND status='sent'", [$w['id']]); $na = (int)val("SELECT COUNT(*) FROM subs WHERE kind='work' AND ref_id=? AND status<>'open'", [$w['id']]);
+            $b .= '<p class="pp-subb"><a class="btn b2" href="' . url('sub', ['k' => 'work', 'r' => $w['id']]) . '">' . ico('inbox') . ' ' . t('Submissions', 'تحویل‌ها') . ' (' . $na . ')</a>' . ($ns ? ' <span class="pp-chip sSent">' . $ns . ' ' . t('to check', 'برای بررسی') . '</span>' : '') . '</p>';
             if ($studs) {
-                $b .= '<form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="work_done"><input type="hidden" name="work_id" value="' . (int)$w['id'] . '"><p class="pp-mut sm">' . t('Tick the students who finished it:', 'شاگردانی که تمام کرده‌اند را علامت بزنید:') . '</p><div class="pp-ticks">';
+                $b .= '<form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="work_done"><input type="hidden" name="work_id" value="' . (int)$w['id'] . '"><p class="pp-mut sm">' . t('Or tick the students who finished it on paper:', 'یا شاگردانی که روی کاغذ تمام کرده‌اند را علامت بزنید:') . '</p><div class="pp-ticks">';
                 foreach ($studs as $s) $b .= '<label class="pp-check"><input type="checkbox" name="d[' . (int)$s['id'] . ']"' . (in_array((int)$s['id'], $done, true) ? ' checked' : '') . '> ' . h($s['name']) . '</label>';
                 $b .= '</div><button class="btn b2">' . t('Save', 'ذخیره') . '</button></form>';
             }
@@ -615,7 +740,7 @@ if ($p === 'class') {
     if ($tab === 'units') {
         $b .= '<div class="pp-card"><h2>' . t('Add a unit', 'افزودن بخش درسی') . '</h2><form method="post" class="pp-row" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="unit_add"><label class="wide">' . t('Unit title', 'عنوان بخش') . '<input name="title" required maxlength="120" placeholder="' . t('For example: Surah al-Fatiha', 'مثلاً: سوره فاتحه') . '"></label><button class="btn b1">' . t('Add unit', 'افزودن') . '</button></form></div><div class="pp-card">';
         $us = all('SELECT * FROM units WHERE class_id=? ORDER BY pos', [$cid]);
-        foreach ($us as $i => $un) $b .= '<div class="pp-urow"><span class="pp-n">' . ($i + 1) . '</span><b>' . h($un['title']) . '</b><form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="unit_set"><input type="hidden" name="unit_id" value="' . (int)$un['id'] . '"><select name="status">' . opts(['todo' => unit_name('todo'), 'now' => unit_name('now'), 'done' => unit_name('done')], $un['status']) . '</select><button class="btn b2">' . t('Save', 'ذخیره') . '</button></form><form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="unit_del"><input type="hidden" name="unit_id" value="' . (int)$un['id'] . '"><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form></div>';
+        foreach ($us as $i => $un) $b .= '<div class="pp-urow"><span class="pp-n">' . ($i + 1) . '</span><b>' . h($un['title']) . '</b><a class="pp-link" href="' . url('sub', ['k' => 'unit', 'r' => $un['id']]) . '">' . t('Submissions', 'تحویل‌ها') . (($nu = (int)val("SELECT COUNT(*) FROM subs WHERE kind='unit' AND ref_id=? AND status='sent'", [$un['id']])) ? ' (' . $nu . ' ' . t('to check', 'برای بررسی') . ')' : '') . '</a><form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="unit_set"><input type="hidden" name="unit_id" value="' . (int)$un['id'] . '"><select name="status">' . opts(['todo' => unit_name('todo'), 'now' => unit_name('now'), 'done' => unit_name('done')], $un['status']) . '</select><button class="btn b2">' . t('Save', 'ذخیره') . '</button></form><form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="unit_del"><input type="hidden" name="unit_id" value="' . (int)$un['id'] . '"><button class="pp-link bad">' . t('Remove', 'حذف') . '</button></form></div>';
         $b .= ($us ? '' : '<p class="pp-mut">' . t('No units yet.', 'هنوز بخشی نیست.') . '</p>') . '</div>';
     }
     if ($tab === 'time') {
@@ -702,6 +827,14 @@ if ($role === 'teacher' || $role === 'admin') {
         $b .= ($mine ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No class has been given to you yet. Please ask the admin.', 'هنوز صنفی به شما داده نشده. لطفاً از مدیر بپرسید.') . '</p></div>') . '</div>';
     }
 }
+if ($role === 'teacher' || $role === 'admin') {
+    $wait = all("SELECT b.*, s.name AS sname, s.parent_id, c.name AS cname, COALESCE(w.title, un.title) AS title FROM subs b JOIN students s ON s.id=b.student_id JOIN classes c ON c.id=b.class_id LEFT JOIN work w ON b.kind='work' AND w.id=b.ref_id LEFT JOIN units un ON b.kind='unit' AND un.id=b.ref_id WHERE b.status='sent'" . ($role === 'teacher' ? ' AND c.teacher_id=' . (int)$u['id'] : '') . ' ORDER BY b.sent LIMIT 10');
+    if ($wait) {
+        $b .= '<div class="pp-card pp-notes"><h2>' . ico('inbox') . ' ' . t('Work waiting to be checked', 'کارهای منتظر بررسی') . '</h2>';
+        foreach ($wait as $r) $b .= '<a class="pp-line pp-sl" href="' . url('sub', ['k' => $r['kind'], 'r' => $r['ref_id'], 's' => $r['student_id']]) . '"><span class="pp-pn">' . avatar((int)$r['parent_id'], $r['sname'], 'sm') . '<span><b>' . h($r['sname']) . '</b><small>' . h((string)$r['title']) . ' · ' . h($r['cname']) . ' · ' . h(nice_when((string)$r['sent'])) . '</small></span></span>' . sub_chip('sent') . '</a>';
+        $b .= '</div>';
+    }
+}
 if ($role === 'coordinator') {
     $b .= '<h2 class="pp-h2">' . t('All classes', 'همه صنف‌ها') . '</h2><div class="pp-grid">';
     foreach (all('SELECT c.*, t.name AS teacher, (SELECT COUNT(*) FROM students s WHERE s.class_id=c.id AND s.active=1) AS n FROM classes c LEFT JOIN users t ON t.id=c.teacher_id ORDER BY c.name') as $c) $b .= '<a class="pp-card pp-tile" href="' . url('class', ['id' => $c['id']]) . '"><i class="pp-ti">' . ico('book') . '</i><h3>' . h($c['name']) . '</h3><p>' . h($c['teacher'] ?? t('No teacher yet', 'هنوز استاد ندارد')) . '</p><span class="pp-chip">' . (int)$c['n'] . ' ' . t('students', 'شاگرد') . '</span></a>';
@@ -733,11 +866,15 @@ if ($role === 'student') {
         $b .= ($rec ? '' : '<p class="pp-mut">' . t('No attendance has been marked yet.', 'هنوز حاضری ثبت نشده.') . '</p>') . '</div>';
         $b .= '<div class="pp-card"><h3>' . ico('pen') . ' ' . t('Homework', 'کار خانگی') . '</h3>';
         $ws = $cid ? all('SELECT w.*, (SELECT 1 FROM work_done d WHERE d.work_id=w.id AND d.student_id=?) AS done FROM work w WHERE w.class_id=?' . tw('substr(w.created,1,10)') . ' ORDER BY w.id DESC LIMIT 12', [$sid, $cid]) : [];
-        foreach ($ws as $w) $b .= '<div class="pp-line"><span><b>' . h($w['title']) . '</b><small>' . ($w['due'] ? t('Due', 'تحویل') . ' ' . h(nice_date($w['due'])) : '') . ($w['details'] !== '' ? ($w['due'] ? ' · ' : '') . h($w['details']) : '') . '</small></span><span class="pp-chip ' . ($w['done'] ? 'aP' : 'aL') . '">' . ($w['done'] ? t('Done', 'انجام شد') : t('To do', 'باقی‌مانده')) . '</span></div>';
+        $ss = []; foreach (all('SELECT * FROM subs WHERE student_id=?', [$sid]) as $x) $ss[$x['kind'] . $x['ref_id']] = $x['status'];
+        $sbtn = fn(string $k, int $r, string $s) => '<a class="btn ' . ($s === '' || $s === 'open' || $s === 'redo' ? 'b1' : 'b2') . ' pp-sbtn" href="' . url('sub', ['k' => $k, 'r' => $r]) . '">' . ($s === '' || $s === 'open' ? t('Submit', 'تحویل') : ($s === 'redo' ? t('Redo', 'دوباره') : t('Open', 'باز کردن'))) . '</a>';
+        foreach ($ws as $w) { $s = (string)($ss['work' . $w['id']] ?? ''); if ($w['done'] && $s !== 'redo') $s = $s === '' ? 'done' : 'ok';
+            $b .= '<div class="pp-line pp-hw"><span><b>' . h($w['title']) . '</b><small>' . ($w['due'] ? t('Due', 'تحویل') . ' ' . h(nice_date($w['due'])) : '') . ($w['details'] !== '' ? ($w['due'] ? ' · ' : '') . h($w['details']) : '') . '</small></span><span class="pp-hwr">' . ($s === 'done' ? '<span class="pp-chip aP">' . t('Done', 'انجام شد') . '</span>' : sub_chip($s) . $sbtn('work', (int)$w['id'], $s)) . '</span></div>'; }
         $b .= ($ws ? '' : '<p class="pp-mut">' . t('No homework right now.', 'فعلاً کار خانگی نیست.') . '</p>') . '</div>';
         $b .= '<div class="pp-card"><h3>' . ico('book') . ' ' . t('Units', 'بخش‌های درسی') . '</h3>';
         $us = $cid ? all('SELECT * FROM units WHERE class_id=? ORDER BY pos', [$cid]) : [];
-        foreach ($us as $un) $b .= '<div class="pp-line"><span>' . h($un['title']) . '</span><span class="pp-chip u' . h($un['status']) . '">' . h(unit_name($un['status'])) . '</span></div>';
+        foreach ($us as $un) { $s = (string)($ss['unit' . $un['id']] ?? '');
+            $b .= '<div class="pp-line pp-hw"><span><b>' . h($un['title']) . '</b>' . ($s === '' || $s === 'open' ? '' : '<small>' . h(unit_name($un['status'])) . '</small>') . '</span><span class="pp-hwr">' . ($s === '' || $s === 'open' ? '<span class="pp-chip u' . h($un['status']) . '">' . h(unit_name($un['status'])) . '</span>' : sub_chip($s)) . ($un['status'] === 'todo' && $s === '' ? '' : $sbtn('unit', (int)$un['id'], $s)) . '</span></div>'; }
         $b .= ($us ? '' : '<p class="pp-mut">' . t('The teacher has not listed the units yet.', 'استاد هنوز بخش‌ها را ننوشته.') . '</p>') . '</div>';
         $b .= '<div class="pp-card"><h3>' . ico('clock') . ' ' . t('Class timetable', 'تقسیم اوقات') . '</h3>';
         $ss = $cid ? all('SELECT * FROM sessions WHERE class_id=? ORDER BY (day+1)%7, start', [$cid]) : [];

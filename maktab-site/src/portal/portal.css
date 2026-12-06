@@ -329,3 +329,36 @@ img.pp-av.big{box-shadow:0 0 0 3px rgba(255,255,255,.7)}
   .pp-card{box-shadow:none;border:1px solid #ccd;break-inside:avoid;padding:14px 16px;margin-bottom:10px}
   .pp-chip,.pp-stats div{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
+
+/* ---------- v11: homework and unit submissions ---------- */
+.pp-chip.sSent{background:var(--turq-l);color:var(--turq)}
+.pp-hw{flex-wrap:wrap}
+.pp-hw > span:first-child{flex:1;min-width:150px}
+.pp-hwr{display:flex;align-items:center;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.pp .btn.pp-sbtn{padding:7px 16px;min-height:38px;font-size:14px}
+.pp-subh h1{font-size:clamp(26px,3.6vw,38px);margin:10px 0 4px}
+.pp-subh .pp-hpill{background:var(--green-l);color:var(--green)}
+.pp-subb{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:12px 0}
+.pp-subb .btn{display:inline-flex;align-items:center;gap:8px}
+a.pp-sl{color:inherit;border-radius:12px;padding-inline:8px;margin-inline:-8px}
+a.pp-sl:hover{background:#f6faf8}
+.pp-pn small{display:block;color:var(--muted);font-size:13.5px;font-weight:400}
+.pp-thread{display:grid;gap:14px;margin:18px 0;padding:16px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.pp-msg{display:flex;gap:10px;align-items:flex-start;max-width:86%}
+.pp-msg.me{flex-direction:row-reverse;margin-inline-start:auto}
+.pp-bub{background:#f1f5f4;border-radius:4px 18px 18px 18px;padding:10px 14px;min-width:0}
+.pp-msg.me .pp-bub{border-radius:18px 4px 18px 18px;background:var(--green-l)}
+.pp-msg.t:not(.me) .pp-bub{background:#fff7e0}
+.pp-bub small{display:block;color:var(--muted);font-size:12.5px;margin-bottom:2px}
+.pp-bub p{overflow-wrap:anywhere}
+.pp-bub audio{display:block;width:260px;max-width:100%;margin-top:8px}
+.pp-mimg{display:block;max-width:240px;max-height:240px;border-radius:12px;margin-top:8px}
+.pp-mfile{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:7px 12px;background:#fff;border:1px solid var(--line);border-radius:12px;font-size:14px;font-weight:600;max-width:100%}
+.pp-mfile span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;max-width:200px}
+.pp-mfile small{display:inline;margin:0;font-weight:400}
+.pp-bub form{margin-top:4px}
+.pp-send{display:grid;gap:12px}
+.pp-send .btn{justify-self:start}
+.pp-seg3{justify-self:start;flex-wrap:wrap}
+.pp-safe{display:flex;gap:8px;align-items:center;margin-top:16px}
+@media (max-width:700px){.pp-msg{max-width:100%}.pp-hwr{justify-content:flex-start}}
