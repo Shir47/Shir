@@ -48,10 +48,17 @@ NOT_PREMISES = lambda: L("Madinah al-Munawwarah", "مدینه منوره")
 DECOR = lambda: ""
 
 
-def phead(pill, h1, lead, img, cap, extra=""):
-    return f'''<header class="phead"><div class="wrap"><div class="phead-g">
+HERO_BG = {"About us": "hero-about.webp", "درباره ما": "hero-about.webp", "Quran class registration": "hero-quran.webp", "ثبت نام کلاس قرآن": "hero-quran.webp",
+           "Prayer times": "hero-prayer.webp", "اوقات نماز": "hero-prayer.webp", "Shia Islamic calendar": "hero-calendar.webp", "تقویم اسلامی شیعی": "hero-calendar.webp",
+           "Contact us": "hero-contact.webp", "تماس با ما": "hero-contact.webp", "Islamic religious questions": "sanctuary-courtyard.webp", "پرسش‌های دینی اسلامی": "sanctuary-courtyard.webp",
+           "The Fourteen Masoomeen": "shrine-1200.webp", "چهارده معصوم": "shrine-1200.webp"}
+
+
+def phead(pill, h1, lead, img, cap, extra="", bg=None):
+    bg = bg or HERO_BG.get(h1)
+    return f'''<header class="phead img"><div class="hero-bg"><img src="{{A}}/{bg or img}" alt="" fetchpriority="high"></div><div class="wrap"><div class="phead-g">
   <div><span class="pill">{pill}</span><h1>{h1}</h1><p class="lead">{lead}</p>{extra}</div>
-  <div><div class="ph"><img src="{{A}}/{img}" alt=""></div>{f'<p class="small" style="text-align:center;margin-top:10px">{cap}</p>' if cap else ''}</div>
+  <div><div class="ph"><img src="{{A}}/{img}" alt=""{' style="object-position:88% 50%"' if img == "premium-volunteer.webp" else ''}></div>{f'<p class="small" style="text-align:center;margin-top:10px">{cap}</p>' if cap else ''}</div>
 </div></div></header>'''
 
 
@@ -483,7 +490,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=23">
+<link rel="stylesheet" href="{{A}}/style.css?v=24">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -539,7 +546,7 @@ def layout(slug, title, body):
 
 
 def notfound():
-    return f'''<header class="phead"><div class="wrap"><div class="phead-g">
+    return f'''<header class="phead img"><div class="hero-bg"><img src="{{A}}/hero-contact.webp" alt=""></div><div class="wrap"><div class="phead-g">
   <div><span class="pill">{L("Page not found", "صفحه پیدا نشد")}</span><h1>{L("This page isn’t here.", "این صفحه اینجا نیست")}</h1>
     <p class="lead">{L("The link may be old, or the address may have a typo. These pages can help you find what you need.", "ممکن است لینک قدیمی باشد یا آدرس اشتباه نوشته شده باشد. این صفحه‌ها می‌توانند کمک کنند.")}</p>
     <div class="cta"><a class="btn b1" href="{url()}">{L("Go to the home page", "رفتن به صفحه اصلی")}</a><a class="btn b2" href="{url("registration/")}">{L("Quran classes", "کلاس‌های قرآن")}</a><a class="btn b2" href="{url("contact/")}">{L("Contact us", "تماس با ما")}</a></div></div>
