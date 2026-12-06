@@ -10,6 +10,8 @@ ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
 LANG = "en"
 LEGAL = "Australian Youths Alliance inco"
+import datetime as _dt
+TODAY = _dt.date.today().isoformat()
 BASE = "https://maktabalzahra.org.au"
 MAPSVG = '<svg viewBox="0 0 700 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="700" height="330" fill="#e3ece9"/><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"><path d="M-20 90 L720 140"/><path d="M180 -20 L250 350"/><path d="M460 -20 Q420 160 520 350"/><path d="M-20 250 Q300 200 720 270"/></g><g fill="none" stroke="#f6f9f8" stroke-width="7"><path d="M60 -20 L90 350"/><path d="M-20 180 L720 200"/><path d="M600 -20 L640 350"/><path d="M330 -20 L340 350"/></g><rect x="380" y="20" width="120" height="70" rx="10" fill="#cfe5d6"/><rect x="40" y="210" width="110" height="80" rx="10" fill="#cfe5d6"/><circle cx="350" cy="152" r="34" fill="#0f5a33" opacity=".12"/></svg>'
 TEL = "tel:0123456789"  # placeholder until the Maktab gives the new number
@@ -452,7 +454,8 @@ def layout(slug, title, body):
             "@context": "https://schema.org", "@type": "EducationalOrganization", "name": "Maktab Alzahra SA", "legalName": LEGAL,
             "url": BASE + "/" + LANG + "/", "logo": BASE + "/assets/logo-288.png", "image": BASE + "/assets/share-" + LANG + ".jpg",
             "description": desc,
-            "address": {"@type": "PostalAddress", "streetAddress": "20 Kylie Crescent", "addressLocality": "Ingle Farm", "addressRegion": "SA", "addressCountry": "AU"},
+            "address": {"@type": "PostalAddress", "streetAddress": "20 Kylie Crescent", "addressLocality": "Ingle Farm", "addressRegion": "SA", "postalCode": "5098", "addressCountry": "AU"},
+            "areaServed": "Adelaide", "isAccessibleForFree": True, "hasMap": MAP,
             "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "09:40"}],
             "sameAs": [IG, YT, WA]}, ensure_ascii=False) + "</script>"
     html = f'''<!doctype html>
@@ -576,11 +579,13 @@ def build():
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
         fh.write('<!doctype html><meta charset="utf-8"><title>Free Quran classes in Adelaide | Maktab Alzahra SA</title><meta name="description" content="Free Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:type" content="website"><meta property="og:site_name" content="Maktab Alzahra SA"><meta property="og:title" content="Free Quran classes in Adelaide | Maktab Alzahra SA"><meta property="og:description" content="Free Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:url" content="' + BASE + '/"><meta property="og:image" content="' + BASE + '/assets/share-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/logo-288.png"><meta http-equiv="refresh" content="0; url=/en/"><link rel="canonical" href="' + BASE + '/en/"><a href="/en/">Maktab Alzahra SA</a>\n')
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
-        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"  <url><loc>{u}</loc></url>\n" for u in urls) + "</urlset>\n")
+        fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><xhtml:link rel="alternate" hreflang="en" href="{u.replace("/fa/", "/en/")}"/><xhtml:link rel="alternate" hreflang="fa" href="{u.replace("/en/", "/fa/")}"/></url>\n' for u in urls) + "</urlset>\n")
+    with open(os.path.join(OUT, "5ce85a3c6bede84ada606a7aeb15e4e2.txt"), "w", encoding="utf-8") as fh:
+        fh.write("5ce85a3c6bede84ada606a7aeb15e4e2")
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
-        fh.write(f"User-agent: *\nAllow: /\nSitemap: {BASE}/sitemap.xml\n")
+        fh.write(f"User-agent: *\nAllow: /\nDisallow: /portal/\nSitemap: {BASE}/sitemap.xml\n")
     with open(os.path.join(OUT, ".htaccess"), "w", encoding="utf-8") as fh:
-        fh.write("ErrorDocument 404 /404.html\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType font/woff2 \"access plus 1 year\"\nExpiresByType image/webp \"access plus 1 month\"\nExpiresByType image/png \"access plus 1 month\"\nExpiresByType image/jpeg \"access plus 1 month\"\n</IfModule>\n")
+        fh.write("RedirectMatch 301 ^/$ /en/\nErrorDocument 404 /404.html\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType font/woff2 \"access plus 1 year\"\nExpiresByType image/webp \"access plus 1 month\"\nExpiresByType image/png \"access plus 1 month\"\nExpiresByType image/jpeg \"access plus 1 month\"\n</IfModule>\n")
     print("built", len(PAGES) * 2, "pages into", OUT)
 
 

@@ -111,6 +111,27 @@ if ($p === 'login') {
 }
 if ($p === 'logout') { if ($POST) { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); } go(url('login')); }
 if (!$u) go(url('login'));
+/* ---------- profile photos: only signed-in people; a student sees their own and staff photos ---------- */
+if ($p === 'photo') {
+    $t = (int)($_GET['u'] ?? 0); $tu = one('SELECT id, role FROM users WHERE id=?', [$t]);
+    $ok = $tu && (in_array($u['role'], STAFF, true) || $t === (int)$u['id'] || in_array($tu['role'], STAFF, true));
+    $f = photo_path($t);
+    if (!$ok || !is_file($f)) { http_response_code(404); exit; }
+    header_remove('Content-Security-Policy'); header('Content-Type: image/jpeg'); header('Cache-Control: private, max-age=604800'); header('X-Content-Type-Options: nosniff'); header('Content-Length: ' . filesize($f));
+    readfile($f); exit;
+}
+if ($p === 'profile') {
+    if ($POST) {
+        if (post('do') === 'del') { @unlink(photo_path((int)$u['id'])); flash(t('Your picture was removed.', 'عکس شما حذف شد.')); }
+        else { $e = save_photo((int)$u['id'], $_FILES['photo'] ?? []); flash($e === '' ? t('Your picture was saved.', 'عکس شما ذخیره شد.') : $e, $e === '' ? 'ok' : 'bad'); }
+        go(url('profile'));
+    }
+    $has = is_file(photo_path((int)$u['id']));
+    page(t('My profile', 'پروفایل من'), '<div class="pp-auth"><div class="pp-card pp-prof">' . avatar((int)$u['id'], $u['name'], 'xl') . '<h1>' . h($u['name']) . '</h1><p class="pp-mut">' . h(role_name($u['role'])) . ' · <span dir="ltr">' . h($u['login']) . '</span></p>'
+        . '<form method="post" enctype="multipart/form-data" action="' . url('profile') . '">' . csrf() . '<label>' . t('Profile picture', 'عکس پروفایل') . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp" required></label><p class="pp-mut sm">' . t('On a phone you can take a photo with the camera. Use a clear photo of your face. Staff at the Maktab can see it.', 'در مبایل می‌توانید با کمره عکس بگیرید. عکس واضح از چهره خود بگذارید. کارمندان مکتب آن را می‌بینند.') . '</p><button class="btn b1">' . ($has ? t('Change picture', 'تغییر عکس') : t('Save picture', 'ذخیره عکس')) . '</button></form>'
+        . ($has ? '<form method="post" action="' . url('profile') . '">' . csrf() . '<input type="hidden" name="do" value="del"><button class="pp-link bad">' . t('Remove my picture', 'حذف عکس من') . '</button></form>' : '')
+        . '<p class="pp-new"><b>' . t('Password', 'رمز') . '</b><a class="btn b2" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a></p></div></div>');
+}
 if ($p === 'password') {
     if ($POST) {
         $a = (string)($_POST['pw'] ?? ''); $b = (string)($_POST['pw2'] ?? '');
@@ -161,7 +182,7 @@ if ($p === 'users') {
     $b .= '<div class="pp-card"><div class="pp-scroll"><table class="pp-t"><thead><tr><th>' . t('Name', 'نام') . '</th><th>' . t('Username', 'نام کاربری') . '</th><th>' . t('Role', 'نقش') . '</th><th>' . t('Phone', 'تلفن') . '</th><th></th></tr></thead><tbody>';
     foreach (all("SELECT * FROM users WHERE role<>'student' ORDER BY CASE role WHEN 'admin' THEN 0 WHEN 'coordinator' THEN 1 ELSE 2 END, name") as $r) {
         $f = fn(string $do, string $label, string $cls = '') => '<form method="post" action="' . url('users') . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="pp-link ' . $cls . '">' . $label . '</button></form>';
-        $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><b>' . h($r['name']) . '</b></td><td dir="ltr">' . h($r['login']) . '</td><td><span class="pp-chip ' . h($r['role']) . '">' . h(role_name($r['role'])) . '</span></td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('users', ['edit' => $r['id']]) . '">' . t('Edit', 'ویرایش') . '</a>' . $f('reset', t('New password', 'رمز نو')) . $f('toggle', $r['active'] ? t('Switch off', 'غیرفعال') : t('Switch on', 'فعال'), $r['active'] ? 'bad' : '') . '</td></tr>';
+        $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><span class="pp-pn">' . avatar((int)$r['id'], $r['name'], 'sm') . '<b>' . h($r['name']) . '</b></span></td><td dir="ltr">' . h($r['login']) . '</td><td><span class="pp-chip ' . h($r['role']) . '">' . h(role_name($r['role'])) . '</span></td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('users', ['edit' => $r['id']]) . '">' . t('Edit', 'ویرایش') . '</a>' . $f('reset', t('New password', 'رمز نو')) . $f('toggle', $r['active'] ? t('Switch off', 'غیرفعال') : t('Switch on', 'فعال'), $r['active'] ? 'bad' : '') . '</td></tr>';
     }
     page(t('Staff accounts', 'حساب‌های کارمندان'), $b . '</tbody></table></div></div>', 'users');
 }
@@ -220,9 +241,13 @@ if ($p === 'students') {
         if ($do === 'del' && $st) {
             drop_files('student_id=?', [$id]);
             q('DELETE FROM students WHERE id=?', [$id]);
-            if ($st['parent_id']) q("DELETE FROM users WHERE id=? AND role='student'", [$st['parent_id']]);
+            if ($st['parent_id']) { @unlink(photo_path((int)$st['parent_id'])); q("DELETE FROM users WHERE id=? AND role='student'", [$st['parent_id']]); }
             q('UPDATE registrations SET student_id=NULL WHERE student_id=?', [$id]);
             flash(t('The student, their login and their records were removed.', 'شاگرد، حساب و سوابق او حذف شد.'));
+        } elseif ($do === 'photo' && $st && $st['parent_id']) {
+            if (post('act') === 'del') { @unlink(photo_path((int)$st['parent_id'])); flash(t('Picture removed.', 'عکس حذف شد.')); }
+            else { $e = save_photo((int)$st['parent_id'], $_FILES['photo'] ?? []); flash($e === '' ? t('Picture saved.', 'عکس ذخیره شد.') : $e, $e === '' ? 'ok' : 'bad'); }
+            go(url('students', ['edit' => $id]));
         } elseif ($do === 'reset' && $st) {
             $pw = new_password(); $acc = $st['parent_id'] ? one("SELECT * FROM users WHERE id=? AND role='student'", [$st['parent_id']]) : null;
             if ($acc) q('UPDATE users SET pass=?, must_change=1, active=1 WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $acc['id']]);
@@ -246,6 +271,7 @@ if ($p === 'students') {
     if ($edit) {
         $e = fn(string $k) => h($edit[$k] ?? ''); $lv = []; foreach (LEVELS as $l) $lv[$l] = level_name($l);
         $b .= '<div class="pp-card"><h2>' . t('Edit student', 'ویرایش شاگرد') . '</h2><p class="pp-mut sm" style="margin-bottom:14px">' . t('Username:', 'نام کاربری:') . ' <code dir="ltr">' . h($edit['login'] ?? '-') . '</code></p><form method="post" class="pp-row" action="' . url('students') . '">' . csrf() . '<input type="hidden" name="do" value="edit"><input type="hidden" name="id" value="' . (int)$edit['id'] . '"><label>' . t('Student name', 'نام شاگرد') . '<input name="name" required maxlength="80" value="' . $e('name') . '"></label><label>' . t('Class', 'صنف') . '<select name="class_id">' . opts($classes, $edit['class_id'] ?? '', t('No class yet', 'هنوز صنف ندارد')) . '</select></label><label>' . t('Date of birth', 'تاریخ تولد') . '<input type="date" name="dob" value="' . $e('dob') . '"></label><label>' . t('Quran level', 'سطح قرآن') . '<select name="level">' . opts($lv, $edit['level'] ?? '', '-') . '</select></label><label>' . t('Parent or guardian', 'والدین یا سرپرست') . '<input name="guardian" maxlength="80" value="' . $e('guardian') . '"></label><label>' . t('Phone', 'تلفن') . '<input name="phone" maxlength="30" dir="ltr" value="' . $e('phone') . '"></label><label>' . t('Email', 'ایمیل') . '<input name="email" maxlength="120" dir="ltr" value="' . $e('email') . '"></label><label>' . t('Gender', 'جنسیت') . '<select name="gender">' . opts(['m' => gender_name('m'), 'f' => gender_name('f')], $edit['gender'] ?? '', '-') . '</select></label><label>' . t('Suburb', 'منطقه') . '<input name="suburb" maxlength="60" value="' . $e('suburb') . '"></label><label>' . t('Emergency contact name', 'نام تماس عاجل') . '<input name="ename" maxlength="80" value="' . $e('ename') . '"></label><label>' . t('Emergency phone', 'تلفن عاجل') . '<input name="ephone" maxlength="30" dir="ltr" value="' . $e('ephone') . '"></label><label class="wide">' . t('Health or allergy notes (admins only)', 'یادداشت صحی (فقط مدیران)') . '<textarea name="health" rows="2" maxlength="500">' . $e('health') . '</textarea></label><label class="pp-check"><input type="checkbox" name="active"' . ($edit['active'] ? ' checked' : '') . '> ' . t('Currently enrolled (can sign in)', 'فعلاً شامل است (می‌تواند وارد شود)') . '</label><button class="btn b1">' . t('Save', 'ذخیره') . '</button><a class="btn b2" href="' . url('students') . '">' . t('Cancel', 'لغو') . '</a></form>'
+            . ($edit['parent_id'] ? '<form method="post" enctype="multipart/form-data" action="' . url('students') . '" class="pp-del pp-ph">' . csrf() . '<input type="hidden" name="do" value="photo"><input type="hidden" name="id" value="' . (int)$edit['id'] . '">' . avatar((int)$edit['parent_id'], $edit['name'], 'md') . '<label>' . t('Student picture', 'عکس شاگرد') . '<input type="file" name="photo" accept="image/jpeg,image/png,image/webp"></label><button class="btn b2" name="act" value="save">' . t('Save picture', 'ذخیره عکس') . '</button><button class="pp-link bad" name="act" value="del">' . t('Remove picture', 'حذف عکس') . '</button></form>' : '')
             . '<form method="post" action="' . url('students') . '" class="pp-del">' . csrf() . '<input type="hidden" name="do" value="reset"><input type="hidden" name="id" value="' . (int)$edit['id'] . '"><button class="pp-link">' . t('Give a new temporary password', 'دادن رمز موقت نو') . '</button></form>'
             . '<form method="post" action="' . url('students') . '" class="pp-del">' . csrf() . '<input type="hidden" name="do" value="del"><input type="hidden" name="id" value="' . (int)$edit['id'] . '"><label class="pp-check"><input type="checkbox" required> ' . t('Yes, remove this student, their login and all their records', 'بله، این شاگرد، حساب و همه سوابق او حذف شود') . '</label><button class="pp-link bad">' . t('Remove student', 'حذف شاگرد') . '</button></form></div>';
     } else $b .= '<div class="pp-card"><h2>' . t('Add a student', 'افزودن شاگرد') . '</h2><form method="post" class="pp-row" action="' . url('students') . '">' . csrf() . '<input type="hidden" name="do" value="add"><label>' . t('Student name', 'نام شاگرد') . '<input name="name" required maxlength="80"></label><label>' . t('Class', 'صنف') . '<select name="class_id">' . opts($classes, '', t('No class yet', 'هنوز صنف ندارد')) . '</select></label><label>' . t('Phone', 'تلفن') . '<input name="phone" maxlength="30" dir="ltr"></label><label>' . t('Username (optional)', 'نام کاربری (اختیاری)') . '<input name="login" maxlength="40" dir="ltr"></label><button class="btn b1">' . t('Add student', 'افزودن') . '</button></form></div>';
@@ -253,7 +279,7 @@ if ($p === 'students') {
     $b .= '<div class="pp-card"><div class="pp-scroll"><table class="pp-t"><thead><tr><th>' . t('Student', 'شاگرد') . '</th><th>' . t('Class', 'صنف') . '</th><th>' . t('Username', 'نام کاربری') . '</th><th>' . t('Phone', 'تلفن') . '</th><th></th></tr></thead><tbody>';
     $find = trim(mb_substr((string)($_GET['q'] ?? ''), 0, 60)); $like = '%' . $find . '%';
     $rows = all('SELECT s.*, c.name AS cname, u.login FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users u ON u.id=s.parent_id WHERE (?=\'\' OR s.name LIKE ? OR s.guardian LIKE ? OR s.phone LIKE ? OR u.login LIKE ? OR c.name LIKE ?) ORDER BY s.active DESC, c.name, s.name', [$find, $like, $like, $like, $like, $like]);
-    foreach ($rows as $r) $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><b>' . h($r['name']) . '</b></td><td>' . h($r['cname'] ?? '-') . '</td><td dir="ltr">' . h($r['login'] ?? '-') . '</td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('students', ['edit' => $r['id']]) . '">' . t('Open', 'باز کردن') . '</a></td></tr>';
+    foreach ($rows as $r) $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><span class="pp-pn">' . avatar((int)$r['parent_id'], $r['name'], 'sm') . '<b>' . h($r['name']) . '</b></span></td><td>' . h($r['cname'] ?? '-') . '</td><td dir="ltr">' . h($r['login'] ?? '-') . '</td><td dir="ltr">' . h($r['phone']) . '</td><td class="pp-act"><a class="pp-link" href="' . url('students', ['edit' => $r['id']]) . '">' . t('Open', 'باز کردن') . '</a></td></tr>';
     if (!$rows) $b .= '<tr><td colspan="5" class="pp-mut">' . t('No students yet.', 'هنوز شاگردی نیست.') . '</td></tr>';
     page(t('Students', 'شاگردان'), $b . '</tbody></table></div></div>', 'students');
 }
@@ -446,7 +472,7 @@ if ($p === 'class') {
             $b .= '<form method="post" action="' . $back() . '">' . csrf() . '<input type="hidden" name="do" value="att"><input type="hidden" name="day" value="' . h($day) . '"><div class="pp-att">';
             foreach ($studs as $s) {
                 $sid = (int)$s['id']; $cur = $got[$sid]['status'] ?? '';
-                $b .= '<div class="pp-arow"><b>' . h($s['name']) . '</b><div class="pp-seg">';
+                $b .= '<div class="pp-arow"><span class="pp-pn">' . avatar((int)($s['parent_id'] ?? 0), $s['name'], 'sm') . '<b>' . h($s['name']) . '</b></span><div class="pp-seg">';
                 foreach (ATT as $a) $b .= '<label class="a' . $a . '"><input type="radio" name="s[' . $sid . ']" value="' . $a . '"' . ($cur === $a ? ' checked' : '') . '><span>' . h(att_name($a)) . '</span></label>';
                 $b .= '</div><input class="pp-note" name="n[' . $sid . ']" maxlength="120" placeholder="' . t('Note (optional)', 'یادداشت (اختیاری)') . '" value="' . h($got[$sid]['note'] ?? '') . '"></div>';
             }
@@ -534,7 +560,7 @@ if ($p === 'class') {
 
 /* ---------- home ---------- */
 $tm = term();
-$b = '<div class="pp-hero"><div><span class="pp-hpill">' . h(role_name($role)) . '</span><h1>' . t('Salaam,', 'سلام،') . ' ' . h($u['name']) . '</h1><p>' . h(nice_date(date('Y-m-d'))) . ($tm ? ' · ' . h($tm['name']) : '') . '</p></div><i class="pp-av big">' . h(initials($u['name'])) . '</i></div>';
+$b = '<div class="pp-hero"><div><span class="pp-hpill">' . h(role_name($role)) . '</span><h1>' . t('Salaam,', 'سلام،') . ' ' . h($u['name']) . '</h1><p>' . h(nice_date(date('Y-m-d'))) . ($tm ? ' · ' . h($tm['name']) : '') . '</p></div><a href="' . url('profile') . '">' . avatar((int)$u['id'], $u['name'], 'big') . '</a></div>';
 if ($role === 'admin') {
     $n = fn(string $sql) => (int)val($sql);
     $b .= '<div class="pp-grid">';
@@ -575,11 +601,11 @@ if ($role === 'student') {
         foreach ($ns as $n) $b .= '<div class="pp-note1"><b>' . h($n['title']) . '</b><small>' . h(nice_date($n['created'])) . ($n['cname'] ? ' · ' . h($n['cname']) : '') . '</small>' . ($n['body'] !== '' ? '<p>' . nl2br(h($n['body'])) . '</p>' : '') . '</div>';
         $b .= '</div>';
     }
-    $kids = all('SELECT s.*, c.name AS cname, t.name AS teacher FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users t ON t.id=c.teacher_id WHERE s.parent_id=? AND s.active=1 ORDER BY s.name', [$u['id']]);
+    $kids = all('SELECT s.*, c.name AS cname, t.name AS teacher, t.id AS tid FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users t ON t.id=c.teacher_id WHERE s.parent_id=? AND s.active=1 ORDER BY s.name', [$u['id']]);
     if (!$kids) $b .= '<div class="pp-card"><p class="pp-mut">' . t('Your record is not set up yet. Please ask the Maktab.', 'سوابق شما هنوز آماده نشده. لطفاً از مکتب بپرسید.') . '</p></div>';
     foreach ($kids as $k) {
         $sid = (int)$k['id']; $cid = (int)$k['class_id'];
-        $b .= '<section class="pp-kid"><div class="pp-kh"><h2>' . h($k['name']) . '</h2><p>' . h($k['cname'] ?? t('No class yet', 'هنوز صنف ندارد')) . ($k['teacher'] ? ' · ' . t('Teacher:', 'استاد:') . ' ' . h($k['teacher']) : '') . '</p></div><div class="pp-cols">';
+        $b .= '<section class="pp-kid"><div class="pp-kh">' . ($k['teacher'] ? avatar((int)$k['tid'], $k['teacher'], 'md') : '') . '<div><h2>' . h($k['cname'] ?? $k['name']) . '</h2><p>' . ($k['cname'] ? '' : t('No class yet', 'هنوز صنف ندارد')) . ($k['teacher'] ? t('Teacher:', 'استاد:') . ' ' . h($k['teacher']) : '') . '</p></div></div><div class="pp-cols">';
         $tot = array_fill_keys(ATT, 0); foreach (all('SELECT status, COUNT(*) n FROM attendance WHERE student_id=?' . tw('day') . ' GROUP BY status', [$sid]) as $r) $tot[$r['status']] = (int)$r['n'];
         $all_att = array_sum($tot); $pct = $all_att ? (int)round(100 * ($tot['P'] + $tot['L']) / $all_att) : 0;
         $lb0 = $cid ? leaderboard($cid) : []; $my0 = 0; $rk0 = 0; foreach ($lb0 as $i0 => $r0) if ((int)$r0['id'] === $sid) { $my0 = (int)$r0['pts']; $rk0 = $i0 + 1; }
@@ -623,5 +649,5 @@ if ($role === 'student') {
 
     }
 }
-$b .= '<p class="pp-mut sm"><a class="pp-link" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a></p>';
+$b .= '<p class="pp-mut sm"><a class="pp-link" href="' . url('profile') . '">' . t('My profile and picture', 'پروفایل و عکس من') . '</a> &nbsp; <a class="pp-link" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a></p>';
 page(t('Home', 'خانه'), $b, '');
