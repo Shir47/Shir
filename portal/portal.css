@@ -471,3 +471,74 @@ a.pp-note:hover{background:#f6faf8}
 .pp-done>i .pp-ico{width:36px;height:36px}
 @media (max-width:560px){.pp-stepper li span{font-size:12px}.pp-next .btn{width:100%;text-align:center;justify-content:center}.pp-next>span{width:100%}.pp-kc{align-items:flex-start}}
 .pp-kc .pp-av{display:grid}
+
+/* v16: header with the language in the centre, notification and account menus, calmer cards */
+.pp-top .pp-in{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px 18px}
+.pp-brand{justify-self:start}
+.pp-mid{display:flex;justify-content:center;padding-bottom:12px}
+.pp-r{justify-self:end;margin:0;gap:10px}
+.pp-nav{grid-column:1/-1}
+.pp-lang{padding:4px;background:rgba(255,255,255,.13);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14)}
+.pp-lang a{padding:6px 16px;font-size:14px;transition:background .15s}
+.pp-lang a:not(.on):hover{background:rgba(255,255,255,.14)}
+.pp-lang a.on{box-shadow:0 4px 10px -4px rgba(0,0,0,.4)}
+.pp-dd{position:relative}
+.pp-dd>summary{list-style:none;cursor:pointer;user-select:none}
+.pp-dd>summary::-webkit-details-marker{display:none}
+.pp-dd[open]>summary::before{content:"";position:fixed;inset:0;z-index:30;cursor:default}
+.pp-ddp{position:absolute;top:calc(100% + 12px);inset-inline-end:0;z-index:31;width:370px;max-width:calc(100vw - 24px);background:#fff;color:var(--ink);border-radius:20px;box-shadow:0 30px 60px -20px rgba(6,35,26,.5),0 0 0 1px rgba(15,90,51,.09);padding:8px}
+.pp-ddp::before{content:"";position:absolute;top:-6px;inset-inline-end:14px;width:14px;height:14px;background:#fff;transform:rotate(45deg);border-radius:3px;box-shadow:-1px -1px 0 rgba(15,90,51,.09)}
+.pp-ddh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 12px 8px}
+.pp-ddh b{font-family:var(--display);font-weight:400;font-size:20px}
+.pp-ddn .pp-notel{max-height:min(60vh,420px);overflow-y:auto}
+.pp-ddn .pp-note{padding:10px 8px;border-top-color:#eef3f0}
+.pp-ddn .pp-note:hover,.pp-notel a.pp-note:hover{background:#f3f8f5}
+.pp-ddn .pp-note b{font-size:14.5px;line-height:1.35}
+.pp-ddn .pp-note .pp-chip{font-size:11.5px}
+.pp-dde{text-align:center;padding:22px 18px 14px;color:var(--muted);font-size:14.5px}
+.pp-dde i{display:grid;place-items:center;width:52px;height:52px;border-radius:50%;background:var(--green-l);color:var(--green);margin:0 auto 10px}
+.pp-dde i .pp-ico{width:26px;height:26px}
+.pp-dda{display:block;text-align:center;padding:12px;margin-top:6px;border-radius:14px;background:#f3f8f5;color:var(--green);font-weight:700;font-size:14.5px}
+.pp-dda:hover{background:var(--green);color:#fff}
+.pp-bell{transition:background .15s}
+.pp-dd[open]>.pp-bell,.pp-ud[open]>summary{background:rgba(255,255,255,.28)}
+.pp-ud>summary{display:flex;align-items:center;gap:10px;padding:4px 10px 4px 4px;border-radius:999px;background:rgba(255,255,255,.12);box-shadow:inset 0 0 0 1px rgba(255,255,255,.14);transition:background .15s}
+[dir=rtl] .pp-ud>summary{padding:4px 4px 4px 10px}
+.pp-ud>summary:hover{background:rgba(255,255,255,.22)}
+.pp-ud>summary .pp-av{width:38px;height:38px;display:grid}
+.pp-ud>summary img.pp-av{display:block}
+.pp-ud .pp-who{text-align:start;max-width:150px}
+.pp-ud .pp-who b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pp-chev{width:16px;height:16px;opacity:.85;transition:transform .15s;flex:none}
+.pp-ud[open] .pp-chev{transform:rotate(180deg)}
+.pp-ddu{width:270px}
+.pp-ddw{padding:12px 14px 12px;border-bottom:1px solid #eef3f0;margin-bottom:6px}
+.pp-ddw b{display:block;font-size:16px;overflow-wrap:anywhere}
+.pp-ddw small{color:var(--muted);font-size:13px}
+.pp-ddu a,.pp-ddu .pp-out{display:flex;align-items:center;gap:12px;width:100%;padding:11px 14px;border-radius:12px;font:inherit;font-size:15px;font-weight:600;color:var(--ink);background:none;border:0;cursor:pointer;text-align:start}
+.pp-ddu a:hover{background:#f3f8f5}
+.pp-ddu .pp-ico{width:19px;height:19px;color:var(--green);flex:none}
+.pp-ddu form{border-top:1px solid #eef3f0;margin-top:6px;padding-top:6px}
+.pp-ddu .pp-out{color:#b3261e}
+.pp-ddu .pp-out .pp-ico{color:#b3261e}
+.pp-ddu .pp-out:hover{background:#fdecea}
+.pp-stat{overflow:hidden}
+.pp-stat::after{content:"";position:absolute;inset-inline:0;bottom:0;height:4px;background:currentColor;opacity:0;transition:opacity .18s}
+.pp-stat.gold{color:#b8892b}.pp-stat.green{color:var(--green)}.pp-stat.turq{color:var(--turq)}.pp-stat.ink{color:#33475b}
+.pp-stat .pp-big{color:var(--green)}
+a.pp-stat:hover::after{opacity:1}
+.pp-card{box-shadow:0 1px 2px rgba(16,50,31,.04),0 18px 36px -30px rgba(16,50,31,.35)}
+.pp-foot{background:#fff}
+@media (max-width:860px){
+  .pp-ud .pp-who,.pp-chev{display:none}
+  .pp-ud>summary,[dir=rtl] .pp-ud>summary{padding:3px}
+  .pp-ud>summary .pp-av{width:36px;height:36px}
+  .pp-dd{position:static}
+  .pp-top .pp-in{position:relative}
+  .pp-ddp{position:fixed;top:62px;inset-inline:12px;width:auto;max-width:none}
+  .pp-ddp::before{display:none}
+  .pp-lang a{padding:5px 12px;font-size:13.5px}
+}
+@media (max-width:420px){.pp-lang a{padding:5px 9px;font-size:13px}.pp-top .pp-in{gap:8px 8px}}
+body.pp>.pp-top{z-index:40!important}
+@media (max-width:480px){.pp-brand span{display:none}}
