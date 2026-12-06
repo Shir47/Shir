@@ -1099,3 +1099,8 @@ body:has(.phead.img) .navwrap{background:none}
 }
 .phead.img{margin-bottom:46px}
 @media (max-width:1020px){.phead.img{margin-bottom:30px}}
+
+/* small maker credit under the footer */
+.fby{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--muted);opacity:.85}
+.fby a{color:inherit;text-decoration:underline;text-underline-offset:3px}
+.fby a:hover{color:var(--green,#0f5a33)}

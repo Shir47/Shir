@@ -490,7 +490,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=24">
+<link rel="stylesheet" href="{{A}}/style.css?v=25">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -529,6 +529,7 @@ def layout(slug, title, body):
     <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
   <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
+  <p class="fby">{L("Website by", "طراحی وب‌سایت:")} <a href="https://afgweb.com.au" target="_blank" rel="noopener"><bdi dir="ltr">AFG Web</bdi></a></p>
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
