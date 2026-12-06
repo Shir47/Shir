@@ -371,3 +371,19 @@ a.pp-sl:hover{background:#f6faf8}
 @media (max-width:700px){.pp-t td{min-width:0;max-width:100%}}
 .pp-t .pp-chip{white-space:normal}
 .pp-cols + .pp-card{margin-top:18px}
+
+/* ---------- v13: family logins ---------- */
+.pp-who2{text-align:center;max-width:860px;margin:3vh auto 0}
+.pp-who2 h1{font-size:clamp(32px,5vw,50px);margin:12px 0 6px}
+.pp-who2 .pp-hpill{background:var(--green-l);color:var(--green)}
+.pp-kids{display:flex;flex-wrap:wrap;justify-content:center;gap:18px;margin-top:28px}
+.pp-kidc{width:220px;text-align:center;padding:28px 18px}
+.pp-kidc h3{margin:4px 0 8px}
+.pp-kidc .pp-av.xl{margin-bottom:12px}
+.pp-kidc:focus-visible{outline:3px solid var(--turq)}
+.pp-view{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#fff;border:1.5px solid var(--green-l);border-radius:20px;padding:12px 18px;margin-bottom:16px}
+.pp-view .btn{display:inline-flex;align-items:center;gap:8px}
+.pp-view b{font-size:18px}
+.pp-fam.off{opacity:.6}
+.pp-fam .pp-line form{margin:0}
+@media (max-width:560px){.pp-kidc{width:calc(50% - 9px);padding:20px 10px}.pp-kidc .pp-av.xl{width:84px;height:84px;font-size:30px}}
