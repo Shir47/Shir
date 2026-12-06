@@ -362,3 +362,12 @@ a.pp-sl:hover{background:#f6faf8}
 .pp-seg3{justify-self:start;flex-wrap:wrap}
 .pp-safe{display:flex;gap:8px;align-items:center;margin-top:16px}
 @media (max-width:700px){.pp-msg{max-width:100%}.pp-hwr{justify-content:flex-start}}
+
+/* ---------- v12: human check on the registration form ---------- */
+.pp-human{background:#f6faf8;border:1.5px dashed #bfd6cf;border-radius:16px;padding:14px 16px;margin-top:22px;max-width:460px}
+.pp-human b{font-size:18px;color:var(--green);margin:0 4px}
+.pp-human input{max-width:120px}
+.pp-t td{overflow-wrap:anywhere}
+@media (max-width:700px){.pp-t td{min-width:0;max-width:100%}}
+.pp-t .pp-chip{white-space:normal}
+.pp-cols + .pp-card{margin-top:18px}

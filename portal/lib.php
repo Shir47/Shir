@@ -52,6 +52,7 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS work_done(work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, PRIMARY KEY(work_id, student_id));
       CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, t INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
+      CREATE TABLE IF NOT EXISTS log(id INTEGER PRIMARY KEY, at TEXT NOT NULL, uid INTEGER, who TEXT DEFAULT '', act TEXT NOT NULL, detail TEXT DEFAULT '', ip TEXT DEFAULT '');
       CREATE TABLE IF NOT EXISTS subs(id INTEGER PRIMARY KEY, kind TEXT NOT NULL, ref_id INTEGER NOT NULL, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, class_id INTEGER NOT NULL, status TEXT NOT NULL DEFAULT 'open', sent TEXT DEFAULT '', updated TEXT, UNIQUE(kind, ref_id, student_id));
       CREATE TABLE IF NOT EXISTS sub_msgs(id INTEGER PRIMARY KEY, sub_id INTEGER NOT NULL REFERENCES subs(id) ON DELETE CASCADE, by_id INTEGER, staff INTEGER DEFAULT 0, body TEXT DEFAULT '', name TEXT DEFAULT '', stored TEXT DEFAULT '', size INTEGER DEFAULT 0, created TEXT);
       CREATE TABLE IF NOT EXISTS invites(h TEXT PRIMARY KEY, used TEXT NOT NULL);
@@ -69,6 +70,7 @@ function db(): PDO {
     $uc = array_column($pdo->query('PRAGMA table_info(users)')->fetchAll(), 'name');
     foreach (['pw_at', 'photo_at'] as $c) if (!in_array($c, $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN $c TEXT");
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
+    if (!in_array('iph', $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN iph TEXT DEFAULT ''");
     foreach (['gender', 'ename', 'ephone', 'pref'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
     $pdo->exec("UPDATE users SET role='student' WHERE role='parent'");
     return $pdo;
@@ -99,10 +101,13 @@ function start(): void {
     header('Referrer-Policy: same-origin');
     header('X-Robots-Tag: noindex, nofollow');
     header('Cache-Control: no-store');
+    if ($https) header('Strict-Transport-Security: max-age=15552000');
+    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header('Cross-Origin-Opener-Policy: same-origin');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'none'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
     if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fa'], true)) $_SESSION['lang'] = $_GET['lang'];
     if (isset($_SESSION['uid'])) {
-        if (time() - ($_SESSION['seen'] ?? 0) > 8 * 3600) { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); }
+        if (time() - ($_SESSION['seen'] ?? 0) > (AREA === 'staff' ? 2 : 8) * 3600) { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); }
         else $_SESSION['seen'] = time();
     }
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
@@ -141,6 +146,15 @@ function own_class(int $id): array {
     return $c;
 }
 
+// the activity log: who did what, and when (kept for one year)
+function logit(string $act, string $detail = '', ?array $by = null): void {
+    $by ??= me();
+    q('INSERT INTO log(at,uid,who,act,detail,ip) VALUES(?,?,?,?,?,?)', [date('c'), $by['id'] ?? null, $by ? $by['name'] . ' (' . $by['login'] . ')' : '', $act, mb_substr($detail, 0, 200), (string)($_SERVER['REMOTE_ADDR'] ?? '')]);
+    if (random_int(1, 50) === 1) q('DELETE FROM log WHERE at<?', [date('c', time() - 366 * 86400)]);
+}
+// asks an admin for their own password again before private data leaves the portal
+function pw_again(array $u): bool { return password_verify((string)($_POST['mypw'] ?? ''), (string)val('SELECT pass FROM users WHERE id=?', [$u['id']])); }
+function pw_field(): string { return '<label>' . t('Your password, to confirm it is you', 'رمز شما، برای تأیید') . '<input type="password" name="mypw" required autocomplete="current-password"></label>'; }
 function too_many(string $k): bool { q('DELETE FROM attempts WHERE t<?', [time() - 900]); return (int)val('SELECT COUNT(*) FROM attempts WHERE k=?', [$k]) >= 8; }
 function new_password(): string { $a = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 10; $i++) $s .= $a[random_int(0, strlen($a) - 1)]; return $s; }
 function role_name(string $r): string { return ['admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'coordinator' => t('Coordinator', 'هماهنگ‌کننده'), 'student' => t('Student', 'شاگرد')][$r] ?? $r; }
@@ -249,7 +263,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=11"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=12"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
