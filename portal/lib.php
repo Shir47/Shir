@@ -56,6 +56,7 @@ function db(): PDO {
       CREATE TABLE IF NOT EXISTS work(id INTEGER PRIMARY KEY, class_id INTEGER NOT NULL REFERENCES classes(id) ON DELETE CASCADE, unit_id INTEGER REFERENCES units(id) ON DELETE SET NULL, title TEXT NOT NULL, details TEXT DEFAULT '', due TEXT DEFAULT '', created TEXT);
       CREATE TABLE IF NOT EXISTS work_done(work_id INTEGER NOT NULL REFERENCES work(id) ON DELETE CASCADE, student_id INTEGER NOT NULL REFERENCES students(id) ON DELETE CASCADE, PRIMARY KEY(work_id, student_id));
       CREATE TABLE IF NOT EXISTS attempts(k TEXT NOT NULL, t INTEGER NOT NULL);
+      CREATE TABLE IF NOT EXISTS keep(uid INTEGER NOT NULL, h TEXT NOT NULL, exp INTEGER NOT NULL);
       CREATE TABLE IF NOT EXISTS meta(k TEXT PRIMARY KEY, v TEXT);
       CREATE TABLE IF NOT EXISTS notes(id INTEGER PRIMARY KEY, uid INTEGER NOT NULL, at TEXT NOT NULL, ico TEXT DEFAULT 'bell', en TEXT NOT NULL, fa TEXT NOT NULL, url TEXT DEFAULT '', seen INTEGER DEFAULT 0, k TEXT DEFAULT '');
       CREATE INDEX IF NOT EXISTS notes_u ON notes(uid, seen);
@@ -83,6 +84,7 @@ function db(): PDO {
           UPDATE sub_msgs SET kind='decision' WHERE staff=1; UPDATE subs SET attempt=2 WHERE status='redo';");
     }
     if (!in_array('email', $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''");
+    if (!in_array('sess_v', $uc, true)) $pdo->exec('ALTER TABLE users ADD COLUMN sess_v INTEGER DEFAULT 0');  // "sign out on all my devices" raises this number
     if (!in_array('totp', $uc, true)) {  // two-step login and the lock after wrong tries
         $pdo->exec("ALTER TABLE users ADD COLUMN totp TEXT DEFAULT ''; ALTER TABLE users ADD COLUMN totp_on INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN totp_last INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN fails INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN lock_until INTEGER DEFAULT 0;
           CREATE TABLE IF NOT EXISTS tfa_codes(uid INTEGER NOT NULL, h TEXT NOT NULL); CREATE TABLE IF NOT EXISTS tfa_dev(uid INTEGER NOT NULL, h TEXT NOT NULL, exp INTEGER NOT NULL);");
@@ -132,8 +134,14 @@ function start(): void {
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
     if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fa'], true)) $_SESSION['lang'] = $_GET['lang'];
     if (isset($_SESSION['uid'])) {
-        if (time() - ($_SESSION['seen'] ?? 0) > (AREA === 'staff' ? 2 : 8) * 3600) { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); }
+        if (time() - ($_SESSION['seen'] ?? 0) > (AREA === 'staff' ? 2 : 8) * 3600) {
+            if (keep_uid() === (int)$_SESSION['uid']) { $_SESSION['kept'] = 1; unset($_SESSION['pw_t']); $_SESSION['seen'] = time(); }  // a kept device stays in, but private actions ask for the password again
+            else { $l = lang(); $_SESSION = ['lang' => $l]; session_regenerate_id(true); }
+        }
         elseif (($_GET['p'] ?? '') !== 'ping') $_SESSION['seen'] = time();  // the quiet background check does not keep a session alive
+    } elseif (empty($_SESSION['pre']) && ($ku = keep_uid())) {  // "keep me signed in on this device": open the portal without asking again
+        $l = lang(); session_regenerate_id(true); $_SESSION = ['uid' => $ku, 'seen' => time(), 'lang' => $l, 'kept' => 1, 'sv' => (int)val('SELECT sess_v FROM users WHERE id=?', [$ku])];
+        logit('Signed in', 'kept device', one('SELECT * FROM users WHERE id=?', [$ku]));
     }
     if (empty($_SESSION['csrf'])) $_SESSION['csrf'] = bin2hex(random_bytes(24));
     if ($_SERVER['REQUEST_METHOD'] === 'POST' && !hash_equals($_SESSION['csrf'], (string)($_POST['csrf'] ?? ''))) {
@@ -150,6 +158,7 @@ function me(): ?array {
     $u = null;
     if (!empty($_SESSION['uid'])) {
         $u = one('SELECT * FROM users WHERE id=? AND active=1', [$_SESSION['uid']]);
+        if ($u && (int)($_SESSION['sv'] ?? 0) !== (int)($u['sess_v'] ?? 0)) $u = null;  // signed out from another device
         if (!$u) unset($_SESSION['uid']);
     }
     return $u;
@@ -178,7 +187,7 @@ function logit(string $act, string $detail = '', ?array $by = null): void {
     if (random_int(1, 50) === 1) q('DELETE FROM log WHERE at<?', [date('c', time() - 366 * 86400)]);
 }
 // asks an admin for their own password again before private data leaves the portal
-function pw_again(array $u): bool { return password_verify((string)($_POST['mypw'] ?? ''), (string)val('SELECT pass FROM users WHERE id=?', [$u['id']])); }
+function pw_again(array $u): bool { $ok = password_verify((string)($_POST['mypw'] ?? ''), (string)val('SELECT pass FROM users WHERE id=?', [$u['id']])); if ($ok) $_SESSION['pw_t'] = time(); return $ok; }
 function pw_field(): string { return '<label>' . t('Your password, to confirm it is you', 'رمز شما، برای تأیید') . '<input type="password" name="mypw" required autocomplete="current-password"></label>'; }
 function tries(string $k, int $secs): int { q('DELETE FROM attempts WHERE t<?', [time() - 1800]); return (int)val('SELECT COUNT(*) FROM attempts WHERE k=? AND t>=?', [$k, time() - $secs]); }
 function too_many(string $k): bool { return tries($k, 900) >= 8; }
@@ -206,12 +215,26 @@ function totp_at(string $sec, int $step): string { $h = hash_hmac('sha1', pack('
 // the time step a code belongs to (one step either side is fine), or 0; a code is never accepted twice
 function totp_step(string $sec, string $code, int $after = 0): int { if ($sec === '') return 0; $now = intdiv(time(), 30); for ($i = -1; $i <= 1; $i++) if ($now + $i > $after && hash_equals(totp_at($sec, $now + $i), $code)) return $now + $i; return 0; }
 function tfa_backup(int $uid): array { q('DELETE FROM tfa_codes WHERE uid=?', [$uid]); $o = []; for ($i = 0; $i < 8; $i++) { $c = substr(new_password(), 0, 8); q('INSERT INTO tfa_codes VALUES(?,?)', [$uid, hash('sha256', $c)]); $o[] = substr($c, 0, 4) . '-' . substr($c, 4); } return $o; }
-function tfa_clear(int $uid): void { q("UPDATE users SET totp='', totp_on=0, totp_last=0 WHERE id=?", [$uid]); q('DELETE FROM tfa_codes WHERE uid=?', [$uid]); q('DELETE FROM tfa_dev WHERE uid=?', [$uid]); }
+function tfa_clear(int $uid): void { q("UPDATE users SET totp='', totp_on=0, totp_last=0 WHERE id=?", [$uid]); q('DELETE FROM tfa_codes WHERE uid=?', [$uid]); q('DELETE FROM tfa_dev WHERE uid=?', [$uid]); q('DELETE FROM keep WHERE uid=?', [$uid]); }
 function tfa_trusted(int $uid): bool { $c = (string)($_COOKIE['mz_td'] ?? ''); return $c !== '' && (bool)val('SELECT 1 FROM tfa_dev WHERE uid=? AND h=? AND exp>?', [$uid, hash('sha256', $c), time()]); }
 function tfa_trust(int $uid): void {
     $c = bin2hex(random_bytes(32)); $exp = time() + TRUST_DAYS * 86400;
     q('DELETE FROM tfa_dev WHERE exp<?', [time()]); q('INSERT INTO tfa_dev VALUES(?,?,?)', [$uid, hash('sha256', $c), $exp]);
     setcookie('mz_td', $c, ['expires' => $exp, 'path' => '/portal/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']);
+}
+// ---- keep me signed in on this device (staff only, 30 days from a full sign-in) ----
+const KEEP_DAYS = 30;
+function keep_cookie(string $v, int $exp): void { setcookie('mz_keep', $v, ['expires' => $exp, 'path' => '/portal/', 'secure' => !empty($_SERVER['HTTPS']), 'httponly' => true, 'samesite' => 'Lax']); }
+function keep_set(int $uid): void { $c = bin2hex(random_bytes(32)); $exp = time() + KEEP_DAYS * 86400; q('DELETE FROM keep WHERE exp<?', [time()]); q('INSERT INTO keep VALUES(?,?,?)', [$uid, hash('sha256', $c), $exp]); keep_cookie($c, $exp); }
+function keep_uid(): int { $c = (string)($_COOKIE['mz_keep'] ?? ''); if ($c === '' || AREA !== 'staff') return 0; return (int)val("SELECT k.uid FROM keep k JOIN users u ON u.id=k.uid WHERE k.h=? AND k.exp>? AND u.active=1 AND u.lock_until<? AND u.role IN ('admin','teacher','coordinator')", [hash('sha256', $c), time(), time()]); }
+function keep_drop(): void { $c = (string)($_COOKIE['mz_keep'] ?? ''); if ($c === '') return; q('DELETE FROM keep WHERE h=?', [hash('sha256', $c)]); keep_cookie('', 1); }
+// every device of this person is signed out: kept devices, trusted devices and open sessions
+function out_all(int $uid): void { q('DELETE FROM keep WHERE uid=?', [$uid]); q('DELETE FROM tfa_dev WHERE uid=?', [$uid]); q('UPDATE users SET sess_v=sess_v+1 WHERE id=?', [$uid]); }
+// on a kept device, private actions (passwords, accounts, student details) first ask for the password
+function fresh(): void {
+    if (empty($_SESSION['kept']) || time() - (int)($_SESSION['pw_t'] ?? 0) < 1800) return;
+    flash(t('For safety, type your password first. Then do the action again.', 'برای امنیت، اول رمز خود را بنویسید. بعد دوباره همان کار را انجام دهید.'), 'bad');
+    go(url('confirm', ['to' => (string)($_GET['p'] ?? '')]));
 }
 // admins must have two-step login; for teachers and coordinators it is a choice
 function tfa_must(array $u): bool { return $u['role'] === 'admin' && !$u['totp_on'] && !(getenv('PORTAL_DATA') && getenv('PORTAL_TEST_NO2FA')); }
@@ -439,7 +462,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=18">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=2" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=19">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=2" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';
