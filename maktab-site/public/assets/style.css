@@ -1181,3 +1181,48 @@ body:has(.hero.full) .navwrap{background:none}
   nav .r .lang a{padding:4px 6px;font-size:12px}
 }
 @media (max-width:340px){nav .bn b{font-size:12px}nav .l img{width:30px;height:30px}.burger{transform:scale(.88)}}
+
+/* ================= phone menu v2: fixed top and bottom, numbered pages, tidy extras ================= */
+@media (max-width:1020px){
+  .mmenu.v2{overflow:hidden;height:100dvh;background:radial-gradient(120% 60% at 100% 0%,rgba(11,127,134,.55),transparent 60%),radial-gradient(90% 50% at 0% 100%,rgba(201,162,75,.22),transparent 65%),linear-gradient(180deg,#0f5a33,#093a21)}
+  .v2 .mm-top{position:static;flex:none;padding:14px 18px;border-bottom:1px solid rgba(255,255,255,.12)}
+  .v2 .mm-top .bn b{font-size:16px}
+  .v2 .mm-tr{display:flex;align-items:center;gap:10px}
+  .v2 .mm-tr .lang{padding:3px}
+  .v2 .mm-tr .lang a{padding:6px 11px;font-size:13px}
+  .v2 .mm-body{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:8px 20px 18px;-webkit-overflow-scrolling:touch}
+  .v2 .mm-links{display:block;flex:none;padding:0}
+  .v2 .mm-links a{justify-content:flex-start;gap:16px;font-size:25px;padding:12px 4px;border-bottom:1px solid rgba(255,255,255,.1)}
+  .v2 .mm-links a em{font:600 12px Figtree,sans-serif;font-style:normal;letter-spacing:.08em;color:rgba(243,220,152,.75);width:22px;flex:none}
+  .v2 .mm-links a span{flex:1}
+  .v2 .mm-links a.on{color:#fff}
+  .v2 .mm-links a.on span{color:#f3dc98}
+  .v2 .mm-links a.on i{width:8px;height:8px;border:0;border-radius:50%;background:#f3dc98;transform:none;box-shadow:0 0 0 5px rgba(243,220,152,.18)}
+  [dir=rtl] .v2 .mm-links a{font-size:21px;padding:11px 4px}
+  .mm-k{font:600 12px Figtree,Vazirmatn,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:rgba(255,255,255,.55);margin:20px 4px 10px}
+  [dir=rtl] .mm-k{letter-spacing:0;font-size:13.5px}
+  .mm-more{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mmenu .mm-more a{display:flex;align-items:center;gap:10px;font:600 15px Figtree,Vazirmatn,sans-serif;padding:13px 14px;border:1px solid rgba(255,255,255,.14);border-radius:16px;background:rgba(255,255,255,.07)}
+  .mm-more a svg{width:20px;height:20px;flex:none;color:#f3dc98}
+  .mmenu .mm-more a.on{background:rgba(243,220,152,.16);border-color:rgba(243,220,152,.5)}
+  .mmenu .mm-login{display:flex;align-items:center;gap:13px;margin-top:10px;padding:14px 16px;border:1px solid rgba(255,255,255,.14);border-radius:18px;background:rgba(255,255,255,.96);color:var(--ink);font-family:Figtree,Vazirmatn,sans-serif}
+  .mm-login svg{width:40px;height:40px;padding:9px;border-radius:12px;background:var(--green-l);color:var(--green);flex:none}
+  .mm-login span{flex:1;min-width:0}
+  .mm-login b{display:block;font-size:15.5px;line-height:1.25}
+  .mm-login small{display:block;font-size:13px;color:var(--muted);font-weight:500;line-height:1.35}
+  .mm-login i{width:8px;height:8px;border-top:2px solid var(--green);border-inline-end:2px solid var(--green);transform:rotate(45deg);flex:none}
+  [dir=rtl] .mm-login i{transform:rotate(-45deg)}
+  .v2 .mm-foot{flex:none;padding:14px 20px calc(16px + env(safe-area-inset-bottom));border-top:1px solid rgba(255,255,255,.12);background:rgba(6,35,26,.45);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px)}
+  .mmenu.v2 .mm-call{justify-content:center;align-items:center;gap:10px;padding:15px 16px;border-radius:999px}
+  .mm-call svg{width:19px;height:19px}
+  .v2 .mm-soc{justify-content:center;gap:22px;margin-top:12px}
+  .mmenu.open .mm-k,.mmenu.open .mm-more,.mmenu.open .mm-login{animation:rise .5s cubic-bezier(.2,.8,.2,1) .22s both}
+}
+@media (max-width:1020px) and (max-height:700px){
+  .v2 .mm-links a{font-size:22px;padding:9px 4px}
+  .mm-k{margin-top:14px}
+}
+@media (min-width:640px) and (max-width:1020px){
+  .v2 .mm-body,.v2 .mm-top,.v2 .mm-foot{padding-inline:max(20px,calc(50% - 280px))}
+}
+@media (max-width:400px){.v2 .mm-top .bn b{font-size:14.5px;white-space:nowrap}.v2 .mm-top .l img{width:36px;height:36px}.mmenu .mm-more a{font-size:14px;padding:12px 11px;gap:8px}}
