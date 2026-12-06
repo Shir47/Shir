@@ -6,7 +6,6 @@ while ( have_posts() ) :
 		'tiling'         => array( 'head' => 'hero_tile_wide', 'side' => array( 'tile_shower', 'tile_floor' ) ),
 		'regrouting'     => array( 'head' => 'tile_shower', 'side' => array( 'hero_tile' ) ),
 		'epoxy-flooring' => array( 'head' => 'epoxy', 'side' => array( 'epoxy_work', 'about' ) ),
-		'painting'       => array( 'head' => 'paint', 'side' => array( 'paint_wall', 'paint_prep' ) ),
 		'about'          => array( 'head' => 'tile_floor', 'side' => array( 'about' ) ),
 		'projects'       => array( 'head' => 'bar', 'side' => array() ),
 	);
@@ -31,7 +30,7 @@ while ( have_posts() ) :
 	<?php if ( 'epoxy-flooring' === $slug ) { get_template_part( 'template-parts/epoxy' ); } ?>
 
 	<section class="sec wrap <?php echo $set['side'] ? 'split' : ''; ?>">
-		<div class="card prose"><?php the_content(); ?></div>
+		<div class="card prose<?php echo 'projects' === $slug ? ' gal' : ''; ?>"><?php the_content(); ?></div>
 		<?php if ( $set['side'] ) : ?>
 			<aside>
 				<?php foreach ( $set['side'] as $slot ) : ?>

@@ -23,7 +23,7 @@ foreach ( eg_prices() as $group => $rows ) {
 <section class="sec wrap">
 	<div class="h"><h2>Price list</h2></div>
 	<div class="card prices"><?php echo eg_price_tables(); // phpcs:ignore ?></div>
-	<p class="fine">Rates apply to prepared, flat surfaces with reasonable access. The final price is confirmed after a free site visit or from your plans, and any changes are agreed in writing before work starts. Painting is quoted per job.</p>
+	<p class="fine">Rates apply to prepared, flat surfaces with reasonable access. The final price is confirmed after a free site visit or from your plans, and any changes are agreed in writing before work starts.</p>
 </section>
 
 <section class="sec wrap" id="estimate">

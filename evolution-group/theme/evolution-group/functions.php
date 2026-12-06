@@ -57,7 +57,7 @@ add_action( 'wp_head', function () {
 			'name'         => 'Evolution Group QLD',
 			'url'          => home_url( '/' ),
 			'telephone'    => eg_detail( 'phone_link' ),
-			'description'  => 'Tiling and regrouting, epoxy flooring and painting across Brisbane, the Gold Coast and the Sunshine Coast.',
+			'description'  => 'Tiling, regrouting and epoxy flooring across Brisbane, the Gold Coast and the Sunshine Coast.',
 			'areaServed'   => array( 'Brisbane', 'Gold Coast', 'Sunshine Coast' ),
 			'address'      => array(
 				'@type'           => 'PostalAddress',
@@ -69,11 +69,11 @@ add_action( 'wp_head', function () {
 			'sameAs'       => array( eg_detail( 'instagram' ), eg_detail( 'facebook' ) ),
 		);
 		echo '<script type="application/ld+json">' . wp_json_encode( $schema ) . '</script>' . "\n";
-		echo '<meta name="description" content="Tiling and regrouting, epoxy flooring and painting for homes and commercial spaces across Brisbane, the Gold Coast and the Sunshine Coast. Free quotes. Call Martin on ' . esc_attr( eg_detail( 'phone' ) ) . '.">' . "\n";
+		echo '<meta name="description" content="Tiling, regrouting and epoxy flooring for homes and commercial spaces across Brisbane, the Gold Coast and the Sunshine Coast. Free quotes. Call Martin on ' . esc_attr( eg_detail( 'phone' ) ) . '.">' . "\n";
 	}
 }, 2 );
 
-/** The logo mark: three stacked layers (tile, coating, paint). */
+/** The logo mark: tiles over two stacked layers. */
 function eg_mark() {
 	return '<svg viewBox="0 0 400 420" aria-hidden="true"><path fill="#D9A441" d="M200 20 285 62.500 195 107.500 110 65ZM295 67.500 380 110 290 155 205 112.500ZM100 70 185 112.500 110 150 20 110ZM195 117.500 280 160 200 200 120 155Z"/><g stroke-linejoin="round" stroke-width="8"><path d="M22 142L200 231L378 142V176L200 265L22 176Z" fill="#FBF6EA" stroke="#FBF6EA"/><path d="M22 216L200 305L378 216V262L250 326V392a11 11 0 0 1-22 0V337L200 351L22 262Z M262 320h18v30a9 9 0 0 1-18 0Z" fill="#D9A441" stroke="#D9A441"/></g></svg>';
 }
@@ -97,7 +97,6 @@ function eg_nav_items() {
 		'tiling'         => 'Tiling',
 		'regrouting'     => 'Regrouting',
 		'epoxy-flooring' => 'Epoxy floors',
-		'painting'       => 'Painting',
 		'prices'         => 'Prices',
 		'projects'       => 'Projects',
 		'about'          => 'About',
@@ -232,9 +231,9 @@ function eg_faqs() {
 		array( 'How much does tiling cost per square metre?', 'Labour starts at $100 per m² for standard 600 x 600 or 300 x 600 wall and floor tiles, plus GST. Small tiles, mosaics, patterns and feature walls cost more because of the extra cutting and set-out. A minimum charge of $' . $min . ' plus GST applies to small jobs. The full price list is on our prices page.' ),
 		array( 'Should I regrout or retile?', 'If the tiles are sound and it is the grout that looks tired, stained or cracked, regrouting is far cheaper and quicker than retiling. If tiles are loose, drummy or cracked across the room, replacing them is the better fix. Send us a few photos and we will tell you which one you need.' ),
 		array( 'Do you supply the tiles?', 'We can supply the tiles for your job, or install tiles that you or your builder have bought. Our rates cover labour, adhesive and standard grout. Tile supply is quoted separately.' ),
-		array( 'How are epoxy floors and painting priced?', 'Both are quoted per job, because the price depends on the size of the area and the condition of the surface. Send photos and rough measurements and we will give you a written quote.' ),
+		array( 'How are epoxy floors priced?', 'Flake epoxy floors are priced per square metre, plus GST, on sound concrete. We offer a Standard and a Premium system, and both are on our epoxy flooring page with what each includes. Old coatings, major crack repair and moisture treatment are priced after we see the floor.' ),
 		array( 'Which areas do you cover?', 'We are based in Brisbane City and work across Brisbane, the Gold Coast and the Sunshine Coast.' ),
-		array( 'Do you work with builders and property managers?', 'Yes. We take on tiling, epoxy flooring and painting for new builds, fit-outs and renovations, and we handle repairs, regrouting and repaints for rental properties.' ),
+		array( 'Do you work with builders and property managers?', 'Yes. We take on tiling and epoxy flooring for new builds, fit-outs and renovations, and we handle tile repairs and regrouting for rental properties.' ),
 		array( 'How do I get a quote?', 'Fill in the quote form, or call or text ' . eg_detail( 'phone' ) . ' with a few photos of the area or your plans. Quotes are free.' ),
 	);
 }
@@ -277,7 +276,7 @@ function eg_quote_form() {
 		<fieldset>
 			<legend>What do you need?</legend>
 			<div class="picks">
-				<?php foreach ( array( 'Tiling', 'Regrouting', 'Epoxy flooring', 'Painting' ) as $i => $service ) : ?>
+				<?php foreach ( array( 'Tiling', 'Regrouting', 'Epoxy flooring' ) as $i => $service ) : ?>
 					<label><input type="radio" name="service" value="<?php echo esc_attr( $service ); ?>" <?php checked( 0, $i ); ?>><span><?php echo esc_html( $service ); ?></span></label>
 				<?php endforeach; ?>
 			</div>

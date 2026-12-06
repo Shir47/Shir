@@ -158,6 +158,47 @@
 		draw();
 	}
 
+	// Photo viewer
+	var shots = $$('.w:not(.v) img, .prose .wp-block-gallery img');
+	if (shots.length) {
+		var lb = document.createElement('div'), cur = 0, last;
+		lb.className = 'lb';
+		lb.hidden = true;
+		lb.setAttribute('role', 'dialog');
+		lb.setAttribute('aria-modal', 'true');
+		lb.setAttribute('aria-label', 'Photo');
+		lb.innerHTML = '<img alt=""><button type="button" class="lb-x" aria-label="Close">×</button><button type="button" class="lb-p" aria-label="Previous photo">‹</button><button type="button" class="lb-n" aria-label="Next photo">›</button>';
+		document.body.appendChild(lb);
+		var big = $('img', lb);
+		var openShot = function (i) {
+			cur = (i + shots.length) % shots.length;
+			big.src = shots[cur].getAttribute('data-full') || shots[cur].src.replace(/-\d+x\d+(\.\w+)$/, '$1');
+			big.alt = shots[cur].alt;
+			if (lb.hidden) { last = document.activeElement; lb.hidden = false; document.body.style.overflow = 'hidden'; $('.lb-x', lb).focus(); }
+		};
+		var shut = function () { lb.hidden = true; document.body.style.overflow = ''; if (last) { last.focus(); } };
+		shots.forEach(function (img, i) {
+			var host = img.closest('.w') || img;
+			host.tabIndex = 0;
+			host.setAttribute('role', 'button');
+			host.setAttribute('aria-label', 'Enlarge photo: ' + img.alt);
+			host.addEventListener('click', function () { openShot(i); });
+			host.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); openShot(i); } });
+		});
+		lb.addEventListener('click', function (e) {
+			if (e.target.closest('.lb-p')) { openShot(cur - 1); } else if (e.target.closest('.lb-n')) { openShot(cur + 1); } else if (e.target !== big) { shut(); }
+		});
+		document.addEventListener('keydown', function (e) {
+			if (lb.hidden) { return; }
+			if (e.key === 'Escape') { shut(); } else if (e.key === 'ArrowLeft') { openShot(cur - 1); } else if (e.key === 'ArrowRight') { openShot(cur + 1); }
+		});
+	}
+
+	// Hero clips stay still for people who prefer reduced motion
+	if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+		$$('.hv video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+	}
+
 	// Gentle reveal on scroll
 	var targets = $$('.sec > *, .stats');
 	if ('IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
