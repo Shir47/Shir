@@ -1305,3 +1305,18 @@ nav .r .btn.reg{padding:13px 22px}
   nav .r .btn.reg{display:inline-flex;padding:10px 18px;font-size:14.5px}
 }
 @media (max-width:1130px) and (min-width:1021px){nav .r .btn.reg{display:none}nav .m{gap:16px}}
+
+/* small phones (QA round): no sideways scroll, brand not cut, bigger tap targets */
+.ftop{min-width:0}.ftop > *{min-width:0}
+.mapc{max-width:100%;min-width:0}
+@media (max-width:380px){
+  .mapc .pin{font-size:13px;padding:9px 12px;max-width:calc(100% - 24px);white-space:normal;text-align:center}
+  .mapc .addr b{font-size:17px}
+  .nav .l small{display:none}
+  .nav .l b,.nav .l strong{font-size:15px}
+}
+@media (max-width:1020px){
+  .fsoc a{min-height:44px;display:inline-flex;align-items:center}
+  footer a{padding-block:6px}
+  .lang a{min-height:40px;display:inline-flex;align-items:center}
+}

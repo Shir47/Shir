@@ -201,3 +201,26 @@ body.pp.fa{font-family:Vazirmatn,sans-serif}
 @media(max-width:385px){.pp-brand span{display:none}}
 /* hidden spam-trap box: no sideways scroll in Dari */
 .pp-hp{left:auto!important;overflow:hidden;clip-path:inset(50%);padding:0!important;border:0!important}
+
+/* QA round: search box, phone tables as cards, menu fade, tap targets */
+.pp-find{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-bottom:14px}
+.pp-find input{flex:1;min-width:200px}
+.pp-nav{-webkit-mask-image:linear-gradient(to right,transparent 0,#000 18px,#000 calc(100% - 26px),transparent 100%);mask-image:linear-gradient(to right,transparent 0,#000 18px,#000 calc(100% - 26px),transparent 100%);padding-inline:14px;margin-inline:-14px;flex:0 0 calc(100% + 28px)}
+@media (max-width:700px){
+  .pp-scroll{overflow:visible}
+  .pp-t thead{display:none}
+  .pp-t,.pp-t tbody{display:block}
+  .pp-t tr{display:flex;flex-wrap:wrap;gap:4px 12px;align-items:center;padding:14px 0;border-bottom:1px solid var(--line)}
+  .pp-t tr:last-child{border:0}
+  .pp-t td{display:block;padding:0;border:0;font-size:15px}
+  .pp-t td:empty{display:none}
+  .pp-t td:first-child{flex:0 0 100%;font-size:16.5px}
+  .pp-t td.pp-act{flex:0 0 100%;justify-content:flex-start;gap:8px;margin-top:6px;white-space:normal}
+  .pp-t td.pp-act form{display:inline-flex}
+  .pp-act .pp-link,.pp-act button.pp-link{display:inline-flex;align-items:center;min-height:42px;padding:0 14px;border:1.5px solid var(--line);border-radius:999px;text-decoration:none;background:#fff}
+  .pp-link{min-height:40px;display:inline-flex;align-items:center}
+  .pp-lang a{min-height:36px;display:inline-flex;align-items:center}
+  .pp-out{min-height:40px}
+  .pp-foot a{display:inline-flex;align-items:center;min-height:40px}
+  .pp-tabs a{min-height:44px;display:inline-flex;align-items:center}
+}
