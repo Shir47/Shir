@@ -84,6 +84,7 @@ function db(): PDO {
           UPDATE sub_msgs SET kind='decision' WHERE staff=1; UPDATE subs SET attempt=2 WHERE status='redo';");
     }
     if (!in_array('email', $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''");
+    if (!in_array('forgot_at', $uc, true)) $pdo->exec('ALTER TABLE users ADD COLUMN forgot_at TEXT');  // "I forgot my password": staff see who asked
     if (!in_array('sess_v', $uc, true)) $pdo->exec('ALTER TABLE users ADD COLUMN sess_v INTEGER DEFAULT 0');  // "sign out on all my devices" raises this number
     if (!in_array('totp', $uc, true)) {  // two-step login and the lock after wrong tries
         $pdo->exec("ALTER TABLE users ADD COLUMN totp TEXT DEFAULT ''; ALTER TABLE users ADD COLUMN totp_on INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN totp_last INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN fails INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN lock_until INTEGER DEFAULT 0;
@@ -210,6 +211,17 @@ function fail_login(array $u): bool {
     if ($tch) notify($tch, 'lock', $en, $fa, './', 'lock' . $u['id']);
     return true;
 }
+// someone pressed "Forgot password": tell the admins (and the student's teacher). Staff check who it is, then an admin gives a temporary password.
+function forgot_ask(array $u): void {
+    if ($u['forgot_at'] && strtotime((string)$u['forgot_at']) > time() - 1800) return;  // asked a moment ago: no second alert
+    q('UPDATE users SET forgot_at=? WHERE id=?', [date('c'), $u['id']]);
+    logit('Asked for a new password', $u['login'], []);
+    $en = $u['name'] . ' (' . role_name_en($u['role']) . ') forgot their password and asks for a new one.'; $fa = $u['name'] . ' رمز خود را فراموش کرده و رمز نو می‌خواهد.';
+    notify(array_diff(admin_ids(), [(int)$u['id']]), 'lock', $en . ' Check it is really them, then open to give a temporary password.', $fa . ' مطمئن شوید خودش است، بعد برای دادن رمز موقت اینجا بزنید.', './?p=help&q=' . rawurlencode($u['login']), 'fg' . $u['id']);
+    $tch = array_column(all('SELECT DISTINCT c.teacher_id FROM students s JOIN classes c ON c.id=s.class_id WHERE s.parent_id=? AND c.teacher_id IS NOT NULL', [$u['id']]), 'teacher_id');
+    if ($tch) notify($tch, 'lock', $en . ' An admin gives the new password under Login help.', $fa . ' مدیر در «کمک ورود» رمز نو می‌دهد.', './', 'fg' . $u['id']);
+}
+function forgot_done(int $id): void { q('UPDATE users SET forgot_at=NULL WHERE id=?', [$id]); q('DELETE FROM notes WHERE k=?', ['fg' . $id]); }
 function role_name_en(string $r): string { return ['family' => 'family', 'admin' => 'admin', 'teacher' => 'teacher', 'coordinator' => 'coordinator', 'student' => 'student'][$r] ?? $r; }
 function unlock_user(int $id): void { q('UPDATE users SET fails=0, lock_until=0 WHERE id=?', [$id]); q('DELETE FROM notes WHERE k=?', ['lock' . $id]); }
 // ---- two-step login: a 6-digit code from an authenticator app (made on the phone, works without internet) ----
