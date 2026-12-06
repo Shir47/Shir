@@ -187,6 +187,32 @@ function leaderboard(int $cid): array {
     return all('SELECT s.id, s.name, COALESCE(SUM(p.amount),0) AS pts FROM students s LEFT JOIN points p ON p.student_id=s.id AND p.class_id=s.class_id' . tw('p.day') . ' WHERE s.class_id=? AND s.active=1 GROUP BY s.id ORDER BY pts DESC, s.name', [$cid]);
 }
 // ----- files live outside the website folder and are only handed out after an access check -----
+function photos_dir(): string { $d = data_dir() . '/photos'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
+function photo_path(int $uid): string { return photos_dir() . '/' . $uid . '.jpg'; }
+// A picture if the person has one, otherwise their initials in a circle.
+function avatar(int $uid, string $name, string $cls = ''): string {
+    $f = $uid ? photo_path($uid) : '';
+    if ($f && is_file($f)) return '<img class="pp-av ' . $cls . '" src="' . url('photo', ['u' => $uid, 'v' => filemtime($f)]) . '" alt="" loading="lazy">';
+    return '<i class="pp-av ' . $cls . '">' . h(initials($name)) . '</i>';
+}
+// Checks the upload is a real picture, then saves a fresh 400x400 JPEG copy (no hidden data kept). Returns '' or an error.
+function save_photo(int $uid, array $f): string {
+    if (($f['error'] ?? 4) !== 0 || !is_uploaded_file($f['tmp_name'])) return t('Please choose a picture.', 'لطفاً یک عکس انتخاب کنید.');
+    if ($f['size'] > 8388608) return t('The picture is too big (8 MB at most).', 'عکس بسیار بزرگ است (حداکثر ۸ MB).');
+    $in = @getimagesize($f['tmp_name']);
+    if (!$in || !in_array($in[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true) || $in[0] < 40 || $in[1] < 40 || $in[0] * $in[1] > 40000000) return t('Please use a JPG or PNG photo.', 'لطفاً عکس JPG یا PNG استفاده کنید.');
+    $im = $in[2] === IMAGETYPE_JPEG ? @imagecreatefromjpeg($f['tmp_name']) : ($in[2] === IMAGETYPE_PNG ? @imagecreatefrompng($f['tmp_name']) : @imagecreatefromwebp($f['tmp_name']));
+    if (!$im) return t('This picture could not be read.', 'این عکس خوانده نشد.');
+    if ($in[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) {
+        $o = (int)((@exif_read_data($f['tmp_name']) ?: [])['Orientation'] ?? 1);
+        $deg = [3 => 180, 6 => 270, 8 => 90][$o] ?? 0;
+        if ($deg) { $r = imagerotate($im, $deg, 0); if ($r) $im = $r; }
+    }
+    $w = imagesx($im); $hh = imagesy($im); $s = min($w, $hh);
+    $out = imagecreatetruecolor(400, 400); imagefill($out, 0, 0, imagecolorallocate($out, 255, 255, 255));
+    imagecopyresampled($out, $im, 0, 0, (int)(($w - $s) / 2), (int)(($hh - $s) / 3), 400, 400, $s, $s);
+    return imagejpeg($out, photo_path($uid), 86) ? '' : t('The picture could not be saved.', 'عکس ذخیره نشد.');
+}
 function files_dir(): string { $d = data_dir() . '/files'; if (!is_dir($d)) @mkdir($d, 0700, true); return $d; }
 function drop_files(string $where, array $p): void { foreach (all('SELECT id, stored FROM files WHERE ' . $where, $p) as $f) { @unlink(files_dir() . '/' . $f['stored']); q('DELETE FROM files WHERE id=?', [$f['id']]); } }
 function nice_size(int $b): string { return $b >= 1048576 ? round($b / 1048576, 1) . ' MB' : max(1, (int)round($b / 1024)) . ' KB'; }
@@ -202,11 +228,11 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=7"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=8"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
-    if ($u) echo '<i class="pp-av">' . h(initials($u['name'])) . '</i><span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . t('Sign out', 'خروج') . '</button></form>';
+    if ($u) echo '<a class="pp-avl" href="' . url('profile') . '" title="' . t('My profile', 'پروفایل من') . '">' . avatar((int)$u['id'], $u['name']) . '</a><span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . t('Sign out', 'خروج') . '</button></form>';
     echo '</div></div></div><main class="pp-main"><div class="pp-in">';
     foreach ($_SESSION['flash'] ?? [] as [$k, $m]) echo '<div class="pp-flash ' . h($k) . '">' . $m . '</div>';
     unset($_SESSION['flash']);
