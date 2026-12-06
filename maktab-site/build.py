@@ -439,6 +439,10 @@ def layout(slug, title, body):
             "volunteer/": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.3c2.1.7 3.5 2.6 3.5 5.2"/>',
             "questions/": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.5c-.8.4-1.2 1-1.2 2"/><path d="M12 17.2v.1"/>'}
     mmore = "".join(f'<a href="{url(s)}"{" class=on" if s == slug else ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{mico[s]}</svg><span>{t}</span></a>' for s, t in more)
+    mico.update({'': '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', 'about/': '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>', 'registration/': '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13"/>', 'prayer-times/': '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/><path d="M17 3.5v3M15.5 5h3"/>', 'calendar/': '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', 'contact/': '<path d="M4 6.5h16v11H4zM4 7l8 6 8-6"/>'})
+    msvg = lambda k: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{mico[k]}</svg>'
+    mtiles = "".join(f'<a href="{url(s)}" class="{"g " if k >= 6 else ""}{"on" if s == slug else ""}"><u>{msvg(s)}</u><span>{t}</span></a>' for k, (s, t) in enumerate(nav + more[:3]))
+    qs, qt = more[3]
     en_cls, fa_cls = ("on", "fa") if LANG == "en" else ("", "on fa")
     desc = L("Free Quran classes for all ages in Adelaide. Maktab Alzahra SA is a place for Islamic education and community.", "کلاس‌های رایگان قرآن برای همه سنین در ادلاید. مکتب الزهرا جایی برای آموزش اسلامی و جامعه است.")
     ld = ""
@@ -476,7 +480,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=20">
+<link rel="stylesheet" href="{{A}}/style.css?v=21">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -488,16 +492,14 @@ def layout(slug, title, body):
       <button class="burger" data-menu aria-label="{L("Menu", "منو")}"><svg width="18" height="12" viewBox="0 0 18 12" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1 1h16M1 6h16M1 11h16"/></svg></button></div>
   </nav>
 </div></div>
-<div class="mmenu v2" aria-hidden="true" role="dialog" aria-label="{L("Menu", "منو")}">
-  <div class="mm-top"><a class="l" href="{url()}"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b></span></a><div class="mm-tr"><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><button class="x" data-menu aria-label="{L("Close", "بستن")}"><svg width="16" height="16" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div></div>
-  <div class="mm-body">
-    <div class="mm-links">{mlinks}</div>
-    <div class="mm-k">{L("More", "بیشتر")}</div>
-    <div class="mm-more">{mmore}</div>
-    <a class="mm-login" href="/portal/?lang={LANG}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span><b>{L("Family and staff login", "ورود خانواده‌ها و کارمندان")}</b><small>{L("Attendance, homework and timetable", "حاضری، کار خانگی و تقسیم اوقات")}</small></span><i></i></a>
-  </div>
-  <div class="mm-foot">
-    <a class="btn mm-call" href="{TEL}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.200 2A16.5 16.5 0 0 1 4.5 5.700a2 2 0 0 1 2-2.200z"/></svg>{L("Call", "تماس")}&nbsp;&nbsp;{phone()}</a>
+<div class="mmenu v3" aria-hidden="true" role="dialog" aria-label="{L("Menu", "منو")}">
+  <div class="mm-bg" data-menu></div>
+  <div class="mm-sheet">
+    <div class="mm-grab" data-menu></div>
+    <div class="mm-top"><b>{L("Menu", "منو")}</b><div class="mm-tr"><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><button class="x" data-menu aria-label="{L("Close", "بستن")}"><svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div></div>
+    <div class="mm-grid">{mtiles}</div>
+    <div class="mm-two"><a href="{url(qs)}"{" class=on" if qs == slug else ""}>{msvg(qs)}<span>{qt}</span></a><a class="pl" href="/portal/?lang={LANG}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>{L("Family and staff login", "ورود خانواده و کارمندان")}</span></a></div>
+    <a class="btn mm-call" href="{TEL}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>{L("Call", "تماس")}&nbsp;&nbsp;{phone()}</a>
     <div class="mm-soc"><a href="{WA}">{L("WhatsApp", "واتساپ")}</a><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a></div>
   </div>
 </div>
