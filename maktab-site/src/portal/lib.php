@@ -83,7 +83,7 @@ function db(): PDO {
     if (!in_array('email', $uc, true)) $pdo->exec("ALTER TABLE users ADD COLUMN email TEXT DEFAULT ''");
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
     if (!in_array('iph', $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN iph TEXT DEFAULT ''");
-    foreach (['gender', 'ename', 'ephone', 'pref'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
+    foreach (['gender', 'ename', 'ephone', 'pref', 'fam', 'fpass', 'pname'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
     $pdo->exec("UPDATE users SET role='student' WHERE role='parent'");
     return $pdo;
 }
@@ -179,6 +179,27 @@ function ico(string $n): string {
 }
 function age_of(string $dob): string { $x = strtotime($dob); return $x ? (string)(int)floor((time() - $x) / 31557600) : ''; }
 // ---- family logins: one sign-in (email or phone + password) for all the children of a family ----
+// date of birth as three simple lists (day, month, year): easy on a phone, no calendar to scroll
+function dob_field(string $val = '', string $pre = ''): string {
+    [$y, $m, $d] = preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $val, $x) ? [(int)$x[1], (int)$x[2], (int)$x[3]] : [0, 0, 0];
+    $mn = lang() === 'fa' ? ['جنوری', 'فبروری', 'مارچ', 'اپریل', 'می', 'جون', 'جولای', 'اگست', 'سپتمبر', 'اکتوبر', 'نومبر', 'دسمبر'] : ['January', 'February', 'March', 'April', 'May', 'June', 'July', 'August', 'September', 'October', 'November', 'December'];
+    $D = []; for ($i = 1; $i <= 31; $i++) $D[$i] = (string)$i;
+    $M = []; foreach ($mn as $i => $n) $M[$i + 1] = $n;
+    $Y = []; for ($i = (int)date('Y'); $i >= 1930; $i--) $Y[$i] = (string)$i;
+    return '<div class="pp-lab wide2"><span>' . t('Date of birth', 'تاریخ تولد') . ' *</span><span class="pp-dob"><select name="' . $pre . 'bd" required aria-label="' . t('Day', 'روز') . '">' . opts($D, $d ?: '', t('Day', 'روز')) . '</select><select name="' . $pre . 'bm" required aria-label="' . t('Month', 'ماه') . '">' . opts($M, $m ?: '', t('Month', 'ماه')) . '</select><select name="' . $pre . 'by" required aria-label="' . t('Year', 'سال') . '">' . opts($Y, $y ?: '', t('Year', 'سال')) . '</select></span></div>';
+}
+function dob_post(string $pre = ''): string {
+    $raw = post($pre . 'dob', 10); if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $raw)) return $raw;
+    $y = (int)post($pre . 'by', 4); $m = (int)post($pre . 'bm', 2); $d = (int)post($pre . 'bd', 2);
+    return $y && checkdate($m ?: 13, $d, $y) ? sprintf('%04d-%02d-%02d', $y, $m, $d) : '';
+}
+function dob_ok(string $dob): bool { $t = strtotime($dob); return (bool)preg_match('/^\d{4}-\d{2}-\d{2}$/', $dob) && $t && $t <= time() && $t >= strtotime('1920-01-01'); }
+function age_chip(string $dob): string { return $dob === '' ? '' : '<span class="pp-chip aP">' . h(age_of($dob)) . ' ' . t('years old', 'ساله') . '</span>'; }
+function reg_steps(int $on): string {
+    $o = '<ol class="pp-stepper">';
+    foreach ([t('Parent', 'والدین'), t('Children', 'فرزندان'), t('Check and send', 'بررسی و فرستادن')] as $i => $n) $o .= '<li class="' . ($i + 1 < $on ? 'done' : ($i + 1 === $on ? 'on' : '')) . '"><i>' . ($i + 1 < $on ? ico('check') : $i + 1) . '</i><span>' . $n . '</span></li>';
+    return $o . '</ol>';
+}
 function norm_phone(string $s): string { $d = preg_replace('/\D/', '', $s) ?? ''; if (strlen($d) === 11 && str_starts_with($d, '61')) $d = '0' . substr($d, 2); return $d; }
 function fam_ids(): array { static $f = null; return $f ??= array_map('intval', array_column(all("SELECT id FROM users WHERE role='family'"), 'id')); }
 // whose picture to show for a student row: their own account, or (in a family) the child
@@ -338,7 +359,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=14"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=15"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
