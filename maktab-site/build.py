@@ -174,7 +174,7 @@ def home():
       <p class="lead">{L("Children, young people and adults learn the Quran together at our venue in Ingle Farm.", "کودکان، نوجوانان و بزرگسالان در مکان ما در اینگل فارم با هم قرآن می‌آموزند.")}</p>
       {facts()}
       <div class="cta"><a class="btn b1" href="{url("registration/")}">{L("Registration information", "معلومات ثبت نام")}</a><a class="btn b2" href="{TEL}">{L("Call about classes", "تماس درباره کلاس‌ها")}</a></div>
-      <p class="small" style="margin-top:16px">{L("Register by phone. Every place is confirmed by Maktab staff.", "ثبت نام از طریق تلفن انجام می‌شود. هر ثبت نام توسط کارمندان مکتب تأیید می‌شود.")}</p>
+      <p class="small" style="margin-top:16px">{L("Register online in a few minutes. Every place is confirmed by Maktab staff.", "در چند دقیقه آنلاین ثبت نام کنید. هر ثبت نام توسط کارمندان مکتب تأیید می‌شود.")}</p>
     </div>
   </div>
   <div class="two">{steps_card()}{bring_card()}</div>
@@ -266,9 +266,9 @@ def registration():
     return phead(L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته"), L("Quran class registration", "ثبت نام کلاس قرآن"),
                  L("Maktab Alzahra SA offers free Quran classes for all ages, every Saturday and Sunday, insha’Allah.", "مکتب الزهرا هر شنبه و یکشنبه، ان‌شاءالله، کلاس‌های رایگان قرآن برای همه سنین برگزار می‌کند."),
                  "premium-quran.webp", DECOR(),
-                 f'<div class="cta"><a class="btn b1" href="{TEL}">{L("Call about classes", "تماس درباره کلاس‌ها")}</a><a class="btn b2" href="{MAP}">{L("View venue on map", "دیدن مکان روی نقشه")}</a></div>') + f'''
+                 f'<div class="cta"><a class="btn b1" href="/portal/?p=register&amp;lang={LANG}">{L("Register online", "ثبت نام آنلاین")}</a><a class="btn b2" href="{MAP}">{L("View venue on map", "دیدن مکان روی نقشه")}</a></div>') + f'''
 <section class="secs"><div class="wrap">
-  {notice(L("Register by phone", "ثبت نام از طریق تلفن"), L("Call the Maktab every day, 8 am to 8 pm, to register. Every place is confirmed by Maktab staff.", "برای ثبت نام هر روز از ۸ صبح تا ۸ شب با مکتب تماس بگیرید. هر ثبت نام توسط کارمندان مکتب تأیید می‌شود."))}
+  <div class="notice"><div><b>{L("Register online", "ثبت نام آنلاین")}</b><p>{L("Fill in a short form for each student. Maktab staff will call you to confirm the place.", "برای هر شاگرد یک فورم کوتاه پر کنید. کارمندان مکتب برای تأیید با شما تماس می‌گیرند.")}</p><p style="margin-top:14px"><a class="btn b1" href="/portal/?p=register&amp;lang={LANG}">{L("Register online", "ثبت نام آنلاین")}</a></p></div></div>
   <h2 class="stitle">{L("Before you visit", "پیش از آمدن")}</h2>
   {facts()}
   <p class="small">{L("Questions about classes? Call the Maktab every day, 8 am to 8 pm:", "سؤالی درباره کلاس‌ها دارید؟ هر روز از ۸ صبح تا ۸ شب با مکتب تماس بگیرید:")} <a class="textlink" href="{TEL}">{phone()}</a></p>
@@ -498,7 +498,7 @@ def layout(slug, title, body):
     <div class="mm-grab" data-menu></div>
     <div class="mm-top"><b>{L("Menu", "منو")}</b><div class="mm-tr"><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><button class="x" data-menu aria-label="{L("Close", "بستن")}"><svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div></div>
     <div class="mm-grid">{mtiles}</div>
-    <div class="mm-two"><a href="{url(qs)}"{" class=on" if qs == slug else ""}>{msvg(qs)}<span>{qt}</span></a><a class="pl" href="/portal/?lang={LANG}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>{L("Family and staff login", "ورود خانواده و کارمندان")}</span></a></div>
+    <div class="mm-two"><a href="{url(qs)}"{" class=on" if qs == slug else ""}>{msvg(qs)}<span>{qt}</span></a><a class="pl" href="/portal/?lang={LANG}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg><span>{L("Student login", "ورود شاگردان")}</span></a></div>
     <a class="btn mm-call" href="{TEL}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>{L("Call", "تماس")}&nbsp;&nbsp;{phone()}</a>
     <div class="mm-soc"><a href="{WA}">{L("WhatsApp", "واتساپ")}</a><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a></div>
   </div>
@@ -515,7 +515,7 @@ def layout(slug, title, body):
   <div class="foot">
     <div><div class="l"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></div><p>{L("An Islamic educational and community organisation in Adelaide.", "یک نهاد آموزشی و اجتماعی اسلامی در ادلاید.")}</p></div>
     <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم"))])}</ul></div>
-    <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Family and staff login", "ورود خانواده‌ها و کارمندان")}</a></li></ul></div>
+    <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Student login", "ورود شاگردان")}</a></li><li><a href="/portal/staff/?lang={LANG}">{L("Staff login", "ورود کارمندان")}</a></li></ul></div>
     <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
   <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
