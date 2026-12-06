@@ -22,7 +22,15 @@ if ($p === 'register') {
         $_SESSION['reg'] = $d;
         $t = strtotime($d['dob']);
         if (post('website') !== '') go(url('register', ['done' => 1]));  // filled only by robots
+        $hq = $_SESSION['hq'] ?? null; unset($_SESSION['hq']);
+        $human = $hq && time() - $hq[1] >= 4 && time() - $hq[1] < 7200 && (int)strtr(post('human', 6), ['۰'=>'0','۱'=>'1','۲'=>'2','۳'=>'3','۴'=>'4','۵'=>'5','۶'=>'6','۷'=>'7','۸'=>'8','۹'=>'9']) === $hq[0];
+        $iph = hash('sha256', 'mz|' . $ip); $since = date('c', time() - 86400);
+        $spam = (bool)preg_match('~https?://|www\.|<a\s|\[url~i', implode(' ', [$d['name'], $d['guardian'], $d['suburb'], $d['health'], $d['ename']]));
         if (too_many('reg|' . $ip)) flash(t('Too many tries. Please wait 15 minutes.', 'تلاش زیاد. لطفاً ۱۵ دقیقه صبر کنید.'), 'bad');
+        elseif (!$human) flash(t('Please answer the small sum at the bottom of the form. It shows us you are a real person.', 'لطفاً جمع ساده پایین فورم را جواب دهید. این نشان می‌دهد که شما انسان واقعی هستید.'), 'bad');
+        elseif ($spam) flash(t('Please do not put website links in the form.', 'لطفاً لینک وب‌سایت در فورم ننویسید.'), 'bad');
+        elseif ((int)val('SELECT COUNT(*) FROM registrations WHERE iph=? AND created>?', [$iph, $since]) >= 6 || (int)val('SELECT COUNT(*) FROM registrations WHERE created>?', [$since]) >= 60) flash(t('Too many registrations today. Please try tomorrow or phone the Maktab.', 'امروز ثبت نام زیاد شده. لطفاً فردا تلاش کنید یا به مکتب زنگ بزنید.'), 'bad');
+        elseif (val("SELECT 1 FROM registrations WHERE status='new' AND lower(name)=lower(?) AND dob=?", [$d['name'], $d['dob']])) { unset($_SESSION['reg']); go(url('register', ['done' => 1])); }
         elseif ($d['name'] === '' || !preg_match('/^\d{4}-\d{2}-\d{2}$/', $d['dob']) || !$t || $t > time() || $t < strtotime('1920-01-01')) flash(t('Please type the student name and a correct date of birth.', 'لطفاً نام شاگرد و تاریخ تولد درست را بنویسید.'), 'bad');
         elseif (!preg_match('/^[0-9+() -]{8,20}$/', $d['phone'])) flash(t('Please type a phone number we can call.', 'لطفاً شماره تلفنی بنویسید که بتوانیم زنگ بزنیم.'), 'bad');
         elseif ((int)age_of($d['dob']) < 18 && $d['guardian'] === '') flash(t('For a child, please type the name of a parent or guardian.', 'برای کودک، لطفاً نام والدین یا سرپرست را بنویسید.'), 'bad');
@@ -31,13 +39,14 @@ if ($p === 'register') {
         elseif (!in_array($d['level'], LEVELS, true) || empty($_POST['agree'])) flash(t('Please choose the Quran level and tick the box at the bottom.', 'لطفاً سطح قرآن را انتخاب کنید و خانه پایین را علامت بزنید.'), 'bad');
         else {
             q('INSERT INTO attempts VALUES(?,?)', ['reg|' . $ip, time()]);
-            q('INSERT INTO registrations(name,dob,level,guardian,phone,email,suburb,health,gender,ename,ephone,pref,created) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', [$d['name'], $d['dob'], $d['level'], $d['guardian'], $d['phone'], $d['email'], $d['suburb'], $d['health'], $d['gender'], $d['ename'], $d['ephone'], $d['pref'], date('c')]);
+            q('INSERT INTO registrations(name,dob,level,guardian,phone,email,suburb,health,gender,ename,ephone,pref,created,iph) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)', [$d['name'], $d['dob'], $d['level'], $d['guardian'], $d['phone'], $d['email'], $d['suburb'], $d['health'], $d['gender'], $d['ename'], $d['ephone'], $d['pref'], date('c'), $iph]);
             unset($_SESSION['reg']); go(url('register', ['done' => 1]));
         }
         go(url('register'));
     }
     if (isset($_GET['done'])) page(t('Thank you', 'تشکر'), '<div class="pp-auth"><div class="pp-card"><span class="pill">' . t('Registration received', 'ثبت نام رسید') . '</span><h1>' . t('Thank you', 'تشکر') . '</h1><p>' . t('The Maktab has your details. Staff will call you to confirm the place and give you the student login.', 'مشخصات شما به مکتب رسید. کارمندان برای تأیید و دادن مشخصات ورود شاگرد با شما تماس می‌گیرند.') . '</p><p style="margin-top:18px"><a class="btn b1" href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a></p></div></div>');
     $d = $_SESSION['reg'] ?? []; $v = fn(string $k) => h($d[$k] ?? '');
+    $ha = random_int(2, 9); $hb = random_int(1, 9); $_SESSION['hq'] = [$ha + $hb, time()];
     $lv = []; foreach (LEVELS as $l) $lv[$l] = level_name($l);
     $gn = []; foreach (GENDERS as $g) $gn[$g] = gender_name($g);
     $pc = []; foreach (all('SELECT name FROM classes ORDER BY name') as $c) $pc[$c['name']] = $c['name'];
@@ -45,6 +54,7 @@ if ($p === 'register') {
         . '<h2>' . t('The student', 'شاگرد') . '</h2><div class="pp-row"><label>' . t('Student full name', 'نام کامل شاگرد') . ' *<input name="name" required maxlength="80" value="' . $v('name') . '"></label><label>' . t('Date of birth', 'تاریخ تولد') . ' *<input type="date" name="dob" required max="' . date('Y-m-d') . '" value="' . $v('dob') . '"></label><label>' . t('Quran level', 'سطح قرآن') . ' *<select name="level" required>' . opts($lv, $d['level'] ?? '', t('Choose', 'انتخاب کنید')) . '</select></label><label>' . t('Gender (optional)', 'جنسیت (اختیاری)') . '<select name="gender">' . opts($gn, $d['gender'] ?? '', '-') . '</select></label>' . ($pc ? '<label>' . t('Preferred class (optional)', 'صنف دلخواه (اختیاری)') . '<select name="pref">' . opts($pc, $d['pref'] ?? '', t('Not sure', 'مطمئن نیستم')) . '</select></label>' : '') . '<label class="wide">' . t('Health or allergy notes (optional, seen only by Maktab admins)', 'یادداشت صحی یا حساسیت (اختیاری، فقط مدیران مکتب می‌بینند)') . '<textarea name="health" rows="2" maxlength="500">' . $v('health') . '</textarea></label></div>'
         . '<h2 class="pp-h2">' . t('Contact details', 'مشخصات تماس') . '</h2><div class="pp-row"><label>' . t('Parent or guardian name (needed for children)', 'نام والدین یا سرپرست (برای کودکان لازم است)') . '<input name="guardian" maxlength="80" value="' . $v('guardian') . '"></label><label>' . t('Phone', 'تلفن') . ' *<input name="phone" required maxlength="30" inputmode="tel" dir="ltr" value="' . $v('phone') . '"></label><label>' . t('Email (optional)', 'ایمیل (اختیاری)') . '<input type="email" name="email" maxlength="120" dir="ltr" value="' . $v('email') . '"></label><label>' . t('Suburb (optional)', 'منطقه (اختیاری)') . '<input name="suburb" maxlength="60" value="' . $v('suburb') . '"></label></div>'
         . '<h2 class="pp-h2">' . t('Emergency contact', 'تماس عاجل') . '</h2><p class="pp-mut sm" style="margin:-6px 0 12px">' . t('Someone else we can call if we cannot reach you. Optional.', 'کسی دیگر که اگر به شما دسترسی نبود، زنگ بزنیم. اختیاری.') . '</p><div class="pp-row"><label>' . t('Name', 'نام') . '<input name="ename" maxlength="80" value="' . $v('ename') . '"></label><label>' . t('Phone', 'تلفن') . '<input name="ephone" maxlength="30" inputmode="tel" dir="ltr" value="' . $v('ephone') . '"></label></div>'
+        . '<div class="pp-human"><label><span>' . t('To show you are a real person: how much is', 'برای اینکه بدانیم انسان واقعی هستید: حاصل جمع') . ' <b dir="ltr">' . $ha . ' + ' . $hb . '</b> ? *</span><input name="human" required inputmode="numeric" maxlength="3" autocomplete="off" dir="ltr"></label></div>'
         . '<label class="pp-check pp-agree"><input type="checkbox" name="agree" required> <span>' . t('I am the student (18 or older) or their parent or guardian, and I agree that Maktab Alzahra SA keeps these details to run its classes.', 'من خودِ شاگرد (۱۸ ساله یا بیشتر) یا والدین/سرپرست او هستم و موافقم که مکتب الزهرا این مشخصات را برای اداره کلاس‌ها نگه دارد.') . '</span></label><button class="btn b1">' . t('Send registration', 'فرستادن ثبت نام') . '</button></form></div></div>');
 }
 
@@ -73,7 +83,7 @@ if ($have_admin && AREA === 'staff' && $p === 'invite') {
         elseif ($name === '' || strlen($login) < 3 || strlen($pw) < 10) flash(t('Please fill every box. The password needs at least 10 characters.', 'لطفاً همه خانه‌ها را پر کنید. رمز باید حداقل ۱۰ حرف باشد.'), 'bad');
         elseif (val('SELECT COUNT(*) FROM users WHERE login=?', [$login])) flash(t('That username is taken. Please choose another.', 'این نام کاربری گرفته شده است. نام دیگری انتخاب کنید.'), 'bad');
         else {
-            q('INSERT INTO invites VALUES(?,?)', [$kh, date('c')]);
+            q('INSERT INTO invites VALUES(?,?)', [$kh, date('c')]); logit('New admin joined with an invitation code', $login, []);
             q("INSERT INTO users(name,login,role,pass,must_change,created) VALUES(?,?,'admin',?,0,?)", [$name, $login, password_hash($pw, PASSWORD_DEFAULT), date('c')]);
             session_regenerate_id(true); $_SESSION['uid'] = (int)db()->lastInsertId(); $_SESSION['seen'] = time();
             flash(t('Welcome. Your admin account is ready.', 'خوش آمدید. حساب مدیر شما آماده است.'));
@@ -96,10 +106,10 @@ if ($p === 'login') {
             $ok = password_verify((string)($_POST['pw'] ?? ''), $u['pass'] ?? '$2y$10$usesomesillystringfore7hnbRJHxXVLeakoG8K30oukPsA.ztMG');
             if ($u && $ok) {
                 $l = lang(); session_regenerate_id(true); $_SESSION = ['uid' => (int)$u['id'], 'seen' => time(), 'lang' => $l, 'csrf' => bin2hex(random_bytes(24))];
-                q('DELETE FROM attempts WHERE k=?', [$k]);
+                q('DELETE FROM attempts WHERE k=?', [$k]); logit('Signed in', '', $u);
                 go(url());
             }
-            q('INSERT INTO attempts VALUES(?,?)', [$k, time()]);
+            q('INSERT INTO attempts VALUES(?,?)', [$k, time()]); logit('Failed sign-in', 'username: ' . $login . (AREA === 'staff' ? ' (staff door)' : ''), []);
             flash(t('The username or password is not right.', 'نام کاربری یا رمز درست نیست.'), 'bad');
         }
         go(url('login'));
@@ -163,7 +173,7 @@ if ($p === 'help') {
         if (!$tu) flash(t('Account not found.', 'حساب پیدا نشد.'), 'bad');
         elseif ($do === 'reset') {
             if ((int)$tu['id'] === (int)$u['id']) flash(t('Use "Change my password" for your own account.', 'برای حساب خودتان از «تغییر رمز من» استفاده کنید.'), 'bad');
-            else { $pw = new_password(); q('UPDATE users SET pass=?, must_change=1, pw_at=NULL WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $tu['id']]); q('DELETE FROM attempts WHERE k LIKE ?', ['login|' . strtolower($tu['login']) . '%']); flash(creds($tu['name'], $tu['login'], $pw)); }
+            else { $pw = new_password(); q('UPDATE users SET pass=?, must_change=1, pw_at=NULL WHERE id=?', [password_hash($pw, PASSWORD_DEFAULT), $tu['id']]); logit('Gave a new password', 'to ' . $tu['login']); q('DELETE FROM attempts WHERE k LIKE ?', ['login|' . strtolower($tu['login']) . '%']); flash(creds($tu['name'], $tu['login'], $pw)); }
         } elseif ($do === 'photo') { @unlink(photo_path((int)$tu['id'])); q('UPDATE users SET photo_at=NULL WHERE id=?', [$tu['id']]); flash(t('Picture removed. They can choose a new one.', 'عکس حذف شد. می‌تواند عکس نو انتخاب کند.')); }
         go(url('help', $find !== '' ? ['q' => $find] : []));
     }
@@ -187,7 +197,9 @@ if ($p === 'help') {
 /* ---------- admin: records and backup ---------- */
 if ($p === 'backup') {
     need('admin');
+    if ($POST && post('do') === 'zip' && !pw_again($u)) { logit('Backup refused: wrong password'); flash(t('That password is not right. The backup was not downloaded.', 'رمز درست نیست. بک‌اپ دانلود نشد.'), 'bad'); go(url('backup')); }
     if ($POST && post('do') === 'zip' && class_exists('ZipArchive')) {
+        logit('Downloaded a full backup');
         @set_time_limit(300);
         $tmp = tempnam(sys_get_temp_dir(), 'mkb'); $snap = $tmp . '.sqlite'; $zf = $tmp . '.zip';
         db()->exec('VACUUM INTO ' . db()->quote($snap));  // a clean copy of the whole database
@@ -213,13 +225,25 @@ if ($p === 'backup') {
     $b .= '<div class="pp-grid">';
     foreach ([['cap', 'green', t('Students on record', 'شاگردان ثبت‌شده'), $n('SELECT COUNT(*) FROM students')], ['check', 'turq', t('Attendance marks', 'ثبت حاضری'), $n('SELECT COUNT(*) FROM attendance')], ['badge', 'gold', t('Exam results', 'نتایج امتحان'), $n('SELECT COUNT(*) FROM results')], ['pen', 'ink', t('Homework items', 'کار خانگی'), $n('SELECT COUNT(*) FROM work')]] as [$ic, $col, $label, $num]) $b .= '<div class="pp-card pp-stat ' . $col . '"><i>' . ico($ic) . '</i><span class="pp-big">' . $num . '</span><h3>' . h($label) . '</h3></div>';
     $b .= '</div><div class="pp-cols"><div class="pp-card"><h3>' . ico('file') . ' ' . t('Download a full backup', 'دانلود بک‌اپ کامل') . '</h3><p>' . t('One zip file with every list as a spreadsheet (students, attendance, homework, exams, results, points), the uploaded files, the pictures and the complete database.', 'یک فایل zip با همه لست‌ها به شکل جدول (شاگردان، حاضری، کار خانگی، امتحانات، نتایج، امتیازها)، فایل‌ها، عکس‌ها و دیتابیس کامل.') . '</p><p class="pp-mut sm" style="margin:10px 0">' . t('Last backup:', 'آخرین بک‌اپ:') . ' <b>' . ($last ? h(nice_date($last)) : t('never', 'هیچ‌وقت')) . '</b> · ' . t('Size now:', 'حجم فعلی:') . ' ' . h(nice_size($dbs + $fsz)) . '</p>'
-        . (class_exists('ZipArchive') ? '<form method="post" action="' . url('backup') . '">' . csrf() . '<input type="hidden" name="do" value="zip"><button class="btn b1">' . t('Download backup now', 'دانلود بک‌اپ') . '</button></form>' : '<p class="pp-flash bad">' . t('Zip is not available on this server.', 'zip در این سرور فعال نیست.') . '</p>')
+        . (class_exists('ZipArchive') ? '<form method="post" action="' . url('backup') . '">' . csrf() . '<input type="hidden" name="do" value="zip">' . pw_field() . '<button class="btn b1" style="margin-top:12px">' . t('Download backup now', 'دانلود بک‌اپ') . '</button></form>' : '<p class="pp-flash bad">' . t('Zip is not available on this server.', 'zip در این سرور فعال نیست.') . '</p>')
         . '<div class="pp-lock">' . ico('lock') . '<span>' . t('The backup holds private details of children and families. Save it somewhere safe (a USB stick kept at the Maktab, or a private cloud folder). Do not email or share it.', 'بک‌اپ معلومات خصوصی کودکان و خانواده‌ها را دارد. آن را در جای امن نگه دارید (یک USB در مکتب یا پوشه خصوصی). ایمیل یا شریک نکنید.') . '</span></div></div>';
     $b .= '<div class="pp-card"><h3>' . ico('book') . ' ' . t('How to keep good records', 'چطور سوابق را منظم نگه داریم') . '</h3><ol class="pp-steps"><li>' . t('Download a backup on the first day of every month, and at the end of every term.', 'روز اول هر ماه و در ختم هر ترم یک بک‌اپ دانلود کنید.') . '</li><li>' . t('When a student leaves, untick "Currently enrolled". Do not remove them, so their record stays.', 'وقتی شاگرد می‌رود، علامت «فعلاً شامل است» را بردارید. حذف نکنید تا سوابق بماند.') . '</li><li>' . t('Start a new term under Terms. Old terms stay in the archive.', 'ترم نو را در «ترم‌ها» شروع کنید. ترم‌های قدیم در آرشیف می‌مانند.') . '</li><li>' . t('To give a family a record, open the student and press "Full record", then print or save as PDF.', 'برای دادن سوابق به خانواده، شاگرد را باز کنید و «سوابق کامل» را بزنید، بعد چاپ یا PDF کنید.') . '</li></ol></div></div>';
+    $b .= '<div class="pp-card"><h3>' . ico('lock') . ' ' . t('Activity log', 'گزارش فعالیت') . '</h3><p>' . t('See who signed in, failed sign-ins, password resets, backups and downloads.', 'ببینید چه کسی وارد شده، ورودهای ناموفق، تغییر رمزها، بک‌اپ‌ها و دانلودها.') . '</p><p style="margin-top:10px"><a class="btn b2" href="' . url('log') . '">' . t('Open the activity log', 'باز کردن گزارش فعالیت') . '</a></p></div>';
     $b .= '<div class="pp-card"><h3>' . ico('cap') . ' ' . t('Find a student record', 'پیدا کردن سوابق شاگرد') . '</h3><p class="pp-mut sm" style="margin-bottom:10px">' . t('Past students are included.', 'شاگردان قبلی هم شامل هستند.') . '</p><div class="pp-scroll"><table class="pp-t"><tbody>';
     foreach (all('SELECT s.*, c.name AS cname FROM students s LEFT JOIN classes c ON c.id=s.class_id ORDER BY s.active DESC, s.name LIMIT 500') as $r) $b .= '<tr' . ($r['active'] ? '' : ' class="off"') . '><td><span class="pp-pn">' . avatar((int)$r['parent_id'], $r['name'], 'sm') . '<b>' . h($r['name']) . '</b></span></td><td>' . h($r['cname'] ?? '-') . '</td><td>' . ($r['active'] ? '' : t('Left', 'رفته')) . '</td><td class="pp-act"><a class="pp-link" href="' . url('record', ['id' => $r['id']]) . '">' . t('Full record', 'سوابق کامل') . '</a></td></tr>';
     $b .= '</tbody></table></div></div>';
     page(t('Records and backup', 'سوابق و بک‌اپ'), $b, 'backup');
+}
+
+/* ---------- admin: activity log ---------- */
+if ($p === 'log') {
+    need('admin');
+    $bad = isset($_GET['bad']);
+    $rows = all('SELECT * FROM log' . ($bad ? " WHERE act LIKE 'Failed%' OR act LIKE '%refused%'" : '') . ' ORDER BY id DESC LIMIT 300');
+    $b = '<div class="pp-head"><h1>' . t('Activity log', 'گزارش فعالیت') . '</h1><p class="pp-mut">' . t('The last 300 events. Kept for one year. If you see sign-ins you do not recognise, change that password straight away.', '۳۰۰ رویداد آخر. یک سال نگهداری می‌شود. اگر ورودی را نمی‌شناسید، فوراً آن رمز را تغییر دهید.') . '</p></div><div class="pp-tabs"><a' . ($bad ? '' : ' class="on"') . ' href="' . url('log') . '">' . t('Everything', 'همه') . '</a><a' . ($bad ? ' class="on"' : '') . ' href="' . url('log', ['bad' => 1]) . '">' . t('Failed tries only', 'فقط تلاش‌های ناموفق') . '</a></div><div class="pp-card"><div class="pp-scroll"><table class="pp-t"><thead><tr><th>' . t('When', 'زمان') . '</th><th>' . t('Who', 'چه کسی') . '</th><th>' . t('What', 'چه') . '</th><th>' . t('From (IP)', 'از (IP)') . '</th></tr></thead><tbody>';
+    foreach ($rows as $r) $b .= '<tr><td>' . h(nice_when($r['at'])) . '</td><td>' . h($r['who'] !== '' ? $r['who'] : '-') . '</td><td><span class="pp-chip ' . (preg_match('/^Failed|refused/', $r['act']) ? 'aA' : (preg_match('/Downloaded|Gave|Removed|admin/', $r['act']) ? 'aL' : 'aP')) . '">' . h($r['act']) . '</span>' . ($r['detail'] !== '' ? ' <small class="pp-mut">' . h($r['detail']) . '</small>' : '') . '</td><td dir="ltr">' . h($r['ip']) . '</td></tr>';
+    $b .= '</tbody></table></div>' . ($rows ? '' : '<p class="pp-mut">' . t('Nothing yet.', 'هنوز چیزی نیست.') . '</p>') . '</div>';
+    page(t('Activity log', 'گزارش فعالیت'), $b, 'backup');
 }
 
 /* ---------- admin: one student's full record, every term, ready to print ---------- */
@@ -337,7 +361,12 @@ if ($p === 'students') {
     need('admin');
     $classes = array_column(all('SELECT id,name FROM classes ORDER BY name'), 'name', 'id');
     $F = ['dob', 'level', 'guardian', 'phone', 'email', 'suburb', 'health'];
-    if (isset($_GET['csv']) && !$POST) {
+    if (isset($_GET['csv']) && (!$POST || !pw_again($u))) {
+        if ($POST) { logit('Student list download refused: wrong password'); flash(t('That password is not right.', 'رمز درست نیست.'), 'bad'); go(url('students', ['csv' => 1])); }
+        page(t('Download the student list', 'دانلود لست شاگردان'), '<div class="pp-auth"><div class="pp-card"><h1>' . t('Download the student list', 'دانلود لست شاگردان') . '</h1><p class="pp-mut">' . t('This file holds private details of children and families. Keep it safe and do not share it.', 'این فایل معلومات خصوصی کودکان و خانواده‌ها را دارد. آن را امن نگه دارید و شریک نکنید.') . '</p><form method="post" action="' . url('students', ['csv' => 1]) . '">' . csrf() . pw_field() . '<button class="btn b1">' . t('Download for Excel', 'دانلود برای Excel') . '</button></form><p><a class="pp-link" href="' . url('students') . '">' . t('Back', 'بازگشت') . '</a></p></div></div>', 'students');
+    }
+    if (isset($_GET['csv'])) {
+        logit('Downloaded the student list');
         $safe = fn($x) => preg_match('/^[=+\-@\t\r]/', (string)$x) ? "'" . $x : (string)$x;  // stops spreadsheet formulas
         header('Content-Type: text/csv; charset=utf-8'); header('Content-Disposition: attachment; filename="maktab-students-' . date('Y-m-d') . '.csv"');
         $o = fopen('php://output', 'w'); fwrite($o, "\xEF\xBB\xBF");
@@ -351,7 +380,7 @@ if ($p === 'students') {
         $cid = (int)post('class_id') ?: null; if ($cid && !isset($classes[$cid])) $cid = null;
         $st = $id ? one('SELECT * FROM students WHERE id=?', [$id]) : null;
         if ($do === 'del' && $st) {
-            drop_files('student_id=?', [$id]); drop_subs('s.student_id=?', [$id]);
+            drop_files('student_id=?', [$id]); drop_subs('s.student_id=?', [$id]); logit('Removed a student', $st['name']);
             q('DELETE FROM students WHERE id=?', [$id]);
             if ($st['parent_id']) { @unlink(photo_path((int)$st['parent_id'])); q("DELETE FROM users WHERE id=? AND role='student'", [$st['parent_id']]); }
             q('UPDATE registrations SET student_id=NULL WHERE student_id=?', [$id]);
@@ -805,7 +834,7 @@ if ($role === 'admin') {
     foreach ([['regs', 'inbox', 'gold', t('New registrations', 'ثبت نام‌های نو'), $n("SELECT COUNT(*) FROM registrations WHERE status='new'")], ['students', 'cap', 'green', t('Students', 'شاگردان'), $nst], ['classes', 'book', 'turq', t('Classes', 'صنف‌ها'), $ncl], ['users', 'badge', 'ink', t('Staff accounts', 'حساب‌های کارمندان'), $n("SELECT COUNT(*) FROM users WHERE active=1 AND role<>'student'")]] as [$pg, $ic, $col, $label, $num])
         $b .= '<a class="pp-card pp-tile pp-stat ' . $col . '" href="' . url($pg) . '"><i>' . ico($ic) . '</i><span class="pp-big">' . $num . '</span><h3>' . h($label) . '</h3></a>';
     $lb = (string)val("SELECT v FROM meta WHERE k='backup_at'");
-    if ($nst && (!$lb || strtotime($lb) < time() - 30 * 86400)) $b .= '</div><div class="pp-lock">' . ico('file') . '<span>' . ($lb ? t('The last backup was on', 'آخرین بک‌اپ:') . ' ' . h(nice_date($lb)) . '. ' : t('No backup has been downloaded yet.', 'هنوز بک‌اپ دانلود نشده.') . ' ') . '<a class="pp-link" href="' . url('backup') . '">' . t('Download a backup now', 'همین حالا بک‌اپ بگیرید') . '</a></span><div>';
+    if ($nst && (!$lb || strtotime($lb) < time() - 30 * 86400)) $b .= '</div><div class="pp-lock">' . ico('file') . '<span>' . ($lb ? t('The last backup was on', 'آخرین بک‌اپ:') . ' ' . h(nice_date($lb)) . '. ' : t('No backup has been downloaded yet.', 'هنوز بک‌اپ دانلود نشده.') . ' ') . '<a class="pp-link" href="' . url('backup') . '">' . t('Download a backup now', 'همین حالا بک‌اپ بگیرید') . '</a></span></div><div>';
     $b .= '</div><div class="pp-quick">';
     foreach ([['students', 'cap', t('Add a student', 'افزودن شاگرد')], ['classes', 'book', t('Add a class', 'افزودن صنف')], ['notices', 'bell', t('Post a notice', 'نوشتن اعلان')], ['users', 'badge', t('Add a teacher', 'افزودن استاد')], ['help', 'lock', t('Forgot password?', 'رمز فراموش شده؟')], ['terms', 'cal', t('Terms', 'ترم‌ها')]] as [$pg, $ic, $label]) $b .= '<a href="' . url($pg) . '">' . ico($ic) . '<span>' . h($label) . '</span></a>';
     $b .= '</div><div class="pp-cols">';
