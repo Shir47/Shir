@@ -1154,3 +1154,9 @@ body:has(.hero.full) .navwrap{background:none}
   .hero.full .cta{flex-direction:row}
   .hero.full .cta .btn{width:auto;flex:none;padding-inline:30px}
 }
+
+/* ================= navbar sits closer to the top of the screen ================= */
+@media (min-width:1021px){
+  .navwrap{padding-top:12px}
+  .hero.full{margin-top:-90px}
+}
