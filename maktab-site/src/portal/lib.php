@@ -10,6 +10,7 @@ const STAFF = ['admin', 'teacher', 'coordinator'];
 const FILE_OK = ['pdf', 'jpg', 'jpeg', 'png', 'docx', 'xlsx', 'pptx', 'txt', 'mp3'];
 const FILE_MAX = 10485760;
 const LEVELS = ['new', 'read', 'memo'];
+const GENDERS = ['m', 'f'];
 const ATT = ['P', 'L', 'A', 'E'];
 
 date_default_timezone_set('Australia/Adelaide');
@@ -55,7 +56,9 @@ function db(): PDO {
     ");
     // later additions: each student signs in with their own account (students.parent_id is that account)
     $cols = array_column($pdo->query('PRAGMA table_info(students)')->fetchAll(), 'name');
-    foreach (['dob', 'level', 'guardian', 'phone', 'email', 'suburb', 'health'] as $c) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE students ADD COLUMN $c TEXT DEFAULT ''");
+    foreach (['dob', 'level', 'guardian', 'phone', 'email', 'suburb', 'health', 'gender', 'ename', 'ephone'] as $c) if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE students ADD COLUMN $c TEXT DEFAULT ''");
+    $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
+    foreach (['gender', 'ename', 'ephone', 'pref'] as $c) if (!in_array($c, $rc, true)) $pdo->exec("ALTER TABLE registrations ADD COLUMN $c TEXT DEFAULT ''");
     $pdo->exec("UPDATE users SET role='student' WHERE role='parent'");
     return $pdo;
 }
@@ -131,6 +134,12 @@ function too_many(string $k): bool { q('DELETE FROM attempts WHERE t<?', [time()
 function new_password(): string { $a = 'abcdefghjkmnpqrstuvwxyz23456789'; $s = ''; for ($i = 0; $i < 10; $i++) $s .= $a[random_int(0, strlen($a) - 1)]; return $s; }
 function role_name(string $r): string { return ['admin' => t('Admin', 'مدیر'), 'teacher' => t('Teacher', 'استاد'), 'coordinator' => t('Coordinator', 'هماهنگ‌کننده'), 'student' => t('Student', 'شاگرد')][$r] ?? $r; }
 function level_name(string $l): string { return ['new' => t('Beginner', 'مبتدی'), 'read' => t('Can read the Quran', 'قرآن خوانده می‌تواند'), 'memo' => t('Memorising', 'در حال حفظ')][$l] ?? ''; }
+function gender_name(string $g): string { return ['m' => t('Boy / man', 'پسر / مرد'), 'f' => t('Girl / woman', 'دختر / زن')][$g] ?? ''; }
+function initials(string $name): string { $w = preg_split('/\s+/u', trim($name)) ?: []; $o = ''; foreach (array_slice($w, 0, 2) as $x) $o .= mb_strtoupper(mb_substr($x, 0, 1)); return $o !== '' ? $o : '?'; }
+function ico(string $n): string {
+    $p = ['inbox' => '<path d="M3 13l3-8h12l3 8v6H3z"/><path d="M3 13h5l1 3h6l1-3h5"/>', 'people' => '<circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17.5" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.9"/>', 'book' => '<path d="M4 5c3-1 5.5-.6 8 1 2.500-1.600 5-2 8-1v13c-3-1-5.500-.600-8 1-2.500-1.600-5-2-8-1z"/><path d="M12 6v13"/>', 'badge' => '<rect x="4" y="5" width="16" height="14" rx="3"/><circle cx="9.500" cy="11" r="2"/><path d="M6.500 16c.6-1.500 1.700-2.200 3-2.200s2.400.7 3 2.200M15 10h3M15 13.500h3"/>', 'bell' => '<path d="M6 16V11a6 6 0 0112 0v5l1.500 2h-15z"/><path d="M10 20a2 2 0 004 0"/>', 'cal' => '<rect x="4" y="5.500" width="16" height="14" rx="3"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/>', 'check' => '<circle cx="12" cy="12" r="8.500"/><path d="M8.300 12.300l2.600 2.600 4.800-5.300"/>', 'star' => '<path d="M12 3.800l2.500 5.200 5.700.8-4.100 4 1 5.700-5.100-2.700-5.100 2.700 1-5.700-4.100-4 5.700-.8z"/>', 'pen' => '<path d="M4 20l1-4.500L16.500 4l3.500 3.500L8.500 19z"/><path d="M14 6.500l3.500 3.500"/>', 'file' => '<path d="M7 3.500h7l4 4V20.500H7z"/><path d="M14 3.500v4h4"/>', 'clock' => '<circle cx="12" cy="12" r="8.500"/><path d="M12 7.500V12l3 2"/>', 'lock' => '<rect x="5" y="10.500" width="14" height="9.500" rx="2.500"/><path d="M8.500 10.500V8a3.500 3.500 0 017 0v2.500"/>', 'cap' => '<path d="M2.500 9.500L12 5l9.500 4.500L12 14z"/><path d="M6.500 11.800V16c1.700 1.500 3.500 2.200 5.500 2.200s3.800-.7 5.500-2.200v-4.200"/>'][$n] ?? '';
+    return '<svg class="pp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . str_replace('00', '', $p) . '</svg>';
+}
 function age_of(string $dob): string { $x = strtotime($dob); return $x ? (string)(int)floor((time() - $x) / 31557600) : ''; }
 function free_login(string $want, string $name): string {
     $base = strtolower(preg_replace('/[^A-Za-z0-9._-]/', '', $want));
@@ -144,7 +153,7 @@ function make_student(array $d, ?int $class_id, string $want_login = ''): array 
     $login = free_login($want_login, $d['name']); $pw = new_password();
     q("INSERT INTO users(name,login,phone,role,pass,must_change,created) VALUES(?,?,?,'student',?,1,?)", [$d['name'], $login, $d['phone'] ?? '', password_hash($pw, PASSWORD_DEFAULT), date('c')]);
     $uid = (int)db()->lastInsertId();
-    q('INSERT INTO students(name,class_id,parent_id,dob,level,guardian,phone,email,suburb,health) VALUES(?,?,?,?,?,?,?,?,?,?)', [$d['name'], $class_id, $uid, $d['dob'] ?? '', $d['level'] ?? '', $d['guardian'] ?? '', $d['phone'] ?? '', $d['email'] ?? '', $d['suburb'] ?? '', $d['health'] ?? '']);
+    q('INSERT INTO students(name,class_id,parent_id,dob,level,guardian,phone,email,suburb,health,gender,ename,ephone) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)', [$d['name'], $class_id, $uid, $d['dob'] ?? '', $d['level'] ?? '', $d['guardian'] ?? '', $d['phone'] ?? '', $d['email'] ?? '', $d['suburb'] ?? '', $d['health'] ?? '', $d['gender'] ?? '', $d['ename'] ?? '', $d['ephone'] ?? '']);
     return [(int)db()->lastInsertId(), $login, $pw];
 }
 function creds(string $name, string $login, string $pw): string { return t('Give these details to', 'این مشخصات را بدهید به') . ' <b>' . h($name) . '</b>: ' . t('username', 'نام کاربری') . ' <code dir="ltr">' . h($login) . '</code>, ' . t('temporary password', 'رمز موقت') . ' <code dir="ltr">' . h($pw) . '</code>. ' . t('It is shown only once.', 'فقط یک بار نشان داده می‌شود.'); }
@@ -193,11 +202,11 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=6"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=7"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
-    if ($u) echo '<span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . t('Sign out', 'خروج') . '</button></form>';
+    if ($u) echo '<i class="pp-av">' . h(initials($u['name'])) . '</i><span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . t('Sign out', 'خروج') . '</button></form>';
     echo '</div></div></div><main class="pp-main"><div class="pp-in">';
     foreach ($_SESSION['flash'] ?? [] as [$k, $m]) echo '<div class="pp-flash ' . h($k) . '">' . $m . '</div>';
     unset($_SESSION['flash']);
