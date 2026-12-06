@@ -624,3 +624,11 @@ body.pp>.pp-toast{position:fixed!important;z-index:60!important}
 /* ---- v19: keep me signed in ---- */
 .pp-ck small{display:block;font-weight:400;color:#6b7c74;font-size:.82rem;margin-top:2px;line-height:1.45}
 .pp-new form{margin:0}
+
+/* ---- v20: fixes from the full check ---- */
+.pp-main{overflow-wrap:break-word}
+.pp-note1 p,.pp-note1 b,.pp-hw small,.pp-hw b,.pp-subh p,.pp-subh h1,.pp-head h1,.pp-card h1,.pp-card h2,.pp-card h3,.pp-note b,.pp-line b,.pp-line small,.pp-msg,.pp-facts b{overflow-wrap:anywhere;min-width:0}
+.pp-subh h1{white-space:normal}
+.pp-rule>span{flex:1;min-width:0}
+.pp-rule svg{flex:none;margin-top:2px}
+@media (max-width:860px){.pp-kidc .pp-av,.pp-prof .pp-av,.pp-kids .pp-av{display:grid}.pp-kidc img.pp-av,.pp-prof img.pp-av{display:block}}
