@@ -101,3 +101,6 @@
     mz.innerHTML=out}
   window.MZA={EV:EV,now:now,addDays:addDays,fa:fa,fd:fd};
 })();
+
+// the Log in menu closes when you click elsewhere or press Escape
+(function(){var a=document.querySelector('details.acct');if(!a)return;document.addEventListener('click',function(e){if(a.open&&!a.contains(e.target))a.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape')a.open=false})})();
