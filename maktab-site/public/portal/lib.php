@@ -342,8 +342,16 @@ function notify_student(array $st, string $ico, string $en, string $fa, string $
 function unseen(int $uid): int { return (int)val('SELECT COUNT(*) FROM notes WHERE uid=? AND seen=0', [$uid]); }
 function note_row(array $n): string {
     $href = $n['url'] !== '' ? h($n['url'] . (str_contains($n['url'], '?') ? '&' : '?') . 'n=' . (int)$n['id']) : '';
-    $in = '<i class="pp-ni">' . ico(preg_match('/^[a-z]+$/', (string)$n['ico']) ? $n['ico'] : 'bell') . '</i><span><b>' . h(lang() === 'fa' ? $n['fa'] : $n['en']) . '</b><small>' . h(nice_when($n['at'])) . '</small></span>' . (!$n['seen'] && $n['k'] !== '' ? '<span class="pp-chip aL">' . t('To do', 'باقی‌مانده') . '</span>' : '');
+    $in = '<i class="pp-ni">' . ico(preg_match('/^[a-z]+$/', (string)$n['ico']) ? $n['ico'] : 'bell') . '</i><span><b>' . h(lang() === 'fa' ? $n['fa'] : $n['en']) . '</b><small>' . h(ago($n['at'])) . '</small></span>' . (!$n['seen'] && $n['k'] !== '' ? '<span class="pp-chip aL">' . t('To do', 'باقی‌مانده') . '</span>' : '');
     return $href ? '<a class="pp-note' . ($n['seen'] ? ' seen' : '') . '" href="' . $href . '">' . $in . '</a>' : '<div class="pp-note' . ($n['seen'] ? ' seen' : '') . '">' . $in . '</div>';
+}
+function ago(string $c): string {
+    $x = strtotime($c); if (!$x) return $c; $d = time() - $x;
+    if ($d < 60) return t('Just now', 'همین حالا');
+    if ($d < 3600) return (int)($d / 60) . ' ' . t('min ago', 'دقیقه پیش');
+    if ($d < 86400) return (int)($d / 3600) . ' ' . t('h ago', 'ساعت پیش');
+    if ($d < 172800) return t('Yesterday', 'دیروز') . ', ' . date('g:i a', $x);
+    return nice_when($c);
 }
 function nice_when(string $c): string { $x = strtotime($c); return $x ? date('j M Y, g:i a', $x) : $c; }
 function nice_size(int $b): string { return $b >= 1048576 ? round($b / 1048576, 1) . ' MB' : max(1, (int)round($b / 1024)) . ' KB'; }
@@ -359,12 +367,22 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=15"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=23"><link rel="stylesheet" href="/portal/portal.css?v=16"></head><body class="pp' . ($fa ? ' fa' : '') . '">';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
-    echo '</div><div class="pp-r"><span class="pp-lang"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>EN</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span>';
-    if ($u && !$u['must_change']) { $nn = unseen((int)$u['id']); echo '<a class="pp-bell' . ($nn ? ' on' : '') . '" href="' . url('inbox') . '" title="' . t('Notifications', 'اطلاعیه‌ها') . '" aria-label="' . t('Notifications', 'اطلاعیه‌ها') . ($nn ? ' (' . $nn . ')' : '') . '">' . ico('bell') . ($nn ? '<b>' . ($nn > 99 ? '99+' : $nn) . '</b>' : '') . '</a>'; }
-    if ($u) echo '<a class="pp-avl" href="' . url('profile') . '" title="' . t('My profile', 'پروفایل من') . '">' . avatar((int)$u['id'], $u['name']) . '</a><span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . t('Sign out', 'خروج') . '</button></form>';
+    echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';
+    if ($u && !$u['must_change']) {
+        $nn = unseen((int)$u['id']); $nl = '';
+        foreach (all('SELECT * FROM notes WHERE uid=? ORDER BY seen, id DESC LIMIT 5', [$u['id']]) as $n) $nl .= note_row($n);
+        echo '<details class="pp-dd"><summary class="pp-bell' . ($nn ? ' on' : '') . '" title="' . t('Notifications', 'اطلاعیه‌ها') . '" aria-label="' . t('Notifications', 'اطلاعیه‌ها') . ($nn ? ' (' . $nn . ')' : '') . '">' . ico('bell') . ($nn ? '<b>' . ($nn > 99 ? '99+' : $nn) . '</b>' : '') . '</summary><div class="pp-ddp pp-ddn"><div class="pp-ddh"><b>' . t('Notifications', 'اطلاعیه‌ها') . '</b>' . ($nn ? '<span class="pp-chip aA">' . $nn . ' ' . t('new', 'نو') . '</span>' : '<span class="pp-chip aP">' . t('All read', 'همه خوانده شده') . '</span>') . '</div>'
+            . ($nl !== '' ? '<div class="pp-notel">' . $nl . '</div>' : '<div class="pp-dde"><i>' . ico('check') . '</i><p>' . t('Nothing new. News about homework, results and notices will appear here.', 'چیز نوی نیست. خبرهای کار خانگی، نتایج و اعلان‌ها اینجا می‌آید.') . '</p></div>')
+            . '<a class="pp-dda" href="' . url('inbox') . '">' . t('See all notifications', 'دیدن همه اطلاعیه‌ها') . '</a></div></details>';
+    }
+    if ($u) {
+        echo '<details class="pp-dd pp-ud"><summary title="' . t('My account', 'حساب من') . '">' . avatar((int)$u['id'], $u['name']) . '<span class="pp-who"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></span><svg class="pp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></summary><div class="pp-ddp pp-ddu"><div class="pp-ddw"><b>' . h($u['name']) . '</b><small>' . h(role_name($u['role'])) . '</small></div>'
+            . (!$u['must_change'] ? '<a href="' . url('profile') . '">' . ico('people') . ' ' . t('My profile and picture', 'پروفایل و عکس من') . '</a>' . ($u['role'] !== 'family' ? '<a href="' . url('password') . '">' . ico('lock') . ' ' . t('Change my password', 'تغییر رمز من') . '</a>' : '') . '<a href="' . url('inbox') . '">' . ico('bell') . ' ' . t('Notifications', 'اطلاعیه‌ها') . '</a>' : '')
+            . '<form method="post" action="' . url('logout') . '">' . csrf() . '<button class="pp-out">' . ico('swap') . ' ' . t('Sign out', 'خروج') . '</button></form></div></details>';
+    }
     echo '</div></div></div><main class="pp-main"><div class="pp-in">';
     foreach ($_SESSION['flash'] ?? [] as [$k, $m]) echo '<div class="pp-flash ' . h($k) . '">' . $m . '</div>';
     unset($_SESSION['flash']);
