@@ -1,0 +1,12 @@
+{
+  "skills": {
+    "video-shotcraft": {
+      "commit": "4f563b92a0faa6d401ed67249c369609cc304c60",
+      "computedHash": "be6ff335cec273f7a87e6ddae2b216a1cac4f25ea940b3e47f3911c926e08c0f",
+      "skillPath": "SKILL.md",
+      "source": "Vincentwei1021/video-shotcraft",
+      "sourceType": "github"
+    }
+  },
+  "version": 2
+}

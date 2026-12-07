@@ -34,3 +34,6 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# third-party skill, restored from skills-lock.json with: npx skills install
+.claude/skills/video-shotcraft/
