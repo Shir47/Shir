@@ -27,6 +27,13 @@
     var rs = allp.form ? allp.form.querySelectorAll('input[type=radio][value=P]') : [];
     for (var i = 0; i < rs.length; i++) rs[i].checked = true;
   });
+  // move students: tick or untick everyone
+  Array.prototype.forEach.call(document.querySelectorAll('[data-allc]'), function (bt) {
+    bt.addEventListener('click', function () {
+      var cs = bt.form ? bt.form.querySelectorAll('input[type=checkbox]') : [];
+      for (var i = 0; i < cs.length; i++) cs[i].checked = bt.getAttribute('data-allc') !== '0';
+    });
+  });
   // a "Show" button on every password box
   var pws = document.querySelectorAll('input[type=password]');
   Array.prototype.forEach.call(pws, function (inp) {
