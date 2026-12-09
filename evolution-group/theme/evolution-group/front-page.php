@@ -7,10 +7,27 @@ $services = array(
 );
 ?>
 <section class="wrap hero-wrap" id="top">
-	<div class="hero2">
-		<div class="hero2-text">
+	<div class="hero3">
+		<div class="h3-bg" aria-hidden="true">
+			<?php
+			$eg_wall = array_map( 'intval', (array) get_option( 'eg_hero_videos', array() ) );
+			foreach ( (array) get_option( 'eg_videos', array() ) as $eg_v ) {
+				$eg_wall[] = (int) ( is_array( $eg_v ) ? $eg_v[0] : $eg_v );
+			}
+			$eg_wall = array_slice( array_values( array_unique( array_filter( $eg_wall ) ) ), 0, 4 );
+			foreach ( $eg_wall as $i => $eg_id ) :
+				$eg_src    = wp_get_attachment_url( $eg_id );
+				$eg_poster = get_template_directory_uri() . '/assets/posters/' . $eg_id . '.jpg';
+				if ( ! $eg_src ) {
+					continue;
+				}
+				?>
+				<video <?php echo 0 === $i ? 'src="' . esc_url( $eg_src ) . '" autoplay' : 'data-src="' . esc_url( $eg_src ) . '"'; ?> poster="<?php echo esc_url( $eg_poster ); ?>" muted loop playsinline preload="<?php echo 0 === $i ? 'auto' : 'none'; ?>"></video>
+			<?php endforeach; ?>
+		</div>
+		<div class="h3-in">
 			<span class="pill"><i></i>Free quotes, Monday to Saturday</span>
-			<h1>Tiling and epoxy floors, <span>done right.</span></h1>
+			<h1><span>Tiling and</span> <span>epoxy floors,</span> <span class="gd">done right.</span></h1>
 			<p class="sub">Bathrooms, floors, pools and garages for homes and commercial spaces across South East Queensland. Our rates are published, so you know the price before you call.</p>
 			<div class="cta">
 				<a class="btn g" href="#quote">Get a free quote <?php echo $arrow; // phpcs:ignore ?></a>
@@ -22,27 +39,7 @@ $services = array(
 				<li><b>Mon to Sat</b> 6:30am to 4pm</li>
 			</ul>
 		</div>
-		<div class="hero-media">
-			<?php
-			$eg_hero = array(
-				array( 'tiling', 'Tiling', 'Bathrooms, floors and pools', 'hero_tile' ),
-				array( 'epoxy-flooring', 'Epoxy floors', 'Garages, patios and workshops', 'hero_epoxy' ),
-			);
-			$eg_clips = (array) get_option( 'eg_hero_videos', array() );
-			foreach ( $eg_hero as $i => $card ) :
-				$clip = empty( $eg_clips[ $i ] ) ? '' : wp_get_attachment_url( (int) $eg_clips[ $i ] );
-				?>
-				<a class="hv" href="<?php echo esc_url( eg_page_url( $card[0] ) ); ?>">
-					<?php if ( $clip ) : ?>
-						<video src="<?php echo esc_url( $clip ); ?>" poster="<?php echo esc_url( get_template_directory_uri() . '/assets/posters/' . (int) $eg_clips[ $i ] . '.jpg' ); ?>" autoplay muted loop playsinline preload="metadata" aria-hidden="true"></video>
-					<?php else : ?>
-						<?php echo eg_photo( $card[3], 'large', array( 'loading' => 'eager', 'alt' => '' ) ); // phpcs:ignore ?>
-					<?php endif; ?>
-					<span class="hv-l"><b><?php echo esc_html( $card[1] ); ?></b><?php echo esc_html( $card[2] ); ?></span>
-					<span class="go"><?php echo $arrow; // phpcs:ignore ?></span>
-				</a>
-			<?php endforeach; ?>
-		</div>
+		<a class="h3-down" href="#services" aria-label="Scroll down"></a>
 	</div>
 	<div class="tick" aria-hidden="true"><div>
 		<?php

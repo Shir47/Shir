@@ -194,10 +194,19 @@
 		});
 	}
 
-	// Hero clips stay still for people who prefer reduced motion
-	if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
-		$$('.hv video').forEach(function (v) { v.removeAttribute('autoplay'); v.pause(); });
+	// Hero video wall: extra clips load only where they are shown
+	var still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+	var wall = $$('.h3-bg video');
+	function fillWall() {
+		wall.forEach(function (v) {
+			if (still) { v.removeAttribute('autoplay'); v.pause(); return; }
+			if (v.dataset.src && getComputedStyle(v).display !== 'none') {
+				v.src = v.dataset.src; v.removeAttribute('data-src');
+				var p = v.play(); if (p && p.catch) { p.catch(function () {}); }
+			}
+		});
 	}
+	if (wall.length) { fillWall(); addEventListener('resize', fillWall); }
 
 	// Gentle reveal on scroll
 	var targets = $$('.sec > *, .stats');
