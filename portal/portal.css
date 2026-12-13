@@ -729,3 +729,25 @@ body.pp>.pp-toast{position:fixed!important;z-index:60!important}
   .pp-cm{max-width:90%}
   .pp-cm form{opacity:.8}
 }
+
+/* ---------- v25: round chat button on every staff page ---------- */
+body.pp>.pp-fab{position:fixed!important;z-index:60!important;bottom:22px;inset-inline-end:22px;width:58px;height:58px;border-radius:50%;background:var(--green);color:#fff;display:grid;place-items:center;box-shadow:0 10px 26px rgba(15,60,40,.32);text-decoration:none;transition:transform .15s}
+body.pp>.pp-fab:hover{transform:scale(1.06)}
+.pp-fab .pp-ico{width:26px;height:26px}
+.pp-fab b{position:absolute;top:-3px;inset-inline-end:-3px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;background:#c0392b;color:#fff;font-size:12.5px;line-height:22px;text-align:center;border:2px solid #fff;box-sizing:content-box}
+.pp-fab b[hidden]{display:none}
+.pp-fab.open .pp-ico{display:none}.pp-fab.open::after{content:"\00d7";font-size:34px;line-height:1}
+body.pp>.pp-fabp{position:fixed!important;z-index:59!important;bottom:92px;inset-inline-end:22px;width:390px;height:min(600px,calc(100vh - 120px));background:#fff;border-radius:20px;overflow:hidden;box-shadow:0 18px 50px rgba(15,60,40,.3);border:1px solid var(--line)}
+.pp-fabp[hidden]{display:none!important}
+.pp-fabp iframe{width:100%;height:100%;border:0;display:block}
+body.pp-emb{padding:0!important;background:#fff}
+.pp-emb .pp-top,.pp-emb .pp-bb,.pp-emb .pp-foot,.pp-emb .pp-helpl{display:none!important}
+.pp-emb .pp-main{padding:0!important}.pp-emb .pp-in{max-width:none;padding:0;margin:0;width:100%}
+.pp-emb .pp-chat,.pp-emb .pp-chat.open{height:100vh;min-height:0;border:0;border-radius:0}
+.pp-emb .pp-clist{min-height:100vh}
+.pp-emb .pp-flash{margin:8px}
+@media (max-width:700px){
+  body.pp>.pp-fab{bottom:calc(74px + env(safe-area-inset-bottom,0px));inset-inline-end:14px;width:54px;height:54px}
+  body.pp:has(>.pp-fab){padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+}
+@media print{.pp-fab,.pp-fabp{display:none!important}}
