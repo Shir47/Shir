@@ -38,7 +38,7 @@
       if (fab.classList.contains('open')) { fclose(); return; }
       if (!fpan) {
         fpan = document.createElement('div'); fpan.className = 'pp-fabp';
-        var fr = document.createElement('iframe'); fr.title = fab.getAttribute('aria-label'); fr.src = fab.getAttribute('data-fab');
+        var fr = document.createElement('iframe'); fr.title = fab.getAttribute('aria-label'); fr.allow = 'microphone'; fr.src = fab.getAttribute('data-fab');
         fpan.appendChild(fr); document.body.appendChild(fpan);
       }
       fpan.hidden = false; fab.classList.add('open'); fab.setAttribute('title', fab.getAttribute('data-x'));
@@ -50,36 +50,97 @@
     if (e.key !== 'Escape') return;
     try { var pf = window.parent.document.querySelector('.pp-fab.open'); if (pf) { pf.click(); pf.focus(); } } catch (x) {}
   });
-  // chat: new messages arrive by themselves; sending does not reload the page
+  // chat: new messages, reactions, "is typing" and "Seen" arrive by themselves; sending does not reload the page
   var box = document.querySelector('[data-chat]');
   if (box) {
-    var curl = box.getAttribute('data-chat'), clast = parseInt(box.getAttribute('data-last') || '0', 10), busy = false;
+    var curl = box.getAttribute('data-chat'), clast = parseInt(box.getAttribute('data-last') || '0', 10), busy = false, cst = document.querySelector('.pp-cst');
     var down = function () { box.scrollTop = box.scrollHeight; };
     var pull = function () {
       if (busy || document.hidden) return; busy = true;
       fetch(curl + '&after=' + clast, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
-        busy = false; if (!j || !j.h) return;
+        busy = false; if (!j) return;
+        if (cst && typeof j.st === 'string') cst.textContent = j.st;
+        if (j.rx) Object.keys(j.rx).forEach(function (id) {
+          var el = box.querySelector('.pp-rx[data-rx="' + id + '"]');
+          if (el && el.getAttribute('data-h') !== j.rx[id] && !el.querySelector('details[open]')) { el.innerHTML = j.rx[id]; el.setAttribute('data-h', j.rx[id]); }
+        });
+        if (!j.h) return;
         var near = box.scrollHeight - box.scrollTop - box.clientHeight < 140, e = box.querySelector('.pp-cempty');
         if (e) e.parentNode.removeChild(e);
         box.insertAdjacentHTML('beforeend', j.h); clast = j.last; if (near) down();
       }).catch(function () { busy = false; });
     };
-    down(); setInterval(pull, 7000);
+    var again = function () { busy = false; pull(); };
+    down(); setInterval(pull, 4000);
     document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
+    // a reaction is saved without leaving the page
+    box.addEventListener('submit', function (e) {
+      var f = e.target; if (!f.closest || !f.closest('.pp-rx') || !window.fetch) return;
+      e.preventDefault(); var fd = new FormData(f); fd.append('ajax', '1');
+      var d = f.closest('details'); if (d) d.open = false;
+      fetch(f.getAttribute('action'), { method: 'POST', body: fd, credentials: 'same-origin' }).then(again).catch(again);
+    });
     var cf = document.querySelector('.pp-csend'), ta = cf ? cf.querySelector('textarea') : null;
     if (cf && ta) {
+      var sendb = cf.querySelector('button.btn'), rei = cf.querySelector('[name=re]'), rp = cf.querySelector('.pp-crp'), fi = cf.querySelector('input[type=file]'), fn = cf.querySelector('.pp-cfn'), mic = cf.querySelector('.pp-cmic');
       var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
-      ta.addEventListener('input', grow);
+      var lastT = 0;
+      ta.addEventListener('input', function () {
+        grow(); var now = Date.now();
+        if (ta.value && now - lastT > 3000) { lastT = now; fetch(curl + '&typing=1', { credentials: 'same-origin', cache: 'no-store' }).catch(function () {}); }
+      });
       ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); if (cf.requestSubmit) cf.requestSubmit(); else cf.submit(); } });
+      // reply to one message
+      var unre = function () { if (rei) rei.value = '0'; if (rp) rp.hidden = true; };
+      box.addEventListener('click', function (e) {
+        var a = e.target.closest ? e.target.closest('a.pp-rep') : null; if (!a || !rei || !rp) return;
+        e.preventDefault(); rei.value = a.getAttribute('data-re');
+        var cb = a.closest('.pp-cm').querySelector('.pp-cb'), p = cb.querySelector('p'), sp = rp.querySelector('span');
+        sp.textContent = (p ? p.textContent : '…').slice(0, 90); rp.hidden = false; ta.focus();
+      });
+      if (rp) rp.querySelector('.pp-crx').addEventListener('click', function (e) { e.preventDefault(); unre(); });
+      // a chosen photo or sound file
+      var chip = function (text, btns) {
+        fn.textContent = ''; var s = document.createElement('span'); s.textContent = text; fn.appendChild(s);
+        btns.forEach(function (b) { var x = document.createElement('button'); x.type = 'button'; x.className = 'pp-link sm' + (b[2] || ''); x.textContent = b[0]; x.addEventListener('click', b[1]); fn.appendChild(x); });
+        fn.hidden = false;
+      };
+      var unfile = function () { if (fi) fi.value = ''; if (fn) { fn.hidden = true; fn.textContent = ''; } };
+      if (fi && fn) fi.addEventListener('change', function () { if (fi.files && fi.files[0]) chip(fi.files[0].name, [['×', unfile]]); else unfile(); });
+      var post = function (fd) {
+        fd.append('ajax', '1'); sendb.disabled = true;
+        fetch(cf.getAttribute('action'), { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+          sendb.disabled = false;
+          if (j && j.ok) { ta.value = ''; grow(); unre(); unfile(); again(); setTimeout(down, 500); ta.focus(); } else if (j && j.err) window.alert(j.err);
+        }).catch(function () { sendb.disabled = false; });
+      };
       cf.addEventListener('submit', function (e) {
         if (!window.fetch || !window.FormData) return;
-        e.preventDefault(); if (!ta.value.trim()) return;
-        var fd = new FormData(cf); fd.append('ajax', '1'); var bt = cf.querySelector('button'); bt.disabled = true;
-        fetch(cf.getAttribute('action'), { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
-          bt.disabled = false;
-          if (j && j.ok) { ta.value = ''; grow(); busy = false; pull(); setTimeout(down, 400); ta.focus(); } else if (j && j.err) window.alert(j.err);
-        }).catch(function () { bt.disabled = false; cf.submit(); });
+        e.preventDefault(); if (!ta.value.trim() && !(fi && fi.files && fi.files[0])) return;
+        post(new FormData(cf));
       });
+      // record a voice message (staff only)
+      if (mic && fn && navigator.mediaDevices && window.MediaRecorder) {
+        mic.hidden = false;
+        mic.addEventListener('click', function () {
+          navigator.mediaDevices.getUserMedia({ audio: true }).then(function (stream) {
+            var rec = new MediaRecorder(stream), parts = [], keep = false, secs = 0;
+            var end = function () { clearInterval(tick); stream.getTracks().forEach(function (t) { t.stop(); }); mic.disabled = false; unfile(); };
+            var show = function () { fn.firstChild.textContent = cf.getAttribute('data-rec') + ' ' + Math.floor(secs / 60) + ':' + ('0' + secs % 60).slice(-2); };
+            rec.ondataavailable = function (ev) { if (ev.data && ev.data.size) parts.push(ev.data); };
+            rec.onstop = function () {
+              end(); if (!keep || !parts.length) return;
+              var fd = new FormData(cf); fd.delete('file'); fd.append('file', new Blob(parts, { type: rec.mimeType || 'audio/webm' }), 'voice'); post(fd);
+            };
+            unfile(); mic.disabled = true;
+            chip('', [[cf.getAttribute('data-stop'), function () { keep = true; rec.stop(); }, ' pp-go'], [cf.getAttribute('data-cancel'), function () { rec.stop(); }]]);
+            fn.classList.add('rec'); show();
+            var tick = setInterval(function () { secs++; show(); if (secs >= 180) { keep = true; rec.stop(); } }, 1000);
+            rec.addEventListener('stop', function () { fn.classList.remove('rec'); });
+            rec.start();
+          }).catch(function () { window.alert(cf.getAttribute('data-nomic')); });
+        });
+      }
     }
   }
   // move students: tick or untick everyone
