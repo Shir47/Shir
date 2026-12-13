@@ -751,3 +751,25 @@ body.pp-emb{padding:0!important;background:#fff}
   body.pp:has(>.pp-fab){padding-bottom:calc(132px + env(safe-area-inset-bottom,0px))}
 }
 @media print{.pp-fab,.pp-fabp{display:none!important}}
+
+/* ---------- v26: class chat, reports and chat controls ---------- */
+.pp-cw{display:flex;flex-direction:column;align-items:flex-start;gap:3px;min-width:0}
+.pp-cm.me .pp-cw{align-items:flex-end}
+.pp-ca{display:flex;flex-wrap:wrap;gap:2px 12px}
+.pp-ca form{margin:0;opacity:1}
+.pp-ca form button,.pp-cm .pp-ca form button{font-size:12.5px;line-height:1.3;min-height:26px;min-width:0;padding:2px 0;text-decoration:underline;color:#5b6b66;font-weight:600}
+.pp-ca form button.bad{color:#b3261e}
+.pp-ctag{display:inline-block;font-size:10.5px;font-weight:700;background:#e3f0e9;color:var(--green);border-radius:999px;padding:1px 7px;margin-inline-start:4px;vertical-align:1px}
+.pp-crep{font-size:11.5px}
+.pp-clh{font-family:inherit;font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#5b6b66;margin:14px 10px 4px}
+.pp-ctl{display:flex;flex-wrap:wrap;gap:8px;padding:10px 14px;border-bottom:1px solid var(--line);background:#fafcfb}
+.pp-ctl:empty{display:none}
+.pp-ctl form,.pp-coff form{margin:0}
+.pp-ctl .btn{min-height:36px;padding:6px 14px;font-size:13.5px}
+.pp-crule{display:flex;gap:8px;align-items:flex-start;margin:0;padding:9px 14px;background:#fdf6df;border-bottom:1px solid #f0e3b4;font-size:13px;line-height:1.45;color:#5a4a12}
+.pp-crule .pp-ico{flex:0 0 16px;width:16px;height:16px;margin-top:2px}
+.pp-coff{align-items:center;justify-content:center;text-align:center;gap:14px}
+.pp-coff p{max-width:420px;margin:0;line-height:1.55}
+.pp-cro{margin:0;padding:14px 16px;border-top:1px solid var(--line);background:#fafcfb;color:#5b6b66;font-size:14px;text-align:center}
+.pp-clist h3.pp-clh{font-family:inherit!important;font-size:12px!important;line-height:1.3;font-weight:700;letter-spacing:.05em;color:#5b6b66;margin:16px 10px 4px}
+.pp-cm{align-items:flex-start}
