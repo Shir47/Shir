@@ -816,3 +816,91 @@ span.pp-rxb{cursor:default}
 @media(max-width:420px){.pp-cimg img{max-width:210px}}
 .pp-ca a.pp-link,.pp-cm .pp-ca a.pp-link{font-size:12.5px;line-height:1.3;min-height:26px;padding:2px 0;color:#5b6b66;font-weight:600;display:inline-flex;align-items:center}
 .pp-rxa summary{font-size:20px;color:#6b7b75}
+
+/* ---------- v28: app install card, loading line, smooth feel, dark look ---------- */
+.pp-mid{align-items:center;gap:10px}
+.pp-moon{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:rgba(255,255,255,.12);color:#fff;text-decoration:none;transition:background .15s,transform .2s}
+.pp-moon:hover{background:rgba(255,255,255,.22);transform:rotate(-12deg)}
+.pp-moon .pp-ico{width:19px;height:19px}
+.pp-inst{display:flex;align-items:center;gap:12px;padding:12px 14px;margin:0 0 16px;border-radius:18px;background:linear-gradient(135deg,#0f5a33,#0d7a6e);color:#fff;box-shadow:0 10px 26px rgba(15,60,40,.2)}
+.pp-inst[hidden]{display:none}
+.pp-inst img{width:46px;height:46px;border-radius:12px;flex:none}
+.pp-inst span{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.35}
+.pp-inst small{opacity:.85;font-size:13px}
+.pp .pp-inst .btn{background:#f3dc98;color:#10321f;box-shadow:none;flex:none;min-height:38px;padding:6px 16px}
+.pp-inst .btn[hidden]{display:none}
+.pp-instx{background:none;border:0;color:#fff;font-size:24px;line-height:1;cursor:pointer;padding:4px 6px;opacity:.8}
+body.pp>.pp-load{position:fixed!important;z-index:99!important;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#f3dc98,#fff);opacity:0;pointer-events:none}
+body.pp>.pp-load.on{opacity:1;width:86%;transition:width 6s cubic-bezier(.1,.7,.2,1),opacity .2s}
+
+::view-transition-old(root),::view-transition-new(root){animation-duration:.18s}
+@media (prefers-reduced-motion:no-preference){
+  .pp-main .pp-card,.pp-main .pp-hero,.pp-main .pp-tile,.pp-main .pp-chat{animation:ppin .38s cubic-bezier(.2,.7,.2,1) both}
+  .pp-main .pp-in>*:nth-child(2){animation-delay:.04s}.pp-main .pp-in>*:nth-child(3){animation-delay:.08s}.pp-main .pp-in>*:nth-child(4){animation-delay:.12s}.pp-main .pp-in>*:nth-child(n+5){animation-delay:.16s}
+  .pp-cm{animation:ppin .22s ease-out both}
+  .pp .btn{transition:transform .12s,box-shadow .15s,background .15s}
+  .pp .btn:active{transform:scale(.96)}
+  .pp-tile{transition:transform .18s,box-shadow .18s}.pp-tile:hover{transform:translateY(-3px)}
+  .pp-bb a{transition:color .15s,transform .12s}.pp-bb a:active{transform:scale(.92)}
+  .pp-fab:active{transform:scale(.92)}
+  .pp-dot,.pp-fab b:not([hidden]){animation:pppop .3s cubic-bezier(.3,1.6,.5,1) both}
+}
+@keyframes ppin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes pppop{from{transform:scale(.4)}to{transform:scale(1)}}
+@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
+/* dark look: the light pages are turned dark as a whole, then pictures and coloured blocks are turned back */
+html.pp-dark,html.pp-dark body.pp{background:#0b100e;color-scheme:dark}
+html.pp-dark .pp-main,html.pp-dark body.pp>.pp-bb,html.pp-dark .pp-foot,html.pp-dark .pp-ddp,html.pp-dark .pp-toast{filter:invert(.91) hue-rotate(180deg)}
+html.pp-dark .pp-main img,html.pp-dark .pp-main .pp-av,html.pp-dark .pp-main audio,html.pp-dark .pp-main video,html.pp-dark .pp-ddp .pp-av,html.pp-dark .pp-main .pp-hero,html.pp-dark .pp-main .pp-inst,html.pp-dark .pp-main .pp-rxb,html.pp-dark .pp-main .pp-avg,html.pp-dark .pp-side{filter:invert(1) hue-rotate(180deg)}
+html.pp-dark .pp-main .pp-hero img,html.pp-dark .pp-main .pp-hero .pp-av,html.pp-dark .pp-main .pp-inst img,html.pp-dark .pp-side img{filter:none}
+html.pp-dark .pp-main *,html.pp-dark body.pp>.pp-bb,html.pp-dark .pp-ddp{box-shadow:none!important}
+html.pp-dark .pp .pp-main .btn.b2{box-shadow:inset 0 0 0 1.5px var(--green)!important}
+html.pp-dark .pp-main .pp-card,html.pp-dark .pp-main .pp-chat,html.pp-dark .pp-main .pp-tile{border:1px solid #d9e2de}
+html.pp-dark body.pp>.pp-fabp{border-color:#26302c;box-shadow:0 18px 50px rgba(0,0,0,.6)}
+html.pp-dark body.pp-emb{background:#0b100e}
+
+/* ---------- v29: progress page, badges, term report, admin charts ---------- */
+.pp-pgrid{display:grid;grid-template-columns:1.5fr repeat(4,1fr);gap:14px;margin-bottom:16px}
+.pp-pgrid .pp-card{margin:0}
+.pp-pring{display:flex;align-items:center;gap:16px}
+.pp-pring h3{margin:0 0 2px}.pp-pring p{margin:0 0 6px}
+.pp-ring.big{width:104px;height:104px}.pp-ring.big b{font-size:25px}
+.pp-pst{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pp-pst i{display:grid;place-items:center;width:38px;height:38px;border-radius:12px;background:#e3f0e9;color:var(--green)}
+.pp-pst i .pp-ico{width:20px;height:20px}
+.pp-pst b{font-family:var(--display);font-weight:400;font-size:28px;line-height:1.15;color:#10321f}
+.pp-pst span{font-size:13.5px;color:#5b6b66}
+.pp-bdg{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:12px}
+.pp-bdg>div{display:flex;flex-direction:column;align-items:center;text-align:center;gap:3px;padding:14px 8px;border-radius:16px;border:1.5px solid var(--line);background:#fff}
+.pp-bdg i{font-style:normal;font-size:34px;line-height:1.2}
+.pp-bdg b{font-size:14px}.pp-bdg small{font-size:12px;color:#5b6b66;line-height:1.35}
+.pp-bdg .on{border-color:#e9cf7c;background:linear-gradient(180deg,#fffaf0,#fdf1cf)}
+.pp-bdg .on small{color:#7a5d00;font-weight:600}
+.pp-bdg .off i{filter:grayscale(1);opacity:.35}
+.pp-bdg.sm{grid-template-columns:repeat(auto-fill,minmax(110px,1fr))}.pp-bdg.sm i{font-size:26px}
+@media (prefers-reduced-motion:no-preference){.pp-bdg .on i{animation:pppop .5s cubic-bezier(.3,1.6,.5,1) both}}
+.pp-bars{display:block;width:100%;height:auto;margin:6px auto 0}
+.pp-bars .b{fill:var(--green)}.pp-bars .v{font-size:11px;font-weight:700;fill:#10321f;text-anchor:middle}.pp-bars .l{font-size:9.5px;fill:#5b6b66;text-anchor:middle}
+.pp-exb{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:end;padding:9px 0;border-bottom:1px solid var(--line)}
+.pp-exb:last-of-type{border-bottom:0}
+.pp-exb>span:first-child{display:flex;flex-direction:column;min-width:0}.pp-exb small{color:#5b6b66;font-size:12.5px}
+.pp-exb>span:nth-child(2){font-weight:700;font-size:14px}
+.pp-exb i{grid-column:1/-1;height:8px;border-radius:99px;background:#e9efec;overflow:hidden;display:block}
+.pp-exb u{display:block;height:100%;border-radius:99px;background:var(--green);text-decoration:none}
+.pp-exb u.m{background:#d9a514}.pp-exb u.l{background:#c0392b}
+@media (prefers-reduced-motion:no-preference){.pp-exb u{animation:ppgrow .8s cubic-bezier(.2,.7,.2,1) both;transform-origin:left}[dir=rtl] .pp-exb u{transform-origin:right}}
+@keyframes ppgrow{from{transform:scaleX(0)}to{transform:none}}
+.pp-charts{margin-top:16px}
+.pp-rtools{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.pp-rsum{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.pp-rsum>div{padding:10px 12px;border-radius:12px;background:#f1f8f4;display:flex;flex-direction:column}
+.pp-rsum small{font-size:12px;color:#5b6b66}.pp-rsum b{font-size:20px;color:#10321f}
+.pp-rtab{width:100%;border-collapse:collapse;font-size:14.5px}.pp-rtab th,.pp-rtab td{text-align:start;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}.pp-rtab th{font-size:12.5px;color:#5b6b66}
+.pp-rnote{white-space:normal;line-height:1.6}
+.pp-rlines{display:none;height:90px;background:repeating-linear-gradient(transparent 0 28px,#c9d4cf 28px 29px)}
+.pp-rsign{display:flex;gap:40px;margin-top:28px}.pp-rsign div{flex:1;text-align:center;font-size:13px;color:#5b6b66}.pp-rsign span{display:block;border-bottom:1px solid #8a9893;height:34px;margin-bottom:6px}
+@media(max-width:900px){.pp-pgrid{grid-template-columns:1fr 1fr}.pp-pring{grid-column:1/-1}.pp-rsum{grid-template-columns:1fr 1fr}}
+@media print{.pp-rlines{display:block}.pp-rep .pp-card{break-inside:avoid;box-shadow:none;border:1px solid #cfd8d4}body.pp>.pp-load,.pp-inst{display:none!important}html.pp-dark .pp-main{filter:none}html.pp-dark,html.pp-dark body.pp{background:#fff}}
+.pp-instb{background:var(--green);color:#fff;border-color:var(--green)}
+@media(max-width:380px){.pp-moon{width:30px;height:30px}.pp-moon .pp-ico{width:16px;height:16px}.pp-lang a{padding:4px 8px;font-size:13px}.pp-top .pp-mid{gap:6px}}
+.pp-pgo{margin-top:18px}

@@ -27,6 +27,13 @@
   });
   document.addEventListener('submit', function (e) { setTimeout(function () { if (!e.defaultPrevented) loading(); }, 0); });
   window.addEventListener('pageshow', function () { bar.classList.remove('on'); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-print]'), function (b) { b.addEventListener('click', function () { window.print(); }); });
+  // numbers on the progress page count up
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (el) {
+    var txt = el.textContent, m = /^\d+$/.exec(txt); if (!m) return; var end = parseInt(txt, 10), t0 = null; if (end < 2) return;
+    var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 700); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+    requestAnimationFrame(step);
+  });
   var c = document.querySelector('[data-until]');
   if (c) {
     var end = parseInt(c.getAttribute('data-until'), 10) * 1000;
