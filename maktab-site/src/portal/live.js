@@ -27,6 +27,29 @@
     var rs = allp.form ? allp.form.querySelectorAll('input[type=radio][value=P]') : [];
     for (var i = 0; i < rs.length; i++) rs[i].checked = true;
   });
+  // the round chat button: on a wide screen it opens a small chat window, on a phone it opens the chat page
+  var fab = document.querySelector('.pp-fab');
+  if (fab) {
+    var fpan = null, ftitle = fab.getAttribute('title');
+    var fclose = function () { if (fpan) fpan.hidden = true; fab.classList.remove('open'); fab.setAttribute('title', ftitle); };
+    fab.addEventListener('click', function (e) {
+      if (window.innerWidth <= 820) return;
+      e.preventDefault();
+      if (fab.classList.contains('open')) { fclose(); return; }
+      if (!fpan) {
+        fpan = document.createElement('div'); fpan.className = 'pp-fabp';
+        var fr = document.createElement('iframe'); fr.title = fab.getAttribute('aria-label'); fr.src = fab.getAttribute('data-fab');
+        fpan.appendChild(fr); document.body.appendChild(fpan);
+      }
+      fpan.hidden = false; fab.classList.add('open'); fab.setAttribute('title', fab.getAttribute('data-x'));
+      var fb = fab.querySelector('b'); if (fb) fb.hidden = true;
+    });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && fab.classList.contains('open')) fclose(); });
+  }
+  if (document.body.classList.contains('pp-emb') && window.parent !== window) document.addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape') return;
+    try { var pf = window.parent.document.querySelector('.pp-fab.open'); if (pf) { pf.click(); pf.focus(); } } catch (x) {}
+  });
   // chat: new messages arrive by themselves; sending does not reload the page
   var box = document.querySelector('[data-chat]');
   if (box) {
@@ -140,7 +163,8 @@
     if (document.hidden) return;
     fetch('./?p=ping', { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
       if (j.out) { location.reload(); return; }
-      if (j.n > n) toast(j.t, j.u);
+      if (typeof j.c === 'number') { var fb = document.querySelector('.pp-fab b'); if (fb && !document.querySelector('.pp-fab.open')) { fb.textContent = j.c > 99 ? '99+' : j.c; fb.hidden = !j.c; } }
+      if (j.n > n && !document.body.classList.contains('pp-emb')) toast(j.t, j.u);
       if (j.n !== n) { n = j.n; show(n); }
     }).catch(function () {});
   }
