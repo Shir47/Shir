@@ -27,6 +27,38 @@
     var rs = allp.form ? allp.form.querySelectorAll('input[type=radio][value=P]') : [];
     for (var i = 0; i < rs.length; i++) rs[i].checked = true;
   });
+  // chat: new messages arrive by themselves; sending does not reload the page
+  var box = document.querySelector('[data-chat]');
+  if (box) {
+    var curl = box.getAttribute('data-chat'), clast = parseInt(box.getAttribute('data-last') || '0', 10), busy = false;
+    var down = function () { box.scrollTop = box.scrollHeight; };
+    var pull = function () {
+      if (busy || document.hidden) return; busy = true;
+      fetch(curl + '&after=' + clast, { credentials: 'same-origin', cache: 'no-store' }).then(function (r) { return r.json(); }).then(function (j) {
+        busy = false; if (!j || !j.h) return;
+        var near = box.scrollHeight - box.scrollTop - box.clientHeight < 140, e = box.querySelector('.pp-cempty');
+        if (e) e.parentNode.removeChild(e);
+        box.insertAdjacentHTML('beforeend', j.h); clast = j.last; if (near) down();
+      }).catch(function () { busy = false; });
+    };
+    down(); setInterval(pull, 7000);
+    document.addEventListener('visibilitychange', function () { if (!document.hidden) pull(); });
+    var cf = document.querySelector('.pp-csend'), ta = cf ? cf.querySelector('textarea') : null;
+    if (cf && ta) {
+      var grow = function () { ta.style.height = 'auto'; ta.style.height = Math.min(ta.scrollHeight, 140) + 'px'; };
+      ta.addEventListener('input', grow);
+      ta.addEventListener('keydown', function (e) { if (e.key === 'Enter' && !e.shiftKey && window.innerWidth > 700) { e.preventDefault(); if (cf.requestSubmit) cf.requestSubmit(); else cf.submit(); } });
+      cf.addEventListener('submit', function (e) {
+        if (!window.fetch || !window.FormData) return;
+        e.preventDefault(); if (!ta.value.trim()) return;
+        var fd = new FormData(cf); fd.append('ajax', '1'); var bt = cf.querySelector('button'); bt.disabled = true;
+        fetch(cf.getAttribute('action'), { method: 'POST', body: fd, credentials: 'same-origin' }).then(function (r) { return r.json(); }).then(function (j) {
+          bt.disabled = false;
+          if (j && j.ok) { ta.value = ''; grow(); busy = false; pull(); setTimeout(down, 400); ta.focus(); } else if (j && j.err) window.alert(j.err);
+        }).catch(function () { bt.disabled = false; cf.submit(); });
+      });
+    }
+  }
   // move students: tick or untick everyone
   Array.prototype.forEach.call(document.querySelectorAll('[data-allc]'), function (bt) {
     bt.addEventListener('click', function () {

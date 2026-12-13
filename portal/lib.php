@@ -90,6 +90,8 @@ function db(): PDO {
         $pdo->exec("ALTER TABLE users ADD COLUMN totp TEXT DEFAULT ''; ALTER TABLE users ADD COLUMN totp_on INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN totp_last INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN fails INTEGER DEFAULT 0; ALTER TABLE users ADD COLUMN lock_until INTEGER DEFAULT 0;
           CREATE TABLE IF NOT EXISTS tfa_codes(uid INTEGER NOT NULL, h TEXT NOT NULL); CREATE TABLE IF NOT EXISTS tfa_dev(uid INTEGER NOT NULL, h TEXT NOT NULL, exp INTEGER NOT NULL);");
     }
+    // chat: a room is "staff" (everyone on the staff) or "dm:3-7" (two staff members, smaller id first)
+    $pdo->exec("CREATE TABLE IF NOT EXISTS chat_msgs(id INTEGER PRIMARY KEY, room TEXT NOT NULL, uid INTEGER NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL, del INTEGER DEFAULT 0); CREATE INDEX IF NOT EXISTS chat_room ON chat_msgs(room, id); CREATE TABLE IF NOT EXISTS chat_seen(uid INTEGER NOT NULL, room TEXT NOT NULL, last_id INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uid, room));");
     $nc = array_column($pdo->query('PRAGMA table_info(notices)')->fetchAll(), 'name');
     foreach (['title_fa', 'body_fa'] as $c) if (!in_array($c, $nc, true)) $pdo->exec("ALTER TABLE notices ADD COLUMN $c TEXT DEFAULT ''");  // a notice can be written in both languages
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
@@ -222,6 +224,16 @@ function forgot_ask(array $u): void {
     if ($tch) notify($tch, 'lock', $en . ' An admin gives the new password under Login help.', $fa . ' مدیر در «کمک ورود» رمز نو می‌دهد.', './', 'fg' . $u['id']);
 }
 function forgot_done(int $id): void { q('UPDATE users SET forgot_at=NULL WHERE id=?', [$id]); q('DELETE FROM notes WHERE k=?', ['fg' . $id]); }
+// ---- chat helpers ----
+function chat_dm(int $a, int $b): string { return 'dm:' . min($a, $b) . '-' . max($a, $b); }
+function chat_unread(int $uid, string $room = ''): int {
+    $w = $room !== '' ? 'm.room=' . db()->quote($room) : "(m.room='staff' OR m.room LIKE 'dm:" . $uid . "-%' OR m.room LIKE 'dm:%-" . $uid . "')";
+    return (int)val("SELECT COUNT(*) FROM chat_msgs m WHERE $w AND m.uid<>? AND m.del=0 AND m.id>COALESCE((SELECT last_id FROM chat_seen s WHERE s.uid=? AND s.room=m.room),0)", [$uid, $uid]);
+}
+function chat_bubble(array $m, array $u, bool $group): string {
+    $mine = (int)$m['uid'] === (int)$u['id']; $can = !$m['del'] && ($mine || ($group && $u['role'] === 'admin'));
+    return '<div class="pp-cm' . ($mine ? ' me' : '') . ($m['del'] ? ' gone' : '') . '" data-id="' . (int)$m['id'] . '">' . ($mine ? '' : avatar((int)$m['uid'], (string)($m['who'] ?? '?'), 'sm')) . '<div class="pp-cb">' . ($group && !$mine ? '<b>' . h((string)($m['who'] ?? '')) . '</b>' : '') . '<p>' . ($m['del'] ? '<i>' . t('Message removed', 'پیام حذف شد') . '</i>' : nl2br(h($m['body']))) . '</p><small>' . h(nice_when($m['at'])) . '</small></div>' . ($can ? '<form method="post" action="' . url('chat') . '">' . csrf() . '<input type="hidden" name="do" value="del"><input type="hidden" name="id" value="' . (int)$m['id'] . '"><button class="pp-link bad sm" title="' . t('Remove', 'حذف') . '" aria-label="' . t('Remove this message', 'حذف این پیام') . '">×</button></form>' : '') . '</div>';
+}
 function role_name_en(string $r): string { return ['family' => 'family', 'admin' => 'admin', 'teacher' => 'teacher', 'coordinator' => 'coordinator', 'student' => 'student'][$r] ?? $r; }
 function unlock_user(int $id): void { q('UPDATE users SET fails=0, lock_until=0 WHERE id=?', [$id]); q('DELETE FROM notes WHERE k=?', ['lock' . $id]); }
 // ---- two-step login: a 6-digit code from an authenticator app (made on the phone, works without internet) ----
@@ -503,10 +515,11 @@ function page(string $title, string $body, string $active = ''): void {
         $links[] = ['', t('Home', 'خانه')];
         if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['families', t('Families', 'خانواده‌ها')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; $links[] = ['backup', t('Records and backup', 'سوابق و بک‌اپ')]; }
         elseif (in_array($u['role'], STAFF, true)) $links[] = ['notices', t('Notices', 'اعلان‌ها')];
+        if (in_array($u['role'], STAFF, true)) { $cu = chat_unread((int)$u['id']); array_splice($links, 1, 0, [['chat', t('Chat', 'گفتگو') . ($cu ? ' (' . $cu . ')' : '')]]); }
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=23">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=4" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=24">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=5" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';
@@ -529,12 +542,12 @@ function page(string $title, string $body, string $active = ''): void {
     if ($links) {
         $r = $u['role']; $nn = unseen((int)$u['id']); $cur = (string)($_GET['p'] ?? '');
         $bb = [['', 'home', t('Home', 'خانه'), '']];
-        if ($r === 'admin') { $bb[] = ['regs', 'inbox', t('Registrations', 'ثبت نام‌ها'), '']; $bb[] = ['students', 'cap', t('Students', 'شاگردان'), '']; }
-        elseif (in_array($r, STAFF, true)) { $bb[] = ['notices', 'file', t('Notices', 'اعلان‌ها'), '']; $bb[] = ['profile', 'people', t('Profile', 'پروفایل'), '']; }
+        if ($r === 'admin') { $bb[] = ['regs', 'inbox', t('Registrations', 'ثبت نام‌ها'), '']; $bb[] = ['students', 'cap', t('Students', 'شاگردان'), '']; $bb[] = ['chat', 'chat', t('Chat', 'گفتگو'), '']; }
+        elseif (in_array($r, STAFF, true)) { $bb[] = ['chat', 'chat', t('Chat', 'گفتگو'), '']; $bb[] = ['notices', 'file', t('Notices', 'اعلان‌ها'), '']; }
         else { $bb[] = ['', 'pen', t('Homework', 'کار خانگی'), '#hw']; $bb[] = ['', 'badge', t('Results', 'نتایج'), '#ex']; }
         $bb[] = ['inbox', 'bell', t('Alerts', 'اطلاعیه‌ها'), ''];
         echo '<nav class="pp-bb" aria-label="' . t('Quick menu', 'منوی سریع') . '">';
-        foreach ($bb as [$bp, $bi, $bn, $bh]) echo '<a href="' . url($bp) . $bh . '"' . ($bh === '' && $cur === $bp ? ' class="on"' : '') . '>' . ico($bi) . ($bp === 'inbox' && $nn ? '<b>' . ($nn > 99 ? '99+' : $nn) . '</b>' : '') . '<span>' . h($bn) . '</span></a>';
+        foreach ($bb as [$bp, $bi, $bn, $bh]) echo '<a href="' . url($bp) . $bh . '"' . ($bh === '' && $cur === $bp ? ' class="on"' : '') . '>' . ico($bi) . ($bp === 'inbox' && $nn ? '<b>' . ($nn > 99 ? '99+' : $nn) . '</b>' : '') . ($bp === 'chat' && ($cu ?? 0) ? '<b>' . ($cu > 99 ? '99+' : $cu) . '</b>' : '') . '<span>' . h($bn) . '</span></a>';
         echo '</nav>';
     }
     echo '<div class="pp-foot"><div class="pp-in"><a href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a><span>© ' . date('Y') . ' Maktab Alzahra SA</span></div></div></body></html>';
