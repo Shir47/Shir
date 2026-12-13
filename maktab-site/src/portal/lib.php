@@ -95,6 +95,8 @@ function db(): PDO {
     $pdo->exec("CREATE TABLE IF NOT EXISTS chat_rooms(room TEXT PRIMARY KEY, live INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS chat_mute(room TEXT NOT NULL, sid INTEGER NOT NULL, PRIMARY KEY(room, sid));");
     $cc = array_column($pdo->query('PRAGMA table_info(chat_msgs)')->fetchAll(), 'name');
     if (!in_array('sid', $cc, true)) $pdo->exec('ALTER TABLE chat_msgs ADD COLUMN sid INTEGER NOT NULL DEFAULT 0');  // the student a message was written as (0 = staff)
+    if (!in_array('re', $cc, true)) $pdo->exec("ALTER TABLE chat_msgs ADD COLUMN re INTEGER NOT NULL DEFAULT 0; ALTER TABLE chat_msgs ADD COLUMN file TEXT NOT NULL DEFAULT ''; ALTER TABLE chat_msgs ADD COLUMN ftype TEXT NOT NULL DEFAULT ''; ALTER TABLE chat_rooms ADD COLUMN pin INTEGER NOT NULL DEFAULT 0;");  // reply-to, a photo or voice file, the pinned message
+    $pdo->exec("CREATE TABLE IF NOT EXISTS chat_react(msg_id INTEGER NOT NULL, uid INTEGER NOT NULL, sid INTEGER NOT NULL DEFAULT 0, emo INTEGER NOT NULL, PRIMARY KEY(msg_id, uid, sid)); CREATE TABLE IF NOT EXISTS chat_typing(room TEXT NOT NULL, uid INTEGER NOT NULL, sid INTEGER NOT NULL DEFAULT 0, at INTEGER NOT NULL, PRIMARY KEY(room, uid, sid));");
     if (!in_array('rep', $cc, true)) $pdo->exec('ALTER TABLE chat_msgs ADD COLUMN rep INTEGER NOT NULL DEFAULT 0');  // who reported it (0 = nobody)
     $nc = array_column($pdo->query('PRAGMA table_info(notices)')->fetchAll(), 'name');
     foreach (['title_fa', 'body_fa'] as $c) if (!in_array($c, $nc, true)) $pdo->exec("ALTER TABLE notices ADD COLUMN $c TEXT DEFAULT ''");  // a notice can be written in both languages
@@ -139,7 +141,7 @@ function start(): void {
     header('X-Robots-Tag: noindex, nofollow');
     header('Cache-Control: no-store');
     if ($https) header('Strict-Transport-Security: max-age=15552000');
-    header('Permissions-Policy: camera=(), microphone=(), geolocation=()');
+    header('Permissions-Policy: camera=(), microphone=(' . (AREA === 'staff' ? 'self' : '') . '), geolocation=()');  // staff may record a voice message in the chat
     header('Cross-Origin-Opener-Policy: same-origin');
     header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'none'; form-action 'self'; base-uri 'none'");
     if (isset($_GET['lang']) && in_array($_GET['lang'], ['en', 'fa'], true)) $_SESSION['lang'] = $_GET['lang'];
@@ -276,20 +278,75 @@ function chat_unread(array $u, int $sid = 0, string $room = ''): int {
     $in = implode(',', array_map(fn($r) => db()->quote($r), $rs)); $uid = (int)$u['id'];
     return (int)val("SELECT COUNT(*) FROM chat_msgs m WHERE m.room IN ($in) AND NOT (" . ($sid ? 'm.sid=' . $sid : 'm.uid=' . $uid . ' AND m.sid=0') . ") AND m.del=0 AND m.id>COALESCE((SELECT last_id FROM chat_seen s WHERE s.uid=? AND s.room=m.room),0)", [$uid]);
 }
+const CHAT_EMO = ['👍', '❤️', '🤲', '😊'];
+function chat_rx(array $ids, int $uid, int $sid): array {
+    $o = []; if (!$ids) return $o;
+    foreach (all('SELECT msg_id, emo, COUNT(*) n, MAX(CASE WHEN uid=' . $uid . ' AND sid=' . $sid . ' THEN 1 ELSE 0 END) me FROM chat_react WHERE msg_id IN (' . implode(',', array_map('intval', $ids)) . ') GROUP BY msg_id, emo ORDER BY emo') as $r) $o[(int)$r['msg_id']][(int)$r['emo']] = [(int)$r['n'], (bool)$r['me']];
+    return $o;
+}
+function chat_rxbar(int $id, array $rx, bool $can): string {
+    $f = fn(int $e, string $in, string $cls) => $can ? '<form method="post" action="' . url('chat', chat_emb()) . '">' . csrf() . '<input type="hidden" name="do" value="react"><input type="hidden" name="id" value="' . $id . '"><input type="hidden" name="emo" value="' . $e . '"><button class="pp-rxb ' . $cls . '">' . $in . '</button></form>' : '<span class="pp-rxb ' . $cls . '">' . $in . '</span>';
+    $h = '';
+    foreach ($rx as $e => [$n, $me]) if (isset(CHAT_EMO[$e])) $h .= $f($e, CHAT_EMO[$e] . ' <b>' . $n . '</b>', $me ? 'on' : '');
+    if ($can) { $h .= '<details class="pp-rxa"><summary title="' . t('React', 'واکنش') . '" aria-label="' . t('React', 'واکنش') . '">☺</summary><div>'; foreach (CHAT_EMO as $e => $x) $h .= $f($e, $x, ''); $h .= '</div></details>'; }
+    return $h;
+}
+// the small line under the messages: who is typing, or "Seen" under your last private message
+function chat_status(string $room, array $R, array $u, int $sid): string {
+    $uid = (int)$u['id'];
+    $ty = all('SELECT uid, sid FROM chat_typing WHERE room=? AND at>? AND NOT (uid=? AND sid=?)', [$room, time() - 6, $uid, $sid]);
+    if (count($ty) > 1) return t('Several people are typing…', 'چند نفر در حال نوشتن هستند…');
+    if ($ty) return (string)($ty[0]['sid'] ? val('SELECT name FROM students WHERE id=?', [$ty[0]['sid']]) : val('SELECT name FROM users WHERE id=?', [$ty[0]['uid']])) . ' ' . t('is typing…', 'در حال نوشتن است…');
+    if (in_array($R['kind'], ['dm', 'pm'], true) && $R['w']) {
+        $lm = one('SELECT id, uid, sid FROM chat_msgs WHERE room=? AND del=0 ORDER BY id DESC LIMIT 1', [$room]);
+        if ($lm && ($sid ? (int)$lm['sid'] === $sid : ((int)$lm['uid'] === $uid && !$lm['sid']))) {
+            $other = $R['kind'] === 'dm' ? (int)$R['q']['u'] : ($sid ? (int)$R['tid'] : (int)val('SELECT parent_id FROM students WHERE id=?', [$R['sid']]));
+            if ((int)val('SELECT last_id FROM chat_seen WHERE uid=? AND room=?', [$other, $room]) >= (int)$lm['id']) return '✓ ' . t('Seen', 'دیده شد');
+        }
+    }
+    return '';
+}
+// a photo is saved again as a clean JPEG (no hidden data such as the place it was taken); a sound file is kept as it is. Returns [stored name, type, error]
+function chat_save_file(array $f): array {
+    if (($f['error'] ?? 4) !== 0 || !is_uploaded_file($f['tmp_name'])) return ['', '', t('The file could not be uploaded. It may be too big.', 'فایل بارگذاری نشد. شاید بسیار بزرگ باشد.')];
+    if ($f['size'] > 8388608) return ['', '', t('The file is too big (8 MB at most).', 'فایل بسیار بزرگ است (حداکثر ۸ MB).')];
+    $stored = bin2hex(random_bytes(16)); $dst = files_dir() . '/' . $stored;
+    $in = @getimagesize($f['tmp_name']);
+    if ($in && in_array($in[2], [IMAGETYPE_JPEG, IMAGETYPE_PNG, IMAGETYPE_WEBP], true)) {
+        if ($in[0] * $in[1] > 40000000) return ['', '', t('This picture is too large.', 'این عکس بسیار بزرگ است.')];
+        $im = $in[2] === IMAGETYPE_JPEG ? @imagecreatefromjpeg($f['tmp_name']) : ($in[2] === IMAGETYPE_PNG ? @imagecreatefrompng($f['tmp_name']) : @imagecreatefromwebp($f['tmp_name']));
+        if (!$im) return ['', '', t('This picture could not be read.', 'این عکس خوانده نشد.')];
+        if ($in[2] === IMAGETYPE_JPEG && function_exists('exif_read_data')) { $deg = [3 => 180, 6 => 270, 8 => 90][(int)((@exif_read_data($f['tmp_name']) ?: [])['Orientation'] ?? 1)] ?? 0; if ($deg && ($r = imagerotate($im, $deg, 0))) $im = $r; }
+        $w = imagesx($im); $hh = imagesy($im); $k = min(1, 1600 / max($w, $hh)); $nw = max(1, (int)round($w * $k)); $nh = max(1, (int)round($hh * $k));
+        $o = imagecreatetruecolor($nw, $nh); imagefill($o, 0, 0, imagecolorallocate($o, 255, 255, 255)); imagecopyresampled($o, $im, 0, 0, 0, 0, $nw, $nh, $w, $hh);
+        return imagejpeg($o, $dst, 82) ? [$stored, 'img', ''] : ['', '', t('The file could not be saved. Please try again.', 'فایل ذخیره نشد. لطفاً دوباره تلاش کنید.')];
+    }
+    $mime = class_exists('finfo') ? (string)(new finfo(FILEINFO_MIME_TYPE))->file($f['tmp_name']) : '';
+    $ok = ['audio/mpeg' => 'audio/mpeg', 'audio/mp4' => 'audio/mp4', 'audio/x-m4a' => 'audio/mp4', 'video/mp4' => 'audio/mp4', 'audio/ogg' => 'audio/ogg', 'application/ogg' => 'audio/ogg', 'audio/webm' => 'audio/webm', 'video/webm' => 'audio/webm', 'audio/wav' => 'audio/wav', 'audio/x-wav' => 'audio/wav', 'audio/aac' => 'audio/aac', 'audio/x-hx-aac-adts' => 'audio/aac'];
+    if (!isset($ok[$mime])) return ['', '', t('Please send a photo (JPG or PNG) or a sound file.', 'لطفاً عکس (JPG یا PNG) یا فایل صوتی بفرستید.')];
+    return move_uploaded_file($f['tmp_name'], $dst) ? [$stored, $ok[$mime], ''] : ['', '', t('The file could not be saved. Please try again.', 'فایل ذخیره نشد. لطفاً دوباره تلاش کنید.')];
+}
 function chat_bubble(array $m, array $u, array $R, int $sid = 0): string {
     $ms = (int)$m['sid']; $mine = $sid ? $ms === $sid : ((int)$m['uid'] === (int)$u['id'] && !$ms);
     $name = (string)($ms ? ($m['sname'] ?? '?') : ($m['who'] ?? '?'));
     $group = in_array($R['kind'], ['staff', 'class'], true); $act = '';
     $f = fn(string $do, string $label, string $cls = '') => '<form method="post" action="' . url('chat', chat_emb()) . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$m['id'] . '"><button class="pp-link sm ' . $cls . '">' . $label . '</button></form>';
     if (!$m['del']) {
+        if ($R['w']) $act .= '<a class="pp-link sm pp-rep" href="' . url('chat', $R['q'] + chat_emb() + ['re' => (int)$m['id']]) . '" data-re="' . (int)$m['id'] . '">' . t('Reply', 'پاسخ') . '</a>';
         if ($R['mod'] && $m['rep']) $act .= $f('fine', t('It is fine', 'مشکلی ندارد'));
         if ($mine || $R['mod']) $act .= $f('del', t('Remove', 'حذف'), 'bad');
         if ($R['mod'] && $R['kind'] === 'class' && $ms) $act .= $f('mute', t('Pause this student', 'توقف نوشتن این شاگرد'));
+        if ($R['mod'] && in_array($R['kind'], ['staff', 'class'], true)) $act .= $f('pin', t('Pin', 'سنجاق'));
         if ($sid && !$mine && !$m['rep']) $act .= $f('rep', t('Report', 'گزارش'));
     }
+    $quote = !empty($m['re']) && isset($m['rbody']) ? '<blockquote class="pp-cq"><b>' . h((string)($m['rname'] ?? '')) . '</b>' . h(!empty($m['rdel']) ? t('Message removed', 'پیام حذف شد') : ($m['rbody'] !== '' ? mb_substr(preg_replace('/\s+/u', ' ', $m['rbody']), 0, 90) : t('Photo or voice message', 'عکس یا پیام صوتی'))) . '</blockquote>' : '';
+    $media = ''; $fu = url('chatfile', ['id' => (int)$m['id']]);
+    if (!$m['del'] && !empty($m['file'])) $media = ($m['ftype'] ?? '') === 'img' ? '<a class="pp-cimg" href="' . $fu . '" target="_blank" rel="noopener"><img src="' . $fu . '" alt="' . t('Photo', 'عکس') . '" loading="lazy"></a>' : '<audio class="pp-caud" controls preload="none" src="' . $fu . '"></audio>';
+    $txt = $m['del'] ? '<p><i>' . t('Message removed', 'پیام حذف شد') . '</i></p>' : ($m['body'] !== '' ? '<p>' . nl2br(h($m['body'])) . '</p>' : '');
     return '<div class="pp-cm' . ($mine ? ' me' : '') . ($m['del'] ? ' gone' : '') . '" data-id="' . (int)$m['id'] . '">' . ($mine ? '' : ($ms ? avatar(pid(['id' => $ms, 'parent_id' => $m['sparent'] ?? 0]), $name, 'sm') : avatar((int)$m['uid'], $name, 'sm')))
         . '<div class="pp-cw"><div class="pp-cb">' . ($group && !$mine ? '<b>' . h($name) . ($R['kind'] === 'class' && !$ms ? ' <span class="pp-ctag">' . t('Teacher', 'استاد') . '</span>' : '') . '</b>' : '')
-        . '<p>' . ($m['del'] ? '<i>' . t('Message removed', 'پیام حذف شد') . '</i>' : nl2br(h($m['body']))) . '</p><small>' . h(nice_when($m['at'])) . '</small></div>'
+        . $quote . $media . $txt . '<small>' . h(nice_when($m['at'])) . '</small></div>'
+        . ($m['del'] ? '' : '<div class="pp-rx" data-rx="' . (int)$m['id'] . '">' . chat_rxbar((int)$m['id'], $m['rx'] ?? [], (bool)$R['w']) . '</div>')
         . ($R['mod'] && $m['rep'] && !$m['del'] ? '<span class="pp-chip aA pp-crep">' . t('Reported', 'گزارش شده') . '</span>' : '') . ($act !== '' ? '<div class="pp-ca">' . $act . '</div>' : '') . '</div></div>';
 }
 function role_name_en(string $r): string { return ['family' => 'family', 'admin' => 'admin', 'teacher' => 'teacher', 'coordinator' => 'coordinator', 'student' => 'student'][$r] ?? $r; }
@@ -576,10 +633,11 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=26">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=7" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . (isset($_GET['emb']) && $active === 'chat' ? ' pp-emb' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
+    $dark = !empty($_COOKIE['mz_dark']);
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"' . ($dark ? ' class="pp-dark"' : '') . '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="manifest" href="/portal/app-' . (AREA === 'staff' ? 'staff' : 'student') . '.json"><meta name="theme-color" content="#0f5a33"><link rel="apple-touch-icon" href="/portal/icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maktab"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=28">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=9" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . (isset($_GET['emb']) && $active === 'chat' ? ' pp-emb' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
-    echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';
+    echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span><a class="pp-moon" href="./?p=dark" title="' . ($dark ? t('Light look', 'حالت روشن') : t('Dark look', 'حالت تاریک')) . '" aria-label="' . ($dark ? t('Switch to the light look', 'تغییر به حالت روشن') : t('Switch to the dark look', 'تغییر به حالت تاریک')) . '"><svg class="pp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($dark ? '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>' : '<path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>') . '</svg></a></div><div class="pp-r">';
     if ($u && !$u['must_change']) {
         $nn = unseen((int)$u['id']); $nl = '';
         foreach (all('SELECT * FROM notes WHERE uid=? ORDER BY seen, id DESC LIMIT 5', [$u['id']]) as $n) $nl .= note_row($n);
@@ -595,6 +653,7 @@ function page(string $title, string $body, string $active = ''): void {
     echo '</div></div></div><main class="pp-main"><div class="pp-in">';
     foreach ($_SESSION['flash'] ?? [] as [$k, $m]) echo '<div class="pp-flash ' . h($k) . '">' . $m . '</div>';
     unset($_SESSION['flash']);
+    if ($u && $active === '' && !$u['must_change']) echo '<div class="pp-inst" hidden><img src="/portal/icon-192.png" alt=""><span><b>' . t('Put the Maktab app on your phone', 'برنامه مکتب را روی تلفن خود بگذارید') . '</b><small data-and="' . t('It opens like a normal app, straight from your home screen.', 'مثل یک برنامه عادی از صفحه اصلی تلفن باز می‌شود.') . '" data-ios="' . t('Tap the Share button below, then “Add to Home Screen”.', 'دکمه «Share» پایین را بزنید، بعد «Add to Home Screen».') . '"></small></span><button type="button" class="btn b1 sm pp-instb">' . t('Install', 'نصب') . '</button><button type="button" class="pp-instx" aria-label="' . t('Not now', 'حالا نه') . '">×</button></div>';
     echo $body . '<p class="pp-helpl">' . ico('chat') . '<span>' . t('Need help with the portal?', 'در استفاده از پورتال کمک لازم دارید؟') . ' <a href="/' . lang() . '/contact/">' . t('Contact the Maktab', 'با مکتب تماس بگیرید') . '</a></span></p></div></main>';
     if ($links) {
         $r = $u['role']; $nn = unseen((int)$u['id']); $cur = (string)($_GET['p'] ?? '');
