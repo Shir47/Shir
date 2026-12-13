@@ -1,6 +1,39 @@
 // Maktab Alzahra portal: live notification bell, registration countdown, confirm questions, show-password buttons and keeping typed text. No tracking, no outside requests.
 (function () {
   'use strict';
+  // the portal can be put on the phone like an app (nothing private is stored on the device)
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) { try { navigator.serviceWorker.register('/portal/sw.js', { scope: '/portal/' }).catch(function () {}); } catch (x) {} }
+  var inst = document.querySelector('.pp-inst');
+  if (inst) {
+    var alone = (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone, off = false;
+    try { off = !!localStorage.getItem('mz_inst'); } catch (x) {}
+    var itxt = inst.querySelector('small'), ib = inst.querySelector('.pp-instb'), iask = null;
+    var ihide = function () { inst.hidden = true; try { localStorage.setItem('mz_inst', '1'); } catch (x) {} };
+    inst.querySelector('.pp-instx').addEventListener('click', ihide);
+    if (!alone && !off) {
+      window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); iask = e; itxt.textContent = itxt.getAttribute('data-and'); inst.hidden = false; });
+      ib.addEventListener('click', function () { if (iask) { iask.prompt(); iask = null; ihide(); } });
+      if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent)) { itxt.textContent = itxt.getAttribute('data-ios'); ib.hidden = true; inst.hidden = false; }
+    }
+  }
+  // a thin moving line at the top while the next page loads
+  var bar = document.createElement('i'); bar.className = 'pp-load'; document.body.appendChild(bar);
+  var loading = function () { bar.classList.add('on'); };
+  document.addEventListener('click', function (e) {
+    var a = e.target.closest ? e.target.closest('a[href]') : null;
+    if (!a || e.defaultPrevented || a.target === '_blank' || a.hasAttribute('download') || e.metaKey || e.ctrlKey || e.shiftKey || a.getAttribute('href').charAt(0) === '#' || a.origin !== location.origin) return;
+    if (a.pathname === location.pathname && a.search === location.search && a.hash) return;
+    setTimeout(function () { if (!e.defaultPrevented) loading(); }, 0);
+  });
+  document.addEventListener('submit', function (e) { setTimeout(function () { if (!e.defaultPrevented) loading(); }, 0); });
+  window.addEventListener('pageshow', function () { bar.classList.remove('on'); });
+  Array.prototype.forEach.call(document.querySelectorAll('[data-print]'), function (b) { b.addEventListener('click', function () { window.print(); }); });
+  // numbers on the progress page count up
+  if (!window.matchMedia || !window.matchMedia('(prefers-reduced-motion: reduce)').matches) Array.prototype.forEach.call(document.querySelectorAll('[data-count]'), function (el) {
+    var txt = el.textContent, m = /^\d+$/.exec(txt); if (!m) return; var end = parseInt(txt, 10), t0 = null; if (end < 2) return;
+    var step = function (ts) { if (!t0) t0 = ts; var k = Math.min(1, (ts - t0) / 700); el.textContent = Math.round(end * (1 - Math.pow(1 - k, 3))); if (k < 1) requestAnimationFrame(step); else el.textContent = txt; };
+    requestAnimationFrame(step);
+  });
   var c = document.querySelector('[data-until]');
   if (c) {
     var end = parseInt(c.getAttribute('data-until'), 10) * 1000;
