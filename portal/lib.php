@@ -92,6 +92,10 @@ function db(): PDO {
     }
     // chat: a room is "staff" (everyone on the staff) or "dm:3-7" (two staff members, smaller id first)
     $pdo->exec("CREATE TABLE IF NOT EXISTS chat_msgs(id INTEGER PRIMARY KEY, room TEXT NOT NULL, uid INTEGER NOT NULL, body TEXT NOT NULL, at TEXT NOT NULL, del INTEGER DEFAULT 0); CREATE INDEX IF NOT EXISTS chat_room ON chat_msgs(room, id); CREATE TABLE IF NOT EXISTS chat_seen(uid INTEGER NOT NULL, room TEXT NOT NULL, last_id INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(uid, room));");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS chat_rooms(room TEXT PRIMARY KEY, live INTEGER NOT NULL DEFAULT 0, locked INTEGER NOT NULL DEFAULT 0); CREATE TABLE IF NOT EXISTS chat_mute(room TEXT NOT NULL, sid INTEGER NOT NULL, PRIMARY KEY(room, sid));");
+    $cc = array_column($pdo->query('PRAGMA table_info(chat_msgs)')->fetchAll(), 'name');
+    if (!in_array('sid', $cc, true)) $pdo->exec('ALTER TABLE chat_msgs ADD COLUMN sid INTEGER NOT NULL DEFAULT 0');  // the student a message was written as (0 = staff)
+    if (!in_array('rep', $cc, true)) $pdo->exec('ALTER TABLE chat_msgs ADD COLUMN rep INTEGER NOT NULL DEFAULT 0');  // who reported it (0 = nobody)
     $nc = array_column($pdo->query('PRAGMA table_info(notices)')->fetchAll(), 'name');
     foreach (['title_fa', 'body_fa'] as $c) if (!in_array($c, $nc, true)) $pdo->exec("ALTER TABLE notices ADD COLUMN $c TEXT DEFAULT ''");  // a notice can be written in both languages
     $rc = array_column($pdo->query('PRAGMA table_info(registrations)')->fetchAll(), 'name');
@@ -227,13 +231,66 @@ function forgot_done(int $id): void { q('UPDATE users SET forgot_at=NULL WHERE i
 // ---- chat helpers ----
 function chat_emb(): array { return isset($_GET['emb']) ? ['emb' => 1] : []; }
 function chat_dm(int $a, int $b): string { return 'dm:' . min($a, $b) . '-' . max($a, $b); }
-function chat_unread(int $uid, string $room = ''): int {
-    $w = $room !== '' ? 'm.room=' . db()->quote($room) : "(m.room='staff' OR m.room LIKE 'dm:" . $uid . "-%' OR m.room LIKE 'dm:%-" . $uid . "')";
-    return (int)val("SELECT COUNT(*) FROM chat_msgs m WHERE $w AND m.uid<>? AND m.del=0 AND m.id>COALESCE((SELECT last_id FROM chat_seen s WHERE s.uid=? AND s.room=m.room),0)", [$uid, $uid]);
+// which child a student or family login is chatting as (0 for staff, or when a family has not chosen a child yet)
+function chat_sid(array $u): int {
+    if (!in_array($u['role'], ['student', 'family'], true)) return 0;
+    $ids = array_map('intval', array_column(all('SELECT id FROM students WHERE parent_id=? AND active=1 ORDER BY id', [$u['id']]), 'id'));
+    if ($u['role'] === 'student') return $ids[0] ?? 0;
+    $k = (int)($_SESSION['kid'] ?? 0);
+    return in_array($k, $ids, true) ? $k : (count($ids) === 1 ? $ids[0] : 0);
 }
-function chat_bubble(array $m, array $u, bool $group): string {
-    $mine = (int)$m['uid'] === (int)$u['id']; $can = !$m['del'] && ($mine || ($group && $u['role'] === 'admin'));
-    return '<div class="pp-cm' . ($mine ? ' me' : '') . ($m['del'] ? ' gone' : '') . '" data-id="' . (int)$m['id'] . '">' . ($mine ? '' : avatar((int)$m['uid'], (string)($m['who'] ?? '?'), 'sm')) . '<div class="pp-cb">' . ($group && !$mine ? '<b>' . h((string)($m['who'] ?? '')) . '</b>' : '') . '<p>' . ($m['del'] ? '<i>' . t('Message removed', 'پیام حذف شد') . '</i>' : nl2br(h($m['body']))) . '</p><small>' . h(nice_when($m['at'])) . '</small></div>' . ($can ? '<form method="post" action="' . url('chat', chat_emb()) . '">' . csrf() . '<input type="hidden" name="do" value="del"><input type="hidden" name="id" value="' . (int)$m['id'] . '"><button class="pp-link bad sm" title="' . t('Remove', 'حذف') . '" aria-label="' . t('Remove this message', 'حذف این پیام') . '">×</button></form>' : '') . '</div>';
+// every chat this person may open. w = may write, mod = may remove messages and manage the chat, cnt = counts in the red number
+function chat_rooms(array $u, int $sid = 0): array {
+    static $memo = []; $mk = $u['id'] . ':' . $sid; if (isset($memo[$mk])) return $memo[$mk];
+    $uid = (int)$u['id']; $role = $u['role']; $R = [];
+    $gav = fn(string $i) => '<span class="pp-av sm pp-avg">' . ico($i) . '</span>';
+    if (in_array($role, STAFF, true)) {
+        $R['staff'] = ['q' => ['r' => 'staff'], 't' => t('Staff room', 'اتاق کارمندان'), 's' => t('Everyone on the staff', 'همه کارمندان'), 'hd' => t('Everyone on the staff can read this', 'همه کارمندان این را می‌خوانند'), 'av' => $gav('people'), 'w' => true, 'why' => '', 'mod' => $role === 'admin', 'cnt' => true, 'kind' => 'staff'];
+        foreach (all("SELECT id,name,role FROM users WHERE active=1 AND role IN ('admin','teacher','coordinator') AND id<>? ORDER BY name", [$uid]) as $r)
+            $R[chat_dm($uid, (int)$r['id'])] = ['q' => ['u' => (int)$r['id']], 't' => $r['name'], 's' => role_name($r['role']), 'hd' => role_name($r['role']) . ' · ' . t('Private, only you two', 'خصوصی، فقط شما دو نفر'), 'av' => avatar((int)$r['id'], $r['name'], 'sm'), 'w' => true, 'why' => '', 'mod' => false, 'cnt' => true, 'kind' => 'dm'];
+        foreach (all("SELECT c.*, r.live, r.locked FROM classes c LEFT JOIN chat_rooms r ON r.room='class:'||c.id" . ($role === 'teacher' ? ' WHERE c.teacher_id=' . $uid : '') . ' ORDER BY c.name') as $c) {
+            $live = (int)$c['live']; $lk = (int)$c['locked'];
+            if ($role === 'coordinator' && !$live) continue;
+            $R['class:' . $c['id']] = ['q' => ['r' => 'c' . $c['id']], 't' => $c['name'], 's' => $live ? ($lk ? t('Only teachers write', 'فقط استادان می‌نویسند') : t('Class chat', 'گفتگوی صنف')) : t('Chat is off', 'گفتگو خاموش است'), 'hd' => t('Class chat with the students', 'گفتگوی صنف با شاگردان'), 'av' => $gav('cap'), 'w' => $role !== 'coordinator' && $live, 'why' => '', 'mod' => $role !== 'coordinator', 'cnt' => $role === 'teacher' && $live, 'kind' => 'class', 'cid' => (int)$c['id'], 'live' => $live, 'locked' => $lk];
+        }
+        if ($role !== 'coordinator') foreach (all("SELECT room, MAX(id) mid FROM chat_msgs WHERE room LIKE 'pm:%' GROUP BY room ORDER BY mid DESC") as $x) {
+            if (!preg_match('/^pm:(\d+)-(\d+)$/', $x['room'], $mm) || ($role === 'teacher' && (int)$mm[2] !== $uid)) continue;
+            $st = one('SELECT s.*, c.name AS cname FROM students s LEFT JOIN classes c ON c.id=s.class_id WHERE s.id=?', [(int)$mm[1]]); if (!$st) continue;
+            $tn = $role === 'admin' ? (string)val('SELECT name FROM users WHERE id=?', [(int)$mm[2]]) : '';
+            $R[$x['room']] = ['q' => ['r' => 'p' . $mm[1] . '-' . $mm[2]], 't' => $st['name'], 's' => $role === 'admin' ? t('with', 'با') . ' ' . $tn : (string)($st['cname'] ?? ''), 'hd' => $role === 'admin' ? t('Student and', 'شاگرد و') . ' ' . $tn . ' · ' . t('you are only reading', 'شما فقط می‌خوانید') : (string)($st['cname'] ?? '') . ' · ' . t('The Maktab office can also read this', 'دفتر مکتب هم می‌تواند این را بخواند'), 'av' => avatar(pid($st), $st['name'], 'sm'), 'w' => $role === 'teacher', 'why' => '', 'mod' => $role === 'admin', 'cnt' => $role === 'teacher', 'kind' => 'pm', 'sid' => (int)$mm[1], 'tid' => (int)$mm[2]];
+        }
+    } elseif ($sid) {
+        $st = one("SELECT s.*, c.name AS cname, c.teacher_id, r.live, r.locked FROM students s JOIN classes c ON c.id=s.class_id LEFT JOIN chat_rooms r ON r.room='class:'||c.id WHERE s.id=? AND s.parent_id=? AND s.active=1", [$sid, $uid]);
+        if ($st && (int)$st['live']) {
+            $rk = 'class:' . $st['class_id']; $mu = (bool)val('SELECT 1 FROM chat_mute WHERE room=? AND sid=?', [$rk, $sid]); $lk = (int)$st['locked'];
+            $R[$rk] = ['q' => ['r' => 'c' . $st['class_id']], 't' => $st['cname'], 's' => t('Class chat', 'گفتگوی صنف'), 'hd' => t('Class chat', 'گفتگوی صنف'), 'av' => $gav('cap'), 'w' => !$mu && !$lk, 'why' => $mu ? t('Your teacher has paused your writing in this chat. You can still read it.', 'استاد نوشتن شما را در این گفتگو متوقف کرده است. هنوز می‌توانید بخوانید.') : ($lk ? t('Only the teacher can write here right now.', 'فعلاً فقط استاد می‌تواند اینجا بنویسد.') : ''), 'mod' => false, 'cnt' => true, 'kind' => 'class', 'cid' => (int)$st['class_id'], 'live' => 1, 'locked' => $lk];
+            $tc = $st['teacher_id'] ? one('SELECT id,name FROM users WHERE id=? AND active=1', [$st['teacher_id']]) : null;
+            if ($tc) $R['pm:' . $sid . '-' . $tc['id']] = ['q' => ['r' => 'p' . $sid . '-' . $tc['id']], 't' => $tc['name'], 's' => t('Your teacher · private', 'استاد شما · خصوصی'), 'hd' => t('Private with your teacher. The Maktab office can also read this.', 'خصوصی با استاد شما. دفتر مکتب هم می‌تواند این را بخواند.'), 'av' => avatar((int)$tc['id'], $tc['name'], 'sm'), 'w' => true, 'why' => '', 'mod' => false, 'cnt' => true, 'kind' => 'pm', 'sid' => $sid, 'tid' => (int)$tc['id']];
+        }
+    }
+    return $memo[$mk] = $R;
+}
+function chat_unread(array $u, int $sid = 0, string $room = ''): int {
+    $rs = $room !== '' ? [$room] : array_keys(array_filter(chat_rooms($u, $sid), fn($r) => $r['cnt']));
+    if (!$rs) return 0;
+    $in = implode(',', array_map(fn($r) => db()->quote($r), $rs)); $uid = (int)$u['id'];
+    return (int)val("SELECT COUNT(*) FROM chat_msgs m WHERE m.room IN ($in) AND NOT (" . ($sid ? 'm.sid=' . $sid : 'm.uid=' . $uid . ' AND m.sid=0') . ") AND m.del=0 AND m.id>COALESCE((SELECT last_id FROM chat_seen s WHERE s.uid=? AND s.room=m.room),0)", [$uid]);
+}
+function chat_bubble(array $m, array $u, array $R, int $sid = 0): string {
+    $ms = (int)$m['sid']; $mine = $sid ? $ms === $sid : ((int)$m['uid'] === (int)$u['id'] && !$ms);
+    $name = (string)($ms ? ($m['sname'] ?? '?') : ($m['who'] ?? '?'));
+    $group = in_array($R['kind'], ['staff', 'class'], true); $act = '';
+    $f = fn(string $do, string $label, string $cls = '') => '<form method="post" action="' . url('chat', chat_emb()) . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$m['id'] . '"><button class="pp-link sm ' . $cls . '">' . $label . '</button></form>';
+    if (!$m['del']) {
+        if ($R['mod'] && $m['rep']) $act .= $f('fine', t('It is fine', 'مشکلی ندارد'));
+        if ($mine || $R['mod']) $act .= $f('del', t('Remove', 'حذف'), 'bad');
+        if ($R['mod'] && $R['kind'] === 'class' && $ms) $act .= $f('mute', t('Pause this student', 'توقف نوشتن این شاگرد'));
+        if ($sid && !$mine && !$m['rep']) $act .= $f('rep', t('Report', 'گزارش'));
+    }
+    return '<div class="pp-cm' . ($mine ? ' me' : '') . ($m['del'] ? ' gone' : '') . '" data-id="' . (int)$m['id'] . '">' . ($mine ? '' : ($ms ? avatar(pid(['id' => $ms, 'parent_id' => $m['sparent'] ?? 0]), $name, 'sm') : avatar((int)$m['uid'], $name, 'sm')))
+        . '<div class="pp-cw"><div class="pp-cb">' . ($group && !$mine ? '<b>' . h($name) . ($R['kind'] === 'class' && !$ms ? ' <span class="pp-ctag">' . t('Teacher', 'استاد') . '</span>' : '') . '</b>' : '')
+        . '<p>' . ($m['del'] ? '<i>' . t('Message removed', 'پیام حذف شد') . '</i>' : nl2br(h($m['body']))) . '</p><small>' . h(nice_when($m['at'])) . '</small></div>'
+        . ($R['mod'] && $m['rep'] && !$m['del'] ? '<span class="pp-chip aA pp-crep">' . t('Reported', 'گزارش شده') . '</span>' : '') . ($act !== '' ? '<div class="pp-ca">' . $act . '</div>' : '') . '</div></div>';
 }
 function role_name_en(string $r): string { return ['family' => 'family', 'admin' => 'admin', 'teacher' => 'teacher', 'coordinator' => 'coordinator', 'student' => 'student'][$r] ?? $r; }
 function unlock_user(int $id): void { q('UPDATE users SET fails=0, lock_until=0 WHERE id=?', [$id]); q('DELETE FROM notes WHERE k=?', ['lock' . $id]); }
@@ -519,7 +576,7 @@ function page(string $title, string $body, string $active = ''): void {
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=25">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=6" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . (isset($_GET['emb']) && $active === 'chat' ? ' pp-emb' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=25"><link rel="stylesheet" href="/portal/portal.css?v=26">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=7" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . (isset($_GET['emb']) && $active === 'chat' ? ' pp-emb' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
     echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
     echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span></div><div class="pp-r">';
@@ -549,7 +606,7 @@ function page(string $title, string $body, string $active = ''): void {
         echo '<nav class="pp-bb" aria-label="' . t('Quick menu', 'منوی سریع') . '">';
         foreach ($bb as [$bp, $bi, $bn, $bh]) echo '<a href="' . url($bp) . $bh . '"' . ($bh === '' && $cur === $bp ? ' class="on"' : '') . '>' . ico($bi) . ($bp === 'inbox' && $nn ? '<b>' . ($nn > 99 ? '99+' : $nn) . '</b>' : '') . '<span>' . h($bn) . '</span></a>';
         echo '</nav>';
-        if (in_array($r, STAFF, true) && $active !== 'chat') { $cu = chat_unread((int)$u['id']); echo '<a class="pp-fab" href="' . url('chat') . '" data-fab="' . url('chat', ['emb' => 1]) . '" data-x="' . t('Close chat', 'بستن گفتگو') . '" title="' . t('Chat', 'گفتگو') . '" aria-label="' . t('Staff chat', 'گفتگوی کارمندان') . '">' . ico('chat') . '<b' . ($cu ? '' : ' hidden') . '>' . ($cu > 99 ? '99+' : $cu) . '</b></a>'; }
+        $csid = chat_sid($u); if ($active !== 'chat' && chat_rooms($u, $csid)) { $cu = chat_unread($u, $csid); echo '<a class="pp-fab" href="' . url('chat') . '" data-fab="' . url('chat', ['emb' => 1]) . '" data-x="' . t('Close chat', 'بستن گفتگو') . '" title="' . t('Chat', 'گفتگو') . '" aria-label="' . t('Chat', 'گفتگو') . '">' . ico('chat') . '<b' . ($cu ? '' : ' hidden') . '>' . ($cu > 99 ? '99+' : $cu) . '</b></a>'; }
     }
     echo '<div class="pp-foot"><div class="pp-in"><a href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a><span>© ' . date('Y') . ' Maktab Alzahra SA</span></div></div></body></html>';
     exit;

@@ -15,7 +15,7 @@ if ($p === 'ping') {  // the page asks quietly every few seconds whether somethi
     header('Content-Type: application/json');
     if (!$u) { echo '{"out":1}'; exit; }
     $ln = one('SELECT * FROM notes WHERE uid=? AND seen=0 ORDER BY id DESC LIMIT 1', [$u['id']]);
-    echo json_encode(['c' => in_array($u['role'], STAFF, true) ? chat_unread((int)$u['id']) : 0, 'n' => unseen((int)$u['id']), 't' => $ln ? (lang() === 'fa' ? $ln['fa'] : $ln['en']) : '', 'u' => $ln && $ln['url'] !== '' ? $ln['url'] . (str_contains($ln['url'], '?') ? '&' : '?') . 'n=' . (int)$ln['id'] : './?p=inbox']);
+    echo json_encode(['c' => chat_unread($u, chat_sid($u)), 'n' => unseen((int)$u['id']), 't' => $ln ? (lang() === 'fa' ? $ln['fa'] : $ln['en']) : '', 'u' => $ln && $ln['url'] !== '' ? $ln['url'] . (str_contains($ln['url'], '?') ? '&' : '?') . 'n=' . (int)$ln['id'] : './?p=inbox']);
     exit;
 }
 if ($u && $p !== 'register' && in_array($u['role'], STAFF, true) !== (AREA === 'staff')) go(AREA === 'staff' ? '/portal/' : '/portal/staff/');
@@ -898,64 +898,114 @@ if ($p === 'notices') {
     page(t('Notices', 'اعلان‌ها'), $b . ($rows ? '' : '<div class="pp-card"><p class="pp-mut">' . t('No notices yet.', 'هنوز اعلانی نیست.') . '</p></div>'), 'notices');
 }
 
-/* ---------- staff chat: one room for all staff, and private messages between two staff members ---------- */
+/* ---------- chat: staff room, private staff messages, class chats, and student-to-teacher messages ---------- */
 if ($p === 'chat') {
-    need('admin', 'teacher', 'coordinator');
+    need();
     $E = chat_emb();
     if ($E) { header('X-Frame-Options: SAMEORIGIN'); header("Content-Security-Policy: default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; script-src 'self'; frame-ancestors 'self'; form-action 'self'; base-uri 'none'"); }  // only our own pages may show the chat in the small window
-    $uid = (int)$u['id'];
-    $staff = []; foreach (all("SELECT id,name,role FROM users WHERE active=1 AND role IN ('admin','teacher','coordinator') AND id<>? ORDER BY name", [$uid]) as $r) $staff[(int)$r['id']] = $r;
-    $with = (int)($_GET['u'] ?? post('u', 12)); $rm = (string)($_GET['r'] ?? post('r', 12));
-    $room = isset($staff[$with]) ? chat_dm($uid, $with) : ($rm === 'staff' ? 'staff' : '');
-    $back = fn() => url('chat', ($room === 'staff' ? ['r' => 'staff'] : ($room !== '' ? ['u' => $with] : [])) + $E);
-    $rows = fn(int $after = 0, int $lim = 80) => array_reverse(all('SELECT m.*, w.name AS who FROM chat_msgs m LEFT JOIN users w ON w.id=m.uid WHERE m.room=? AND m.id>? ORDER BY m.id DESC LIMIT ' . $lim, [$room, $after]));
+    $uid = (int)$u['id']; $sid = chat_sid($u); $staffer = in_array($u['role'], STAFF, true);
+    $rooms = chat_rooms($u, $sid);
+    if (!$rooms) page(t('Chat', 'گفتگو'), '<div class="pp-card"><h2>' . t('Chat', 'گفتگو') . '</h2><p class="pp-mut">' . ($u['role'] === 'family' && !$sid ? t('Choose a child first, then open the chat.', 'اول یک فرزند را انتخاب کنید، بعد گفتگو را باز کنید.') : t('The chat is not open for your class yet.', 'گفتگو هنوز برای صنف شما باز نشده است.')) . '</p><a class="btn b2" href="' . url() . '">' . t('Back to home', 'بازگشت به خانه') . '</a></div>', 'chat');
+    $rp = (string)($_GET['r'] ?? post('r', 30)); $with = (int)($_GET['u'] ?? post('u', 12));
+    $room = $rp === 'staff' ? 'staff' : (preg_match('/^c(\d+)$/', $rp, $mm) ? 'class:' . $mm[1] : (preg_match('/^p(\d+)-(\d+)$/', $rp, $mm) ? 'pm:' . $mm[1] . '-' . $mm[2] : ($with ? chat_dm($uid, $with) : '')));
+    if (!isset($rooms[$room])) $room = '';
+    $R = $room !== '' ? $rooms[$room] : null;
+    $to = fn(string $k) => url('chat', (isset($rooms[$k]) ? $rooms[$k]['q'] : []) + $E);
+    $rows = fn(int $after = 0, int $lim = 80) => array_reverse(all('SELECT m.*, w.name AS who, st.name AS sname, st.parent_id AS sparent FROM chat_msgs m LEFT JOIN users w ON w.id=m.uid LEFT JOIN students st ON st.id=m.sid WHERE m.room=? AND m.id>? ORDER BY m.id DESC LIMIT ' . $lim, [$room, $after]));
     $seen = function () use ($uid, &$room) { $mx = (int)val('SELECT MAX(id) FROM chat_msgs WHERE room=?', [$room]); q('INSERT INTO chat_seen(uid,room,last_id) VALUES(?,?,?) ON CONFLICT(uid,room) DO UPDATE SET last_id=excluded.last_id', [$uid, $room, $mx]); q('DELETE FROM notes WHERE uid=? AND k=?', [$uid, 'chat:' . $room]); };
     if ($POST) {
         $do = post('do'); $ajax = isset($_POST['ajax']);
-        if ($do === 'del') {
-            $m = one('SELECT * FROM chat_msgs WHERE id=?', [(int)post('id')]);
-            $mine = $m && (int)$m['uid'] === $uid; $inroom = $m && ($m['room'] === 'staff' || in_array((string)$uid, explode('-', substr($m['room'], 3)), true));
-            if ($m && $inroom && ($mine || ($m['room'] === 'staff' && $role === 'admin'))) { q('UPDATE chat_msgs SET del=1 WHERE id=?', [$m['id']]); if (!$mine) logit('Removed a chat message', 'in the staff room'); flash(t('Message removed.', 'پیام حذف شد.')); }
-            $o = $m && $inroom && $m['room'] !== 'staff' ? array_values(array_diff(array_map('intval', explode('-', substr($m['room'], 3))), [$uid])) : [];
-            go(url('chat', ($m && $m['room'] === 'staff' ? ['r' => 'staff'] : ($o ? ['u' => $o[0]] : [])) + $E));
+        if (in_array($do, ['del', 'fine', 'rep', 'mute'], true)) {
+            $m = one('SELECT * FROM chat_msgs WHERE id=?', [(int)post('id')]); $mk = $m ? $m['room'] : ''; $MR = $rooms[$mk] ?? null;
+            if ($m && $MR && !$m['del']) {
+                $ms = (int)$m['sid']; $mine = $sid ? $ms === $sid : ((int)$m['uid'] === $uid && !$ms);
+                if ($do === 'del' && ($mine || $MR['mod'])) { q('UPDATE chat_msgs SET del=1, rep=0 WHERE id=?', [$m['id']]); if (!$mine) logit('Removed a chat message', $MR['t']); flash(t('Message removed.', 'پیام حذف شد.')); }
+                elseif ($do === 'fine' && $MR['mod']) { q('UPDATE chat_msgs SET rep=0 WHERE id=?', [$m['id']]); flash(t('Marked as fine.', 'بدون مشکل علامت شد.')); }
+                elseif ($do === 'mute' && $MR['mod'] && $MR['kind'] === 'class' && $ms) { q('INSERT OR IGNORE INTO chat_mute(room,sid) VALUES(?,?)', [$mk, $ms]); logit('Paused a student in a class chat', $MR['t'] . ': ' . val('SELECT name FROM students WHERE id=?', [$ms])); flash(t('This student can read but not write in this chat now.', 'این شاگرد حالا می‌تواند بخواند ولی نمی‌تواند در این گفتگو بنویسد.')); }
+                elseif ($do === 'rep' && $sid && !$mine && !$m['rep']) {
+                    q('UPDATE chat_msgs SET rep=? WHERE id=?', [$uid, $m['id']]);
+                    $tell = admin_ids(); if ($MR['kind'] === 'class' && ($tid = (int)val('SELECT teacher_id FROM classes WHERE id=?', [$MR['cid']]))) $tell[] = $tid;
+                    $cn = $MR['kind'] === 'class' ? $MR['t'] : (string)val('SELECT name FROM students WHERE id=?', [$MR['sid']]);
+                    notify($tell, 'chat', 'A chat message was reported: ' . $cn, 'یک پیام گفتگو گزارش شد: ' . $cn, './?p=chat&r=' . $MR['q']['r'], 'chatrep:' . $mk);
+                    flash(t('Thank you. The teacher and the Maktab office will look at it.', 'تشکر. استاد و دفتر مکتب آن را بررسی می‌کنند.'));
+                }
+            }
+            go($to($mk));
         }
-        $body = trim(mb_substr((string)($_POST['body'] ?? ''), 0, 2000)); $err = '';
-        if ($room === '') $err = t('Choose a chat first.', 'اول یک گفتگو را انتخاب کنید.');
+        if (in_array($do, ['on', 'off', 'lock', 'unlock', 'unmute'], true)) {
+            if ($R && $R['mod'] && $R['kind'] === 'class') {
+                if ($do === 'unmute') q('DELETE FROM chat_mute WHERE room=? AND sid=?', [$room, (int)post('sid')]);
+                else {
+                    q('INSERT OR IGNORE INTO chat_rooms(room) VALUES(?)', [$room]);
+                    q('UPDATE chat_rooms SET ' . ($do === 'on' || $do === 'off' ? 'live' : 'locked') . '=? WHERE room=?', [$do === 'on' || $do === 'lock' ? 1 : 0, $room]);
+                    logit(['on' => 'Turned a class chat on', 'off' => 'Turned a class chat off', 'lock' => 'Class chat: only teachers write', 'unlock' => 'Class chat: students may write'][$do], $R['t']);
+                }
+                flash(t('Saved.', 'ذخیره شد.'));
+            }
+            go($to($room));
+        }
+        $body = trim(mb_substr((string)($_POST['body'] ?? ''), 0, $staffer ? 2000 : 1000)); $err = '';
+        if (!$R) $err = t('Choose a chat first.', 'اول یک گفتگو را انتخاب کنید.');
+        elseif (!$R['w']) $err = $R['why'] !== '' ? $R['why'] : t('You can read this chat but not write in it.', 'شما می‌توانید این گفتگو را بخوانید ولی نمی‌توانید بنویسید.');
         elseif ($body === '') $err = t('Type a message first.', 'اول پیام بنویسید.');
-        elseif ((int)val('SELECT COUNT(*) FROM chat_msgs WHERE uid=? AND at>?', [$uid, date('c', time() - 60)]) >= 20) $err = t('Slow down a little: 20 messages a minute is the limit.', 'کمی آهسته‌تر: حد آن ۲۰ پیام در دقیقه است.');
+        elseif ((int)val('SELECT COUNT(*) FROM chat_msgs WHERE uid=? AND at>?', [$uid, date('c', time() - 60)]) >= ($staffer ? 20 : 10)) $err = $staffer ? t('Slow down a little: 20 messages a minute is the limit.', 'کمی آهسته‌تر: حد آن ۲۰ پیام در دقیقه است.') : t('Slow down a little: 10 messages a minute is the limit.', 'کمی آهسته‌تر: حد آن ۱۰ پیام در دقیقه است.');
         else {
-            q('INSERT INTO chat_msgs(room,uid,body,at) VALUES(?,?,?,?)', [$room, $uid, $body, date('c')]);
-            $short = mb_substr(preg_replace('/\s+/u', ' ', $body), 0, 80);
-            if ($room === 'staff') notify(array_keys($staff), 'chat', 'Staff room: ' . $u['name'] . ': ' . $short, 'اتاق کارمندان: ' . $u['name'] . ': ' . $short, './?p=chat&r=staff', 'chat:staff');
-            else notify($with, 'chat', $u['name'] . ': ' . $short, $u['name'] . ': ' . $short, './?p=chat&u=' . $uid, 'chat:' . $room);
+            q('INSERT INTO chat_msgs(room,uid,sid,body,at) VALUES(?,?,?,?,?)', [$room, $uid, $staffer ? 0 : $sid, $body, date('c')]);
+            $short = mb_substr(preg_replace('/\s+/u', ' ', $body), 0, 80); $link = './?p=chat&' . http_build_query($R['q']);
+            if ($R['kind'] === 'staff') notify(array_column(array_column(array_filter($rooms, fn($x) => $x['kind'] === 'dm'), 'q'), 'u'), 'chat', 'Staff room: ' . $u['name'] . ': ' . $short, 'اتاق کارمندان: ' . $u['name'] . ': ' . $short, $link, 'chat:staff');
+            elseif ($R['kind'] === 'dm') notify($R['q']['u'], 'chat', $u['name'] . ': ' . $short, $u['name'] . ': ' . $short, './?p=chat&u=' . $uid, 'chat:' . $room);
+            elseif ($R['kind'] === 'pm') {
+                $st = one('SELECT * FROM students WHERE id=?', [$R['sid']]);
+                if ($staffer) { if ($st) notify_student($st, 'chat', $u['name'] . ': ' . $short, $u['name'] . ': ' . $short, $link, 'chat:' . $room); }
+                else notify($R['tid'], 'chat', ($st['name'] ?? '') . ': ' . $short, ($st['name'] ?? '') . ': ' . $short, $link, 'chat:' . $room);
+            }
             $seen();
         }
         if ($ajax) { header('Content-Type: application/json'); echo json_encode(['ok' => $err === '', 'err' => $err]); exit; }
         if ($err !== '') flash($err, 'bad');
-        go($back());
+        go($to($room));
     }
-    if (isset($_GET['after']) && $room !== '') {  // the open chat asks quietly for anything new
-        $h = ''; $last = (int)$_GET['after']; $group = $room === 'staff';
-        foreach ($rows($last) as $m) { $h .= chat_bubble($m, $u, $group); $last = (int)$m['id']; }
+    if (isset($_GET['after']) && $R) {  // the open chat asks quietly for anything new
+        $h = ''; $last = (int)$_GET['after'];
+        foreach ($rows($last) as $m) { $h .= chat_bubble($m, $u, $R, $sid); $last = (int)$m['id']; }
         if ($h !== '') $seen();
         header('Content-Type: application/json'); echo json_encode(['h' => $h, 'last' => $last]); exit;
     }
     // the list of chats
-    $lastm = []; foreach (all("SELECT m.* FROM chat_msgs m JOIN (SELECT room, MAX(id) mid FROM chat_msgs WHERE room='staff' OR room LIKE ? OR room LIKE ? GROUP BY room) x ON x.mid=m.id", ['dm:' . $uid . '-%', 'dm:%-' . $uid]) as $m) $lastm[$m['room']] = $m;
-    $item = function (string $rk, string $href, string $av, string $name, string $sub) use ($lastm, $uid, &$room) {
-        $lm = $lastm[$rk] ?? null; $n = chat_unread($uid, $rk);
-        return '<a class="pp-cl' . ($room === $rk ? ' on' : '') . '" href="' . $href . '">' . $av . '<span><b>' . h($name) . '</b><small>' . ($lm ? h(($lm['del'] ? t('Message removed', 'پیام حذف شد') : mb_substr(preg_replace('/\s+/u', ' ', $lm['body']), 0, 46))) : h($sub)) . '</small></span>' . ($n ? '<i class="pp-dot">' . $n . '</i>' : '') . '</a>';
-    };
-    $list = '<div class="pp-clist"><h2>' . t('Chats', 'گفتگوها') . '</h2>' . $item('staff', url('chat', ['r' => 'staff'] + $E), '<span class="pp-av sm pp-avg">' . ico('people') . '</span>', t('Staff room', 'اتاق کارمندان'), t('Everyone on the staff', 'همه کارمندان'));
-    uasort($staff, fn($a, $b) => (($lastm[chat_dm($uid, (int)$b['id'])]['id'] ?? 0) <=> ($lastm[chat_dm($uid, (int)$a['id'])]['id'] ?? 0)) ?: strcmp($a['name'], $b['name']));
-    foreach ($staff as $r) $list .= $item(chat_dm($uid, (int)$r['id']), url('chat', ['u' => $r['id']] + $E), avatar((int)$r['id'], $r['name'], 'sm'), $r['name'], role_name($r['role']));
-    $list .= ($staff ? '' : '<p class="pp-mut sm">' . t('No other staff accounts yet.', 'هنوز حساب کارمند دیگری نیست.') . '</p>') . '</div>';
-    if ($room === '') $main = '<div class="pp-cmain pp-cnone"><i>' . ico('chat') . '</i><p>' . t('Choose the Staff room or a person to start.', 'برای شروع، اتاق کارمندان یا یک نفر را انتخاب کنید.') . '</p></div>';
+    $in = implode(',', array_map(fn($r) => db()->quote($r), array_keys($rooms)));
+    $lastm = []; foreach (all("SELECT m.* FROM chat_msgs m JOIN (SELECT room, MAX(id) mid FROM chat_msgs WHERE room IN ($in) GROUP BY room) x ON x.mid=m.id") as $m) $lastm[$m['room']] = $m;
+    $order = array_keys($rooms);
+    usort($order, fn($a, $b) => (array_search($rooms[$a]['kind'], ['staff', 'dm', 'class', 'pm']) <=> array_search($rooms[$b]['kind'], ['staff', 'dm', 'class', 'pm'])) ?: (in_array($rooms[$a]['kind'], ['dm', 'pm'], true) ? (($lastm[$b]['id'] ?? 0) <=> ($lastm[$a]['id'] ?? 0)) : 0) ?: strcmp($rooms[$a]['t'], $rooms[$b]['t']));
+    $heads = ['dm' => '', 'class' => $staffer ? t('Class chats', 'گفتگوهای صنف') : '', 'pm' => $staffer ? t('Messages from students', 'پیام‌های شاگردان') : ''];
+    $list = '<div class="pp-clist"><h2>' . t('Chats', 'گفتگوها') . '</h2>'; $pk = '';
+    foreach ($order as $rk) {
+        $x = $rooms[$rk]; $lm = $lastm[$rk] ?? null; $n = $x['cnt'] ? chat_unread($u, $sid, $rk) : 0;
+        if ($x['kind'] !== $pk && ($heads[$x['kind']] ?? '') !== '') $list .= '<h3 class="pp-clh">' . $heads[$x['kind']] . '</h3>';
+        $pk = $x['kind'];
+        $list .= '<a class="pp-cl' . ($room === $rk ? ' on' : '') . '" href="' . $to($rk) . '">' . $x['av'] . '<span><b>' . h($x['t']) . '</b><small>' . ($lm && ($x['kind'] !== 'class' || $x['live']) ? h($lm['del'] ? t('Message removed', 'پیام حذف شد') : mb_substr(preg_replace('/\s+/u', ' ', $lm['body']), 0, 46)) : h($x['s'])) . '</small></span>' . ($n ? '<i class="pp-dot">' . $n . '</i>' : '') . '</a>';
+    }
+    $list .= '</div>';
+    $btn = fn(string $do, string $label, string $cls = 'b2', string $more = '') => '<form method="post" action="' . $to($room) . '">' . csrf() . '<input type="hidden" name="do" value="' . $do . '">' . $more . '<button class="btn sm ' . $cls . '">' . $label . '</button></form>';
+    if (!$R) $main = '<div class="pp-cmain pp-cnone"><i>' . ico('chat') . '</i><p>' . t('Choose a chat to start.', 'برای شروع، یک گفتگو را انتخاب کنید.') . '</p></div>';
     else {
-        $group = $room === 'staff'; $ms = $rows(); $seen(); $lastid = $ms ? (int)end($ms)['id'] : 0;
-        $main = '<div class="pp-cmain"><div class="pp-chd"><a class="pp-cbk" href="' . url('chat', $E) . '" aria-label="' . t('Back to all chats', 'بازگشت به همه گفتگوها') . '">‹</a>' . ($group ? '<span class="pp-av sm pp-avg">' . ico('people') . '</span><span><b>' . t('Staff room', 'اتاق کارمندان') . '</b><small>' . t('Everyone on the staff can read this', 'همه کارمندان این را می‌خوانند') . '</small></span>' : avatar($with, $staff[$with]['name'], 'sm') . '<span><b>' . h($staff[$with]['name']) . '</b><small>' . h(role_name($staff[$with]['role'])) . ' · ' . t('Private, only you two', 'خصوصی، فقط شما دو نفر') . '</small></span>') . '</div><div class="pp-cmsgs" data-chat="' . h($back()) . '" data-last="' . $lastid . '">';
-        foreach ($ms as $m) $main .= chat_bubble($m, $u, $group);
-        $main .= ($ms ? '' : '<p class="pp-mut pp-cempty">' . t('No messages yet. Say salaam.', 'هنوز پیامی نیست. سلام بگویید.') . '</p>') . '</div><form method="post" class="pp-csend" action="' . url('chat', $E) . '">' . csrf() . ($group ? '<input type="hidden" name="r" value="staff">' : '<input type="hidden" name="u" value="' . $with . '">') . '<textarea name="body" rows="1" maxlength="2000" required placeholder="' . t('Write a message', 'پیام بنویسید') . '" aria-label="' . t('Message', 'پیام') . '"></textarea><button class="btn b1">' . t('Send', 'ارسال') . '</button></form></div>';
+        $ms = $rows(); $seen(); $lastid = $ms ? (int)end($ms)['id'] : 0; $cls = $R['kind'] === 'class';
+        $main = '<div class="pp-cmain"><div class="pp-chd"><a class="pp-cbk" href="' . url('chat', $E) . '" aria-label="' . t('Back to all chats', 'بازگشت به همه گفتگوها') . '">‹</a>' . $R['av'] . '<span><b>' . h($R['t']) . '</b><small>' . h($R['hd']) . '</small></span></div>';
+        if ($cls && $R['mod']) {
+            $main .= '<div class="pp-ctl">' . ($R['live'] ? ($R['locked'] ? $btn('unlock', t('Let students write again', 'اجازه نوشتن دوباره به شاگردان')) : $btn('lock', t('Only teachers write', 'فقط استادان بنویسند'))) . $btn('off', t('Turn chat off', 'خاموش کردن گفتگو')) : '');
+            foreach (all('SELECT s.id, s.name FROM chat_mute m JOIN students s ON s.id=m.sid WHERE m.room=?', [$room]) as $mu) $main .= $btn('unmute', t('Allow again', 'اجازه دوباره') . ': ' . h($mu['name']), 'b2', '<input type="hidden" name="sid" value="' . (int)$mu['id'] . '">');
+            $main .= '</div>';
+        }
+        if ($cls && !$R['live']) $main .= '<div class="pp-cmsgs pp-coff"><p><b>' . t('This class chat is off.', 'گفتگوی این صنف خاموش است.') . '</b><br>' . t('Students cannot see it or write to their teacher yet. When you turn it on, the students of this class can chat here, and each one can also write privately to the teacher.', 'شاگردان هنوز آن را نمی‌بینند و نمی‌توانند به استاد بنویسند. وقتی روشن کنید، شاگردان این صنف می‌توانند اینجا گفتگو کنند و هر کدام می‌تواند خصوصی به استاد هم بنویسد.') . '</p>' . $btn('on', t('Turn on the chat for this class', 'روشن کردن گفتگو برای این صنف'), 'b1') . '</div></div>';
+        else {
+            if ($cls) $main .= '<p class="pp-crule">' . ico('lock') . '<span>' . t('Be kind and respectful, and keep it about the class. The teacher and the Maktab office can read everything.', 'مهربان و با ادب باشید و درباره صنف بنویسید. استاد و دفتر مکتب همه چیز را می‌خوانند.') . ($sid ? ' ' . t('If something is wrong, tap Report.', 'اگر چیزی نادرست است، «گزارش» را بزنید.') : '') . '</span></p>';
+            $main .= '<div class="pp-cmsgs" data-chat="' . h($to($room)) . '" data-last="' . $lastid . '">';
+            foreach ($ms as $m) $main .= chat_bubble($m, $u, $R, $sid);
+            $main .= ($ms ? '' : '<p class="pp-mut pp-cempty">' . t('No messages yet. Say salaam.', 'هنوز پیامی نیست. سلام بگویید.') . '</p>') . '</div>';
+            if ($R['w']) { $hid = ''; foreach ($R['q'] as $k => $v) $hid .= '<input type="hidden" name="' . $k . '" value="' . h($v) . '">';
+                $main .= '<form method="post" class="pp-csend" action="' . url('chat', $E) . '">' . csrf() . $hid . '<textarea name="body" rows="1" maxlength="' . ($staffer ? 2000 : 1000) . '" required placeholder="' . t('Write a message', 'پیام بنویسید') . '" aria-label="' . t('Message', 'پیام') . '"></textarea><button class="btn b1">' . t('Send', 'ارسال') . '</button></form>'; }
+            else $main .= '<p class="pp-cro">' . h($R['why'] !== '' ? $R['why'] : t('You can read this chat but not write in it.', 'شما می‌توانید این گفتگو را بخوانید ولی نمی‌توانید بنویسید.')) . '</p>';
+            $main .= '</div>';
+        }
     }
     page(t('Chat', 'گفتگو'), '<div class="pp-chat' . ($room === '' ? '' : ' open') . '">' . $list . $main . '</div>', 'chat');
 }
