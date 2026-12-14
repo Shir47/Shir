@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en-AU">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tyres | TyrePlace — Gepps Cross, Adelaide</title>
+<meta name="claude:search" content="Redesign concept for the TyrePlace tyre shop website in Gepps Cross, Adelaide. A dark, bold, sidewall-inspired multi-page site with a rolling tyre hero, a tyre size decoder and finder, services, workshop gallery, opening hours and a quote form. Tyre shop website, automotive landing page.">
+<meta name="description" content="Find tyres by vehicle, tyre size, rego or brand at TyrePlace, Gepps Cross. Free fitting and wheel balancing on every tyre. Open 7 days.">
+<meta name="theme-color" content="#0d0e10">
+<link rel="icon" href="assets/img/logo.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/css/site.css">
+<script>document.documentElement.classList.add('js')</script>
+</head>
+<body>
+<a class="skip" href="#content">Skip to main content</a>
+<header class="hdr">
+  <div class="wrap hdr__in">
+    <a class="brand" href="index.html" aria-label="TyrePlace home">
+      <img src="assets/img/logo.png" alt="" width="46" height="46">
+      <span>Tyre<b>Place</b></span>
+    </a>
+    <nav class="nav" aria-label="Main">
+      <a href="tyres.html" aria-current="page">Tyres</a>
+      <a href="wheels.html">Wheels</a>
+      <a href="services.html">Services</a>
+      <a href="workshop.html">Workshop</a>
+      <a href="about.html">About</a>
+      <a href="specials.html">Specials</a>
+      <a href="contact.html">Contact</a>
+    </nav>
+    <div class="hdr__cta"><a class="btn" href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>0451 526 660</a></div>
+    <button class="burger" aria-label="Open menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  </div>
+</header>
+<div class="menu" id="menu">
+  <nav aria-label="Mobile">
+    <ol>
+      <li><a class="display" href="tyres.html">Tyres</a></li>
+      <li><a class="display" href="wheels.html">Wheels</a></li>
+      <li><a class="display" href="services.html">Services</a></li>
+      <li><a class="display" href="workshop.html">Workshop</a></li>
+      <li><a class="display" href="about.html">About</a></li>
+      <li><a class="display" href="specials.html">Specials</a></li>
+      <li><a class="display" href="contact.html">Contact</a></li>
+    </ol>
+  </nav>
+  <div class="menu__foot code">
+    <span class="open-dot" data-open>Open 7 days</span>
+    <span>566 Main North Road, Gepps Cross SA 5094</span>
+  </div>
+</div>
+<main id="content">
+<section class="phero">
+  <div class="display phero__ghost outline" aria-hidden="true">205/55</div>
+  <div class="wrap">
+    <p class="code crumb"><a href="index.html">TP</a><span>/</span><b>Tyres</b></p>
+    <h1 class="display d-4"><span class="ln"><span style="--i:0">Find the</span></span><span class="ln"><span style="--i:1">right tyres</span></span><span class="ln"><span style="--i:2" class="outline">for your car</span></span></h1>
+    <div class="phero__row">
+      <p class="lede" style="max-width:44ch" data-rv>Search by rego, vehicle, tyre size or brand to see real compatible options — then call for today’s price and availability. Brands and patterns in stock vary.</p>
+      <div class="btn-row" data-rv style="--i:1"><a class="btn" href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>Call 0451 526 660</a><a class="btn btn--ghost" href="contact.html">Get a quote<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
+    </div>
+  </div>
+</section>
+<section class="section light" style="padding-top:clamp(3rem,6vw,5rem)">
+  <div class="wrap">
+<div class="finder" id="finder" data-rv>
+  <div class="tabs" role="tablist" aria-label="Find tyres">
+    <button role="tab" id="t-size" aria-controls="p-size" aria-selected="true" tabindex="0"><span class="code">01</span>Tyre size</button>
+    <button role="tab" id="t-rego" aria-controls="p-rego" aria-selected="false" tabindex="-1"><span class="code">02</span>Rego</button>
+    <button role="tab" id="t-vehicle" aria-controls="p-vehicle" aria-selected="false" tabindex="-1"><span class="code">03</span>Vehicle</button>
+    <button role="tab" id="t-brand" aria-controls="p-brand" aria-selected="false" tabindex="-1"><span class="code">04</span>Brand</button>
+  </div>
+
+  <div class="panel" id="p-size" role="tabpanel" aria-labelledby="t-size">
+    <div class="panel__grid">
+      <div>
+        <p class="code muted" style="margin-bottom:1rem">It’s printed on your tyre. Tap a number to decode it, use the arrows to match yours.</p>
+        <div class="sidewall">
+          <div class="seg" data-seg="width">
+            <button class="seg__step" type="button" data-d="1" aria-label="Increase Width"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l5-5 5 5"/></svg></button>
+            <button class="seg__val" type="button" aria-label="Width: explain">205</button>
+            <button class="seg__step" type="button" data-d="-1" aria-label="Decrease Width"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></button>
+          </div>
+          <span class="seg__sep" aria-hidden="true">/</span>
+          <div class="seg" data-seg="profile">
+            <button class="seg__step" type="button" data-d="1" aria-label="Increase Profile"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l5-5 5 5"/></svg></button>
+            <button class="seg__val" type="button" aria-label="Profile: explain">55</button>
+            <button class="seg__step" type="button" data-d="-1" aria-label="Decrease Profile"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></button>
+          </div>
+          <div class="seg seg--static" data-seg="r"><span class="seg__step"></span><button class="seg__val" type="button" aria-label="Construction: explain">R</button><span class="seg__step"></span></div>
+          <div class="seg" data-seg="rim">
+            <button class="seg__step" type="button" data-d="1" aria-label="Increase Rim"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9l5-5 5 5"/></svg></button>
+            <button class="seg__val" type="button" aria-label="Rim: explain">16</button>
+            <button class="seg__step" type="button" data-d="-1" aria-label="Decrease Rim"><svg viewBox="0 0 14 14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 5l5 5 5-5"/></svg></button>
+          </div>
+          <div class="seg seg--static" data-seg="load"><span class="seg__step"></span><button class="seg__val" type="button" style="color:var(--mute-l)" aria-label="Load and speed: explain">91V</button><span class="seg__step"></span></div>
+        </div>
+        <div class="decode" aria-live="polite">
+          <span class="code decode__k"></span>
+          <span class="decode__t"></span>
+          <p class="decode__d"></p>
+        </div>
+      </div>
+      <div class="panel__side">
+        <button class="btn" type="button" data-size-go>Search <span data-size>205/55 R16</span><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+        <div class="result" data-size-out hidden aria-live="polite">
+          <span class="code decode__k">Your size</span>
+          <strong data-size>205/55 R16</strong>
+          <p class="muted">Stock changes daily. Call for today’s price and availability in this size, or send it through and we’ll come back with a quote.</p>
+          <div class="btn-row"><a class="btn" href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>0451 526 660</a><a class="btn btn--ghost" href="contact.html">Request a quote<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
+        </div>
+        <p class="muted" style="font-size:.95rem">Not sure what you need? Call <a class="link" href="tel:0451526660">0451 526 660</a> and we’ll help.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="panel" id="p-rego" role="tabpanel" aria-labelledby="t-rego" hidden>
+    <form data-finder class="panel__grid" novalidate>
+      <div>
+        <p class="code muted" style="margin-bottom:1.25rem">Find tyres by your registration — quick and easy. Covers all Australian states.</p>
+        <div class="plate">
+          <label class="field"><span>State</span><select name="state"><option selected>SA</option><option>VIC</option><option>NSW</option><option>QLD</option><option>WA</option><option>TAS</option><option>NT</option><option>ACT</option></select></label>
+          <label class="plate__in"><em>South Australia</em><span class="sr">Registration</span><input name="rego" maxlength="7" placeholder="S123ABC" autocomplete="off" required></label>
+        </div>
+      </div>
+      <div class="panel__side">
+        <button class="btn" type="submit">Search tyres<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+        <div class="result" hidden aria-live="polite">
+          <span class="code decode__k">Your search</span>
+          <strong></strong>
+          <p class="muted">Stock changes daily. Call for today’s price and availability, or send it through and we’ll come back with a quote.</p>
+          <div class="btn-row"><a class="btn" href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>0451 526 660</a><a class="btn btn--ghost" href="contact.html">Request a quote<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
+        </div>
+        <p class="muted" style="font-size:.95rem">Enter your registration to identify your vehicle.</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" id="p-vehicle" role="tabpanel" aria-labelledby="t-vehicle" hidden>
+    <form data-finder class="panel__grid" novalidate>
+      <div class="fields fields--3">
+        <label class="field"><span>Year</span><select name="year"><option value="">Select year</option><option>2027</option><option>2026</option><option>2025</option><option>2024</option><option>2023</option><option>2022</option><option>2021</option><option>2020</option><option>2019</option><option>2018</option><option>2017</option><option>2016</option><option>2015</option><option>2014</option><option>2013</option><option>2012</option><option>2011</option><option>2010</option><option>2009</option><option>2008</option><option>2007</option><option>2006</option><option>2005</option><option>2004</option><option>2003</option><option>2002</option><option>2001</option><option>2000</option><option>1999</option><option>1998</option><option>1997</option><option>1996</option><option>1995</option><option>1994</option><option>1993</option><option>1992</option><option>1991</option><option>1990</option></select></label>
+        <label class="field"><span>Make</span><input name="make" placeholder="e.g. Toyota" required></label>
+        <label class="field"><span>Model</span><input name="model" placeholder="e.g. HiLux"></label>
+      </div>
+      <div class="panel__side">
+        <button class="btn" type="submit">Search tyres<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+        <div class="result" hidden aria-live="polite">
+          <span class="code decode__k">Your search</span>
+          <strong></strong>
+          <p class="muted">Stock changes daily. Call for today’s price and availability, or send it through and we’ll come back with a quote.</p>
+          <div class="btn-row"><a class="btn" href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>0451 526 660</a><a class="btn btn--ghost" href="contact.html">Request a quote<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
+        </div>
+        <p class="muted" style="font-size:.95rem">We confirm the correct size and fitment for your vehicle before you buy.</p>
+      </div>
+    </form>
+  </div>
+
+  <div class="panel" id="p-brand" role="tabpanel" aria-labelledby="t-brand" hidden>
+    <form data-finder class="panel__grid" novalidate>
+      <div>
+        <p class="code muted" style="margin-bottom:1.25rem">A sample of brands we search against — stock varies.</p>
+        <div class="chips"><label><input type="radio" name="brand" value="Bridgestone" checked><span>Bridgestone</span></label><label><input type="radio" name="brand" value="Continental"><span>Continental</span></label><label><input type="radio" name="brand" value="Dunlop"><span>Dunlop</span></label><label><input type="radio" name="brand" value="Goodyear"><span>Goodyear</span></label><label><input type="radio" name="brand" value="Hankook"><span>Hankook</span></label><label><input type="radio" name="brand" value="Kumho"><span>Kumho</span></label><label><input type="radio" name="brand" value="Michelin"><span>Michelin</span></label><label><input type="radio" name="brand" value="Toyo"><span>Toyo</span></label></div>
+      </div>
+      <div class="panel__side">
+        <button class="btn" type="submit">Search tyres<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></button>
+        <div class="result" hidden aria-live="polite">
+          <span class="code decode__k">Your search</span>
+          <strong></strong>
+          <p class="muted">Stock changes daily. Call for today’s price and availability, or send it through and we’ll come back with a quote.</p>
+          <div class="btn-row"><a class="btn" href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>0451 526 660</a><a class="btn btn--ghost" href="contact.html">Request a quote<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
+        </div>
+        <p class="muted" style="font-size:.95rem">Exact brands and patterns in stock vary. Call or ask in-store for what’s available today.</p>
+      </div>
+    </form>
+  </div>
+</div></div>
+</section>
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head"><div data-rv><p class="code eyebrow">How it works</p><h2 class="display d-3">Find your tyres<br>in three steps</h2></div></div>
+    <ol class="steps" data-rv>
+      <li><h3 class="display">Find your vehicle or tyre size</h3><p>Use the finder above — search by rego, vehicle, or tyre size.</p></li>
+      <li><h3 class="display">Confirm the right fitment</h3><p>We confirm the correct size and fitment for your vehicle before you buy.</p></li>
+      <li><h3 class="display">Call for availability &amp; pricing</h3><p>Call TyrePlace to check current stock and get today’s price.</p></li>
+    </ol>
+  </div>
+</section>
+<section class="section light">
+  <div class="wrap">
+    <div class="sec-head"><div data-rv><p class="code eyebrow">Tyres at TyrePlace</p><h2 class="display d-3">New, used, fitted &amp;<br>matched to your car</h2></div></div>
+    <div class="rows" data-stagger>
+      <a class="row" href="new-tyres.html" data-peek="new" data-rv><span class="code row__n">01</span><h3 class="display row__t">New Tyres</h3><p class="row__d">Quality new tyres for cars, SUVs, 4WDs, vans and light commercials, sizes 13″ to 22″ — supplied and fitted at TyrePlace in Gepps Cross.</p><span class="row__img"><img src="assets/img/7302-800.webp" srcset="assets/img/7302-800.webp 800w, assets/img/7302.webp 1536w" sizes="80px" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span><span class="row__go"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span></a>
+      <a class="row" href="used-tyres.html" data-peek="used" data-rv><span class="code row__n">02</span><h3 class="display row__t">Quality Used Tyres</h3><p class="row__d">Quality used tyres, checked and fitted properly — a practical option when you want to keep costs down.</p><span class="row__img"><img src="assets/img/7294-800.webp" srcset="assets/img/7294-800.webp 800w, assets/img/7294.webp 1536w" sizes="80px" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span><span class="row__go"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span></a>
+      <a class="row" href="tyre-fitting.html" data-peek="fit" data-rv><span class="code row__n">03</span><h3 class="display row__t">Tyre Fitting</h3><p class="row__d">Free fitting on every tyre we supply, sizes 13″ to 22″, for cars, SUVs, 4WDs, vans and light commercials.</p><span class="row__img"><img src="assets/img/7309-800.webp" srcset="assets/img/7309-800.webp 800w, assets/img/7309.webp 1536w" sizes="80px" alt="" width="1536" height="1024" loading="lazy" decoding="async"></span><span class="row__go"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span></a>
+      <a class="row" href="#finder" data-rv><span class="code row__n">04</span><h3 class="display row__t">Choosing by vehicle</h3><p class="row__d">Not sure what size you need? Search by vehicle for your correct OE and compatible sizes.</p><span class="row__go"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span></a>
+      <a class="row" href="#finder" data-rv><span class="code row__n">05</span><h3 class="display row__t">Choosing by tyre size</h3><p class="row__d">Already know your size? Dial it into the sidewall finder above.</p><span class="row__go"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></span></a>
+    </div>
+  </div>
+  <div class="peek" aria-hidden="true"><img data-k="new" src="assets/img/7302-800.webp" alt="" loading="lazy"><img data-k="used" src="assets/img/7294-800.webp" alt="" loading="lazy"><img data-k="fit" src="assets/img/7309-800.webp" alt="" loading="lazy"></div>
+</section>
+
+<section class="section">
+  <div class="wrap">
+    <div class="sec-head">
+      <div data-rv><p class="code eyebrow">Tyre services in Gepps Cross</p><h2 class="display d-3">Explore our local<br>tyre services</h2></div>
+    </div>
+    <div class="pills" data-rv><a href="new-tyres.html">New Tyres<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a href="used-tyres.html">Quality Used Tyres<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a href="tyre-fitting.html">Tyre Fitting<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a href="wheel-balancing.html">Wheel Balancing<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a href="puncture-repairs.html">Puncture Repairs<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a><a href="wheel-alignment.html">Wheel Alignment<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a></div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="wrap cta__in">
+    <div data-rv>
+      <p class="code">Call the shop and describe the issue — we’ll point you in the right direction.</p>
+      <h2 class="display d-4" style="margin-top:1rem">Not sure what<br>you need?</h2>
+      <a class="display cta__tel" href="tel:0451526660">0451 526 660</a>
+    </div>
+    <div class="btn-row" data-rv style="--i:1">
+      <a class="btn" href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>Call the shop</a>
+      <a class="btn btn--ghost" href="contact.html">Request a quote<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
+    </div>
+  </div>
+</section>
+</main>
+<footer class="ftr">
+  <div class="wrap">
+    <div class="ftr__grid">
+      <div>
+        <a class="brand" href="index.html"><img src="assets/img/logo.png" alt="" width="46" height="46" loading="lazy"><span>Tyre<b>Place</b></span></a>
+        <p class="muted" style="margin-top:1.25rem;max-width:30ch">New and quality used tyres, free fitting and balancing, and honest local advice in Gepps Cross, Adelaide.</p>
+      </div>
+      <div>
+        <h2 class="code">Shop</h2>
+        <ul><li><a href="tyres.html">Tyres</a></li><li><a href="wheels.html">Wheels</a></li><li><a href="services.html">Services</a></li><li><a href="workshop.html">Workshop</a></li></ul>
+      </div>
+      <div>
+        <h2 class="code">Company</h2>
+        <ul><li><a href="about.html">About</a></li><li><a href="specials.html">Specials</a></li><li><a href="contact.html">Contact</a></li><li><a href="https://www.facebook.com/p/TYRE-PLACE-100085236863166/" rel="noopener">Facebook</a></li></ul>
+      </div>
+      <div>
+        <h2 class="code">Visit</h2>
+        <p><a href="https://www.google.com/maps/search/?api=1&query=566+Main+North+Road%2C+Gepps+Cross+SA+5094" rel="noopener">566 Main North Road,<br>Gepps Cross SA 5094</a></p>
+        <p class="muted" style="margin-top:.5rem">Mon–Fri 8am–5pm<br>Sat–Sun 8am–4pm</p>
+        <p style="margin-top:.5rem"><a href="tel:0451526660"><strong>0451 526 660</strong></a></p>
+      </div>
+    </div>
+    <div class="display ftr__word" aria-hidden="true">Tyre<b>Place</b></div>
+    <div class="ftr__base code">
+      <span>© <span data-year>2026</span> TyrePlace</span>
+      <span>205/55 R16 91V — Gepps Cross SA 5094</span>
+    </div>
+  </div>
+</footer>
+<div class="bar">
+  <a href="tel:0451526660"><svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M3 2.5h3.2l1.3 3.6-1.9 1.3a9.5 9.5 0 0 0 5 5l1.3-1.9 3.6 1.3V15a1.5 1.5 0 0 1-1.6 1.5C7.4 16 2 10.6 1.5 4.1A1.5 1.5 0 0 1 3 2.5z"/></svg>Call now</a>
+  <a href="contact.html">Get a quote<svg viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M2 9h13M10 4l5 5-5 5"/></svg></a>
+</div>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
