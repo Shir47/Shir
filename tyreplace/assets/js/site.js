@@ -29,6 +29,10 @@
     (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
     { rootMargin: '0px 0px -6% 0px', threshold: 0.05 }
   );
+  $$('.head, .cards, .steps, .facts, .brands, .qa, .gallery, .linklist, .svc__txt, .split__txt, .visit__info, .finder').forEach((el) => el.setAttribute('data-rv', ''));
+  const hdr = $('.hdr');
+  const shade = () => hdr && hdr.classList.toggle('is-stuck', scrollY > 40);
+  addEventListener('scroll', shade, { passive: true }); shade();
   $$('[data-rv]').forEach((el) => io.observe(el));
 
   /* tabs */

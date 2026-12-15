@@ -188,6 +188,7 @@ const footer = () => `
 
 const phero = ({ crumb, h1, lede, actions, photo }) => `
 <section class="phero${photo ? ' phero--photo' : ''}">
+  <div class="phero__bg">${img(photo ? photo[0] : '7292', photo ? photo[1] : '', { eager: true, sizes: '100vw' })}</div>
   <div class="wrap phero__in">
     <div>
       <p class="crumb"><a href="index.html">Home</a>${crumb.map((c) => `<span>/</span>${c}`).join('')}</p>
@@ -195,7 +196,7 @@ const phero = ({ crumb, h1, lede, actions, photo }) => `
       <p class="lede">${lede}</p>
       <div class="btn-row">${actions || `<a class="btn" href="${TEL_HREF}">${phone}Call ${TEL}</a><a class="btn btn--line" href="contact.html">Get a quote</a>`}</div>
     </div>
-    ${photo ? `<div class="phero__ph">${img(photo[0], photo[1], { eager: true })}</div>` : ''}
+    
   </div>
 </section>`;
 
@@ -348,23 +349,20 @@ page(
   'index.html',
   `
 <section class="hero">
+  <div class="hero__bg">${img('7308', '', { eager: true, sizes: '100vw' })}</div>
   <div class="wrap hero__in">
     <div class="hero__txt">
-      <p class="kicker">Tyre shop in Gepps Cross, Adelaide</p>
-      <h1>The right tyres for your car, fitted free.</h1>
+      <p class="kicker">Tyre shop · Gepps Cross, Adelaide</p>
+      <h1>The right tyres.<br><em>Fitted free.</em></h1>
       <p class="lede">New and quality used tyres with free fitting and balancing on every tyre we supply. Honest advice from a local team, open 7 days.</p>
       <div class="btn-row">
         <a class="btn" href="${TEL_HREF}">${phone}Call ${TEL}</a>
-        <a class="btn btn--line" href="contact.html">Get a quote</a>
+        <a class="btn btn--ghost" href="contact.html">Get a quote</a>
       </div>
       <a class="rating" href="${REVIEWS}" rel="noopener">${stars}<span><strong>5.0</strong> from 1,043 Google reviews</span></a>
     </div>
-    <div class="hero__ph">
-      ${img('7309', 'A TyrePlace technician balancing a wheel in the Gepps Cross workshop', { eager: true })}
-      <div class="hero__note"><strong>Open 7 days</strong><span>Mon to Fri 8am to 5pm</span><span>Sat and Sun 8am to 4pm</span></div>
-    </div>
   </div>
-  <div class="wrap">
+  <div class="wrap hero__quick">
     <form class="quick" data-quick novalidate>
       <div class="quick__lab"><strong>Find tyres by size</strong><span>It’s printed on the side of your tyre</span></div>
       <div class="quick__sel">
@@ -394,7 +392,7 @@ ${trust()}
   </div>
 </section>
 
-<section class="section section--soft">
+<section class="section section--dark">
   <div class="wrap">
     <div class="head">
       <h2>Find tyres for your car</h2>
@@ -432,6 +430,7 @@ ${trust()}
 </section>
 
 <section class="reviews">
+  <div class="reviews__bg">${img('7292', '', { sizes: '100vw' })}</div>
   <div class="wrap reviews__in">
     <div class="reviews__score"><strong>5.0</strong>${stars}</div>
     <div>
