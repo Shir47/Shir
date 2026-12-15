@@ -5,7 +5,47 @@
   const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
   const body = document.body;
 
-  requestAnimationFrame(() => requestAnimationFrame(() => body.classList.add('is-ready')));
+  const html = document.documentElement;
+  const isStatic = html.classList.contains('static');
+  const still = reduce || isStatic;
+  const fine = matchMedia('(hover: hover) and (pointer: fine)').matches;
+  const clamp = (n) => Math.min(1, Math.max(0, n));
+
+  /* loader: the size code counts up, once per session */
+  const ready = () => body.classList.add('is-ready');
+  const loader = $('.loader');
+  if (loader && !still && !html.classList.contains('seen')) {
+    const el = $('[data-load]', loader), barL = $('.loader__bar i', loader);
+    const pad = (n, l) => String(Math.round(n)).padStart(l, '0');
+    const t0 = performance.now();
+    const tick = (now) => {
+      const p = clamp((now - t0) / 1500), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = `${pad(205 * e, 3)}/${pad(55 * e, 2)} R${pad(16 * e, 2)}`;
+      barL.style.transform = `scaleX(${e})`;
+      if (p < 1) return requestAnimationFrame(tick);
+      setTimeout(() => { html.classList.add('loaded'); ready(); }, 280);
+    };
+    requestAnimationFrame(tick);
+    try { sessionStorage.setItem('tp-seen', '1'); } catch (e) {}
+  } else {
+    html.classList.add('loaded');
+    requestAnimationFrame(() => requestAnimationFrame(ready));
+  }
+
+  /* page transition between the site's own pages */
+  if (!still) {
+    document.addEventListener('click', (e) => {
+      const a = e.target.closest('a[href]');
+      if (!a || e.defaultPrevented || e.metaKey || e.ctrlKey || e.shiftKey || a.target === '_blank') return;
+      const href = a.getAttribute('href');
+      if (!/^[a-z0-9-]+[.]html$/.test(href)) return;
+      e.preventDefault();
+      html.classList.add('is-leaving');
+      setTimeout(() => { location.href = href; }, 400);
+      setTimeout(() => html.classList.remove('is-leaving'), 2600);
+    });
+    addEventListener('pageshow', (e) => e.persisted && html.classList.remove('is-leaving'));
+  }
 
   /* header: solid after scroll, hides on scroll down */
   const hdr = $('.hdr');
@@ -40,7 +80,93 @@
     (es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('is-in'); io.unobserve(e.target); } }),
     { rootMargin: '0px 0px -8% 0px', threshold: 0.08 }
   );
+  $$('h2.display').forEach((h) => {
+    h.innerHTML = h.innerHTML.split(/<br ?[/]?>/i).map((t, i) => `<span class="ln"><span style="--i:${i}">${t}</span></span>`).join('');
+    h.classList.add('h-split');
+    io.observe(h);
+  });
   $$('[data-rv], [data-ph], .label').forEach((el) => io.observe(el));
+
+  /* count-up numbers */
+  const cio = new IntersectionObserver((es) => es.forEach((e) => {
+    if (!e.isIntersecting) return;
+    cio.unobserve(e.target);
+    const el = e.target, end = parseFloat(el.dataset.count), dec = (el.dataset.count.split('.')[1] || '').length, t0 = performance.now();
+    const run = (now) => {
+      const p = clamp((now - t0) / 1400), v = end * (1 - Math.pow(1 - p, 4));
+      el.textContent = v.toFixed(dec);
+      if (p < 1) requestAnimationFrame(run);
+    };
+    requestAnimationFrame(run);
+  }), { threshold: 0.4 });
+  if (!still) $$('[data-count]').forEach((el) => cio.observe(el));
+
+  /* manifesto: words light up as you scroll */
+  const wordSets = $$('[data-words]').map((p) => {
+    const walk = (node) => [...node.childNodes].forEach((n) => {
+      if (n.nodeType !== 3) return walk(n);
+      const f = document.createDocumentFragment();
+      n.textContent.split(/( +)/).forEach((w) => {
+        if (!w.trim()) return f.append(w);
+        const sp = document.createElement('span');
+        sp.className = 'w' + (still ? ' on' : '');
+        sp.textContent = w;
+        f.append(sp);
+      });
+      n.replaceWith(f);
+    });
+    walk(p);
+    return { p, words: $$('.w', p) };
+  });
+
+  /* services: vertical scroll drives a horizontal track (desktop) */
+  const hs = $('[data-hs]');
+  const track = hs && $('.hs__track', hs), hsBar = hs && $('.hs__prog i', hs), hsN = hs && $('[data-hs-n]', hs);
+  let hsMax = 0;
+  const hsSetup = () => {
+    if (!hs) return;
+    const pin = !still && innerWidth >= 900 && innerHeight >= 620;
+    hs.classList.toggle('is-pinned', pin);
+    if (!pin) { hs.style.height = ''; track.style.transform = ''; hsMax = 0; return; }
+    track.style.transform = '';
+    const last = track.lastElementChild.getBoundingClientRect(), first = track.getBoundingClientRect();
+    hsMax = Math.max(0, last.right - first.left + parseFloat(getComputedStyle(track).paddingLeft) - innerWidth);
+    hs.style.height = innerHeight + hsMax + 'px';
+  };
+  hsSetup();
+  addEventListener('resize', hsSetup);
+  addEventListener('load', hsSetup);
+
+  const bleed = $('[data-bleed]');
+  const heroBg = $('.hero__bg img');
+  const totop = $('.totop'), ring = $('.totop__p');
+  if (totop) totop.addEventListener('click', () => scrollTo({ top: 0, behavior: reduce ? 'auto' : 'smooth' }));
+  const onFrame = () => {
+    const y = scrollY, vh = innerHeight;
+    if (heroBg && !still && y < vh * 1.2) heroBg.style.setProperty('--hy', (y * 0.16).toFixed(1) + 'px');
+    wordSets.forEach(({ p, words }) => {
+      if (still) return;
+      const r = p.getBoundingClientRect();
+      const n = clamp((vh * 0.82 - r.top) / (r.height + vh * 0.3)) * words.length;
+      words.forEach((w, i) => w.classList.toggle('on', i < n));
+    });
+    if (hs && hsMax) {
+      const p = clamp(-hs.getBoundingClientRect().top / (hs.offsetHeight - vh));
+      track.style.transform = `translate3d(${(-p * hsMax).toFixed(1)}px,0,0)`;
+      hsBar.style.transform = `scaleX(${p.toFixed(4)})`;
+      hsN.textContent = '0' + Math.min(6, 1 + Math.floor(p * 6));
+    }
+    if (bleed && !still) {
+      const p = clamp((vh - bleed.getBoundingClientRect().top) / (vh * 0.85));
+      bleed.style.setProperty('--in', ((1 - p) * 9).toFixed(2) + '%');
+      bleed.style.setProperty('--sc', (1 + (1 - p) * 0.22).toFixed(3));
+    }
+    if (totop) {
+      const max = document.documentElement.scrollHeight - vh;
+      totop.classList.toggle('is-on', y > 700);
+      ring.style.strokeDashoffset = (100 - clamp(y / max) * 100).toFixed(1);
+    }
+  };
   $$('[data-stagger]').forEach((g) => [...g.children].forEach((c, i) => c.style.setProperty('--i', i)));
 
   /* signature: the tyre rolls with the page */
@@ -53,14 +179,15 @@
   };
   const onScroll = () => {
     onScrollUI();
-    if (spin && !reduce && scrollY < innerHeight * 1.4) {
-      target = scrollY * 0.22;
+    onFrame();
+    if (spin && !still) {
+      target = scrollY * 0.12;
       if (!raf) raf = requestAnimationFrame(roll);
     }
   };
   addEventListener('scroll', onScroll, { passive: true });
   onScroll();
-  if (spin && !reduce) { rot = -70; target = 0; raf = requestAnimationFrame(roll); }
+  addEventListener('resize', onFrame);
 
   /* service rows: image follows the cursor */
   const peek = $('.peek');
@@ -142,6 +269,24 @@
       );
     });
     paint(); show('width');
+    const quick = $('[data-quick]');
+    if (quick) {
+      quick.addEventListener('submit', (e) => {
+        e.preventDefault();
+        ['width', 'profile', 'rim'].forEach((key) => (state[key] = +quick[key].value));
+        paint(); show('width');
+        out.hidden = false;
+        try { sessionStorage.setItem('tp-size', size()); } catch (e) {}
+        $('#t-size').click();
+        $('#finder').scrollIntoView({ block: 'center', behavior: reduce ? 'auto' : 'smooth' });
+      });
+      $$('[data-pop]', quick).forEach((b) => b.addEventListener('click', () => {
+        const [w, p, r] = b.dataset.pop.split(',');
+        quick.width.value = w; quick.profile.value = p; quick.rim.value = r;
+        quick.requestSubmit();
+      }));
+      $$('[data-tab]', quick).forEach((a) => a.addEventListener('click', () => $('#t-' + a.dataset.tab).click()));
+    }
     const go = $('[data-size-go]');
     if (go) go.addEventListener('click', () => {
       out.hidden = false;
@@ -209,6 +354,43 @@
       const ok = $('.form__ok');
       ok.hidden = false;
       ok.focus();
+    });
+  }
+
+  /* cursor follower + magnetic buttons (mouse only) */
+  if (fine && !still) {
+    const cur = document.createElement('div');
+    cur.className = 'cur';
+    cur.innerHTML = '<span></span>';
+    body.append(cur);
+    const lab = cur.firstChild;
+    let cx = 0, cy = 0, mx = 0, my = 0, cr = 0;
+    const follow = () => {
+      cx += (mx - cx) * 0.2; cy += (my - cy) * 0.2;
+      cur.style.transform = `translate3d(${cx.toFixed(1)}px,${cy.toFixed(1)}px,0)`;
+      cr = Math.abs(mx - cx) + Math.abs(my - cy) > 0.3 ? requestAnimationFrame(follow) : 0;
+    };
+    addEventListener('mousemove', (e) => {
+      if (!cur.classList.contains('is-on')) { cx = e.clientX; cy = e.clientY; cur.classList.add('is-on'); }
+      mx = e.clientX; my = e.clientY;
+      if (!cr) cr = requestAnimationFrame(follow);
+    }, { passive: true });
+    document.addEventListener('mouseleave', () => cur.classList.remove('is-on'));
+    document.addEventListener('mouseover', (e) => {
+      const field = e.target.closest('input, select, textarea');
+      const l = e.target.closest('[data-cur]');
+      const link = e.target.closest('a, button, summary, label');
+      cur.classList.toggle('is-hide', !!field);
+      cur.classList.toggle('is-label', !!l && !field);
+      cur.classList.toggle('is-link', !!link && !l && !field);
+      lab.textContent = l && !field ? l.dataset.cur : '';
+    });
+    $$('.btn').forEach((b) => {
+      b.addEventListener('mousemove', (e) => {
+        const r = b.getBoundingClientRect();
+        b.style.translate = `${((e.clientX - r.left - r.width / 2) * 0.16).toFixed(1)}px ${((e.clientY - r.top - r.height / 2) * 0.3).toFixed(1)}px`;
+      });
+      b.addEventListener('mouseleave', () => (b.style.translate = ''));
     });
   }
 

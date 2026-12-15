@@ -81,17 +81,26 @@ const head = (title, desc) => `<!DOCTYPE html>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title}</title>
-<meta name="claude:search" content="Redesign concept for the TyrePlace tyre shop website in Gepps Cross, Adelaide. A dark, bold, sidewall-inspired multi-page site with a rolling tyre hero, a tyre size decoder and finder, services, workshop gallery, opening hours and a quote form. Tyre shop website, automotive landing page.">
+<meta name="claude:search" content="Redesign concept for the TyrePlace tyre shop website in Gepps Cross, Adelaide. A cinematic, photo-led, sidewall-inspired multi-page site with a quick tyre finder in the hero, a tyre size decoder, horizontal services showcase, FAQ, services, workshop gallery, opening hours and a quote form. Tyre shop website, automotive landing page.">
 <meta name="description" content="${desc}">
 <meta name="theme-color" content="#0d0e10">
 <link rel="icon" href="assets/img/logo.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,100..900&family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@400..800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/css/site.css">
-<script>document.documentElement.classList.add('js')</script>
+<script>(function(d){var c=d.classList;c.add('js');try{if(sessionStorage.getItem('tp-seen'))c.add('seen')}catch(e){}if(/[?&]static/.test(location.search))c.add('static')})(document.documentElement)</script>
 </head>
 <body>
+<div class="loader" aria-hidden="true">
+  <div class="loader__in">
+    <span class="code">TyrePlace — Gepps Cross, Adelaide</span>
+    <div class="display loader__n" data-load>000/00 R00</div>
+    <span class="code loader__s">Reading the sidewall</span>
+  </div>
+  <div class="loader__bar"><i></i></div>
+</div>
+<div class="wipe" aria-hidden="true"></div>
 <a class="skip" href="#content">Skip to main content</a>`;
 
 const header = (cur) => `
@@ -122,6 +131,7 @@ const header = (cur) => `
 
 const cta = (title = 'Need tyres<br>today?', sub = 'Get a quote or call the shop — we’re open 7 days.') => `
 <section class="cta">
+  ${tyre()}
   <div class="wrap cta__in">
     <div data-rv>
       <p class="code">${sub}</p>
@@ -169,11 +179,12 @@ const footer = () => `
   <a href="${TEL_HREF}">${phone}Call now</a>
   <a href="contact.html">Get a quote${arrow}</a>
 </div>
+<button class="totop" type="button" aria-label="Back to top"><svg viewBox="0 0 60 60" aria-hidden="true"><circle cx="30" cy="30" r="27"/><circle class="totop__p" cx="30" cy="30" r="27" pathLength="100"/><path d="M30 39V22M23 28l7-7 7 7"/></svg></button>
 <script src="assets/js/site.js" defer></script>
 </body>
 </html>`;
 
-const lines = (arr) => arr.map((l, i) => `<span class="ln"><span style="--i:${i}"${l.o ? ' class="outline"' : ''}>${l.t || l}</span></span>`).join('');
+const lines = (arr) => arr.map((l, i) => `<span class="ln"><span style="--i:${i}">${l.o ? `<i class="it">${l.t}</i>` : l}</span></span>`).join('');
 
 const phero = ({ crumb, h1, lede, ghost, actions }) => `
 <section class="phero">
@@ -188,8 +199,9 @@ const phero = ({ crumb, h1, lede, ghost, actions }) => `
   </div>
 </section>`;
 
+const post = (h) => h.replace(/(<h2 class="display[^"]*"[^>]*>)([^<]*)<br>([^<]*)<\/h2>/g, '$1$2<br><i class="it">$3</i></h2>');
 const page = (file, title, desc, cur, main, ctaArgs = []) =>
-  writeFileSync(join(out, file), `${head(title, desc)}${header(cur)}\n<main id="content">${main}\n${cta(...ctaArgs)}\n</main>${footer()}\n`);
+  writeFileSync(join(out, file), post(`${head(title, desc)}${header(cur)}\n<main id="content">${main}\n${cta(...ctaArgs)}\n</main>${footer()}\n`));
 
 /* ───────── components ───────── */
 const tyre = () => {
@@ -348,31 +360,80 @@ page(
   'index.html',
   `
 <section class="hero">
-  <div class="wrap hero__in">
-    ${tyre()}
-    <p class="code eyebrow" data-rv>New &amp; quality used tyres — Gepps Cross, Adelaide</p>
-    <h1 class="display d-5">${lines(['Find the', 'right tyres', { t: 'for your car', o: 1 }])}</h1>
-    <div class="hero__copy">
-      <p class="lede" data-rv style="--i:3">Free fitting &amp; balancing on every tyre we supply. Honest advice from local experts.</p>
-      <div class="btn-row" data-rv style="--i:4">
-        <a class="btn" href="#finder">Find tyres${arrow}</a>
-        <a class="btn btn--ghost" href="contact.html">Get a quote</a>
-      </div>
-    </div>
+  <div class="hero__bg">${img('7305', 'Machined alloy wheel on the TyrePlace workshop floor', { sizes: '100vw', eager: true })}</div>
+  <div class="badge" aria-hidden="true">
+    <svg viewBox="0 0 200 200"><defs><path id="bd" d="M100 100m-76 0a76 76 0 1 1 152 0a76 76 0 1 1-152 0"/></defs><text><textPath href="#bd" textLength="466">Free fitting • Free balancing • Every tyre •</textPath></text></svg>
+    <b class="display">$0</b>
   </div>
-  <div class="wrap">
-    <dl class="hero__meta" data-rv style="--i:5">
-      <div><dt class="code">Status</dt><dd><span class="open-dot" data-open>Open 7 days</span></dd></div>
-      <div><dt class="code">Fitting &amp; balancing</dt><dd>Free, every tyre</dd></div>
-      <div><dt class="code">Sizes</dt><dd>13″ to 22″</dd></div>
-      <div><dt class="code">Workshop</dt><dd>566 Main North Rd</dd></div>
-    </dl>
+  <div class="wrap hero__in">
+    <div class="hero__top" data-rv>
+      <p class="code"><span class="open-dot" data-open>Open 7 days</span></p>
+      <p class="code hero__loc">566 Main North Rd — Gepps Cross, Adelaide</p>
+    </div>
+    <h1 class="display hero__h">${lines(['Find the', 'right tyres', { t: 'for your car.', o: 1 }])}</h1>
+    <div class="hero__row">
+      <p class="lede" data-rv style="--i:3">New &amp; quality used tyres. Free fitting &amp; balancing on every tyre we supply. Honest advice from local experts.</p>
+      <a class="rating" href="${REVIEWS}" rel="noopener" data-rv style="--i:4" data-cur="Read">
+        <strong class="display">5.0</strong>
+        <span><span class="stars" role="img" aria-label="Rated 5.0 out of 5">${star.repeat(5)}</span><span class="code">1,043 Google reviews</span></span>
+      </a>
+    </div>
+    <form class="quick" data-quick data-rv style="--i:5" novalidate>
+      <div class="quick__lab"><span class="code">Tyre finder</span><strong>What’s on your sidewall?</strong></div>
+      <div class="quick__sel">
+        <label><span>Width</span><select name="width">${opts(range(145, 335, 10), 205)}</select></label><i>/</i>
+        <label><span>Profile</span><select name="profile">${opts(range(25, 85, 5), 55)}</select></label><i>R</i>
+        <label><span>Rim</span><select name="rim">${opts(range(13, 22), 16)}</select></label>
+      </div>
+      <button class="btn" type="submit">Find my tyres${arrow}</button>
+      <div class="quick__pop">
+        <span class="code">Popular sizes</span>
+        ${[[205, 55, 16], [195, 65, 15], [215, 60, 16], [225, 65, 17], [265, 65, 17], [265, 60, 18]].map(([w, pr, r]) => `<button type="button" data-pop="${w},${pr},${r}">${w}/${pr} R${r}</button>`).join('')}
+        <a href="#finder" data-tab="rego">or search by rego${arrow}</a>
+      </div>
+    </form>
   </div>
 </section>
 
 <div class="marquee" aria-hidden="true">
   ${[0, 1].map(() => `<div class="marquee__track">${['New tyres', 'Quality used tyres', 'Free fitting & balancing', 'Honest advice', 'Quick turnaround', 'Open 7 days'].map((t) => `<span>${t.replace('&', '&amp;')}</span><i></i>`).join('')}</div>`).join('')}
 </div>
+
+<section class="section light intro">
+  <div class="wrap">
+    <p class="code eyebrow" data-rv>Local &amp; independent — Gepps Cross</p>
+    <p class="manifesto" data-words>We’re a local, independent tyre shop that treats every customer like a neighbour — <i class="it">because most of them are.</i></p>
+    <ul class="stats" data-rv>
+      <li><strong class="display" data-count="7">7</strong><span class="code">Days a week</span><p>Weekdays and weekends alike.</p></li>
+      <li><strong class="display">$0</strong><span class="code">Fitting &amp; balancing</span><p>Included on every tyre we supply.</p></li>
+      <li><strong class="display">13–22″</strong><span class="code">Tyre sizes</span><p>Cars, SUVs, 4WDs, vans, light commercials.</p></li>
+      <li><strong class="display" data-count="5.0">5.0</strong><span class="code">Google rating</span><p>From 1,043 reviews.</p></li>
+    </ul>
+  </div>
+</section>
+
+<section class="hs" data-hs>
+  <div class="hs__sticky">
+    <div class="wrap hs__head">
+      <div data-rv><p class="code eyebrow">Our services</p><h2 class="display d-4">Everything your<br>vehicle needs</h2></div>
+      <div class="hs__side" data-rv style="--i:1">
+        <p class="muted">Quality tyres and expert service, all under one roof in Gepps Cross.</p>
+        <p class="code hs__count"><b data-hs-n>01</b> / 0${LOCAL.length}</p>
+      </div>
+    </div>
+    <div class="hs__track">
+      ${LOCAL.map((x, i) => `<a class="card" href="${x.file}" data-cur="Open">
+        <div class="card__ph">${img(x.img, x.alt, { sizes: '(min-width: 900px) 30vw, 78vw' })}<span class="code card__n">0${i + 1}</span></div>
+        <div class="card__meta"><h3 class="display">${x.name}</h3><p>${x.short}</p><span class="card__go">${arrow}</span></div>
+      </a>`).join('\n      ')}
+      <a class="card card--end" href="services.html" data-cur="Go">
+        <div><span class="code">07</span><h3 class="display">All<br><i class="it">services</i></h3></div>
+        <span class="card__go">${arrow}</span>
+      </a>
+    </div>
+    <div class="wrap"><div class="hs__prog"><i></i></div></div>
+  </div>
+</section>
 
 <section class="section light">
   <div class="wrap">
@@ -384,23 +445,16 @@ page(
   </div>
 </section>
 
-<section class="section">
-  <div class="wrap">
-    <div class="sec-head">
-      <div data-rv><p class="code eyebrow">Our services</p><h2 class="display d-4">Everything your<br>vehicle needs</h2></div>
-      <p class="muted" data-rv style="--i:1">Quality tyres and expert service, all under one roof in Gepps Cross.</p>
-    </div>
-    <div class="rows" data-stagger>
-      ${LOCAL.map((s, i) => `<a class="row" href="${s.file}" data-peek="${s.k}" data-rv>
-        <span class="code row__n">0${i + 1}</span>
-        <h3 class="display row__t">${s.name}</h3>
-        <p class="row__d">${s.short}</p>
-        <span class="row__img">${img(s.img, '', { sizes: '80px' })}</span>
-        <span class="row__go">${arrow}</span>
-      </a>`).join('\n      ')}
+<section class="bleed" data-bleed>
+  <div class="bleed__ph">${img('7308', 'TyrePlace staff fitting and balancing tyres in the Gepps Cross workshop', { sizes: '100vw' })}</div>
+  <div class="wrap bleed__txt">
+    <p class="code" data-rv>Included on every tyre we supply</p>
+    <h2 class="display d-5">Free fitting<br>&amp; balancing.</h2>
+    <div class="bleed__row" data-rv>
+      <p class="lede">Sizes 13″ to 22″ for cars, SUVs, 4WDs, vans and light commercials — fitted and balanced in our workshop, no exceptions.</p>
+      <a class="btn" href="contact.html">Get a quote${arrow}</a>
     </div>
   </div>
-  <div class="peek" aria-hidden="true">${LOCAL.map((s) => `<img data-k="${s.k}" src="assets/img/${s.img}-800.webp" alt="" loading="lazy">`).join('')}</div>
 </section>
 
 <section class="section light">
@@ -418,7 +472,6 @@ page(
       </div>
       <div class="why__text">
         <h2 class="display d-3" data-rv>More than just<br>a tyre shop</h2>
-        <p class="statement" data-rv>We’re a local, independent tyre shop that treats every customer like a neighbour — <em>because most of them are.</em></p>
         <ul class="facts" data-rv>
           <li><strong>Open 7 days</strong><span>Here when you need us, weekdays and weekends alike.</span></li>
           <li><strong>Free fitting &amp; balancing</strong><span>Included on every tyre we sell — no exceptions.</span></li>
@@ -434,7 +487,7 @@ page(
 <section class="section">
   <div class="wrap">
     <div class="sec-head">
-      <div data-rv><p class="code eyebrow">Tyres for every vehicle</p><h2 class="display d-3">Whatever you drive</h2></div>
+      <div data-rv><p class="code eyebrow">Tyres for every vehicle</p><h2 class="display d-3">Whatever<br>you drive</h2></div>
     </div>
     <div class="vehicles display" data-rv>
       ${['Cars', 'SUVs', '4WDs', 'Vans', 'Light commercials'].map((v, i) => `<a href="tyres.html">${v}<sup>0${i + 1}</sup></a>`).join('\n      ')}
@@ -448,7 +501,7 @@ page(
 
 <section class="section" style="background:var(--ink-2)">
   <div class="wrap reviews">
-    <div class="display score" data-rv aria-hidden="true">5.0</div>
+    <div class="display score" data-rv aria-hidden="true" data-count="5.0">5.0</div>
     <div class="reviews__txt">
       <p class="code eyebrow" data-rv>Customer reviews</p>
       <div class="stars" data-rv role="img" aria-label="Rated 5.0 out of 5">${star.repeat(5)}</div>
@@ -469,10 +522,24 @@ page(
       </div>
     </div>
   </div>
-  <div class="gal" tabindex="0" aria-label="Workshop photos">
+  <div class="gal" tabindex="0" aria-label="Workshop photos" data-cur="Drag">
     ${GAL.map(([n, alt, cap], i) => `<figure><div class="ph" data-ph>${img(n, alt, { sizes: '(min-width: 900px) 720px, 82vw' })}</div><figcaption class="code"><span>${cap}</span><span>0${i + 1} / 0${GAL.length}</span></figcaption></figure>`).join('\n    ')}
   </div>
   <div class="wrap" style="margin-top:2.5rem" data-rv><a class="link" href="workshop.html">See the full workshop gallery ${arrow.replace('<svg', '<svg width="16" height="16"')}</a></div>
+</section>
+
+<section class="section light faq">
+  <div class="wrap split">
+    <div data-rv><p class="code eyebrow" style="margin-bottom:1.25rem">Good to know</p><h2 class="display d-3">Straight<br>answers</h2><p class="muted" style="margin-top:1.5rem;max-width:32ch">Something else? Call <a class="link" href="${TEL_HREF}">${TEL}</a> and ask — we’ll tell you what you need, and what you don’t.</p></div>
+    <div class="qa" data-rv style="--i:1">
+      <details open><summary><span class="code">01</span><span class="qa__q">Is fitting really free?</span><i aria-hidden="true"></i></summary><p>Yes. Fitting and wheel balancing are free on every tyre we supply — no exceptions.</p></details>
+      <details><summary><span class="code">02</span><span class="qa__q">What tyre sizes do you supply?</span><i aria-hidden="true"></i></summary><p>Sizes 13″ to 22″, for cars, SUVs, 4WDs, vans and light commercials.</p></details>
+      <details><summary><span class="code">03</span><span class="qa__q">Do you sell used tyres?</span><i aria-hidden="true"></i></summary><p>Yes. We stock quality used tyres that are carefully inspected before they go on your car — a practical option when you want to keep costs down.</p></details>
+      <details><summary><span class="code">04</span><span class="qa__q">How do I get a price?</span><i aria-hidden="true"></i></summary><p>Stock changes daily, so call the shop for today’s price and availability, or send a quote enquiry and we’ll come back to you.</p></details>
+      <details><summary><span class="code">05</span><span class="qa__q">Are you open on weekends?</span><i aria-hidden="true"></i></summary><p>We’re open 7 days: Monday to Friday 8am–5pm, Saturday and Sunday 8am–4pm.</p></details>
+      <details><summary><span class="code">06</span><span class="qa__q">Can you source wheels?</span><i aria-hidden="true"></i></summary><p>We don’t carry a fixed wheel catalogue on the floor, but we can source wheels to suit your vehicle and style, or fit wheels you already have.</p></details>
+    </div>
+  </div>
 </section>
 
 <section class="section" id="visit">
@@ -680,7 +747,7 @@ page(
 /* ───────── CONTACT ───────── */
 writeFileSync(
   join(out, 'contact.html'),
-  `${head('Contact | TyrePlace — Gepps Cross, Adelaide', 'Contact TyrePlace in Gepps Cross, Adelaide. Send a quote enquiry, call 0451 526 660 or visit 566 Main North Road. Open 7 days.')}${header('contact.html')}
+  post(`${head('Contact | TyrePlace — Gepps Cross, Adelaide', 'Contact TyrePlace in Gepps Cross, Adelaide. Send a quote enquiry, call 0451 526 660 or visit 566 Main North Road. Open 7 days.')}${header('contact.html')}
 <main id="content">
 ${phero({ crumb: 'Contact', ghost: 'Quote', h1: ['Contact', { t: 'TyrePlace', o: 1 }], lede: 'Send an enquiry below, or call or visit the shop — we’re open 7 days.', actions: `<a class="btn" href="${TEL_HREF}">${phone}Call now — ${TEL}</a>` })}
 <section class="section light" style="padding-top:clamp(3rem,6vw,5rem)">
@@ -732,7 +799,7 @@ ${phero({ crumb: 'Contact', ghost: 'Quote', h1: ['Contact', { t: 'TyrePlace', o:
   <div class="wrap"><div class="visit__ph wide" data-ph>${img('7312', 'The red TyrePlace shopfront on Main North Road, Gepps Cross', { sizes: '92vw' })}<span class="pin code">Find us — 566 Main North Road</span></div></div>
 </section>
 </main>${footer()}
-`
+`)
 );
 
 /* ───────── LOCAL SERVICE PAGES ───────── */
