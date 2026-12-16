@@ -108,7 +108,7 @@
 // contact form: sends without leaving the page and keeps the text if something goes wrong
 (function(){var f=document.querySelector('[data-cform]');if(!f||!window.fetch||!window.FormData)return;var m=f.querySelector('.cf-msg'),b=f.querySelector('button');
   f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f);d.append('ajax','1');b.disabled=true;m.className='cf-msg';m.textContent=f.getAttribute('data-wait');
-    fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className='cf-msg '+(j.ok?'ok':'bad');if(j.ok)f.reset()})
+    fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className='cf-msg '+(j.ok?'ok':'bad');if(j.ok){f.reset();var dn=f.parentNode.querySelector('[data-done]');if(dn){f.hidden=true;dn.hidden=false;dn.focus({preventScroll:true});window.scrollTo(0,Math.max(0,dn.getBoundingClientRect().top+window.pageYOffset-170))}}})
     .catch(function(){m.textContent=f.getAttribute('data-fail');m.className='cf-msg bad'}).then(function(){b.disabled=false})})})();
 // search bar: looks through a small list of the public pages, made when the site is built
 (function(){var box=document.querySelector('.srch');if(!box)return;
@@ -214,3 +214,10 @@
   var ask=function(){fetch('/portal/onair.php',{credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(show).catch(function(){})};
   ask();setInterval(function(){if(!document.hidden)ask()},120000);
 })();
+
+// membership form: children rows only for a family, and a button to add more rows
+(function(){var k=document.querySelector('[data-kids]');if(!k)return;var f=k.closest('form'),add=k.querySelector('[data-addkid]');
+  var sync=function(){var r=f.querySelector('input[name=kind]:checked');k.hidden=!!r&&r.value!=='family'};
+  [].forEach.call(f.querySelectorAll('input[name=kind]'),function(r){r.addEventListener('change',sync)});f.addEventListener('reset',function(){setTimeout(sync,0)});sync();
+  add.hidden=false;add.addEventListener('click',function(){var rows=k.querySelectorAll('.mb-kid');if(rows.length>=8){add.hidden=true;return}
+    var n=rows[0].cloneNode(true);[].forEach.call(n.querySelectorAll('input'),function(i){i.value=''});k.insertBefore(n,add);n.querySelector('input').focus();if(rows.length+1>=8)add.hidden=true})})();
