@@ -915,34 +915,54 @@ if ($p === 'onair') {
     page(t('Live on the website', 'پخش زنده در وب‌سایت'), $b, 'onair');
 }
 
-/* ---------- admin: members who joined through the website ---------- */
+/* ---------- admin: membership requests and members ---------- */
 if ($p === 'members') {
     $u = need('admin');
-    if ($POST && post('do') === 'del') {
-        $m = one('SELECT id, name FROM members WHERE id=?', [(int)post('id')]);
-        if ($m) { q('DELETE FROM members WHERE id=?', [$m['id']]); logit('Removed a member', $m['name']); flash(t('The member was removed.', 'عضو حذف شد.')); }
+    if ($POST && in_array(post('do'), ['ok', 'del'], true)) {
+        $m = one('SELECT * FROM members WHERE id=?', [(int)post('id')]);
+        if ($m && post('do') === 'ok' && $m['status'] !== 'ok') {
+            q("UPDATE members SET status='ok', seen=1 WHERE id=?", [$m['id']]); logit('Approved a member', $m['name']);
+            $sent = false;
+            if ($m['email'] !== '' && filter_var($m['email'], FILTER_VALIDATE_EMAIL)) {  // a short welcome, in the language the member chose
+                $f = $m['plang'] === 'fa'; $from = 'info@maktabalzahra.org.au';
+                $sub = $f ? 'عضویت شما در مکتب الزهرا تأیید شد' : 'Your Maktab Alzahra SA membership is confirmed';
+                $txt = $f ? "سلام " . $m['name'] . "،\n\nعضویت شما در مکتب الزهرا تأیید شد. به خانواده مکتب خوش آمدید.\n\nبرای باخبر شدن از برنامه‌ها به کانال واتساپ ما بپیوندید:\nhttps://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x\n\nمکتب الزهرا، ادلاید\nhttps://maktabalzahra.org.au/fa/\n"
+                          : "Salaam " . $m['name'] . ",\n\nYour membership of Maktab Alzahra SA is confirmed. Welcome to the Maktab family.\n\nTo hear about programs first, join our WhatsApp channel:\nhttps://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x\n\nMaktab Alzahra SA, Adelaide\nhttps://maktabalzahra.org.au/en/\n";
+                $head = "From: Maktab Alzahra SA <$from>\r\nReply-To: $from\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+                $test = getenv('CONTACT_TEST_FILE');
+                $sent = $test ? (bool)file_put_contents($test, json_encode(['to' => $m['email'], 'subject' => $sub, 'text' => $txt], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND) : @mail($m['email'], '=?UTF-8?B?' . base64_encode($sub) . '?=', $txt, $head, '-f' . $from);
+            }
+            flash($sent ? t('Approved. A welcome email was sent to the member.', 'تأیید شد. ایمیل خوش‌آمدید به عضو فرستاده شد.') : t('Approved. This member gave no email, so please send them a short welcome message yourself.', 'تأیید شد. این عضو ایمیل نداده است، لطفاً خودتان یک پیام کوتاه خوش‌آمدید بفرستید.'));
+        } elseif ($m && post('do') === 'del') {
+            q('DELETE FROM members WHERE id=?', [$m['id']]); logit($m['status'] === 'ok' ? 'Removed a member' : 'Declined a membership request', $m['name']);
+            flash($m['status'] === 'ok' ? t('The member was removed.', 'عضو حذف شد.') : t('The request was declined and its details were deleted.', 'درخواست رد شد و معلومات آن حذف گردید.'));
+        }
         go(url('members'));
     }
     $find = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 60);
     $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $find) . '%';
     $rows = $find !== '' ? all("SELECT * FROM members WHERE name LIKE ? ESCAPE '\\' OR mobile LIKE ? ESCAPE '\\' OR suburb LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' ORDER BY id DESC", [$like, $like, $like, $like]) : all('SELECT * FROM members ORDER BY id DESC');
-    $tot = (int)val('SELECT COUNT(*) FROM members'); $fam = (int)val("SELECT COUNT(*) FROM members WHERE kind='family'"); $vols = (int)val('SELECT COUNT(*) FROM members WHERE vol=1');
+    $tot = (int)val("SELECT COUNT(*) FROM members WHERE status='ok'"); $fam = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND kind='family'"); $vols = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND vol=1"); $wait = (int)val("SELECT COUNT(*) FROM members WHERE status='new'");
     $VIA = ['wa' => 'WhatsApp', 'sms' => t('SMS', 'پیامک'), 'email' => t('Email', 'ایمیل')];
-    $b = '<div class="pp-head"><h1>' . t('Members', 'اعضا') . '</h1><p class="pp-mut">' . t('People who joined through the "Become a member" form on the website. Only admins can see this list.', 'کسانی که از طریق فورم «عضو مکتب شوید» در وب‌سایت عضو شده‌اند. تنها مدیران این لست را می‌بینند.') . '</p></div>';
-    $b .= '<div class="pp-card"><p><b>' . $tot . '</b> ' . t('members', 'عضو') . ' · <b>' . $fam . '</b> ' . t('families', 'خانواده') . ' · <b>' . $vols . '</b> ' . t('want to volunteer', 'داوطلب') . '</p>'
-        . '<form method="get" action="./" class="pp-find"><input type="hidden" name="p" value="members"><input name="q" type="search" maxlength="60" value="' . h($find) . '" placeholder="' . t('Search by name, mobile, suburb or email', 'جستجو با نام، موبایل، منطقه یا ایمیل') . '"><button class="btn b2">' . t('Search', 'جستجو') . '</button></form></div>';
-    if (!$rows) $b .= '<div class="pp-card"><p class="pp-mut">' . ($find !== '' ? t('Nobody matches that search.', 'کسی با این جستجو پیدا نشد.') : t('Nobody has joined yet. New members appear here as soon as they send the form.', 'هنوز کسی عضو نشده است. اعضای نو به محض فرستادن فورم اینجا دیده می‌شوند.')) . '</p></div>';
-    foreach ($rows as $r) {
+    $card = function (array $r) use ($VIA): string {
         $kids = array_filter((array)json_decode((string)$r['kids'], true), 'is_array');
         $kl = implode(lang() === 'fa' ? '، ' : ', ', array_map(fn($k) => h((string)($k[0] ?? '')) . ((int)($k[1] ?? 0) ? ' (' . (int)$k[1] . ')' : ''), $kids));
-        $tel = preg_replace('/[^0-9+]/', '', (string)$r['mobile']);
-        $b .= '<div class="pp-card"><h2>' . h($r['name']) . ' ' . (!$r['seen'] ? '<span class="pp-chip aA">' . t('New', 'نو') . '</span> ' : '') . '<span class="pp-chip aP">' . ($r['kind'] === 'family' ? t('Family', 'خانواده') : t('Single', 'انفرادی')) . '</span>' . ($r['vol'] ? ' <span class="pp-chip aL">' . t('Volunteer', 'داوطلب') . '</span>' : '') . '</h2>'
+        $tel = preg_replace('/[^0-9+]/', '', (string)$r['mobile']); $new = $r['status'] !== 'ok';
+        $form = fn(string $do, string $btn, string $cls) => '<form method="post" action="' . url('members') . '" style="display:inline-block;margin:0 8px 0 0">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn ' . $cls . '">' . $btn . '</button></form>';
+        return '<div class="pp-card"><h2>' . h($r['name']) . ' ' . ($new ? '<span class="pp-chip aA">' . t('Waiting for approval', 'در انتظار تأیید') . '</span> ' : '<span class="pp-chip aP">' . t('Member', 'عضو') . '</span> ') . '<span class="pp-chip aP">' . ($r['kind'] === 'family' ? t('Family', 'خانواده') : t('Single', 'انفرادی')) . '</span>' . ($r['vol'] ? ' <span class="pp-chip aL">' . t('Volunteer', 'داوطلب') . '</span>' : '') . '</h2>'
             . '<p><a class="pp-link" dir="ltr" href="tel:' . h($tel) . '">' . h($r['mobile']) . '</a>' . ($r['email'] !== '' ? ' · <a class="pp-link" dir="ltr" href="mailto:' . h($r['email']) . '">' . h($r['email']) . '</a>' : '') . ' · ' . h($r['suburb']) . '</p>'
             . ($kl !== '' ? '<p>' . t('Children:', 'فرزندان:') . ' ' . $kl . '</p>' : '')
-            . '<p class="pp-mut sm">' . t('Prefers', 'ترجیح می‌دهد') . ' ' . ($VIA[$r['via']] ?? 'WhatsApp') . ' · ' . ($r['plang'] === 'fa' ? t('Dari', 'دری') : t('English', 'انگلیسی')) . ' · ' . t('Joined', 'تاریخ عضویت') . ' ' . h(nice_date((string)$r['created'])) . '</p>'
-            . '<details class="pp-more"><summary class="pp-link">' . t('Remove this member', 'حذف این عضو') . '</summary><form method="post" action="' . url('members') . '" style="margin-top:10px">' . csrf() . '<input type="hidden" name="do" value="del"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><p class="pp-mut sm">' . t('This cannot be undone.', 'این کار برگشت ندارد.') . '</p><button class="btn b2">' . t('Yes, remove', 'بله، حذف شود') . '</button></form></details></div>';
-    }
-    if ($find === '') q('UPDATE members SET seen=1 WHERE seen=0');
+            . '<p class="pp-mut sm">' . t('Prefers', 'ترجیح می‌دهد') . ' ' . ($VIA[$r['via']] ?? 'WhatsApp') . ' · ' . ($r['plang'] === 'fa' ? t('Dari', 'دری') : t('English', 'انگلیسی')) . ' · ' . ($new ? t('Sent', 'فرستاده شد') : t('Joined', 'تاریخ عضویت')) . ' ' . h(nice_date((string)$r['created'])) . '</p>'
+            . ($new ? '<div style="margin-top:12px">' . $form('ok', t('Approve', 'تأیید'), 'b1') . '<details class="pp-more" style="display:inline-block;vertical-align:middle"><summary class="pp-link">' . t('Decline', 'رد کردن') . '</summary><div style="margin-top:10px"><p class="pp-mut sm">' . t('This deletes the request. It cannot be undone.', 'این کار درخواست را حذف می‌کند و برگشت ندارد.') . '</p>' . $form('del', t('Yes, decline', 'بله، رد شود'), 'b2') . '</div></details></div>'
+                    : '<details class="pp-more"><summary class="pp-link">' . t('Remove this member', 'حذف این عضو') . '</summary><div style="margin-top:10px"><p class="pp-mut sm">' . t('This cannot be undone.', 'این کار برگشت ندارد.') . '</p>' . $form('del', t('Yes, remove', 'بله، حذف شود'), 'b2') . '</div></details>') . '</div>';
+    };
+    $b = '<div class="pp-head"><h1>' . t('Members', 'اعضا') . '</h1><p class="pp-mut">' . t('People who filled in the "Become a member" form on the website. Each request waits here until an admin approves it. Only admins can see this list.', 'کسانی که فورم «عضو مکتب شوید» را در وب‌سایت پر کرده‌اند. هر درخواست تا تأیید مدیر اینجا منتظر می‌ماند. تنها مدیران این لست را می‌بینند.') . '</p></div>';
+    $b .= '<div class="pp-card"><p><b>' . $wait . '</b> ' . t('waiting for approval', 'در انتظار تأیید') . ' · <b>' . $tot . '</b> ' . t('members', 'عضو') . ' · <b>' . $fam . '</b> ' . t('families', 'خانواده') . ' · <b>' . $vols . '</b> ' . t('want to volunteer', 'داوطلب') . '</p>'
+        . '<form method="get" action="./" class="pp-find"><input type="hidden" name="p" value="members"><input name="q" type="search" maxlength="60" value="' . h($find) . '" placeholder="' . t('Search by name, mobile, suburb or email', 'جستجو با نام، موبایل، منطقه یا ایمیل') . '"><button class="btn b2">' . t('Search', 'جستجو') . '</button></form></div>';
+    if (!$rows) $b .= '<div class="pp-card"><p class="pp-mut">' . ($find !== '' ? t('Nobody matches that search.', 'کسی با این جستجو پیدا نشد.') : t('No requests yet. New ones appear here as soon as someone sends the form.', 'هنوز درخواستی نیست. درخواست‌های نو به محض فرستادن فورم اینجا دیده می‌شوند.')) . '</p></div>';
+    $nw = array_filter($rows, fn($r) => $r['status'] !== 'ok'); $okr = array_filter($rows, fn($r) => $r['status'] === 'ok');
+    if ($nw) $b .= '<h2 class="pp-sub" style="margin:22px 0 10px">' . t('Waiting for approval', 'در انتظار تأیید') . '</h2>' . implode('', array_map($card, $nw));
+    if ($okr) $b .= '<h2 class="pp-sub" style="margin:22px 0 10px">' . t('Approved members', 'اعضای تأیید شده') . '</h2>' . implode('', array_map($card, $okr));
     page(t('Members', 'اعضا'), $b, 'members');
 }
 

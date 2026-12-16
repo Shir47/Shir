@@ -461,7 +461,7 @@ def membership():
       <div class="ck-r"><i>{hand}</i><span><b>{L("Take part", "سهم بگیرید")}</b><small>{L("Offer your time or skills when the Maktab needs a hand", "هر وقت مکتب به کمک نیاز داشت، وقت یا مهارت خود را بدهید")}</small></span></div>
       <div class="mb-pv"><i>{lock}</i><p>{L("Your details stay private. Only Maktab admins can see them, and we never share them.", "معلومات شما محفوظ می‌ماند. تنها مدیران مکتب آن را می‌بینند و هرگز با کسی شریک نمی‌شود.")}</p></div>
     </div>
-    <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("Free, and it takes about two minutes.", "رایگان است و حدود دو دقیقه وقت می‌گیرد.")}</p>
+    <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("Free, and it takes about two minutes. The Maktab confirms every membership.", "رایگان است و حدود دو دقیقه وقت می‌گیرد. هر عضویت توسط مکتب تأیید می‌شود.")}</p>
     <form class="cform" method="post" action="/portal/join.php" data-cform data-wait="{L("Saving…", "در حال ذخیره…")}" data-fail="{L("Sorry, the form could not be sent. Please email us at info@maktabalzahra.org.au.", "متأسفیم، فورم فرستاده نشد. لطفاً به info@maktabalzahra.org.au ایمیل بفرستید.")}">
       <input type="hidden" name="lang" value="{LANG}">
       <div class="cf-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -483,9 +483,9 @@ def membership():
       {chips("via", [("wa", L("WhatsApp", "واتساپ")), ("sms", L("SMS", "پیامک")), ("email", L("Email", "ایمیل"))])}
       <label class="mb-ck"><input type="checkbox" name="vol" value="1"><span>{L("I would like to volunteer sometimes (optional)", "می‌خواهم گاهی داوطلب شوم (اختیاری)")}</span></label>
       <label class="mb-ck"><input type="checkbox" name="ok" value="1" required><span>{L("I agree that Maktab Alzahra SA may contact me, and keeps my details private.", "موافقم که مکتب الزهرا با من تماس بگیرد و معلوماتم را محفوظ نگه دارد.")}</span></label>
-      <div class="cf-b"><button class="btn b1">{L("Become a member", "عضو شوید")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
+      <div class="cf-b"><button class="btn b1">{L("Send my request", "فرستادن درخواست")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
     </form>
-    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Welcome to the Maktab family.", "به خانواده مکتب خوش آمدید")}</h3><p>{L("Your membership is recorded. Join our WhatsApp channel so you hear the news first.", "عضویت شما ثبت شد. به کانال واتساپ ما بپیوندید تا اول شما باخبر شوید.")}</p><a class="btn b1" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
+    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p>{L("We will confirm your membership soon. Meanwhile, join our WhatsApp channel so you hear the news first.", "به زودی عضویت شما را تأیید می‌کنیم. تا آن وقت به کانال واتساپ ما بپیوندید تا اول شما باخبر شوید.")}</p><a class="btn b1" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
   </div>
 </div></section>'''
 

@@ -1,5 +1,5 @@
 <?php
-// Membership form of the public website: saves the new member in the portal's private database
+// Membership form of the public website: saves the request in the portal's private database
 // (only admins can see the list) and tells the Maktab's mailbox that someone joined.
 declare(strict_types=1);
 date_default_timezone_set('Australia/Adelaide');
@@ -27,7 +27,7 @@ function done(bool $ok, string $msg, bool $ajax, bool $fa, int $code = 200): nev
 if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { header('Location: /en/membership/'); exit; }
 $clean = fn($v, int $max): string => trim(mb_substr(preg_replace('/[\p{C}]+/u', ' ', is_string($v) ? $v : '') ?? '', 0, $max));
 $one = fn(string $k, int $max): string => $clean($_POST[$k] ?? '', $max);
-$thanks = $t('Welcome to the Maktab family. Your membership is recorded.', 'به خانواده مکتب خوش آمدید. عضویت شما ثبت شد.');
+$thanks = $t('Thank you. Your membership request is with the Maktab. We will confirm it soon.', 'تشکر. درخواست عضویت شما به مکتب رسید. به زودی آن را تأیید می‌کنیم.');
 // a hidden box that people never see: only robots fill it in. Pretend it worked.
 if (trim((string)($_POST['website'] ?? '')) !== '') done(true, $thanks, $ajax, $fa);
 $name = $one('name', 80); $mobile = $one('mobile', 24); $email = $one('email', 120); $suburb = $one('suburb', 60);
@@ -67,13 +67,13 @@ try {
     $pdo = new PDO('sqlite:' . $dir . '/portal.sqlite');
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->exec('PRAGMA busy_timeout=4000;');
-    $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT)");
+    $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT, status TEXT NOT NULL DEFAULT 'new')");
     $pdo->prepare('INSERT INTO members(name, mobile, email, suburb, kind, kids, plang, via, vol, created) VALUES(?,?,?,?,?,?,?,?,?,?)')
         ->execute([$name, $mobile, $email, $suburb, $kind, json_encode($kids, JSON_UNESCAPED_UNICODE), $plang, $via, $vol, date('c')]);
 } catch (Throwable $e) { done(false, $sorry, $ajax, $fa, 500); }
 // a short note to the Maktab's mailbox. The private details stay in the portal, not in the email.
-$subject = 'New member: ' . $name;
-$text = "Someone joined through the membership form on maktabalzahra.org.au\n\nName: $name\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nJoined: " . date('j M Y, g:i a') . "\n\nSee the full details in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
+$subject = 'New membership request: ' . $name;
+$text = "Someone asked to become a member through the form on maktabalzahra.org.au\n\nName: $name\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nSent: " . date('j M Y, g:i a') . "\n\nPlease approve or decline it in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
 $head = "From: Maktab Alzahra website <" . TO . ">\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
 $test = getenv('CONTACT_TEST_FILE');
 if ($test) file_put_contents($test, json_encode(['to' => TO, 'subject' => $subject, 'head' => $head, 'text' => $text], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
