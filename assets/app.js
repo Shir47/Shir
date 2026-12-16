@@ -181,3 +181,36 @@
   qa('[data-gamt]').forEach(function(b){b.addEventListener('click',function(){oth.value='';amt=+b.getAttribute('data-gamt');draw()})});
   oth.addEventListener('input',function(){var v=oth.value.replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,'').replace(/^0+/,'').slice(0,6);oth.value=v;amt=v?+v:20;draw()});
   draw()})();
+
+/* "Live now": when an admin switches it on in the staff portal, every page shows a banner, and the home page a live card */
+(function(){
+  var fa=document.documentElement.lang==='fa',q=(location.search.match(/[?&]live=(ig|yt)/)||[])[1];
+  function show(d){
+    if(!d||!d.on||document.querySelector('.liveb'))return;
+    var yt=d.plat==='yt',title=(fa?d.fa:d.en)||'',where=yt?'YouTube':'Instagram';
+    var okUrl=/^https:\/\/((www|m)\.)?(instagram\.com|youtube\.com|youtu\.be)\//.test(d.url)?d.url:(yt?'https://www.youtube.com/@MaktabAlzahraSA/live':'https://www.instagram.com/maktab.alzahra.sa/live/');
+    var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+    var bar=el('a','liveb');bar.href=okUrl;bar.target='_blank';bar.rel='noopener';
+    var tag=el('span','lv-tag');tag.appendChild(el('i'));tag.appendChild(document.createTextNode(fa?'پخش زنده':'LIVE'));
+    bar.appendChild(tag);bar.appendChild(el('b',null,title));
+    bar.appendChild(el('em',null,(fa?'تماشا در ':'Watch on ')+where+' ›'));
+    document.body.insertBefore(bar,document.body.firstChild);
+    var mb=document.querySelector('.moodbar');
+    var fit=function(){var h=bar.offsetHeight;if(mb)mb.style.top=h+'px';document.documentElement.style.setProperty('--mb',(h+(mb?mb.offsetHeight:0))+'px')};
+    fit();addEventListener('resize',fit);setTimeout(fit,400);
+    var hero=document.querySelector('header.hero.full');
+    if(hero){
+      var w=el('div','wrap lv-w'),c=el('div','lvc'+(yt&&/^[A-Za-z0-9_-]{11}$/.test(d.yt||'')?' has-v':''));
+      if(c.className.indexOf('has-v')>-1){var v=el('div','lv-v'),f=document.createElement('iframe');f.src='https://www.youtube-nocookie.com/embed/'+d.yt+'?autoplay=0&rel=0';f.title=title;f.allow='accelerometer; autoplay; encrypted-media; picture-in-picture; fullscreen';f.allowFullscreen=true;v.appendChild(f);c.appendChild(v)}
+      var t=el('div','lv-t'),tg=tag.cloneNode(true);tg.lastChild.textContent=fa?'هم‌اکنون پخش زنده':'LIVE NOW';t.appendChild(tg);
+      t.appendChild(el('h2',null,title));
+      t.appendChild(el('p',null,fa?('مکتب الزهرا هم‌اکنون در '+(yt?'یوتیوب':'اینستاگرام')+' پخش زنده دارد. به ما بپیوندید.'):('Maktab Alzahra SA is live on '+where+' right now. Join us.')));
+      var a=el('a','lv-b',(fa?'تماشای پخش زنده در ':'Watch live on ')+(fa?(yt?'یوتیوب':'اینستاگرام'):where));a.href=okUrl;a.target='_blank';a.rel='noopener';t.appendChild(a);
+      c.appendChild(t);w.appendChild(c);hero.parentNode.insertBefore(w,hero.nextSibling);
+    }
+  }
+  if(q){show({on:true,plat:q,en:'Muharram program, night 3',fa:'برنامه محرم، شب سوم',url:'',yt:q==='yt'?'M7lc1UVf-VE':''});return}
+  if(!window.fetch||location.protocol==='file:')return;
+  var ask=function(){fetch('/portal/onair.php',{credentials:'omit'}).then(function(r){return r.ok?r.json():null}).then(show).catch(function(){})};
+  ask();setInterval(function(){if(!document.hidden)ask()},120000);
+})();
