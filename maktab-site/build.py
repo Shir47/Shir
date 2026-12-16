@@ -146,13 +146,29 @@ def contact_panel():
   <div class="jn-bg" style="background-image:url({{A}}/sanctuary-courtyard.webp)"></div>
   <div class="jn-t"><span class="jn-k">{L("Stay connected", "در ارتباط باشید")}</span>
     <h2>{L("Be part of the Maktab family.", "عضو خانواده مکتب باشید")}</h2>
-    <p>{L("Class news, programs for special days, photos and videos. Follow us where you like.", "خبرهای کلاس، برنامه‌های روزهای خاص، عکس‌ها و ویدیوها. هر جا که دوست دارید ما را دنبال کنید.")}</p><a class="btn jn-b" href="{url("membership/")}">{L("Become a member, it is free", "عضو شوید، رایگان است")}</a></div>
+    <p>{L("Class news, programs for special days, photos and videos. Follow us where you like.", "خبرهای کلاس، برنامه‌های روزهای خاص، عکس‌ها و ویدیوها. هر جا که دوست دارید ما را دنبال کنید.")}</p>{"" if DRAFT else f'<a class="btn jn-b" href="{url("membership/")}">{L("Become a member, it is free", "عضو شوید، رایگان است")}</a>'}</div>
   <div class="jn-g">
     {c(WA, wa, L("WhatsApp channel", "کانال واتساپ"), L("Class updates and announcements first", "تازه‌ترین خبرها و اعلان‌های کلاس"), L("Join", "پیوستن"))}
     {c(IG, ig, L("Instagram", "اینستاگرام"), L("Photos from classes and programs", "عکس‌های کلاس‌ها و برنامه‌ها"), L("Follow", "دنبال کنید"))}
     {c(YT, yt, L("YouTube", "یوتیوب"), L("Videos, recitations and reports", "ویدیوها، تلاوت‌ها و گزارش‌ها"), L("Subscribe", "اشتراک"))}
   </div>
 </div></div>'''
+
+
+DRAFT = bool(os.environ.get("MAKTAB_DRAFT"))  # things still waiting for approval
+
+
+def member_band():
+    ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+    pts = [L("Free for everyone", "برای همه رایگان"), L("One form for the whole family", "یک فورم برای تمام خانواده"), L("Hear about programs first", "اول شما از برنامه‌ها باخبر شوید")]
+    return f'''<section class="mbb"><div class="mbb-bg"><img src="{{A}}/shrine-1200.webp" alt="" loading="lazy"></div><div class="wrap mbb-in">
+  <span class="jn-k">{L("Membership", "عضویت")}</span>
+  <h2>{L("Become a member of<br>Maktab Alzahra.", "عضو مکتب الزهرا شوید")}</h2>
+  <p>{L("Join the families who make the Maktab their community. It is free and takes two minutes.", "به خانواده‌هایی بپیوندید که مکتب را جامعه خود ساخته‌اند. رایگان است و دو دقیقه وقت می‌گیرد.")}</p>
+  <ul>{"".join(f"<li><i>{ck}</i>{t}</li>" for t in pts)}</ul>
+  <a class="btn mbb-b" href="{url("membership/")}">{L("Become a member", "عضو شوید")}</a>
+  <small>{L("Every membership is confirmed by the Maktab.", "هر عضویت توسط مکتب تأیید می‌شود.")}</small>
+</div></section>'''
 
 
 # ---------------------------------------------------------------- pages
@@ -210,8 +226,8 @@ def home():
     <a class="btn b1" style="margin-top:30px" href="{url("about/")}">{L("About the Maktab", "درباره مکتب")}</a>
   </div>
 </div></section>
-
-<section class="sec" style="padding-top:0"><div class="wrap">
+{member_band() if DRAFT else ""}
+<section class="sec" style="{"" if DRAFT else "padding-top:0"}"><div class="wrap">
   <span class="pill g">{L("Shia Islamic calendar", "تقویم اسلامی شیعی")}</span>
   <h2 style="margin-top:18px">{L("Days of remembrance.", "روزهای یادبود")}</h2>
   <p class="lead">{L("Today is", "امروز")} <span data-hijri></span>.</p>
