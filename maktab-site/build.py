@@ -513,7 +513,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=26">
+<link rel="stylesheet" href="{{A}}/style.css?v=27">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -521,7 +521,7 @@ def layout(slug, title, body):
   <nav>
     <a class="l" href="{url()}"><img src="{{A}}/logo-160.webp" alt="Maktab Al-Zahra"><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></a>
     <div class="m">{links}</div>
-    <div class="r"><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><details class="acct"><summary class="btn b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>{L("Log in", "ورود")}<i></i></summary><div class="acct-m"><a href="/portal/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.4 3.4 2.2 5.5 2.2s4-.8 5.5-2.2v-4.2"/></svg></u><span><b>{L("Student login", "ورود شاگردان")}</b><small>{L("Attendance, homework, timetable", "حاضری، کار خانگی، تقسیم اوقات")}</small></span></a><a href="/portal/staff/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></u><span><b>{L("Staff login", "ورود کارمندان")}</b><small>{L("Teachers and admin", "استادان و مدیر")}</small></span></a><a class="nw" href="/portal/?p=register&amp;lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg></u><span><b>{L("New student?", "شاگرد نو؟")}</b><small>{L("Register online", "ثبت نام آنلاین")}</small></span></a></div></details><a class="btn b1 reg" href="/portal/?p=register&amp;lang={LANG}">{L("Register", "ثبت نام")}</a>
+    <div class="r"><button class="sbtn" type="button" data-search aria-label="{L("Search", "جستجو")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><details class="acct"><summary class="btn b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>{L("Log in", "ورود")}<i></i></summary><div class="acct-m"><a href="/portal/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.4 3.4 2.2 5.5 2.2s4-.8 5.5-2.2v-4.2"/></svg></u><span><b>{L("Student login", "ورود شاگردان")}</b><small>{L("Attendance, homework, timetable", "حاضری، کار خانگی، تقسیم اوقات")}</small></span></a><a href="/portal/staff/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></u><span><b>{L("Staff login", "ورود کارمندان")}</b><small>{L("Teachers and admin", "استادان و مدیر")}</small></span></a><a class="nw" href="/portal/?p=register&amp;lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg></u><span><b>{L("New student?", "شاگرد نو؟")}</b><small>{L("Register online", "ثبت نام آنلاین")}</small></span></a></div></details><a class="btn b1 reg" href="/portal/?p=register&amp;lang={LANG}">{L("Register", "ثبت نام")}</a>
       <button class="burger" data-menu aria-label="{L("Menu", "منو")}"><svg width="18" height="12" viewBox="0 0 18 12" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1 1h16M1 6h16M1 11h16"/></svg></button></div>
   </nav>
 </div></div>
@@ -529,11 +529,19 @@ def layout(slug, title, body):
   <div class="mm-bg" data-menu></div>
   <div class="mm-sheet">
     <div class="mm-grab" data-menu></div>
-    <div class="mm-top"><b>{L("Menu", "منو")}</b><div class="mm-tr"><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><button class="x" data-menu aria-label="{L("Close", "بستن")}"><svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div></div>
+    <div class="mm-top"><b>{L("Menu", "منو")}</b><div class="mm-tr"><button class="sbtn" type="button" data-search aria-label="{L("Search", "جستجو")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><button class="x" data-menu aria-label="{L("Close", "بستن")}"><svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div></div>
     <div class="mm-grid">{mtiles}</div>
     <div class="mm-grid mm-g2"><a href="{url(qs)}" class="{"on" if qs == slug else ""}"><u>{msvg(qs)}</u><span>{qt}</span></a><a class="lgn" href="/portal/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.4 3.4 2.2 5.5 2.2s4-.8 5.5-2.2v-4.2"/></svg></u><span>{L("Student login", "ورود شاگردان")}</span></a><a class="lgn" href="/portal/staff/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></u><span>{L("Staff login", "ورود کارمندان")}</span></a></div>
     <div class="mm-btns"><a class="btn mm-reg" href="/portal/?p=register&amp;lang={LANG}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg>{L("Register online", "ثبت نام آنلاین")}</a><a class="btn mm-call" href="{TEL}" aria-label="{L("Call", "تماس")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>{L("Call", "تماس")}</a></div>
     <div class="mm-soc"><a href="{WA}">{L("WhatsApp", "واتساپ")}</a><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a></div>
+  </div>
+</div>
+<div class="srch" hidden role="dialog" aria-modal="true" aria-label="{L("Search", "جستجو")}" data-src="{{A}}/search-{LANG}.json?v={TODAY}" data-none="{L("Nothing found for", "چیزی پیدا نشد برای")}" data-fail="{L("Search could not load. Please try again.", "جستجو باز نشد. لطفاً دوباره کوشش کنید.")}" data-cal="{url("calendar/")}" data-caln="{L("Calendar", "تقویم")}" data-mz="{url("masoomeen/")}" data-mzn="{L("14 Masoomeen", "چهارده معصوم")}">
+  <div class="sr-bg" data-search-x></div>
+  <div class="sr-box">
+    <div class="sr-top"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg><input type="search" placeholder="{L("Search the website", "جستجو در وب‌سایت")}" aria-label="{L("Search the website", "جستجو در وب‌سایت")}" autocomplete="off" spellcheck="false" enterkeyhint="search"><button class="sr-x" type="button" data-search-x aria-label="{L("Close", "بستن")}"><svg width="13" height="13" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div>
+    <div class="sr-res" aria-live="polite"></div>
+    <div class="sr-sug"><b>{L("Pages", "صفحه‌ها")}</b><div>{"".join(f'<a href="{url(s2)}">{t2}</a>' for s2, t2 in nav[1:] + more)}</div></div>
   </div>
 </div>
 <main id="main">{body}</main>
@@ -556,7 +564,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=10"></script>
+<script src="{{A}}/app.js?v=11"></script>
 <script src="{{A}}/mood.js?v=10"></script>
 </body>
 </html>
@@ -578,6 +586,49 @@ def notfound():
 </div></div></header>'''
 
 
+def search_rows(link, title, body):
+    """Cuts a page into small pieces, one per heading, for the search bar: [link, page, heading, text]."""
+    from html.parser import HTMLParser
+    import re
+    rows, cur = [], {"h": "", "t": [], "inh": False, "skip": 0}
+
+    def flush():
+        h = re.sub(r"\s+", " ", cur["h"]).strip()
+        t = re.sub(r"\s+", " ", " ".join(cur["t"]).replace("--:--", " ")).strip()
+        same = [r for r in rows if r[2] == h]
+        if same and t:
+            same[0][3] = (same[0][3] + " " + t).strip()
+        elif not same and (h or len(t) > 15):
+            rows.append([link, title, h, t])
+        cur["h"], cur["t"] = "", []
+
+    class P(HTMLParser):
+        def handle_starttag(self, tag, attrs):
+            if tag in ("script", "style", "svg", "select", "button", "form"):
+                cur["skip"] += 1
+            elif tag in ("h1", "h2", "h3") and not cur["skip"]:
+                flush()
+                cur["inh"] = True
+
+        def handle_endtag(self, tag):
+            if tag in ("script", "style", "svg", "select", "button", "form"):
+                cur["skip"] -= 1
+            elif tag in ("h1", "h2", "h3"):
+                cur["inh"] = False
+
+        def handle_data(self, data):
+            if cur["skip"]:
+                return
+            if cur["inh"]:
+                cur["h"] += " " + data
+            else:
+                cur["t"].append(data)
+
+    P().feed(body)
+    flush()
+    return rows
+
+
 def build():
     global LANG
     assets = os.path.join(OUT, "assets")
@@ -596,13 +647,20 @@ def build():
     shutil.rmtree(portal, ignore_errors=True)
     shutil.copytree(os.path.join(ROOT, "src", "portal"), portal)
     urls = []
+    sidx = {}
     for LANG in ("en", "fa"):
         for slug, fn, titles in PAGES:
             d = os.path.join(OUT, LANG, slug)
             os.makedirs(d, exist_ok=True)
             with open(os.path.join(d, "index.html"), "w", encoding="utf-8") as fh:
-                fh.write(layout(slug, L(*titles), fn()))
+                body = fn()
+                fh.write(layout(slug, L(*titles), body))
+            sidx.setdefault(LANG, []).extend(search_rows(f"/{LANG}/{slug}", L(*titles), body))
             urls.append(f"{BASE}/{LANG}/{slug}")
+    import json
+    for lg, rows in sidx.items():  # what the search bar looks through, one small file per language
+        with open(os.path.join(assets, f"search-{lg}.json"), "w", encoding="utf-8") as fh:
+            json.dump(rows, fh, ensure_ascii=False, separators=(",", ":"))
     LANG = "en"
     page = layout("404/", "Page not found", notfound()).replace("../../assets", "/assets").replace('<link rel="canonical" href="' + BASE + '/en/404/">', '<meta name="robots" content="noindex">').replace('href="/en/404/"', 'href="/en/"').replace('href="/fa/404/"', 'href="/fa/"')
     import re as _re

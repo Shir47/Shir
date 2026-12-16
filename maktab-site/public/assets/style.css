@@ -937,7 +937,7 @@ table.pt2 tr.next th:after{content:"";width:8px;height:8px;border-radius:50%;bac
 
 /* celebration days: fireworks behind the content of every page */
 .fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-body > *:not(.fireworks):not(.mmenu):not(.skip):not(.navwrap):not(.moodbar){position:relative;z-index:1}
+body > *:not(.fireworks):not(.mmenu):not(.skip):not(.navwrap):not(.moodbar):not(.srch){position:relative;z-index:1}
 .navwrap{z-index:20}
 
 /* the occasion bar stays on screen while scrolling, with the menu bar just under it */
@@ -1366,3 +1366,52 @@ body:has(.phead.img) .navwrap{background:none}
 .cf-msg.ok{color:var(--green)}.cf-msg.bad{color:#b3261e}
 .cform{position:relative}.cf-hp{position:absolute!important;top:0;inset-inline-start:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
 @media(max-width:640px){.cf-2{grid-template-columns:1fr}.cf-b .btn{width:100%}}
+
+/* ================= search bar ================= */
+.sbtn{display:grid;place-items:center;width:46px;height:46px;flex:none;border:0;border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer;transition:background .15s,color .15s}
+.sbtn:hover{background:var(--green-l);color:var(--green)}
+.sbtn svg{width:20px;height:20px}
+.mmenu .sbtn{width:40px;height:40px;background:#eef1ea}
+html.srch-open{overflow:hidden}
+.srch{position:fixed;inset:0;z-index:60;display:flex;justify-content:center;align-items:flex-start;padding:max(14px,9vh) 16px 16px}
+.srch[hidden]{display:none}
+.sr-bg{position:absolute;inset:0;background:rgba(9,36,24,.55);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);animation:srf .2s both}
+.sr-box{position:relative;width:100%;max-width:640px;max-height:100%;display:flex;flex-direction:column;background:#fff;border-radius:26px;box-shadow:0 40px 80px -30px rgba(9,36,24,.7);overflow:hidden;animation:srr .28s cubic-bezier(.22,1,.36,1) both}
+@keyframes srf{from{opacity:0}}
+@keyframes srr{from{opacity:0;transform:translateY(-14px) scale(.98)}}
+.sr-top{display:flex;align-items:center;gap:12px;padding:14px 14px 14px 20px;border-bottom:1px solid var(--line);flex:none}
+[dir=rtl] .sr-top{padding:14px 20px 14px 14px}
+.sr-top>svg{width:22px;height:22px;color:var(--green);flex:none}
+.sr-top input{flex:1;min-width:0;border:0;outline:0;background:none;font:500 19px Figtree,Vazirmatn,system-ui,sans-serif;color:var(--ink);padding:8px 0;-webkit-appearance:none;appearance:none}
+.sr-top input::placeholder{color:#8a9aa8}
+.sr-top input::-webkit-search-cancel-button{display:none}
+.sr-x{display:grid;place-items:center;width:40px;height:40px;flex:none;border:0;border-radius:50%;background:var(--bg);color:var(--ink);cursor:pointer}
+.sr-x:hover{background:var(--green-l);color:var(--green)}
+.sr-res{overflow:auto;overscroll-behavior:contain;padding:8px}
+.sr-res:empty{display:none}
+.sr-i{display:block;padding:12px 14px;border-radius:16px}
+.sr-i:hover,.sr-i.on{background:#f2f7f4}
+.sr-i.on{box-shadow:inset 0 0 0 1.5px #cfe0d6}
+.sr-i b{display:block;font-weight:700;font-size:17px;line-height:1.35;color:var(--ink)}
+.sr-i small{display:inline-block;margin-top:5px;font-size:12.5px;font-weight:600;color:var(--green);background:var(--green-l);padding:2px 10px;border-radius:999px}
+.sr-i p{margin-top:6px;font-size:14.5px;line-height:1.55;color:var(--muted)}
+.sr-i mark{background:var(--gold-l);color:#5d430a;border-radius:4px}
+.sr-no{padding:22px 14px;font-size:16px;color:var(--muted);text-align:center}
+.sr-sug{padding:16px 20px 20px;overflow:auto}
+.sr-sug[hidden]{display:none}
+.sr-sug b{display:block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#7c8d9b;margin-bottom:10px}
+[dir=rtl] .sr-sug b{letter-spacing:0;font-size:14px}
+.sr-sug div{display:flex;flex-wrap:wrap;gap:8px}
+.sr-sug a{padding:9px 16px;border-radius:999px;background:var(--bg);font-size:15px;font-weight:600;color:var(--ink)}
+.sr-sug a:hover{background:var(--green-l);color:var(--green)}
+.sbtn:focus-visible,.sr-x:focus-visible,.sr-sug a:focus-visible,.sr-i:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (max-width:1020px){
+  nav .r .sbtn{width:40px;height:40px}
+  .srch{padding:12px 10px}
+  .sr-box{border-radius:22px}
+  .sr-top input{font-size:17px}
+}
+@media (max-width:430px){nav .r .sbtn{width:36px;height:36px}nav .r .sbtn svg{width:18px;height:18px}}
+@media (max-width:405px){nav .r .sbtn{width:28px;height:40px;background:none}}
+@media (max-width:385px){nav .r .sbtn{display:none}}
+@media (prefers-reduced-motion:reduce){.sr-bg,.sr-box{animation:none}}
