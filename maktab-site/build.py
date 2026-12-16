@@ -439,6 +439,54 @@ def contact():
 </div></section>'''
 
 
+def membership():  # draft: only built when MAKTAB_DRAFT is set
+    def sv(b):
+        return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{b}</svg>'
+    bell = sv('<path d="M6 16V11a6 6 0 0 1 12 0v5l2 2H4z"/><path d="M10 21h4"/>')
+    cal = sv('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M9 3v4M15 3v4"/>')
+    hand = sv('<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.3c2.1.7 3.5 2.6 3.5 5.2"/>')
+    lock = sv('<rect x="5" y="11" width="14" height="9" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')
+    def chips(name, opts, on=0):
+        return '<div class="mb-ch">' + "".join(f'<label><input type="radio" name="{name}" value="{v}"{" checked" if i == on else ""}><span>{t}</span></label>' for i, (v, t) in enumerate(opts)) + '</div>'
+    def step(n, t):
+        return f'<h3 class="mb-h"><i>{n}</i>{t}</h3>'
+    return phead(L("Membership", "عضویت"), L("Become a member", "عضو مکتب شوید"),
+                 L("Join the Maktab family in two minutes. One short form for you or your whole family.", "در دو دقیقه عضو خانواده مکتب شوید. یک فورم کوتاه برای شما یا تمام خانواده‌تان."),
+                 "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
+<section class="secs"><div class="wrap">
+  <div class="ck mb card">
+    <div class="ck-l"><h2>{L("Why join", "چرا عضو شوید")}</h2><p class="ck-s">{L("Membership keeps you close to the Maktab and helps us plan for you.", "عضویت شما را به مکتب نزدیک نگه می‌دارد و به ما کمک می‌کند برای شما برنامه‌ریزی کنیم.")}</p>
+      <div class="ck-r"><i>{bell}</i><span><b>{L("Hear it first", "اول شما باخبر شوید")}</b><small>{L("Reminders for programs and special days, the way you choose", "یادآوری برنامه‌ها و روزهای خاص، به روشی که خودتان انتخاب می‌کنید")}</small></span></div>
+      <div class="ck-r"><i>{cal}</i><span><b>{L("Help us plan", "به برنامه‌ریزی کمک کنید")}</b><small>{L("We know how many families to prepare classes, food and seating for", "می‌دانیم برای چند خانواده کلاس، غذا و جای نشستن آماده کنیم")}</small></span></div>
+      <div class="ck-r"><i>{hand}</i><span><b>{L("Take part", "سهم بگیرید")}</b><small>{L("Offer your time or skills when the Maktab needs a hand", "هر وقت مکتب به کمک نیاز داشت، وقت یا مهارت خود را بدهید")}</small></span></div>
+      <div class="mb-pv"><i>{lock}</i><p>{L("Your details stay private. Only Maktab admins can see them, and we never share them.", "معلومات شما محفوظ می‌ماند. تنها مدیران مکتب آن را می‌بینند و هرگز با کسی شریک نمی‌شود.")}</p></div>
+    </div>
+    <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("It takes about two minutes.", "حدود دو دقیقه وقت می‌گیرد.")}</p>
+    <form class="cform" method="post" action="#">
+      {step(1, L("About you", "درباره شما"))}
+      <label>{L("Full name", "نام کامل")}<input name="name" required maxlength="80" autocomplete="name"></label>
+      <div class="cf-2"><label>{L("Mobile number", "شماره موبایل")}<input name="mobile" required dir="ltr" inputmode="tel" autocomplete="tel"></label>
+      <label>{L("Email (optional)", "ایمیل (اختیاری)")}<input name="email" type="email" dir="ltr" autocomplete="email"></label></div>
+      <label>{L("Suburb", "منطقه سکونت")}<input name="suburb" required maxlength="60" placeholder="{L("For example, Ingle Farm", "مثلاً اینگل فارم")}"></label>
+      {step(2, L("Your membership", "عضویت شما"))}
+      {chips("kind", [("single", L("Just me", "تنها خودم")), ("family", L("My family", "خانواده‌ام"))], 1)}
+      <div class="mb-kids"><p class="mb-q">{L("Children (first name and age). This helps us plan Quran classes.", "فرزندان (نام و سن). این به برنامه‌ریزی کلاس‌های قرآن کمک می‌کند.")}</p>
+        <div class="mb-kid"><input name="kid[]" placeholder="{L("First name", "نام")}" maxlength="40"><input name="age[]" placeholder="{L("Age", "سن")}" inputmode="numeric" maxlength="2"></div>
+        <div class="mb-kid"><input name="kid[]" placeholder="{L("First name", "نام")}" maxlength="40"><input name="age[]" placeholder="{L("Age", "سن")}" inputmode="numeric" maxlength="2"></div>
+        <button type="button" class="mb-add">+ {L("Add another child", "افزودن فرزند دیگر")}</button></div>
+      {step(3, L("Staying in touch", "در ارتباط ماندن"))}
+      <p class="mb-q">{L("Preferred language", "زبان دلخواه")}</p>
+      {chips("plang", [("en", "English"), ("fa", "دری")], 0 if LANG == "en" else 1)}
+      <p class="mb-q">{L("How should we contact you?", "چگونه با شما تماس بگیریم؟")}</p>
+      {chips("via", [("wa", L("WhatsApp", "واتساپ")), ("sms", L("SMS", "پیامک")), ("email", L("Email", "ایمیل"))])}
+      <label class="mb-ck"><input type="checkbox" name="vol" value="1"><span>{L("I would like to volunteer sometimes (optional)", "می‌خواهم گاهی داوطلب شوم (اختیاری)")}</span></label>
+      <label class="mb-ck"><input type="checkbox" name="ok" value="1" required><span>{L("I agree that Maktab Alzahra SA may contact me, and keeps my details private.", "موافقم که مکتب الزهرا با من تماس بگیرد و معلوماتم را محفوظ نگه دارد.")}</span></label>
+      <div class="cf-b"><button class="btn b1">{L("Become a member", "عضو شوید")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
+    </form></div>
+  </div>
+</div></section>'''
+
+
 def masoomeen():
     return phead(L("The Ahl al-Bayt (AS)", "اهل بیت (ع)"), L("The Fourteen Masoomeen", "چهارده معصوم"),
                  L("The Prophet (S), his daughter and the twelve Imams (AS). This website celebrates each of their births and mourns each of their martyrdoms, following the Shia calendar.", "پیامبر اکرم (ص)، دختر گرامی‌اش و دوازده امام (ع). این وب‌سایت طبق تقویم شیعی، ولادت هر یک را جشن می‌گیرد و در شهادت هر یک عزادار می‌شود."),
@@ -462,6 +510,8 @@ PAGES = [  # slug, builder, (title en, title fa)
     ("contact/", contact, ("Contact us", "تماس با ما")),
     ("masoomeen/", masoomeen, ("The Fourteen Masoomeen", "چهارده معصوم")),
 ]
+if os.environ.get("MAKTAB_DRAFT"):  # pages still waiting for approval
+    PAGES.append(("membership/", membership, ("Become a member", "عضو مکتب شوید")))
 
 
 def layout(slug, title, body):

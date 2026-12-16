@@ -1602,3 +1602,27 @@ html.mourn .jn-c i{background:#cfab6d;color:#2a0509}html.mourn .jn-c em{color:#6
 @media(prefers-reduced-motion:reduce){.lv-tag i{animation:none}}
 @media(max-width:800px){.lvc,.lvc.has-v{grid-template-columns:1fr;padding:24px 20px;border-radius:26px;gap:20px}.lv-t h2{font-size:28px}[dir=rtl] .lv-t h2{font-size:25px}.lv-b{display:block;text-align:center}
   .liveb{font-size:13.5px;gap:8px 10px;padding:9px 12px}}
+
+/* membership form (draft) */
+.mb .ck-r b{font-size:17px}.mb .ck-r small{font-size:14.5px;margin-top:2px;line-height:1.45}
+.mb .ck-r{align-items:flex-start}
+.mb-pv{display:flex;gap:12px;align-items:flex-start;margin-top:22px;background:#fff;border-radius:16px;padding:14px 16px}
+.mb-pv i{flex:none;color:var(--green);width:22px;height:22px}.mb-pv svg{width:22px;height:22px}
+.mb-pv p{margin:0;font-size:14.5px;line-height:1.5;color:var(--muted)}
+.mb-h{display:flex;align-items:center;gap:12px;font-size:21px;margin:14px 0 0;padding-top:20px;border-top:1px solid #e3ece9}
+.mb-h:first-of-type{border-top:0;padding-top:0;margin-top:0}
+.mb-h i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);color:#fff;font:600 15px/30px inherit;font-style:normal;text-align:center;font-family:inherit}
+.mb-q{margin:0 0 -6px;font-weight:600;font-size:15.5px;color:var(--ink)}
+.mb-ch{display:flex;gap:10px;flex-wrap:wrap}
+.cform .mb-ch label{display:block;position:relative;cursor:pointer}
+.mb-ch input{position:absolute;opacity:0;width:1px;height:1px;padding:0}
+.mb-ch span{display:block;padding:12px 22px;border-radius:99px;border:1.5px solid #cfdcd7;background:#fff;font-weight:600;font-size:16px;transition:background .2s,color .2s,border-color .2s}
+.mb-ch input:checked+span{background:var(--green);border-color:var(--green);color:#fff}
+.mb-ch input:focus-visible+span{box-shadow:0 0 0 4px rgba(15,90,51,.18)}
+.mb-kids{display:grid;gap:10px;background:var(--green-l);border-radius:18px;padding:18px}
+.mb-kids .mb-q{margin:0 0 4px;font-weight:500;color:var(--muted)}
+.mb-kid{display:grid;grid-template-columns:1fr 96px;gap:10px}
+.mb-add{justify-self:start;background:none;border:0;padding:6px 0;font:inherit;font-weight:600;color:var(--green);cursor:pointer}
+.cform .mb-ck{display:flex;gap:12px;align-items:flex-start;font-weight:500;line-height:1.45;cursor:pointer}
+.cform .mb-ck input{flex:none;width:22px;height:22px;padding:0;margin-top:1px;accent-color:var(--green)}
+@media(max-width:640px){.mb-ch span{padding:11px 18px}.mb-kid{grid-template-columns:1fr 78px}}
