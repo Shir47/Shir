@@ -1517,3 +1517,66 @@ html.mourn[dir=rtl] .phead.img .hero-bg:after{background:radial-gradient(90% 80%
 html.mourn .cpanel{background:#2a0509}
 html.mourn ::selection{background:#90021a}
 @media(max-width:640px){.mcandle{transform:scale(.72);transform-origin:bottom left}[dir=rtl] .mcandle{transform-origin:bottom right}}
+
+/* ---- clean-up: slim page header, contact card, "Maktab family" band ---- */
+.phead.img.slim{padding:160px 0 84px}
+.phead.img.slim .phead-g{grid-template-columns:1fr}.phead.img.slim .phead-g>div:nth-child(2){display:none}
+.phead.img.slim .lead{max-width:640px}
+.ck{display:grid;grid-template-columns:1fr 1.15fr;padding:0;overflow:hidden;margin-top:-64px;position:relative;z-index:2}
+.ck h2{font-size:32px;margin:0}.ck-s{color:var(--muted);margin:6px 0 22px}
+.ck-l{padding:46px 44px 40px;background:var(--green-l)}.ck-f{padding:46px 44px}
+.ck-r{display:flex;align-items:center;gap:16px;padding:16px 0;border-top:1px solid rgba(15,90,51,.14);color:inherit}
+.ck-r i{flex:none;width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--green);transition:background .2s,color .2s}
+.ck-r svg{width:21px;height:21px}
+a.ck-r:hover i{background:var(--green);color:#fff}
+.ck-r span{flex:1;min-width:0}.ck-r small{display:block;color:var(--muted);font-size:13.5px}
+.ck-r b{display:block;font-size:18px;font-weight:600;color:var(--ink);overflow-wrap:anywhere}
+[dir=rtl] .ck-r b[dir=ltr]{text-align:right}
+.ck-r em{flex:none;font-style:normal;font-weight:600;color:var(--green);font-size:14px;box-shadow:inset 0 0 0 1px rgba(15,90,51,.3);border-radius:99px;padding:8px 14px;background:#fff}
+.ck-soc{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.ck-soc a{background:#fff;border-radius:99px;padding:9px 16px;font-weight:600;font-size:14px;color:var(--ink);transition:background .2s,color .2s}
+.ck-soc a:hover{background:var(--green);color:#fff}
+.ck-f .cform{margin-top:0;padding-top:0;border-top:0;max-width:none}
+.ck-map{margin-top:24px;padding:0;overflow:hidden;height:340px}.ck-map iframe{display:block;width:100%;height:100%;border:0}
+.jn{position:relative;overflow:hidden;isolation:isolate;border-radius:40px;padding:64px 60px;color:#fff;display:grid;grid-template-columns:1fr 1.45fr;gap:48px;align-items:center;background:#0a3f24;box-shadow:0 40px 80px -50px rgba(10,63,36,.8)}
+.jn-bg{position:absolute;inset:0;z-index:-1;background-size:cover;background-position:center}
+.jn-bg:after{content:"";position:absolute;inset:0;background:linear-gradient(100deg,rgba(8,48,28,.96) 0%,rgba(10,63,36,.86) 45%,rgba(10,63,36,.62) 100%)}
+[dir=rtl] .jn-bg:after{background:linear-gradient(260deg,rgba(8,48,28,.96) 0%,rgba(10,63,36,.86) 45%,rgba(10,63,36,.62) 100%)}
+.jn-k{display:inline-block;background:rgba(243,220,152,.16);color:#f3dc98;border-radius:99px;padding:7px 15px;font-weight:600;font-size:13.5px}
+.jn h2{color:#fff;font:var(--dw) 44px/1.1 var(--display);margin:18px 0 14px}
+[dir=rtl] .jn h2{line-height:1.6;font-size:38px}
+.jn p{color:rgba(255,255,255,.82);font-size:17.5px;line-height:1.65}
+.jn-g{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+.jn-c{background:rgba(255,255,255,.1);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);border-radius:24px;padding:26px 16px 22px;display:flex;flex-direction:column;align-items:center;text-align:center;gap:6px;color:#fff;transition:transform .35s cubic-bezier(.2,.8,.2,1),background .25s}
+.jn-c:hover{transform:translateY(-6px);background:rgba(255,255,255,.17)}
+.jn-c i{width:56px;height:56px;border-radius:50%;background:#f3dc98;color:#0a3f24;display:grid;place-items:center;margin-bottom:8px}.jn-c svg{width:27px;height:27px}
+.jn-c b{font-size:17px;font-weight:600}.jn-c small{color:rgba(255,255,255,.75);font-size:13.5px;line-height:1.45;min-height:40px}
+.jn-c em{font-style:normal;font-weight:700;font-size:14px;background:#fff;color:#0a3f24;border-radius:99px;padding:9px 22px;margin-top:8px}
+html.mourn .jn{background:#1a0306}
+html.mourn .jn-bg{filter:grayscale(1)}
+html.mourn .jn-bg:after,html.mourn[dir=rtl] .jn-bg:after{background:linear-gradient(100deg,rgba(20,2,5,.96),rgba(90,2,16,.8))}
+html.mourn .jn-c i{background:#cfab6d;color:#2a0509}html.mourn .jn-c em{color:#6a0213}
+@media(max-width:1020px){.jn{grid-template-columns:1fr;padding:44px 34px;gap:30px}.ck{grid-template-columns:1fr}}
+@media(max-width:640px){
+  .phead.img.slim{padding:132px 0 70px}
+  .ck{margin-top:-44px}.ck-l,.ck-f{padding:28px 20px}.ck h2{font-size:26px}.ck-r b{font-size:16px}.ck-map{height:240px;margin-top:16px}
+  .jn{padding:34px 18px 22px;border-radius:28px;text-align:center;gap:24px}.jn h2{font-size:30px}[dir=rtl] .jn h2{font-size:27px}.jn p{font-size:16px}
+  .jn-g{grid-template-columns:1fr;gap:10px}
+  .jn-c{flex-direction:row;text-align:start;padding:12px 14px;gap:12px;border-radius:20px}.jn-c i{margin:0;width:46px;height:46px;flex:none}.jn-c svg{width:23px;height:23px}
+  .jn-c b{flex:1;font-size:16px}.jn-c small{display:none}.jn-c em{margin:0;padding:9px 18px}
+  .fsoc a{justify-content:center}
+}
+.jn{margin-bottom:84px}
+.secs > .wrap > h2.stitle{margin-top:64px}.secs > .wrap > h2.stitle:first-child{margin-top:0}
+.ab-c{padding-top:34px}.ab-i{width:58px;height:58px;border-radius:18px;background:var(--gold-l,#f6ead2);color:var(--green);display:grid;place-items:center;margin-bottom:20px}
+.ab-i svg{width:28px;height:28px}
+.ab-c{transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}.ab-c:hover{transform:translateY(-6px)}
+.ab-legal{text-align:center;color:var(--muted);font-size:15.5px;margin-top:34px!important}.ab-legal b{color:var(--ink)}
+.ab-cta{justify-content:center}
+@media(max-width:640px){.jn{margin-bottom:54px}.secs > .wrap > h2.stitle{margin-top:44px}}
+@media(max-width:640px){
+  .moments{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:14px;margin-inline:-18px;padding:0 18px 6px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .moments::-webkit-scrollbar{display:none}
+  .moments > .mo{flex:0 0 80%;scroll-snap-align:center;opacity:1!important;transform:none!important}
+  .mo .im,.mo.reel .im{aspect-ratio:4/5}
+}

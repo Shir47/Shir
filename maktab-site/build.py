@@ -135,21 +135,22 @@ def facts():
 
 
 def contact_panel():
-    pin = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/></svg>'
-    clk = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>'
-    return f'''<div class="wrap"><div class="cpanel">
-  <div class="cp-ph" style="background-image:url({{A}}/madinah-green-dome-736.webp)" role="img" aria-label="{L("Madinah al-Munawwarah", "مدینه منوره")}"></div>
-  <div class="cp-in">
-    <span class="cp-k">{L("Quran class enquiries", "پرسش درباره کلاس‌های قرآن")}</span>
-    <h2>{L("Questions? Give us a call.", "سؤالی دارید؟ زنگ بزنید.")}</h2>
-    <a class="cp-tel" href="{TEL}">{phone()}</a>
-    <p class="cp-h">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p>
-    <div class="cp-btns"><a class="cp-b1" href="{TEL}">{L("Call now", "تماس بگیرید")}</a><a class="cp-b2" href="{WA}">{L("WhatsApp channel", "کانال واتساپ")}</a></div>
-    <div class="cp-rows">
-      <a class="cp-r" href="{MAP}"><i>{pin}</i><span><small>{L("Class venue", "مکان کلاس")}</small><b>{ltr("20 Kylie Crescent, Ingle Farm, SA")}</b></span><em>{L("Map", "نقشه")}</em></a>
-      <div class="cp-r"><i>{clk}</i><span><small>{L("Class times", "زمان کلاس")}</small><b>{L("Saturday and Sunday, arrive by 9:40 am", "شنبه و یکشنبه، حضور تا ۹:۴۰ صبح")}</b></span></div>
-    </div>
-    <div class="cp-soc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><span></span><a href="{YT}">{L("YouTube", "یوتیوب")}</a></div>
+    def sv(b):
+        return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{b}</svg>'
+    wa = sv('<path d="M12 3a9 9 0 0 0-7.7 13.6L3 21l4.5-1.2A9 9 0 1 0 12 3z"/><path d="M9 8.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 1c-1-.5-2-1.5-2.5-2.5l1-1-1-2z"/>')
+    ig = sv('<rect x="4" y="4" width="16" height="16" rx="5"/><circle cx="12" cy="12" r="3.6"/><circle cx="16.6" cy="7.4" r=".8" fill="currentColor"/>')
+    yt = sv('<rect x="3" y="6" width="18" height="12" rx="4"/><path d="m10.5 9.5 4 2.5-4 2.5z" fill="currentColor"/>')
+    def c(href, icon, name, text, act):
+        return f'<a class="jn-c" href="{href}" target="_blank" rel="noopener"><i>{icon}</i><b>{name}</b><small>{text}</small><em>{act}</em></a>'
+    return f'''<div class="wrap"><div class="jn">
+  <div class="jn-bg" style="background-image:url({{A}}/sanctuary-courtyard.webp)"></div>
+  <div class="jn-t"><span class="jn-k">{L("Stay connected", "در ارتباط باشید")}</span>
+    <h2>{L("Be part of the Maktab family.", "عضو خانواده مکتب باشید")}</h2>
+    <p>{L("Class news, programs for special days, photos and videos. Follow us where you like.", "خبرهای کلاس، برنامه‌های روزهای خاص، عکس‌ها و ویدیوها. هر جا که دوست دارید ما را دنبال کنید.")}</p></div>
+  <div class="jn-g">
+    {c(WA, wa, L("WhatsApp channel", "کانال واتساپ"), L("Class updates and announcements first", "تازه‌ترین خبرها و اعلان‌های کلاس"), L("Join", "پیوستن"))}
+    {c(IG, ig, L("Instagram", "اینستاگرام"), L("Photos from classes and programs", "عکس‌های کلاس‌ها و برنامه‌ها"), L("Follow", "دنبال کنید"))}
+    {c(YT, yt, L("YouTube", "یوتیوب"), L("Videos, recitations and reports", "ویدیوها، تلاوت‌ها و گزارش‌ها"), L("Subscribe", "اشتراک"))}
   </div>
 </div></div>'''
 
@@ -182,8 +183,7 @@ def home():
       <span class="pill gr">{L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته")}</span>
       <h2 style="margin-top:18px">{L("Every Saturday and Sunday morning.", "هر شنبه و یکشنبه صبح")}</h2>
       <p class="lead">{L("Children, young people and adults learn the Quran together at our venue in Ingle Farm.", "کودکان، نوجوانان و بزرگسالان در مکان ما در اینگل فارم با هم قرآن می‌آموزند.")}</p>
-      {facts()}
-      <div class="cta"><a class="btn b1" href="{url("registration/")}">{L("Registration information", "معلومات ثبت نام")}</a><a class="btn b2" href="{TEL}">{L("Call about classes", "تماس درباره کلاس‌ها")}</a></div>
+      <div class="cta"><a class="btn b1" href="{url("registration/")}">{L("Registration information", "معلومات ثبت نام")}</a></div>
       <p class="small" style="margin-top:16px">{L("Register online in a few minutes. Every place is confirmed by Maktab staff.", "در چند دقیقه آنلاین ثبت نام کنید. هر ثبت نام توسط کارمندان مکتب تأیید می‌شود.")}</p>
     </div>
   </div>
@@ -258,13 +258,13 @@ def about():
                  "madinah-arch-736.webp", NOT_PREMISES()) + f'''
 <section class="secs"><div class="wrap">
   <div class="grid3">
-    <div class="card pad"><h3>{L("Quran education", "آموزش قرآن")}</h3><p>{L("Quran classes are free for all ages. All registrations require approval by Maktab staff. Classes are on Saturday and Sunday; students should arrive by 9:40 am and classroom doors close at 10:00 am.", "کلاس‌های قرآن برای همه سنین رایگان است. همه ثبت نام‌ها نیاز به تأیید کارمندان مکتب دارد. کلاس‌ها شنبه و یکشنبه برگزار می‌شود؛ شاگردان باید تا ۹:۴۰ صبح حاضر باشند و دروازه صنف ساعت ۱۰:۰۰ صبح بسته می‌شود.")}</p></div>
-    <div class="card pad"><h3>{L("Our Adelaide community", "جامعه ما در ادلاید")}</h3><p>{L("Maktab Alzahra SA is based in Adelaide, South Australia. This website brings together information about Quran education and ways to support the Maktab.", "مکتب الزهرا در ادلاید، آسترالیای جنوبی فعالیت می‌کند. این وب‌سایت معلومات درباره آموزش قرآن و راه‌های حمایت از مکتب را یکجا فراهم می‌کند.")}</p></div>
-    <div class="card pad"><h3>{L("Ways to get involved", "راه‌های همکاری")}</h3><p>{L("You can read about volunteering and financial support on this website. Volunteer applications are not currently open; donations are accepted by bank transfer.", "در این وب‌سایت می‌توانید درباره داوطلبی و حمایت مالی بخوانید. درخواست داوطلبی فعلاً باز نیست؛ کمک مالی از طریق انتقال بانکی پذیرفته می‌شود.")}</p></div>
+    <div class="card pad ab-c"><i class="ab-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg></i><h3>{L("Quran education", "آموزش قرآن")}</h3><p>{L("Quran classes are free for all ages. All registrations require approval by Maktab staff. Classes are on Saturday and Sunday; students should arrive by 9:40 am and classroom doors close at 10:00 am.", "کلاس‌های قرآن برای همه سنین رایگان است. همه ثبت نام‌ها نیاز به تأیید کارمندان مکتب دارد. کلاس‌ها شنبه و یکشنبه برگزار می‌شود؛ شاگردان باید تا ۹:۴۰ صبح حاضر باشند و دروازه صنف ساعت ۱۰:۰۰ صبح بسته می‌شود.")}</p></div>
+    <div class="card pad ab-c"><i class="ab-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.700-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.900"/></svg></i><h3>{L("Our Adelaide community", "جامعه ما در ادلاید")}</h3><p>{L("Maktab Alzahra SA is based in Adelaide, South Australia. This website brings together information about Quran education and ways to support the Maktab.", "مکتب الزهرا در ادلاید، آسترالیای جنوبی فعالیت می‌کند. این وب‌سایت معلومات درباره آموزش قرآن و راه‌های حمایت از مکتب را یکجا فراهم می‌کند.")}</p></div>
+    <div class="card pad ab-c"><i class="ab-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.700 12 20 12 20z"/></svg></i><h3>{L("Ways to get involved", "راه‌های همکاری")}</h3><p>{L("You can read about volunteering and financial support on this website. Volunteer applications are not currently open; donations are accepted by bank transfer.", "در این وب‌سایت می‌توانید درباره داوطلبی و حمایت مالی بخوانید. درخواست داوطلبی فعلاً باز نیست؛ کمک مالی از طریق انتقال بانکی پذیرفته می‌شود.")}</p></div>
   </div>
-  <div class="card pad legal"><div><span class="pill gr">{L("Legal name", "نام قانونی")}</span><h3 style="margin-top:12px" dir="ltr">{LEGAL}</h3></div><p>{L("Maktab Alzahra SA is the name our community knows us by. Our legal name, which you will see on bank transfers and official documents, is", "مکتب الزهرا نامی است که جامعه ما را با آن می‌شناسد. نام قانونی ما که در انتقال‌های بانکی و اسناد رسمی می‌بینید این است:")} {ltr(LEGAL)}.</p></div>
+  <p class="ab-legal">{L("Our legal name, which you will see on bank transfers and official documents, is", "نام قانونی ما که در انتقال‌های بانکی و اسناد رسمی می‌بینید این است:")} <b>{ltr(LEGAL)}</b>.</p>
   
-  <div class="cta"><a class="btn b1" href="{url("registration/")}">{L("Quran class registration", "ثبت نام کلاس قرآن")}</a><a class="btn b2" href="{url("volunteer/")}">{L("Explore volunteering", "درباره داوطلبی")}</a></div>
+  <div class="cta ab-cta"><a class="btn b1" href="{url("registration/")}">{L("Quran class registration", "ثبت نام کلاس قرآن")}</a><a class="btn b2" href="{url("volunteer/")}">{L("Explore volunteering", "درباره داوطلبی")}</a></div>
 </div></section>
 {contact_panel()}'''
 
@@ -279,10 +279,8 @@ def registration():
                  "premium-quran.webp", DECOR(),
                  f'<div class="cta"><a class="btn b1" href="/portal/?p=register&amp;lang={LANG}">{L("Register online", "ثبت نام آنلاین")}</a><a class="btn b2" href="{MAP}">{L("View venue on map", "دیدن مکان روی نقشه")}</a></div>') + f'''
 <section class="secs"><div class="wrap">
-  <div class="notice"><div><b>{L("Register online", "ثبت نام آنلاین")}</b><p>{L("Fill in a short form for each student. Maktab staff will call you to confirm the place.", "برای هر شاگرد یک فورم کوتاه پر کنید. کارمندان مکتب برای تأیید با شما تماس می‌گیرند.")}</p><p style="margin-top:14px"><a class="btn b1" href="/portal/?p=register&amp;lang={LANG}">{L("Register online", "ثبت نام آنلاین")}</a></p></div></div>
   <h2 class="stitle">{L("Before you visit", "پیش از آمدن")}</h2>
   {facts()}
-  <p class="small">{L("Questions about classes? Call the Maktab every day, 8 am to 8 pm:", "سؤالی درباره کلاس‌ها دارید؟ هر روز از ۸ صبح تا ۸ شب با مکتب تماس بگیرید:")} <a class="textlink" href="{TEL}">{phone()}</a></p>
   <div class="two" style="margin-top:26px">{steps_card()}{bring_card()}</div>
   <h2 class="stitle">{L("What the form asks", "فورم چه می‌پرسد")}</h2>
   <div class="card pad"><p>{L("Have these ready before you start. A family can register all of its children in one go.", "پیش از شروع این معلومات را آماده داشته باشید. یک خانواده می‌تواند همه فرزندانش را یکجا ثبت نام کند.")}</p>
@@ -409,33 +407,35 @@ def questions():
 
 
 def contact():
+    def sv(b):
+        return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{b}</svg>'
+    ph = sv('<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>')
+    ml = sv('<rect x="3" y="5" width="18" height="14" rx="3"/><path d="m4 7 8 6 8-6"/>')
+    pin = sv('<path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12z"/><circle cx="12" cy="10" r="2.5"/>')
+    ck = sv('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>')
     return phead(L("Get in touch", "تماس با ما"), L("Contact us", "تماس با ما"),
-                 L("Find our class venue in Ingle Farm, South Australia, and the phone number for Quran class enquiries.", "مکان کلاس ما در اینگل فارم، آسترالیای جنوبی، و شماره تماس برای پرسش درباره کلاس‌های قرآن."),
-                 "madinah-green-dome-736.webp", NOT_PREMISES(),
-                 f'<div class="cta"><a class="btn b1" href="{TEL}">{L("Call", "تماس")}&nbsp;&nbsp;{phone()}</a><a class="btn b2" href="{MAP}">{L("View address on map", "دیدن آدرس روی نقشه")}</a></div>') + f'''
+                 L("Questions about Quran classes, registration or anything else. We are happy to help.", "پرسش درباره کلاس‌های قرآن، ثبت نام یا هر موضوع دیگر. خوشحال می‌شویم کمک کنیم."),
+                 "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
 <section class="secs"><div class="wrap">
-  <div class="grid2">
-    <div class="card pad"><span class="pill gr">{L("Quran class enquiries", "پرسش درباره کلاس‌های قرآن")}</span><h3 style="margin-top:14px">{L("Call the Maktab", "با مکتب تماس بگیرید")}</h3>
-      <a href="{TEL}" style="display:block;font:var(--dw) 54px/1.2 var(--display);color:var(--green);margin:6px 0">{phone()}</a>
-      <p>{L("Every day, 8 am to 8 pm.", "هر روز، ۸ صبح تا ۸ شب.")}</p><p style="margin-top:10px">{L("Classes are on Saturday and Sunday. Please arrive by 9:40 am; classroom doors close at 10:00 am.", "کلاس‌ها شنبه و یکشنبه است. لطفاً تا ۹:۴۰ صبح حاضر باشید؛ دروازه صنف ساعت ۱۰:۰۰ صبح بسته می‌شود.")}</p></div>
-    <div class="card pad"><span class="pill">{L("Class venue", "مکان کلاس")}</span><h3 style="margin-top:14px">{L("Find us", "ما را پیدا کنید")}</h3>
-      <p style="font:var(--dw) 30px/1.3 var(--display);color:var(--ink);margin:6px 0">{ltr("20 Kylie Crescent,")}<br>{ltr("Ingle Farm, SA")}</p>
-      <p>{L("Confirm the class time before travelling.", "پیش از حرکت، زمان کلاس را تأیید کنید.")}</p><a class="btn b2" style="margin-top:18px" href="{MAP}">{L("View address on map", "دیدن آدرس روی نقشه")}</a></div>
-  </div>
-  <div class="card pad"><span class="pill gr">{L("Email", "ایمیل")}</span><h3 style="margin-top:14px">{L("Write to us", "به ما بنویسید")}</h3>
-    <a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="display:block;font:var(--dw) clamp(20px,5.4vw,34px)/1.3 var(--display);color:var(--green);margin:6px 0;overflow-wrap:anywhere">info@maktabalzahra.org.au</a>
-    <p>{L("For questions about classes, registration, donations or volunteering. You can also send a message with this form.", "برای پرسش درباره کلاس‌ها، ثبت نام، کمک‌های مالی یا داوطلبی. همچنین می‌توانید با این فورم پیام بفرستید.")}</p>
+  <div class="ck card">
+    <div class="ck-l"><h2>{L("Reach us", "راه‌های تماس")}</h2><p class="ck-s">{L("Call, email, or visit us at class on the weekend.", "زنگ بزنید، ایمیل بفرستید، یا آخر هفته در کلاس به دیدن ما بیایید.")}</p>
+      <a class="ck-r" href="{TEL}"><i>{ph}</i><span><small>{L("Phone · every day, 8 am to 8 pm", "تلفن · هر روز، ۸ صبح تا ۸ شب")}</small><b>{phone()}</b></span></a>
+      <a class="ck-r" href="mailto:info@maktabalzahra.org.au"><i>{ml}</i><span><small>{L("Email", "ایمیل")}</small><b dir="ltr">info@maktabalzahra.org.au</b></span></a>
+      <a class="ck-r" href="{MAP}" target="_blank" rel="noopener"><i>{pin}</i><span><small>{L("Class venue", "مکان کلاس")}</small><b>{ltr("20 Kylie Crescent, Ingle Farm SA")}</b></span><em>{L("Directions", "مسیر")}</em></a>
+      <div class="ck-r"><i>{ck}</i><span><small>{L("Classes", "کلاس‌ها")}</small><b>{L("Saturday and Sunday, arrive by 9:40 am", "شنبه و یکشنبه، حضور تا ۹:۴۰ صبح")}</b></span></div>
+      <div class="ck-soc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp channel", "کانال واتساپ")}</a></div>
+    </div>
+    <div class="ck-f"><h2>{L("Send a message", "پیام بفرستید")}</h2><p class="ck-s">{L("We reply as soon as we can.", "در اولین فرصت پاسخ می‌دهیم.")}</p>
     <form class="cform" method="post" action="/portal/send.php" data-cform data-wait="{L("Sending…", "در حال فرستادن…")}" data-fail="{L("Sorry, the message could not be sent. Please email us at info@maktabalzahra.org.au.", "متأسفیم، پیام فرستاده نشد. لطفاً به info@maktabalzahra.org.au ایمیل بفرستید.")}">
       <input type="hidden" name="lang" value="{LANG}">
       <div class="cf-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
-      <div class="cf-2"><label>{L("Your name", "نام شما")}<input name="name" required maxlength="80" autocomplete="name"></label>
-      <label>{L("Your email or phone number", "ایمیل یا شماره تلفن شما")}<input name="reach" required maxlength="120" dir="ltr" autocomplete="email"></label></div>
+      <label>{L("Your name", "نام شما")}<input name="name" required maxlength="80" autocomplete="name"></label>
+      <label>{L("Your email or phone number", "ایمیل یا شماره تلفن شما")}<input name="reach" required maxlength="120" dir="ltr" autocomplete="email"></label>
       <label>{L("Your message", "پیام شما")}<textarea name="message" required minlength="5" maxlength="3000" rows="5"></textarea></label>
       <div class="cf-b"><button class="btn b1">{L("Send message", "فرستادن پیام")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
     </form></div>
-  <div class="card pad"><h3>{L("Social media", "شبکه‌های اجتماعی")}</h3><p>{L("Follow Maktab Alzahra SA on Instagram and YouTube, or join our WhatsApp channel for updates.", "مکتب الزهرا را در اینستاگرام و یوتیوب دنبال کنید، یا برای تازه‌ترین خبرها به کانال واتساپ ما بپیوندید.")}</p>
-    <div class="cta" style="margin-top:18px"><a class="btn b2" href="{IG}">{L("Instagram", "اینستاگرام")}</a><a class="btn b2" href="{YT}">{L("YouTube", "یوتیوب")}</a><a class="btn b2" href="{WA}">{L("WhatsApp channel", "کانال واتساپ")}</a></div></div>
-  <div class="card pad legal"><div><span class="pill gr">{L("Legal name", "نام قانونی")}</span><h3 style="margin-top:12px" dir="ltr">{LEGAL}</h3></div><p>{L("Use this name for bank transfers and official correspondence with Maktab Alzahra SA.", "برای انتقال بانکی و مکاتبات رسمی با مکتب الزهرا از این نام استفاده کنید.")}</p></div>
+  </div>
+  <div class="ck-map card"><iframe src="{MAPEMBED}&amp;hl={LANG}" title="{L("Map: 20 Kylie Crescent, Ingle Farm", "نقشه: 20 Kylie Crescent, Ingle Farm")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe></div>
 </div></section>'''
 
 
@@ -531,7 +531,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=30">
+<link rel="stylesheet" href="{{A}}/style.css?v=31">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -564,13 +564,6 @@ def layout(slug, title, body):
 </div>
 <main id="main">{body}</main>
 <footer><div class="wrap">
-  <div class="ftop">
-    <div class="mapc live"><iframe src="{MAPEMBED}&amp;hl={LANG}" title="{L("Map: 20 Kylie Crescent, Ingle Farm", "نقشه: آدرس مکتب در اینگل فارم")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
-      <a class="addr" href="{MAP}" target="_blank" rel="noopener" aria-label="{L("Directions to 20 Kylie Crescent, Ingle Farm", "مسیریابی به آدرس مکتب")}"><span><b>{ltr("20 Kylie Crescent, Ingle Farm")}</b><small>{L("Saturday and Sunday, arrive by 9:40 am", "شنبه و یکشنبه، حضور تا ۹:۴۰ صبح")}</small></span><span class="btn b1">{L("Directions", "مسیریابی")}</span></a></div>
-    <div class="prc"><div class="h"><b>{L("Today in Adelaide", "امروز در ادلاید")}</b><span data-hijri></span></div>
-      <div class="g">{"".join(f'<div class="p"><span>{PICON[k]}<em data-label>{v}</em></span><b data-pray="{k}">--:--</b></div>' for k, v in pnames().items())}</div>
-      <div class="sal" lang="ar">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّد</div></div>
-  </div>
   <div class="foot">
     <div><div class="l"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></div><p>{L("An Islamic educational and community organisation in Adelaide.", "یک نهاد آموزشی و اجتماعی اسلامی در ادلاید.")}</p></div>
     <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم"))])}</ul></div>
