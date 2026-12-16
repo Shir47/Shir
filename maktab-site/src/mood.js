@@ -31,7 +31,8 @@
   var bar=document.createElement('a');bar.className='moodbar '+cls;bar.href='/'+(fa?'fa':'en')+'/masoomeen/';
   var nightTxt='';
   if(!joy&&e[0]===1&&e[1]===10&&k>0){var n=10-k;nightTxt=fa?('شب '+fd(n)+' محرم. '):('Night '+n+' of Muharram. ')}
-  bar.innerHTML='<i></i><span>'+nightTxt+'<b>'+name+'</b>, '+when+'. '+(joy?title+'.':line)+'</span><i></i>';
+  var flag=joy?'<i></i>':'<svg viewBox="0 0 15 18" fill="currentColor" aria-hidden="true"><rect x="1" width="1.6" height="18" rx=".8"/><path d="M3 1.5c3 1.6 5.5-1 9.5.6v7c-4-1.6-6.5 1-9.500-.6z"/></svg>';
+  bar.innerHTML=flag+'<span>'+nightTxt+'<b>'+name+'</b>, '+when+'. '+(joy?title+'.':line)+'</span>'+flag;
   document.body.insertBefore(bar,document.body.firstChild);
   var setMb=function(){document.documentElement.style.setProperty('--mb',bar.offsetHeight+'px')};setMb();addEventListener('resize',setMb);
 
@@ -63,7 +64,25 @@
     return;
   }
 
-  /* 2b. mourning days: a greeting screen when you arrive, once per visit */
+  /* 2b. mourning days: the whole site wears the Maktab's red logo and its colours, with a candle and a condolence card on the home page */
+  var H=document.documentElement;H.classList.add('mourn');
+  var tc=document.querySelector('meta[name=theme-color]');if(tc)tc.content='#90021a';
+  [].forEach.call(document.querySelectorAll('img[src*="logo-160.webp"]'),function(i){i.src=i.src.replace('logo-160.webp','logo-red-160.webp')});
+  var cd=document.createElement('div');cd.className='mcandle';cd.setAttribute('aria-hidden','true');
+  cd.innerHTML='<svg viewBox="0 0 74 128"><defs><linearGradient id="mcw" x1="0" x2="1"><stop offset="0" stop-color="#4a0410"/><stop offset=".5" stop-color="#8a0a1e"/><stop offset="1" stop-color="#3a020b"/></linearGradient><radialGradient id="mcf" cx=".5" cy=".7" r=".6"><stop offset="0" stop-color="#fff6d8"/><stop offset=".5" stop-color="#ffc35a"/><stop offset="1" stop-color="#f08a1c"/></radialGradient></defs><path class="fl" d="M37 6c7 10 9 15 9 20a9 9 0 0 1-18 0c0-5 2-10 9-20z" fill="url(#mcf)"/><rect x="36" y="34" width="2" height="9" fill="#222"/><rect x="24" y="42" width="26" height="70" rx="5" fill="url(#mcw)"/><ellipse cx="37" cy="43" rx="13" ry="3.5" fill="#a8243a"/><rect x="14" y="110" width="46" height="9" rx="4.5" fill="#cfab6d"/></svg>';
+  document.body.appendChild(cd);
+  var hc=document.querySelector('.hero.full .hero-g > div');
+  if(hc&&hc.querySelector('h1')){
+    var HM=fa?['محرم','صفر','ربیع‌الاول','ربیع‌الثانی','جمادی‌الاول','جمادی‌الثانی','رجب','شعبان','رمضان','شوال','ذی‌القعده','ذی‌الحجه']:['Muharram','Safar','Rabi al-Awwal','Rabi al-Thani','Jumada al-Awwal','Jumada al-Thani','Rajab','Sha‘ban','Ramadan','Shawwal','Dhu al-Qa‘dah','Dhu al-Hijjah'];
+    var pl=hc.querySelector('.pill'),h1=hc.querySelector('h1'),ld=hc.querySelector('.lead');
+    if(pl){pl.className='mpill';pl.textContent=fd(e[1])+' '+HM[e[0]-1]+' · '+when}
+    h1.className='mh1';h1.textContent=name;
+    if(p){var ar=document.createElement('div');ar.className='mar';ar.lang='ar';ar.textContent=salam;h1.parentNode.insertBefore(ar,h1)}
+    var ru=document.createElement('i');ru.className='mrule';h1.parentNode.insertBefore(ru,h1.nextSibling);
+    if(ld)ld.textContent=fa?'این مصیبت را به شما و خانواده محترم‌تان تسلیت می‌گوییم.':'Our condolences to you and your family on this day of mourning.';
+  }
+
+  /* 2c. mourning days: a greeting screen when you arrive, once per visit */
   var seen=false,key=e[0]+'-'+e[1];
   try{seen=sessionStorage.getItem('mz-mood')===key}catch(x){}
   if(location.search.indexOf('static')>-1)seen=true;else if(q)seen=false;
@@ -71,7 +90,7 @@
   try{sessionStorage.setItem('mz-mood',key)}catch(x){}
   var o=document.createElement('div');o.className='moodintro '+cls;o.setAttribute('role','dialog');o.setAttribute('aria-label',name);
   o.innerHTML='<div class="mi-bg" style="background-image:url('+base+'shrine-1200.webp)"></div><div class="mi-sh"></div>'
-    +'<div class="mi-in"><img src="'+base+'logo-160.webp" alt=""><div class="mi-k">'+title+'</div><div class="mi-big" lang="ar">'+big+'</div><i class="mi-rule"></i>'
+    +'<div class="mi-in"><img src="'+base+(joy?'logo-160.webp':'logo-red-160.webp')+'" alt=""><div class="mi-k">'+title+'</div><div class="mi-big" lang="ar">'+big+'</div><i class="mi-rule"></i>'
     +'<div class="mi-n">'+name+'</div>'+(p?'<div class="mi-s">'+(fa?p[3]:p[2])+'</div>':'')
     +'<div class="mi-ar" lang="ar">'+salam+'</div><p>'+line+'</p><button>'+(fa?'ورود به وب‌سایت':'Enter the website')+'</button><div class="mi-w">'+when+'</div></div>';
   document.body.appendChild(o);

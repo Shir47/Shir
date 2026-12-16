@@ -689,7 +689,7 @@ table.pt2 tr.next th:after{content:"";width:8px;height:8px;border-radius:50%;bac
 
 /* celebration days: fireworks behind the content of every page */
 .fireworks{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-body > *:not(.fireworks):not(.mmenu):not(.skip):not(.navwrap):not(.moodbar):not(.srch){position:relative;z-index:1}
+body > *:not(.fireworks):not(.mmenu):not(.skip):not(.navwrap):not(.moodbar):not(.srch):not(.mcandle){position:relative;z-index:1}
 .navwrap{z-index:20}
 
 /* the occasion bar stays on screen while scrolling, with the menu bar just under it */
@@ -1220,3 +1220,52 @@ html.srch-open{overflow:hidden}
 .mapc.live iframe{flex:1;width:100%;min-height:250px;border:0;display:block;background:#e3ece9}
 .mapc.live .addr{position:static;border-radius:0;padding:16px 20px}
 @media (max-width:1020px){.mapc.live{min-height:0}.mapc.live iframe{height:260px;flex:none}.mapc.live .addr{padding:14px 16px 16px}}
+
+/* ================= mourning days: the red logo and its colours across the whole site ================= */
+html.mourn{--green:#90021a;--green-2:#6a0213;--green-l:#f7e4e6;--turq:#4a4a4a;--turq-l:#ececec;--navy:#121212;--bg:#f1efee;--ink:#161616;--muted:#575757;--gold:#cfab6d;--gold-l:#f6ead2}
+html.mourn main img,html.mourn .hero-bg img{filter:grayscale(1)}
+html.mourn .hero-bg img{filter:grayscale(1) brightness(.36) contrast(1.1)}
+html.mourn .hero-bg:after{content:"";position:absolute;inset:0;background:radial-gradient(90% 80% at 15% 60%,rgba(144,2,26,.55),transparent 62%),linear-gradient(180deg,rgba(0,0,0,.25),rgba(10,0,2,.75))}
+html.mourn[dir=rtl] .hero-bg:after{background:radial-gradient(90% 80% at 85% 60%,rgba(144,2,26,.55),transparent 62%),linear-gradient(180deg,rgba(0,0,0,.25),rgba(10,0,2,.75))}
+html.mourn .moodbar.mourn{background:linear-gradient(90deg,#5c0111,#90021a 50%,#5c0111);color:#f3e3c4}
+html.mourn .moodbar.mourn b{color:#fff}
+.moodbar svg{width:15px;height:18px;flex:none;color:#e2c079}
+html.mourn .b1{box-shadow:0 14px 26px -14px rgba(144,2,26,.9)}
+html.mourn .acct summary{box-shadow:inset 0 0 0 1.5px #e3cdd1}
+html.mourn .hero .cta .btn:first-child{background:#90021a;color:#fff;box-shadow:inset 0 0 0 1.5px #e2c079,0 18px 30px -16px #90021a}
+html.mourn .hside .pi{background:#90021a!important}
+html.mourn .moodintro.mourn .mi-sh{background:radial-gradient(70% 62% at 50% 46%,rgba(90,2,16,.5),rgba(12,2,4,.96))}
+html.mourn .moodintro.mourn .mi-k,html.mourn .moodintro.mourn .mi-big{color:#e9cc8c}
+html.mourn .moodintro.mourn .mi-rule{background:#e2c079}
+html.mourn .moodintro.mourn .mi-in button{background:#90021a;color:#fff;box-shadow:inset 0 0 0 1.5px #e2c079}
+.mpill{display:inline-flex;align-items:center;gap:10px;border:1px solid rgba(226,192,121,.55);border-radius:999px;padding:8px 18px;font-weight:600;font-size:15px;color:#f0d9a6;background:rgba(40,0,6,.5)}
+.mpill:before{content:"";width:7px;height:7px;background:#e2c079;transform:rotate(45deg);flex:none}
+.mar{font-family:Amiri,serif;font-size:44px;line-height:1.5;color:#e9cc8c;margin-top:20px;direction:rtl;text-align:end;text-shadow:0 2px 30px rgba(144,2,26,.9)}
+[dir=rtl] .mar{text-align:start}
+.hero.full h1.mh1{font-size:48px;line-height:1.12;margin-top:8px;color:#fff;max-width:560px;white-space:normal}
+[dir=rtl] .hero.full h1.mh1{white-space:normal}
+[dir=rtl] .hero.full h1.mh1{font-size:46px;line-height:1.35}
+.mrule{display:block;width:84px;height:3px;border-radius:3px;background:linear-gradient(90deg,#e2c079,#90021a);margin-top:22px}
+[dir=rtl] .mrule{background:linear-gradient(270deg,#e2c079,#90021a)}
+html.mourn .hero .lead{color:#eadfd9}
+html.mourn .hero .trust{display:none}
+.mcandle{position:fixed;inset-inline-start:22px;bottom:18px;z-index:15;width:64px;height:110px;pointer-events:none}
+.mcandle:before{content:"";position:absolute;left:50%;top:6px;width:140px;height:140px;transform:translate(-50%,-40%);background:radial-gradient(circle,rgba(255,190,90,.5),rgba(255,170,60,.14) 45%,transparent 70%);animation:mglow 3.2s ease-in-out infinite}
+.mcandle svg{position:relative;width:100%;height:100%;overflow:visible}
+.mcandle .fl{transform-origin:37px 30px;animation:mflick 1.7s ease-in-out infinite}
+@keyframes mflick{0%,100%{transform:scale(1) rotate(-1deg)}30%{transform:scale(1.04,.95) rotate(2deg)}60%{transform:scale(.97,1.05) rotate(-2deg)}}
+@keyframes mglow{0%,100%{opacity:.9}50%{opacity:.65}}
+html.menu-open .mcandle,html.srch-open .mcandle{display:none}
+@media (max-width:1020px){
+  .mar{font-size:30px}
+  .hero.full h1.mh1{font-size:36px}
+  [dir=rtl] .hero.full h1.mh1{font-size:32px}
+  .mcandle{width:44px;height:76px;inset-inline-start:10px;bottom:10px}
+  .mcandle:before{width:100px;height:100px}
+}
+@media (prefers-reduced-motion:reduce){.mcandle .fl,.mcandle:before{animation:none}}
+html.mourn .phead.img .hero-bg:after,html.mourn[dir=rtl] .phead.img .hero-bg:after{background:radial-gradient(90% 80% at 15% 60%,rgba(144,2,26,.5),transparent 62%),linear-gradient(180deg,rgba(0,0,0,.3),rgba(10,0,2,.8))}
+html.mourn[dir=rtl] .phead.img .hero-bg:after{background:radial-gradient(90% 80% at 85% 60%,rgba(144,2,26,.5),transparent 62%),linear-gradient(180deg,rgba(0,0,0,.3),rgba(10,0,2,.8))}
+html.mourn .cpanel{background:#2a0509}
+html.mourn ::selection{background:#90021a}
+@media(max-width:640px){.mcandle{transform:scale(.72);transform-origin:bottom left}[dir=rtl] .mcandle{transform-origin:bottom right}}
