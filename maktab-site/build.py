@@ -146,7 +146,7 @@ def contact_panel():
   <div class="jn-bg" style="background-image:url({{A}}/sanctuary-courtyard.webp)"></div>
   <div class="jn-t"><span class="jn-k">{L("Stay connected", "در ارتباط باشید")}</span>
     <h2>{L("Be part of the Maktab family.", "عضو خانواده مکتب باشید")}</h2>
-    <p>{L("Class news, programs for special days, photos and videos. Follow us where you like.", "خبرهای کلاس، برنامه‌های روزهای خاص، عکس‌ها و ویدیوها. هر جا که دوست دارید ما را دنبال کنید.")}</p>{"" if DRAFT else f'<a class="btn jn-b" href="{url("membership/")}">{L("Become a member, it is free", "عضو شوید، رایگان است")}</a>'}</div>
+    <p>{L("Class news, programs for special days, photos and videos. Follow us where you like.", "خبرهای کلاس، برنامه‌های روزهای خاص، عکس‌ها و ویدیوها. هر جا که دوست دارید ما را دنبال کنید.")}</p></div>
   <div class="jn-g">
     {c(WA, wa, L("WhatsApp channel", "کانال واتساپ"), L("Class updates and announcements first", "تازه‌ترین خبرها و اعلان‌های کلاس"), L("Join", "پیوستن"))}
     {c(IG, ig, L("Instagram", "اینستاگرام"), L("Photos from classes and programs", "عکس‌های کلاس‌ها و برنامه‌ها"), L("Follow", "دنبال کنید"))}
@@ -226,8 +226,8 @@ def home():
     <a class="btn b1" style="margin-top:30px" href="{url("about/")}">{L("About the Maktab", "درباره مکتب")}</a>
   </div>
 </div></section>
-{member_band() if DRAFT else ""}
-<section class="sec" style="{"" if DRAFT else "padding-top:0"}"><div class="wrap">
+{member_band()}
+<section class="sec"><div class="wrap">
   <span class="pill g">{L("Shia Islamic calendar", "تقویم اسلامی شیعی")}</span>
   <h2 style="margin-top:18px">{L("Days of remembrance.", "روزهای یادبود")}</h2>
   <p class="lead">{L("Today is", "امروز")} <span data-hijri></span>.</p>
@@ -600,7 +600,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=33">
+<link rel="stylesheet" href="{{A}}/style.css?v=34">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
