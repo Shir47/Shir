@@ -881,6 +881,40 @@ if ($p === 'terms') {
     page(t('Terms', 'ترم‌ها'), $b . (terms() ? '' : '<p class="pp-mut">' . t('No terms yet. Until you add one, everything is shown together.', 'هنوز ترمی نیست. تا وقتی اضافه نکنید، همه چیز با هم نشان داده می‌شود.') . '</p>') . '</div>', 'terms');
 }
 
+/* ---------- admin: "live now" banner on the public website ---------- */
+if ($p === 'onair') {
+    need('admin');
+    $file = data_dir() . '/onair.json';
+    $IGU = 'https://www.instagram.com/maktab.alzahra.sa/live/'; $YTU = 'https://www.youtube.com/@MaktabAlzahraSA/live';
+    if ($POST) {
+        if (post('do') === 'stop') { @unlink($file); logit('live banner off'); flash(t('The live banner is off.', 'بنر پخش زنده خاموش شد.')); go(url('onair')); }
+        $plat = post('plat') === 'yt' ? 'yt' : 'ig'; $en = post('en', 90); $fa = post('fa', 90); $link = post('link', 300); $hrs = max(1, min(6, (int)post('hrs')));
+        $yt = '';
+        if ($link !== '') {
+            $pu = parse_url($link); $host = strtolower((string)($pu['host'] ?? '')); $host = preg_replace('/^(www\.|m\.)/', '', $host) ?? '';
+            $okh = $plat === 'yt' ? ['youtube.com', 'youtu.be'] : ['instagram.com'];
+            if (($pu['scheme'] ?? '') !== 'https' || !in_array($host, $okh, true)) { flash($plat === 'yt' ? t('The link must be a YouTube link starting with https://', 'لینک باید از یوتیوب باشد و با https:// شروع شود.') : t('The link must be an Instagram link starting with https://', 'لینک باید از اینستاگرام باشد و با https:// شروع شود.'), 'bad'); go(url('onair')); }
+            if ($plat === 'yt' && preg_match('~(?:youtu\.be/|[?&]v=|/live/|/embed/|/shorts/)([A-Za-z0-9_-]{11})(?![A-Za-z0-9_-])~', $link, $m)) $yt = $m[1];
+        } else $link = $plat === 'yt' ? $YTU : $IGU;
+        if ($en === '' && $fa === '') { flash(t('Please type a short title, for example: Muharram program, night 3.', 'لطفاً یک عنوان کوتاه بنویسید، مثلاً: برنامه محرم، شب سوم.'), 'bad'); go(url('onair')); }
+        file_put_contents($file, json_encode(['plat' => $plat, 'en' => $en !== '' ? $en : $fa, 'fa' => $fa !== '' ? $fa : $en, 'url' => $link, 'yt' => $yt, 'until' => time() + $hrs * 3600], JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES), LOCK_EX);
+        logit('live banner on', ($plat === 'yt' ? 'YouTube' : 'Instagram') . ', ' . $hrs . 'h: ' . ($en !== '' ? $en : $fa));
+        flash(t('The website now shows the live banner. It turns off by itself.', 'وب‌سایت حالا بنر پخش زنده را نشان می‌دهد. خودش خاموش می‌شود.')); go(url('onair'));
+    }
+    $j = @json_decode((string)@file_get_contents($file), true); $on = is_array($j) && (int)($j['until'] ?? 0) > time();
+    $b = '<div class="pp-head"><h1>' . t('Live on the website', 'پخش زنده در وب‌سایت') . '</h1><p class="pp-mut">' . t('When the Maktab goes live on Instagram or YouTube, switch this on. Every page of the website then shows a red "Live now" banner with your title and a button to watch. It turns off by itself after the time you choose.', 'وقتی مکتب در اینستاگرام یا یوتیوب پخش زنده دارد، این را روشن کنید. همه صفحه‌های وب‌سایت یک بنر سرخ «پخش زنده» با عنوان شما و دکمه تماشا نشان می‌دهد. بعد از زمانی که انتخاب می‌کنید خودش خاموش می‌شود.') . '</p></div>';
+    if ($on) $b .= '<div class="pp-card"><h2><span class="pp-chip aA">' . t('LIVE NOW', 'پخش زنده') . '</span> ' . h(lang() === 'fa' ? $j['fa'] : $j['en']) . '</h2><p class="pp-mut">' . ($j['plat'] === 'yt' ? 'YouTube' : 'Instagram') . ' · ' . t('turns off by itself at', 'خودش خاموش می‌شود در ساعت') . ' ' . h(date('g:i a', (int)$j['until'])) . '</p>'
+        . '<form method="post" action="' . url('onair') . '">' . csrf() . '<input type="hidden" name="do" value="stop"><button class="btn b2">' . t('Stop now', 'همین حالا خاموش شود') . '</button></form></div>';
+    $b .= '<div class="pp-card"><h2>' . ($on ? t('Change it', 'تغییر دادن') : t('Go live on the website', 'روشن کردن بنر پخش زنده')) . '</h2><form method="post" class="pp-row" action="' . url('onair') . '">' . csrf() . '<input type="hidden" name="do" value="start">'
+        . '<label>' . t('Where is the live?', 'پخش زنده کجاست؟') . '<select name="plat"><option value="ig">Instagram</option><option value="yt"' . ($on && $j['plat'] === 'yt' ? ' selected' : '') . '>YouTube</option></select></label>'
+        . '<label>' . t('Show it for', 'نمایش برای') . '<select name="hrs">' . implode('', array_map(fn($n) => '<option value="' . $n . '"' . ($n === 2 ? ' selected' : '') . '>' . $n . ' ' . ($n === 1 ? t('hour', 'ساعت') : t('hours', 'ساعت')) . '</option>', [1, 2, 3, 4, 6])) . '</select></label>'
+        . '<label class="wide">' . t('Title in English', 'عنوان به انگلیسی') . '<input name="en" maxlength="90" placeholder="Muharram program, night 3" value="' . h($on ? $j['en'] : '') . '"></label>'
+        . '<label class="wide">' . t('Title in Dari', 'عنوان به دری') . '<input name="fa" maxlength="90" dir="rtl" placeholder="برنامه محرم، شب سوم" value="' . h($on ? $j['fa'] : '') . '"></label>'
+        . '<label class="wide">' . t('Link to the live (optional)', 'لینک پخش زنده (اختیاری)') . '<input name="link" maxlength="300" dir="ltr" inputmode="url" placeholder="https://"><small class="pp-mut">' . t('Leave empty to send people to the Maktab’s Instagram or YouTube. If you paste a YouTube video link, the video also plays on the home page.', 'اگر خالی بماند، مردم به اینستاگرام یا یوتیوب مکتب فرستاده می‌شوند. اگر لینک ویدیوی یوتیوب بگذارید، ویدیو در صفحه اول هم پخش می‌شود.') . '</small></label>'
+        . '<button class="btn b1">' . ($on ? t('Save', 'ذخیره') : t('Show the live banner', 'نمایش بنر پخش زنده')) . '</button></form></div>';
+    page(t('Live on the website', 'پخش زنده در وب‌سایت'), $b, 'onair');
+}
+
 /* ---------- staff: notices for students ---------- */
 if ($p === 'notices') {
     need('admin', 'teacher', 'coordinator');

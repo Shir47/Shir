@@ -531,7 +531,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=31">
+<link rel="stylesheet" href="{{A}}/style.css?v=32">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -575,7 +575,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=12"></script>
+<script src="{{A}}/app.js?v=13"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>

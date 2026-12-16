@@ -670,7 +670,7 @@ function page(string $title, string $body, string $active = ''): void {
     $links = [];
     if ($u && !$u['must_change'] && !tfa_must($u)) {
         $links[] = ['', t('Home', 'خانه')];
-        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['families', t('Families', 'خانواده‌ها')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; $links[] = ['backup', t('Records and backup', 'سوابق و بک‌اپ')]; }
+        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['families', t('Families', 'خانواده‌ها')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $links[] = ['onair', t('Live on website', 'پخش زنده')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; $links[] = ['backup', t('Records and backup', 'سوابق و بک‌اپ')]; }
         elseif (in_array($u['role'], STAFF, true)) $links[] = ['notices', t('Notices', 'اعلان‌ها')];
         else $links[] = ['progress', t('My progress', 'پیشرفت من')];
     }
