@@ -475,7 +475,7 @@ if ($p === 'backup') {
         $z = new ZipArchive(); $z->open($zf, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $z->addFile($snap, 'database/portal.sqlite');
         $safe = fn($x) => preg_match('/^[=+\-@\t\r]/', (string)$x) ? "'" . $x : (string)$x;
-        foreach (['students', 'classes', 'registrations', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
+        foreach (['students', 'classes', 'registrations', 'members', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
             $rows = all('SELECT * FROM ' . $tb); $mem = fopen('php://temp', 'w+'); fwrite($mem, "\xEF\xBB\xBF");
             $first = true;
             foreach ($rows as $r) { unset($r['pass']); if ($first) { fputcsv($mem, array_keys($r)); $first = false; } fputcsv($mem, array_map($safe, $r)); }
@@ -913,6 +913,37 @@ if ($p === 'onair') {
         . '<label class="wide">' . t('Link to the live (optional)', 'لینک پخش زنده (اختیاری)') . '<input name="link" maxlength="300" dir="ltr" inputmode="url" placeholder="https://"><small class="pp-mut">' . t('Leave empty to send people to the Maktab’s Instagram or YouTube. If you paste a YouTube video link, the video also plays on the home page.', 'اگر خالی بماند، مردم به اینستاگرام یا یوتیوب مکتب فرستاده می‌شوند. اگر لینک ویدیوی یوتیوب بگذارید، ویدیو در صفحه اول هم پخش می‌شود.') . '</small></label>'
         . '<button class="btn b1">' . ($on ? t('Save', 'ذخیره') : t('Show the live banner', 'نمایش بنر پخش زنده')) . '</button></form></div>';
     page(t('Live on the website', 'پخش زنده در وب‌سایت'), $b, 'onair');
+}
+
+/* ---------- admin: members who joined through the website ---------- */
+if ($p === 'members') {
+    $u = need('admin');
+    if ($POST && post('do') === 'del') {
+        $m = one('SELECT id, name FROM members WHERE id=?', [(int)post('id')]);
+        if ($m) { q('DELETE FROM members WHERE id=?', [$m['id']]); logit('Removed a member', $m['name']); flash(t('The member was removed.', 'عضو حذف شد.')); }
+        go(url('members'));
+    }
+    $find = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 60);
+    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $find) . '%';
+    $rows = $find !== '' ? all("SELECT * FROM members WHERE name LIKE ? ESCAPE '\\' OR mobile LIKE ? ESCAPE '\\' OR suburb LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' ORDER BY id DESC", [$like, $like, $like, $like]) : all('SELECT * FROM members ORDER BY id DESC');
+    $tot = (int)val('SELECT COUNT(*) FROM members'); $fam = (int)val("SELECT COUNT(*) FROM members WHERE kind='family'"); $vols = (int)val('SELECT COUNT(*) FROM members WHERE vol=1');
+    $VIA = ['wa' => 'WhatsApp', 'sms' => t('SMS', 'پیامک'), 'email' => t('Email', 'ایمیل')];
+    $b = '<div class="pp-head"><h1>' . t('Members', 'اعضا') . '</h1><p class="pp-mut">' . t('People who joined through the "Become a member" form on the website. Only admins can see this list.', 'کسانی که از طریق فورم «عضو مکتب شوید» در وب‌سایت عضو شده‌اند. تنها مدیران این لست را می‌بینند.') . '</p></div>';
+    $b .= '<div class="pp-card"><p><b>' . $tot . '</b> ' . t('members', 'عضو') . ' · <b>' . $fam . '</b> ' . t('families', 'خانواده') . ' · <b>' . $vols . '</b> ' . t('want to volunteer', 'داوطلب') . '</p>'
+        . '<form method="get" action="./" class="pp-find"><input type="hidden" name="p" value="members"><input name="q" type="search" maxlength="60" value="' . h($find) . '" placeholder="' . t('Search by name, mobile, suburb or email', 'جستجو با نام، موبایل، منطقه یا ایمیل') . '"><button class="btn b2">' . t('Search', 'جستجو') . '</button></form></div>';
+    if (!$rows) $b .= '<div class="pp-card"><p class="pp-mut">' . ($find !== '' ? t('Nobody matches that search.', 'کسی با این جستجو پیدا نشد.') : t('Nobody has joined yet. New members appear here as soon as they send the form.', 'هنوز کسی عضو نشده است. اعضای نو به محض فرستادن فورم اینجا دیده می‌شوند.')) . '</p></div>';
+    foreach ($rows as $r) {
+        $kids = array_filter((array)json_decode((string)$r['kids'], true), 'is_array');
+        $kl = implode(lang() === 'fa' ? '، ' : ', ', array_map(fn($k) => h((string)($k[0] ?? '')) . ((int)($k[1] ?? 0) ? ' (' . (int)$k[1] . ')' : ''), $kids));
+        $tel = preg_replace('/[^0-9+]/', '', (string)$r['mobile']);
+        $b .= '<div class="pp-card"><h2>' . h($r['name']) . ' ' . (!$r['seen'] ? '<span class="pp-chip aA">' . t('New', 'نو') . '</span> ' : '') . '<span class="pp-chip aP">' . ($r['kind'] === 'family' ? t('Family', 'خانواده') : t('Single', 'انفرادی')) . '</span>' . ($r['vol'] ? ' <span class="pp-chip aL">' . t('Volunteer', 'داوطلب') . '</span>' : '') . '</h2>'
+            . '<p><a class="pp-link" dir="ltr" href="tel:' . h($tel) . '">' . h($r['mobile']) . '</a>' . ($r['email'] !== '' ? ' · <a class="pp-link" dir="ltr" href="mailto:' . h($r['email']) . '">' . h($r['email']) . '</a>' : '') . ' · ' . h($r['suburb']) . '</p>'
+            . ($kl !== '' ? '<p>' . t('Children:', 'فرزندان:') . ' ' . $kl . '</p>' : '')
+            . '<p class="pp-mut sm">' . t('Prefers', 'ترجیح می‌دهد') . ' ' . ($VIA[$r['via']] ?? 'WhatsApp') . ' · ' . ($r['plang'] === 'fa' ? t('Dari', 'دری') : t('English', 'انگلیسی')) . ' · ' . t('Joined', 'تاریخ عضویت') . ' ' . h(nice_date((string)$r['created'])) . '</p>'
+            . '<details class="pp-more"><summary class="pp-link">' . t('Remove this member', 'حذف این عضو') . '</summary><form method="post" action="' . url('members') . '" style="margin-top:10px">' . csrf() . '<input type="hidden" name="do" value="del"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><p class="pp-mut sm">' . t('This cannot be undone.', 'این کار برگشت ندارد.') . '</p><button class="btn b2">' . t('Yes, remove', 'بله، حذف شود') . '</button></form></details></div>';
+    }
+    if ($find === '') q('UPDATE members SET seen=1 WHERE seen=0');
+    page(t('Members', 'اعضا'), $b, 'members');
 }
 
 /* ---------- staff: notices for students ---------- */

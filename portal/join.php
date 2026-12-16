@@ -1,0 +1,81 @@
+<?php
+// Membership form of the public website: saves the new member in the portal's private database
+// (only admins can see the list) and tells the Maktab's mailbox that someone joined.
+declare(strict_types=1);
+date_default_timezone_set('Australia/Adelaide');
+const TO = 'info@maktabalzahra.org.au';
+const WA = 'https://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x';
+header('X-Content-Type-Options: nosniff');
+header('Referrer-Policy: same-origin');
+header('Cache-Control: no-store');
+header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; form-action 'self'");
+$fa = ($_POST['lang'] ?? '') === 'fa';
+$ajax = ($_POST['ajax'] ?? '') === '1';
+$t = fn(string $en, string $dari): string => $fa ? $dari : $en;
+function done(bool $ok, string $msg, bool $ajax, bool $fa, int $code = 200): never {
+    http_response_code($code);
+    if ($ajax) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => $ok, 'msg' => $msg], JSON_UNESCAPED_UNICODE); exit; }
+    header('Content-Type: text/html; charset=utf-8');
+    $back = '/' . ($fa ? 'fa' : 'en') . '/membership/';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Maktab Alzahra SA</title>'
+        . '<body style="font:18px/1.6 system-ui,sans-serif;background:#f4f7f6;color:#10321f;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px"><div style="max-width:520px;background:#fff;border-radius:22px;padding:34px;text-align:center;box-shadow:0 20px 50px -30px rgba(6,35,26,.5)"><p style="font-size:40px;margin:0">' . ($ok ? '✅' : '⚠️') . '</p><p>' . htmlspecialchars($msg) . '</p>'
+        . ($ok ? '<p><a href="' . WA . '" style="display:inline-block;background:#0f5a33;color:#fff;font-weight:600;padding:12px 22px;border-radius:99px;text-decoration:none">' . ($fa ? 'پیوستن به کانال واتساپ' : 'Join the WhatsApp channel') . '</a></p><p><a href="/' . ($fa ? 'fa' : 'en') . '/" style="color:#0f5a33;font-weight:600">' . ($fa ? 'بازگشت به صفحه اول' : 'Back to the home page') . '</a></p>'
+               : '<p><a href="' . $back . '" style="color:#0f5a33;font-weight:600">' . ($fa ? 'بازگشت به فورم عضویت' : 'Back to the membership form') . '</a></p>')
+        . '</div></body></html>';
+    exit;
+}
+if (($_SERVER['REQUEST_METHOD'] ?? '') !== 'POST') { header('Location: /en/membership/'); exit; }
+$clean = fn($v, int $max): string => trim(mb_substr(preg_replace('/[\p{C}]+/u', ' ', is_string($v) ? $v : '') ?? '', 0, $max));
+$one = fn(string $k, int $max): string => $clean($_POST[$k] ?? '', $max);
+$thanks = $t('Welcome to the Maktab family. Your membership is recorded.', 'به خانواده مکتب خوش آمدید. عضویت شما ثبت شد.');
+// a hidden box that people never see: only robots fill it in. Pretend it worked.
+if (trim((string)($_POST['website'] ?? '')) !== '') done(true, $thanks, $ajax, $fa);
+$name = $one('name', 80); $mobile = $one('mobile', 24); $email = $one('email', 120); $suburb = $one('suburb', 60);
+$kind = ($_POST['kind'] ?? '') === 'family' ? 'family' : 'single';
+$plang = ($_POST['plang'] ?? '') === 'fa' ? 'fa' : 'en';
+$via = in_array($_POST['via'] ?? '', ['wa', 'sms', 'email'], true) ? (string)$_POST['via'] : 'wa';
+$vol = ($_POST['vol'] ?? '') === '1' ? 1 : 0;
+if ($name === '' || $suburb === '') done(false, $t('Please fill in your full name and suburb.', 'لطفاً نام کامل و منطقه سکونت خود را بنویسید.'), $ajax, $fa, 422);
+if (!preg_match('/^\+?[0-9 ()\-]{8,24}$/', $mobile) || preg_match_all('/\d/', $mobile) < 8) done(false, $t('Please check your mobile number.', 'لطفاً شماره موبایل خود را بررسی کنید.'), $ajax, $fa, 422);
+if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) done(false, $t('Please check your email address, or leave it empty.', 'لطفاً ایمیل خود را بررسی کنید، یا آن را خالی بگذارید.'), $ajax, $fa, 422);
+if ($via === 'email' && $email === '') done(false, $t('Please add your email address, or choose WhatsApp or SMS.', 'لطفاً ایمیل خود را بنویسید، یا واتساپ یا پیامک را انتخاب کنید.'), $ajax, $fa, 422);
+if (($_POST['ok'] ?? '') !== '1') done(false, $t('Please tick the box to agree that we may contact you.', 'لطفاً خانه موافقت را علامت بزنید.'), $ajax, $fa, 422);
+if (preg_match('~https?://|www\.~i', $name . ' ' . $suburb)) done(false, $t('Please remove the links and try again.', 'لطفاً لینک‌ها را بردارید و دوباره امتحان کنید.'), $ajax, $fa, 422);
+$kids = [];
+if ($kind === 'family') {
+    $kn = is_array($_POST['kid'] ?? null) ? array_values($_POST['kid']) : []; $ka = is_array($_POST['age'] ?? null) ? array_values($_POST['age']) : [];
+    foreach (array_slice($kn, 0, 10) as $i => $k) {
+        $k = $clean($k, 40); if ($k === '') continue;
+        $a = (int)preg_replace('/\D/', '', strtr(is_string($ka[$i] ?? null) ? $ka[$i] : '', ['۰' => '0', '۱' => '1', '۲' => '2', '۳' => '3', '۴' => '4', '۵' => '5', '۶' => '6', '۷' => '7', '۸' => '8', '۹' => '9']));
+        $kids[] = [$k, max(0, min(99, $a))];
+    }
+}
+// at most 3 forms per hour from one address, 30 per hour altogether
+$dir = getenv('PORTAL_DATA') ?: dirname(rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/')) . '/maktab-portal-data';
+if (!is_dir($dir)) { @mkdir($dir, 0700, true); @file_put_contents($dir . '/.htaccess', "Require all denied\n"); }
+$busy = $t('Too many forms for now. Please try again later, or email us at ' . TO . '.', 'فعلاً فورم‌های زیادی فرستاده شده. لطفاً بعداً دوباره امتحان کنید، یا به ' . TO . ' ایمیل بفرستید.');
+$sorry = $t('Sorry, the form could not be saved. Please try again, or email us at ' . TO . '.', 'متأسفیم، فورم ذخیره نشد. لطفاً دوباره امتحان کنید، یا به ' . TO . ' ایمیل بفرستید.');
+$f = $dir . '/member-rate.json'; $now = time(); $ip = hash('sha256', 'mz' . ($_SERVER['REMOTE_ADDR'] ?? ''));
+$fh = @fopen($f, 'c+');
+if ($fh && flock($fh, LOCK_EX)) {
+    $hits = array_values(array_filter((array)json_decode((string)stream_get_contents($fh), true), fn($h) => is_array($h) && ($h[0] ?? 0) > $now - 3600));
+    $mine = count(array_filter($hits, fn($h) => ($h[1] ?? '') === $ip));
+    if ($mine >= 3 || count($hits) >= 30) { flock($fh, LOCK_UN); fclose($fh); done(false, $busy, $ajax, $fa, 429); }
+    $hits[] = [$now, $ip]; ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($hits)); flock($fh, LOCK_UN); fclose($fh);
+}
+try {
+    $pdo = new PDO('sqlite:' . $dir . '/portal.sqlite');
+    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
+    $pdo->exec('PRAGMA busy_timeout=4000;');
+    $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT)");
+    $pdo->prepare('INSERT INTO members(name, mobile, email, suburb, kind, kids, plang, via, vol, created) VALUES(?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$name, $mobile, $email, $suburb, $kind, json_encode($kids, JSON_UNESCAPED_UNICODE), $plang, $via, $vol, date('c')]);
+} catch (Throwable $e) { done(false, $sorry, $ajax, $fa, 500); }
+// a short note to the Maktab's mailbox. The private details stay in the portal, not in the email.
+$subject = 'New member: ' . $name;
+$text = "Someone joined through the membership form on maktabalzahra.org.au\n\nName: $name\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nJoined: " . date('j M Y, g:i a') . "\n\nSee the full details in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
+$head = "From: Maktab Alzahra website <" . TO . ">\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+$test = getenv('CONTACT_TEST_FILE');
+if ($test) file_put_contents($test, json_encode(['to' => TO, 'subject' => $subject, 'head' => $head, 'text' => $text], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
+else @mail(TO, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $head, '-f' . TO);
+done(true, $thanks, $ajax, $fa);
