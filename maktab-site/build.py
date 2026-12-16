@@ -15,7 +15,8 @@ TODAY = _dt.date.today().isoformat()
 BASE = "https://maktabalzahra.org.au"
 MAPSVG = '<svg viewBox="0 0 700 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="700" height="330" fill="#e3ece9"/><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"><path d="M-20 90 L720 140"/><path d="M180 -20 L250 350"/><path d="M460 -20 Q420 160 520 350"/><path d="M-20 250 Q300 200 720 270"/></g><g fill="none" stroke="#f6f9f8" stroke-width="7"><path d="M60 -20 L90 350"/><path d="M-20 180 L720 200"/><path d="M600 -20 L640 350"/><path d="M330 -20 L340 350"/></g><rect x="380" y="20" width="120" height="70" rx="10" fill="#cfe5d6"/><rect x="40" y="210" width="110" height="80" rx="10" fill="#cfe5d6"/><circle cx="350" cy="152" r="34" fill="#0f5a33" opacity=".12"/></svg>'
 TEL = "tel:0123456789"  # placeholder until the Maktab gives the new number
-MAP = "https://www.google.com/maps/search/?api=1&query=20%20Kylie%20Crescent%2C%20Ingle%20Farm%2C%20SA"
+MAP = "https://maps.app.goo.gl/azmZSxwagbFN4vS77"
+MAPEMBED = "https://www.google.com/maps?q=20%20Kylie%20Cres%2C%20Ingle%20Farm%20SA%205098&z=16&output=embed"
 IG = "https://www.instagram.com/maktab.alzahra.sa/"
 YT = "https://www.youtube.com/@MaktabAlzahraSA"
 WA = "https://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x"
@@ -530,7 +531,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=28">
+<link rel="stylesheet" href="{{A}}/style.css?v=29">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -564,8 +565,8 @@ def layout(slug, title, body):
 <main id="main">{body}</main>
 <footer><div class="wrap">
   <div class="ftop">
-    <a class="mapc" href="{MAP}" aria-label="{L("Directions to 20 Kylie Crescent, Ingle Farm", "مسیریابی به آدرس مکتب")}">{MAPSVG}<span class="pin">{name}</span>
-      <span class="addr"><span><b>{ltr("20 Kylie Crescent, Ingle Farm")}</b><small>{L("Saturday and Sunday, arrive by 9:40 am", "شنبه و یکشنبه، حضور تا ۹:۴۰ صبح")}</small></span><span class="btn b1">{L("Directions", "مسیریابی")}</span></span></a>
+    <div class="mapc live"><iframe src="{MAPEMBED}&amp;hl={LANG}" title="{L("Map: 20 Kylie Crescent, Ingle Farm", "نقشه: آدرس مکتب در اینگل فارم")}" loading="lazy" referrerpolicy="no-referrer-when-downgrade" allowfullscreen></iframe>
+      <a class="addr" href="{MAP}" target="_blank" rel="noopener" aria-label="{L("Directions to 20 Kylie Crescent, Ingle Farm", "مسیریابی به آدرس مکتب")}"><span><b>{ltr("20 Kylie Crescent, Ingle Farm")}</b><small>{L("Saturday and Sunday, arrive by 9:40 am", "شنبه و یکشنبه، حضور تا ۹:۴۰ صبح")}</small></span><span class="btn b1">{L("Directions", "مسیریابی")}</span></a></div>
     <div class="prc"><div class="h"><b>{L("Today in Adelaide", "امروز در ادلاید")}</b><span data-hijri></span></div>
       <div class="g">{"".join(f'<div class="p"><span>{PICON[k]}<em data-label>{v}</em></span><b data-pray="{k}">--:--</b></div>' for k, v in pnames().items())}</div>
       <div class="sal" lang="ar">اللَّهُمَّ صَلِّ عَلَى مُحَمَّدٍ وَآلِ مُحَمَّد</div></div>

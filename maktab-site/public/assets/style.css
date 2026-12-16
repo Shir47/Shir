@@ -1462,3 +1462,9 @@ html.srch-open{overflow:hidden}
   .gv-o input{width:110px}
 }
 @media (max-width:520px){.gv-s{flex-direction:column;gap:10px}}
+
+/* ================= footer: the real Google map, with the address under it ================= */
+.mapc.live{display:flex;flex-direction:column;background:#fff;min-height:400px}
+.mapc.live iframe{flex:1;width:100%;min-height:250px;border:0;display:block;background:#e3ece9}
+.mapc.live .addr{position:static;border-radius:0;padding:16px 20px}
+@media (max-width:1020px){.mapc.live{min-height:0}.mapc.live iframe{height:260px;flex:none}.mapc.live .addr{padding:14px 16px 16px}}
