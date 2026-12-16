@@ -9,7 +9,7 @@ import os, shutil
 ROOT = os.path.dirname(os.path.abspath(__file__))
 OUT = os.path.join(ROOT, "public")
 LANG = "en"
-LEGAL = "Australian Youths Alliance inco"
+LEGAL = "Australian Youths Alliance"
 import datetime as _dt
 TODAY = _dt.date.today().isoformat()
 BASE = "https://maktabalzahra.org.au"
