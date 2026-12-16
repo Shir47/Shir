@@ -165,3 +165,19 @@
     else if(e.key==='Tab'){var f=box.querySelectorAll('input,button,a[href]'),v=[].filter.call(f,function(x){return x.offsetParent});if(!v.length)return;
       if(e.shiftKey&&document.activeElement===v[0]){e.preventDefault();v[v.length-1].focus()}else if(!e.shiftKey&&document.activeElement===v[v.length-1]){e.preventDefault();v[0].focus()}}},true);
 })();
+// donations: pick monthly or one-off and an amount; the bank lines and copy buttons follow
+(function(){var g=document.querySelector('[data-give]');if(!g)return;
+  var q=function(s){return g.querySelector(s)},qa=function(s){return [].slice.call(g.querySelectorAll(s))};
+  var mode='m',amt=20,oth=q('[data-gother]'),sum=q('[data-gsum]'),iso=function(v){return '⁦'+v+'⁩'},money=function(n){return iso('$'+String(n).replace(/\B(?=(\d{3})+$)/g,','))};
+  var draw=function(){var m=mode==='m';
+    qa('[data-gmode]').forEach(function(b){var on=b.getAttribute('data-gmode')===mode;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    qa('[data-gamt]').forEach(function(b){var on=!oth.value&&+b.getAttribute('data-gamt')===amt;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on)});
+    oth.parentNode.classList.toggle('on',!!oth.value);
+    q('[data-gm]').hidden=!m;q('[data-go]').hidden=m;
+    q('[data-gshow]').textContent=amt?'$'+amt:'$';q('[data-gcopy]').setAttribute('data-copy',amt||'');
+    var ref=m?'Monthly donation':'Donation';q('[data-gref]').textContent=ref;q('[data-grefc]').setAttribute('data-copy',ref);
+    sum.textContent=amt?sum.getAttribute(m?'data-m':'data-o').replace('{a}',money(amt)).replace('{y}',money(amt*12)):''};
+  qa('[data-gmode]').forEach(function(b){b.addEventListener('click',function(){mode=b.getAttribute('data-gmode');draw()})});
+  qa('[data-gamt]').forEach(function(b){b.addEventListener('click',function(){oth.value='';amt=+b.getAttribute('data-gamt');draw()})});
+  oth.addEventListener('input',function(){var v=oth.value.replace(/[۰-۹]/g,function(d){return d.charCodeAt(0)-1776}).replace(/[٠-٩]/g,function(d){return d.charCodeAt(0)-1632}).replace(/\D/g,'').replace(/^0+/,'').slice(0,6);oth.value=v;amt=v?+v:20;draw()});
+  draw()})();

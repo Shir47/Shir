@@ -328,18 +328,35 @@ def donations():
     def row(label, value, lab_ltr=False):
         lab = f'<span dir="ltr">{label}</span>' if lab_ltr else f"<span>{label}</span>"
         return f'<div>{lab}<span class="v"><b dir="ltr">{value}</b><button class="copy" data-copy="{value}">{L("Copy", "کپی")}</button></span></div>'
-    amts = "".join(f'<span>{ltr(a)}<small>{L("per month", "در ماه")}</small></span>' for a in ["$10", "$20", "$50", "$100"])
+    num = lambda n: L(str(n), str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")))
+    step = lambda n, h, inner, extra="": f'<div class="gv-s"{extra}><i>{num(n)}</i><div><h3>{h}</h3>{inner}</div></div>'
+    chips = "".join(f'<button type="button" data-gamt="{a}" ' + ('class="on" aria-pressed="true"' if a == 20 else 'aria-pressed="false"') + f'>{ltr("$" + str(a))}</button>' for a in (10, 20, 50, 100))
+    sum_m = L("{a} every month is {y} a year.", "{a} در هر ماه، {y} در یک سال می‌شود.")
+    sum_o = L("A single gift of {a}.", "یک کمک یک‌باره {a}.")
+    s1 = f'''<div class="gv-am">{chips}<label class="gv-o"><span dir="ltr">$</span><input type="text" inputmode="numeric" maxlength="6" dir="ltr" placeholder="{L("Other", "دیگر")}" aria-label="{L("Other amount in dollars", "مبلغ دیگر به دالر")}" data-gother></label></div>
+      <p class="gv-sum" data-gsum data-m="{sum_m}" data-o="{sum_o}">{sum_m.replace("{a}", ltr("$20")).replace("{y}", ltr("$240"))}</p>'''
+    s2 = f'''<p>{L("Open your banking app, choose to pay someone new, and paste each line.", "اپ بانکی خود را باز کنید، پرداخت به شخص جدید را انتخاب کنید و هر خط را جای‌گذاری کنید.")}</p>
+      <div class="bank big">{row(L("Account name", "نام حساب"), LEGAL)}{row("BSB", "065-167", True)}{row(L("Account number", "شماره حساب"), "10581185")}<div><span>{L("Amount", "مبلغ")}</span><span class="v"><b dir="ltr" data-gshow>$20</b><button class="copy" data-copy="20" data-gcopy>{L("Copy", "کپی")}</button></span></div><div><span>{L("Description", "توضیح")}</span><span class="v"><b dir="ltr" data-gref>Monthly donation</b><button class="copy" data-copy="Monthly donation" data-grefc>{L("Copy", "کپی")}</button></span></div></div>
+      <p class="small">{L("The account is in the Maktab’s legal name,", "حساب به نام قانونی مکتب است:")} <b>{ltr(LEGAL)}</b>{L(". Your bank will show this name as the recipient.", ". بانک شما این نام را به عنوان گیرنده نشان می‌دهد.")}</p>'''
+    en = lambda w: L(f"<b>{w}</b>", f'<b dir="ltr">{w}</b>')
+    s3m = '<ul class="gv-l"><li>' + "</li><li>".join([
+        L("Before you confirm, look for an option called ", "پیش از تأیید، گزینه‌ای به یکی از این نام‌ها را پیدا کنید: ") + L(", ", "، ").join(en(w) for w in ("Repeat", "Recurring", "Schedule", "Frequency")) + ".",
+        L("Set it to ", "آن را روی ") + en("Monthly") + L(" and pick the day that suits you, for example your pay day.", " (ماهانه) بگذارید و روزی را که برایتان مناسب است انتخاب کنید، مثلاً روز معاش."),
+        L("Choose <b>no end date</b>. You can change or stop it in your banking app at any time.", "گزینه <b>بدون تاریخ ختم</b> را انتخاب کنید. هر وقت بخواهید می‌توانید آن را در اپ بانکی خود تغییر دهید یا متوقف کنید."),
+        L("Check the recipient and the amount, then confirm.", "گیرنده و مبلغ را بررسی کنید و سپس تأیید کنید."),
+    ]) + "</li></ul>"
+    s3o = f'<p>{L("Check the recipient and the amount, then confirm. That is all.", "گیرنده و مبلغ را بررسی کنید و سپس تأیید کنید. همین.")}</p>'
     return phead(L("Support our work", "از کار ما حمایت کنید"), L("Financial donations", "کمک‌های مالی"),
-                 L("Support the Maktab by bank transfer using the details below.", "با استفاده از معلومات زیر، از طریق انتقال بانکی از مکتب حمایت کنید."),
+                 L("Donate monthly or once by bank transfer. It takes about two minutes, and there are no fees.", "ماهانه یا یک‌بار، از طریق انتقال بانکی کمک کنید. حدود دو دقیقه وقت می‌گیرد و هیچ فیسی ندارد."),
                  "premium-giving.webp", DECOR()) + f'''
 <section class="secs"><div class="wrap">
-  <h2 class="stitle" style="margin-top:0">{L("Donate by bank transfer", "کمک از طریق انتقال بانکی")}</h2>
-  <p class="lead" style="max-width:760px">{L("Copy the details below. In your banking app, start a bank transfer, enter your donation amount and check the recipient before confirming.", "معلومات زیر را کپی کنید. در اپلیکیشن بانک خود انتقال بانکی را آغاز کنید، مبلغ کمک را وارد کنید و پیش از تأیید، گیرنده را بررسی کنید.")}</p>
-  <div class="bank big card">{row(L("Account name", "نام حساب"), LEGAL)}{row("BSB", "065-167", True)}{row(L("Account number", "شماره حساب"), "10581185")}</div>
-  <p class="small">{L("The account is in the Maktab’s legal name,", "حساب به نام قانونی مکتب است:")} <b>{ltr(LEGAL)}</b>{L(". Your bank will show this name as the recipient.", ". بانک شما این نام را به عنوان گیرنده نشان می‌دهد.")}</p>
-  <div class="grid2">
-    <div class="card pad"><h3>{L("One-off giving", "کمک یک‌باره")}</h3><p>{L("A single contribution made on one occasion, without an ongoing payment commitment.", "کمکی که یک بار پرداخت می‌شود، بدون تعهد پرداخت دوامدار.")}</p></div>
-    <div class="card pad"><h3>{L("Donate monthly", "کمک ماهانه")}</h3><p>{L("Set up a recurring transfer in your banking app with the details above, for example:", "با همین معلومات در اپ بانکی خود یک انتقال ماهانه تنظیم کنید، برای مثال:")}</p><div class="amts">{amts}</div></div>
+  <div class="give card" data-give>
+    <div class="gv-h"><h2>{L("Give in three steps", "کمک در سه قدم")}</h2>
+      <div class="gv-seg" role="group" aria-label="{L("How often", "چند وقت یک‌بار")}"><button type="button" class="on" aria-pressed="true" data-gmode="m">{L("Monthly", "ماهانه")}</button><button type="button" aria-pressed="false" data-gmode="o">{L("One-off", "یک‌باره")}</button></div></div>
+    {step(1, L("Choose an amount", "مبلغ را انتخاب کنید"), s1)}
+    {step(2, L("Copy the details into your banking app", "معلومات را در اپ بانکی خود کپی کنید"), s2)}
+    {step(3, L("Make it repeat every month", "آن را ماهانه تکرار کنید"), s3m, " data-gm")}
+    {step(3, L("Check and send", "بررسی و ارسال"), s3o, " data-go hidden")}
   </div>
   {notice(L("Questions about donating?", "سؤالی درباره کمک مالی دارید؟"), L("Contact the Maktab if you have a question about your transfer:", "اگر درباره انتقال خود سؤالی دارید با مکتب تماس بگیرید:") + f' <a class="textlink" href="{TEL}">{phone()}</a>')}
   <div class="cta"><a class="btn b2" href="{url("volunteer/")}">{L("Give your time or skills", "وقت یا مهارت خود را بدهید")}</a></div>
@@ -513,7 +530,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=27">
+<link rel="stylesheet" href="{{A}}/style.css?v=28">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -564,7 +581,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=11"></script>
+<script src="{{A}}/app.js?v=12"></script>
 <script src="{{A}}/mood.js?v=10"></script>
 </body>
 </html>

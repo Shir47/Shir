@@ -1167,3 +1167,50 @@ html.srch-open{overflow:hidden}
 @media (max-width:405px){nav .r .sbtn{width:28px;height:40px;background:none}}
 @media (max-width:385px){nav .r .sbtn{display:none}}
 @media (prefers-reduced-motion:reduce){.sr-bg,.sr-box{animation:none}}
+
+/* ================= donations: guided giving in three steps ================= */
+.give{padding:38px 44px 20px}
+.gv-h{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:26px;border-bottom:1px solid var(--line)}
+.gv-h h2{font-size:42px}
+[dir=rtl] .gv-h h2{font-size:32px}
+.gv-seg{display:flex;background:var(--bg);border-radius:999px;padding:5px}
+.gv-seg button{border:0;background:none;cursor:pointer;font:600 16px Figtree,Vazirmatn,sans-serif;color:var(--muted);padding:11px 24px;border-radius:999px;transition:background .2s,color .2s}
+.gv-seg button.on{background:var(--green);color:#fff;box-shadow:0 10px 20px -12px rgba(15,90,51,.9)}
+.gv-s{display:flex;gap:22px;padding:30px 0;border-bottom:1px solid var(--line)}
+.gv-s:last-child,.gv-s[data-gm]{border-bottom:0}
+.gv-s[hidden]{display:none}
+.gv-s>i{flex:none;display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--green-l);color:var(--green);font:700 18px Figtree,Vazirmatn,sans-serif;font-style:normal}
+.gv-s>div{flex:1;min-width:0}
+.gv-s h3{font-size:27px;line-height:1.2;padding-top:6px}
+[dir=rtl] .gv-s h3{font-size:23px}
+.gv-s p{margin-top:10px;color:var(--muted)}
+.gv-am{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.gv-am button,.gv-o{border:0;cursor:pointer;background:var(--bg);border-radius:18px;min-width:92px;padding:14px 22px;font-family:var(--display);font-weight:var(--dw);font-size:26px;line-height:1.1;color:var(--ink);box-shadow:inset 0 0 0 1.5px transparent;transition:background .2s,color .2s,box-shadow .2s,transform .2s cubic-bezier(.22,1,.36,1)}
+.gv-am button:hover{box-shadow:inset 0 0 0 1.5px var(--green)}
+.gv-am button.on{background:var(--green);color:#fff;transform:translateY(-2px);box-shadow:0 14px 24px -14px rgba(15,90,51,.9)}
+.gv-o{display:flex;align-items:center;gap:6px;cursor:text;direction:ltr}
+.gv-o input{width:86px;border:0;outline:0;background:none;font:inherit;color:inherit;padding:0}
+.gv-o input::placeholder{font:500 17px Figtree,Vazirmatn,sans-serif;color:#8a9aa8}
+.gv-o.on,.gv-o:focus-within{background:#fff;box-shadow:inset 0 0 0 2px var(--green)}
+.gv-s .gv-sum{margin-top:16px;font-weight:600;color:var(--green);min-height:1.6em}
+.gv-s .bank.big{background:var(--bg);margin-top:18px}
+.gv-s .small{margin-top:12px}
+.gv-l{margin-top:12px;padding-inline-start:22px;color:var(--muted)}
+.gv-l li{padding:5px 0}
+.gv-l b{color:var(--ink)}
+.gv-seg button:focus-visible,.gv-am button:focus-visible{outline:2px solid var(--green);outline-offset:2px}
+@media (max-width:1020px){
+  .give{padding:24px 20px 8px}
+  .gv-h h2{font-size:30px}
+  [dir=rtl] .gv-h h2{font-size:26px}
+  .gv-seg{width:100%}
+  .gv-seg button{flex:1;padding:11px 10px}
+  .gv-s{gap:14px;padding:24px 0}
+  .gv-s>i{width:36px;height:36px;font-size:16px}
+  .gv-s h3{font-size:22px;padding-top:4px}
+  [dir=rtl] .gv-s h3{font-size:20px}
+  .gv-am button,.gv-o{min-width:0;flex:1 1 calc(50% - 5px);font-size:23px;padding:13px 10px}
+  .gv-o{flex-basis:100%;justify-content:center}
+  .gv-o input{width:110px}
+}
+@media (max-width:520px){.gv-s{flex-direction:column;gap:10px}}
