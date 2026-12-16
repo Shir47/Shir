@@ -17,6 +17,7 @@
 		<nav class="nav" aria-label="Main"><?php echo eg_nav_items(); // phpcs:ignore ?></nav>
 		<div class="top-act">
 			<a class="ic" href="tel:<?php echo esc_attr( eg_detail( 'phone_link' ) ); ?>" aria-label="Call <?php echo esc_attr( eg_detail( 'phone' ) ); ?>"><?php echo eg_icon( 'phone' ); // phpcs:ignore ?></a>
+			<a class="ic ig-ic" href="<?php echo esc_url( eg_detail( 'instagram' ) ); ?>" target="_blank" rel="noopener" aria-label="Evolution Group on Instagram"><?php echo eg_icon( 'instagram' ); // phpcs:ignore ?></a>
 			<a class="btn g top-quote" href="<?php echo esc_url( home_url( '/#quote' ) ); ?>">Get a free quote</a>
 			<button class="ic k burger" type="button" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i></i></button>
 		</div>

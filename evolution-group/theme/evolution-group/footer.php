@@ -11,7 +11,7 @@
 			<nav class="foot-links" aria-label="Footer">
 				<?php echo eg_nav_items(); // phpcs:ignore ?>
 				<a href="<?php echo esc_url( home_url( '/#quote' ) ); ?>">Get a quote</a>
-				<a href="<?php echo esc_url( eg_detail( 'instagram' ) ); ?>">Instagram</a>
+				<a href="<?php echo esc_url( eg_detail( 'instagram' ) ); ?>" target="_blank" rel="noopener">Instagram</a>
 				<a href="<?php echo esc_url( eg_detail( 'facebook' ) ); ?>">Facebook</a>
 			</nav>
 		</div>
