@@ -404,6 +404,9 @@ def contact():
       <p style="font:var(--dw) 30px/1.3 var(--display);color:var(--ink);margin:6px 0">{ltr("20 Kylie Crescent,")}<br>{ltr("Ingle Farm, SA")}</p>
       <p>{L("Confirm the class time before travelling.", "پیش از حرکت، زمان کلاس را تأیید کنید.")}</p><a class="btn b2" style="margin-top:18px" href="{MAP}">{L("View address on map", "دیدن آدرس روی نقشه")}</a></div>
   </div>
+  <div class="card pad"><span class="pill gr">{L("Email", "ایمیل")}</span><h3 style="margin-top:14px">{L("Write to us", "به ما بنویسید")}</h3>
+    <a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="display:block;font:var(--dw) clamp(20px,5.4vw,34px)/1.3 var(--display);color:var(--green);margin:6px 0;overflow-wrap:anywhere">info@maktabalzahra.org.au</a>
+    <p>{L("For questions about classes, registration, donations or volunteering.", "برای پرسش درباره کلاس‌ها، ثبت نام، کمک‌های مالی یا داوطلبی.")}</p></div>
   <div class="card pad"><h3>{L("Social media", "شبکه‌های اجتماعی")}</h3><p>{L("Follow Maktab Alzahra SA on Instagram and YouTube, or join our WhatsApp channel for updates.", "مکتب الزهرا را در اینستاگرام و یوتیوب دنبال کنید، یا برای تازه‌ترین خبرها به کانال واتساپ ما بپیوندید.")}</p>
     <div class="cta" style="margin-top:18px"><a class="btn b2" href="{IG}">{L("Instagram", "اینستاگرام")}</a><a class="btn b2" href="{YT}">{L("YouTube", "یوتیوب")}</a><a class="btn b2" href="{WA}">{L("WhatsApp channel", "کانال واتساپ")}</a></div></div>
   <div class="card pad legal"><div><span class="pill gr">{L("Legal name", "نام قانونی")}</span><h3 style="margin-top:12px" dir="ltr">{LEGAL}</h3></div><p>{L("Use this name for bank transfers and official correspondence with Maktab Alzahra SA.", "برای انتقال بانکی و مکاتبات رسمی با مکتب الزهرا از این نام استفاده کنید.")}</p></div>
@@ -476,7 +479,7 @@ def layout(slug, title, body):
             "address": {"@type": "PostalAddress", "streetAddress": "20 Kylie Crescent", "addressLocality": "Ingle Farm", "addressRegion": "SA", "postalCode": "5098", "addressCountry": "AU"},
             "areaServed": "Adelaide", "isAccessibleForFree": True, "hasMap": MAP,
             "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "09:40"}],
-            "sameAs": [IG, YT, WA]}, ensure_ascii=False) + "</script>"
+            "email": "info@maktabalzahra.org.au", "sameAs": [IG, YT, WA]}, ensure_ascii=False) + "</script>"
     html = f'''<!doctype html>
 <html lang="{LANG}" dir="{L("ltr", "rtl")}">
 <head>
@@ -538,7 +541,7 @@ def layout(slug, title, body):
     <div><div class="l"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></div><p>{L("An Islamic educational and community organisation in Adelaide.", "یک نهاد آموزشی و اجتماعی اسلامی در ادلاید.")}</p></div>
     <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم"))])}</ul></div>
     <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Student login", "ورود شاگردان")}</a></li><li><a href="/portal/staff/?lang={LANG}">{L("Staff login", "ورود کارمندان")}</a></li></ul></div>
-    <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
+    <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><p class="fhrs"><a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="color:var(--green);text-decoration:underline">info@maktabalzahra.org.au</a></p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
   <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
   <p class="fby">{L("Website by", "طراحی وب‌سایت:")} <a href="https://afgweb.com.au" target="_blank" rel="noopener"><bdi dir="ltr">AFG Web</bdi></a></p>
