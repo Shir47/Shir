@@ -3,413 +3,416 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>SA Site Toilet & Fence Hire — Portable Toilets & Temporary Fencing, Adelaide</title>
+<title>SA Site — Toilet & Fence Hire, Adelaide</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,600;12..96,700;12..96,800&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
-  --navy:#1F1B52;
-  --navy-deep:#14112F;
-  --navy-soft:#2C2870;
+  --bg:#09090F;
+  --surface:#13131C;
+  --surface-2:#1B1B27;
+  --stroke:rgba(255,255,255,.09);
+  --text:#F4F2EC;
+  --dim:rgba(244,242,236,.62);
+  --faint:rgba(244,242,236,.38);
   --orange:#FF5A1F;
-  --concrete:#ECEAE3;
-  --concrete-2:#E0DDD3;
-  --paper:#F7F6F1;
-  --ink:#14112F;
-  --muted:#5E5C72;
-  --line:rgba(20,17,47,.16);
-  --line-light:rgba(255,255,255,.18);
-  --display:"Barlow Condensed","Arial Narrow",sans-serif;
-  --text:"Barlow",system-ui,sans-serif;
-  --mono:"JetBrains Mono",ui-monospace,monospace;
-  --pad:clamp(20px,4.2vw,60px);
+  --orange-2:#FF8A4C;
+  --cream:#F3F0E9;
+  --ink:#0E0E16;
+  --display:"Bricolage Grotesque",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,sans-serif;
+  --pad:clamp(18px,4vw,56px);
+  --r-xl:44px;--r-lg:32px;--r-md:20px;
   --ease:cubic-bezier(.22,1,.36,1);
 }
 *{box-sizing:border-box;margin:0;padding:0}
 html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
-body{font-family:var(--text);color:var(--ink);background:var(--concrete);font-size:18px;line-height:1.6;overflow-x:hidden}
+body{font-family:var(--body);background:var(--bg);color:var(--text);font-size:17px;line-height:1.6;overflow-x:hidden}
 img{display:block;max-width:100%}
 a{color:inherit;text-decoration:none}
 .wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad)}
-.mono{font-family:var(--mono);font-size:12px;letter-spacing:.08em;text-transform:uppercase;font-weight:500}
-.display{font-family:var(--display);font-weight:800;text-transform:uppercase;line-height:.86;letter-spacing:-.012em}
-.mesh{background-image:linear-gradient(var(--line) 1px,transparent 1px),linear-gradient(90deg,var(--line) 1px,transparent 1px);background-size:26px 52px}
-.mesh-light{background-image:linear-gradient(rgba(255,255,255,.07) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.07) 1px,transparent 1px);background-size:26px 52px}
+h1,h2,h3{font-family:var(--display);font-weight:700;letter-spacing:-.032em;line-height:.96;font-variant-ligatures:none}
+.eyebrow{display:inline-flex;align-items:center;gap:10px;font-size:14px;font-weight:500;color:var(--dim);padding:8px 16px 8px 12px;border:1px solid var(--stroke);border-radius:99px;background:rgba(255,255,255,.03)}
+.eyebrow i{width:8px;height:8px;border-radius:50%;background:var(--orange);box-shadow:0 0 0 4px rgba(255,90,31,.22)}
+.btn{display:inline-flex;align-items:center;gap:12px;min-height:58px;padding:0 10px 0 28px;border-radius:99px;font-weight:600;font-size:17px;background:var(--orange);color:var(--ink);transition:transform .35s var(--ease),box-shadow .35s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 16px 40px -12px rgba(255,90,31,.7)}
+.btn .arr{width:40px;height:40px;border-radius:50%;background:var(--ink);color:#fff;display:grid;place-items:center}
+.btn .arr svg,.round svg{width:17px;height:17px}
+.btn.ghost{background:rgba(255,255,255,.06);border:1px solid var(--stroke);color:var(--text);padding:0 28px}
+.round{width:54px;height:54px;border-radius:50%;display:grid;place-items:center;background:var(--text);color:var(--ink);flex:none;transition:transform .35s var(--ease)}
+a:hover>.round,.card:hover .round{transform:rotate(45deg)}
 
 /* NAV */
-.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;border-bottom:1px solid var(--line);position:relative;z-index:5}
-.nav img{height:62px;width:auto}
-.nav ul{display:flex;gap:40px;list-style:none;font-weight:500;font-size:16px}
-.nav ul a{padding:12px 0;position:relative}
-.nav ul a::after{content:"";position:absolute;left:0;right:100%;bottom:6px;height:2px;background:var(--orange);transition:right .4s var(--ease)}
-.nav ul a:hover::after{right:0}
-.btn{display:inline-flex;align-items:center;gap:14px;min-height:56px;padding:0 26px;font-family:var(--display);font-weight:700;font-size:21px;letter-spacing:.03em;text-transform:uppercase;background:var(--orange);color:var(--navy-deep);transition:transform .3s var(--ease),background .3s}
-.btn:hover{transform:translateY(-2px)}
-.btn svg{width:18px;height:18px}
-.btn.ghost{background:transparent;border:1.5px solid var(--ink);color:var(--ink)}
-.btn.dark{background:var(--navy-deep);color:#fff}
+.nav{position:relative;z-index:10;margin-top:22px;display:flex;align-items:center;justify-content:space-between;padding:10px 10px 10px 26px;border-radius:99px;background:rgba(255,255,255,.05);border:1px solid var(--stroke);backdrop-filter:blur(18px)}
+.nav img{height:44px;filter:brightness(0) invert(1)}
+.nav ul{display:flex;gap:6px;list-style:none}
+.nav ul a{display:block;padding:10px 18px;border-radius:99px;font-size:15.5px;font-weight:500;color:var(--dim);transition:.3s}
+.nav ul a:hover{background:rgba(255,255,255,.08);color:var(--text)}
+.nav .btn{min-height:48px;padding:0 22px;font-size:16px}
+.burger{display:none}
 
 /* HERO */
-.hero{position:relative;padding-bottom:0}
-.hero-grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;position:relative;padding-top:54px}
-.hero-meta{grid-column:1/-1;display:flex;justify-content:space-between;gap:20px;color:var(--muted);margin-bottom:34px}
-.hero-meta b{color:var(--orange);font-weight:500}
-.hero h1{grid-column:1/-1;font-size:clamp(76px,10.2vw,150px);position:relative;z-index:2;color:var(--navy)}
-.hero h1 span{display:block}
-.hero h1 .out{color:transparent;-webkit-text-stroke:2px var(--navy)}
-.hero h1 .amp{color:var(--orange)}
-.hero-unit{position:absolute;right:3%;bottom:0;width:29%;z-index:3;pointer-events:none}
-.hero-unit .slab{position:absolute;left:-12%;right:-12%;bottom:0;top:30%;background:var(--orange);z-index:-1}
-.hero-unit .slab::after{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(20,17,47,.22) 1px,transparent 1px),linear-gradient(90deg,rgba(20,17,47,.22) 1px,transparent 1px);background-size:26px 52px}
-.hero-unit img{width:100%;position:relative;margin-bottom:34px;filter:drop-shadow(0 30px 30px rgba(20,17,47,.35))}
-.tag{position:absolute;background:var(--navy-deep);color:#fff;padding:9px 13px;white-space:nowrap}
-.tag::before{content:"";position:absolute;top:50%;right:100%;width:46px;height:1px;background:var(--navy-deep)}
-.tag.t1{left:-62%;top:9%}
-.tag.t1::before{left:100%;right:auto}
-.tag.t2{left:-52%;top:80%}
-.tag.t2::before{left:100%;right:auto}
-.hero-foot{grid-column:1/8;display:grid;grid-template-columns:1fr;gap:30px;padding:44px 0 70px;position:relative;z-index:2}
-.hero-foot p{font-size:22px;line-height:1.45;max-width:30ch;font-weight:500}
-.cta-row{display:flex;gap:14px;flex-wrap:wrap;align-items:center}
+.hero{position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;width:1100px;height:1100px;right:-260px;top:-80px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,31,.34),rgba(255,90,31,0));pointer-events:none}
+.hero-grid{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:78px 0 64px;align-items:center}
+.hero-copy{grid-column:1/8}
+.hero h1{font-size:clamp(54px,8.1vw,122px);margin:28px 0 30px;font-weight:700}
+.hero h1 em{font-style:normal;background:linear-gradient(100deg,var(--orange),#FFB37A);-webkit-background-clip:text;background-clip:text;color:transparent}
+.hero-copy>p{font-size:21px;line-height:1.5;color:var(--dim);max-width:33ch}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:38px}
+.stage{grid-column:8/-1;position:relative;height:660px;border-radius:var(--r-xl);background:linear-gradient(160deg,#1E1E2C 0%,#101018 60%);border:1px solid var(--stroke);overflow:visible}
+.stage::before{content:"";position:absolute;inset:0;border-radius:inherit;background:radial-gradient(60% 46% at 50% 86%,rgba(255,90,31,.6),transparent 70%),linear-gradient(rgba(255,255,255,.05) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.05) 1px,transparent 1px);background-size:auto,44px 44px,44px 44px;-webkit-mask-image:linear-gradient(#000 60%,transparent)}
+.stage::after{content:"";position:absolute;left:14%;right:14%;bottom:34px;height:40px;border-radius:50%;background:rgba(0,0,0,.6);filter:blur(22px)}
+.stage .unit{position:absolute;left:50%;bottom:44px;height:88%;transform:translateX(-50%);z-index:2;filter:drop-shadow(0 30px 40px rgba(0,0,0,.5))}
+.chip{position:absolute;z-index:3;display:flex;align-items:center;gap:12px;padding:12px 18px 12px 12px;border-radius:18px;background:rgba(20,20,30,.72);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(14px);font-weight:500;font-size:15px;white-space:nowrap;box-shadow:0 20px 40px -16px rgba(0,0,0,.7)}
+.chip b{width:34px;height:34px;border-radius:11px;background:var(--orange);color:var(--ink);display:grid;place-items:center}
+.chip b svg{width:17px;height:17px}
+.chip small{display:block;color:var(--faint);font-size:12.5px;font-weight:400;line-height:1.2}
+.chip.c1{left:-46px;top:86px}
+.chip.c2{right:-22px;top:300px}
+.chip.c3{left:-28px;bottom:74px;padding:10px 20px 10px 10px}
+.chip.c3 img{width:58px;height:58px;border-radius:12px;object-fit:cover}
+.strip{position:relative;display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--stroke);padding:28px 0 34px}
+.strip div{padding-left:24px;border-left:1px solid var(--stroke)}
+.strip div:first-child{padding-left:0;border:0}
+.strip small{display:block;color:var(--faint);font-size:13.5px}
+.strip strong{font-family:var(--display);font-weight:600;font-size:22px;letter-spacing:-.02em}
 
-/* TICKER */
-.ticker{background:var(--navy-deep);color:#fff;overflow:hidden;white-space:nowrap;padding:18px 0;position:relative;z-index:4}
-.ticker div{display:inline-flex;gap:38px;font-family:var(--display);font-weight:700;font-size:26px;text-transform:uppercase;letter-spacing:.04em;animation:slide 40s linear infinite}
-.ticker i{color:var(--orange);font-style:normal}
+/* MARQUEE */
+.marq{overflow:hidden;white-space:nowrap;padding:26px 0 30px;border-top:1px solid var(--stroke)}
+.marq div{display:inline-flex;align-items:center;gap:40px;font-family:var(--display);font-weight:800;font-size:clamp(64px,9.6vw,140px);letter-spacing:-.045em;line-height:1;animation:slide 44s linear infinite}
+.marq span:nth-child(4n+1){color:transparent;-webkit-text-stroke:1.5px rgba(244,242,236,.4)}
+.marq s{width:.42em;height:.42em;border-radius:50%;background:var(--orange);flex:none}
 @keyframes slide{to{transform:translateX(-50%)}}
 
-/* ABOUT */
-.about{background:var(--paper);padding:130px 0 140px}
-.about-grid{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;row-gap:70px;align-items:start}
-.label{display:flex;align-items:center;gap:12px;color:var(--muted)}
-.label::before{content:"";width:10px;height:10px;background:var(--orange)}
-.about .label{grid-column:1/3;padding-top:14px}
-.about h2{grid-column:3/-1;font-family:var(--display);font-weight:700;font-size:clamp(38px,4.9vw,70px);line-height:1.02;text-transform:uppercase;letter-spacing:-.005em;color:var(--navy)}
-.about h2 em{font-style:normal;color:var(--orange)}
-.about-photo{grid-column:1/8;position:relative}
-.about-photo img{width:100%;aspect-ratio:4/3;object-fit:cover}
-.about-photo figcaption{position:absolute;left:0;bottom:0;background:var(--orange);color:var(--navy-deep);padding:12px 16px}
-.about-copy{grid-column:9/-1;align-self:end}
-.about-copy p{color:var(--muted);margin-bottom:22px}
-.about-copy p:first-child{color:var(--ink);font-size:22px;line-height:1.45;font-weight:500}
-.facts{list-style:none;margin-top:38px;border-top:1.5px solid var(--ink)}
-.facts li{display:flex;justify-content:space-between;gap:20px;padding:16px 0;border-bottom:1px solid var(--line);font-weight:500}
-.facts span:last-child{color:var(--muted);text-align:right;font-weight:400}
+/* BENTO */
+.sec{padding:120px 0}
+.sec-head{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:54px;flex-wrap:wrap}
+.sec-head h2{font-size:clamp(44px,5.9vw,86px);margin-top:22px;max-width:12ch}
+.sec-head p{max-width:36ch;color:var(--dim);font-size:19px;line-height:1.5}
+.bento{display:grid;grid-template-columns:repeat(12,1fr);grid-auto-rows:316px;gap:20px}
+.card{position:relative;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--stroke);overflow:hidden;padding:34px;display:flex;flex-direction:column}
+.num{font-size:14px;font-weight:500;color:var(--faint);display:flex;align-items:center;gap:10px}
+.num::before{content:"";width:22px;height:1px;background:var(--orange)}
+.card h3{font-size:clamp(34px,3.5vw,52px);margin:16px 0 14px}
+.card p{color:var(--dim);max-width:30ch}
+.tags{display:flex;gap:8px;flex-wrap:wrap;margin-top:22px}
+.tags span{padding:8px 16px;border-radius:99px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);font-size:14.5px;font-weight:500}
+.c-toilets{grid-column:span 7;grid-row:span 2;background:linear-gradient(150deg,#1D1D2A,#0F0F17)}
+.c-toilets::before{content:"";position:absolute;right:-120px;bottom:-200px;width:700px;height:700px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,31,.42),transparent)}
+.c-toilets .units{position:absolute;right:26px;bottom:26px;display:flex;align-items:flex-end;gap:10px}
+.c-toilets .units img{height:430px;width:auto;filter:drop-shadow(0 24px 30px rgba(0,0,0,.55))}
+.c-toilets .units img:first-child{height:380px;margin-right:-36px;opacity:.96}
+.c-toilets .round{position:absolute;left:34px;bottom:34px}.c-toilets .tags{max-width:200px}.c-toilets p{max-width:25ch}
+.c-fence{grid-column:span 5;justify-content:flex-end;color:#fff}
+.c-fence>img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.c-fence::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(9,9,15,.15) 0%,rgba(9,9,15,.92) 88%)}
+.c-fence>*:not(img){position:relative;z-index:2}
+.c-fence h3{margin-bottom:8px;font-size:clamp(30px,3vw,44px)}
+.c-fence p{color:rgba(255,255,255,.78);max-width:36ch}
+.c-fence .num{color:rgba(255,255,255,.7);position:absolute;top:34px;left:34px}
+.c-fence .round{position:absolute;top:26px;right:26px}
+.c-hours{grid-column:span 3;justify-content:space-between}
+.live{display:inline-flex;align-items:center;gap:9px;font-size:14px;font-weight:500;color:#8BE3A7}
+.live i{width:8px;height:8px;border-radius:50%;background:#4ADE80;box-shadow:0 0 0 4px rgba(74,222,128,.2)}
+.c-hours dl{display:grid;grid-template-columns:1fr auto;row-gap:9px;font-size:16px}
+.c-hours dt{color:var(--dim)}
+.c-hours dd{font-weight:600}
+.c-hours h4{font-family:var(--display);font-weight:600;font-size:26px;letter-spacing:-.03em;line-height:1.05}
+.c-quote{grid-column:span 2;background:var(--orange);color:var(--ink);border:0;justify-content:space-between;padding:26px}
+.c-quote h4{font-family:var(--display);font-weight:700;font-size:32px;letter-spacing:-.04em;line-height:.98}
+.c-quote .round{background:var(--ink);color:#fff}
 
-/* SERVICES */
-.services{background:var(--navy);color:#fff;padding:130px 0 0;position:relative}
-.services::before{content:"";position:absolute;inset:0;pointer-events:none}
-.services .head{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;align-items:end;margin-bottom:80px;position:relative}
-.services .label{grid-column:1/3;color:rgba(255,255,255,.6);align-self:start;padding-top:18px}
-.services h2{grid-column:3/10;font-size:clamp(64px,9.6vw,140px)}
-.services h2 span{color:var(--orange)}
-.services .head p{grid-column:10/-1;color:rgba(255,255,255,.72);font-size:17px;padding-bottom:10px}
-.svc{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;border-top:1px solid var(--line-light);position:relative}
-.svc-vis{grid-column:1/7;position:relative;min-height:640px;display:flex;align-items:flex-end;justify-content:center;gap:0;overflow:hidden}
-.svc-vis.units{background:var(--navy-soft)}
-.svc-vis.units img{height:520px;width:auto;margin:0 6px 40px;position:relative;filter:drop-shadow(0 24px 26px rgba(0,0,0,.45))}
-.svc-vis .big{position:absolute;left:22px;top:6px;font-family:var(--display);font-weight:800;font-size:230px;line-height:1;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.28)}
-.svc-vis.photo img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.svc-vis.photo .big{-webkit-text-stroke:1.5px rgba(255,255,255,.75);z-index:2}
-.svc-body{grid-column:8/-1;padding:64px 0 64px;display:flex;flex-direction:column;justify-content:space-between;gap:50px}
-.svc.flip .svc-vis{grid-column:7/-1;order:2}
-.svc.flip .svc-body{grid-column:1/6;order:1}
-.svc-body h3+p{margin-top:22px}.svc-body h3{font-family:var(--display);font-weight:800;font-size:clamp(48px,5.4vw,78px);line-height:.9;text-transform:uppercase}
-.svc-body>p{color:rgba(255,255,255,.72);max-width:38ch;margin-top:20px}
-.rows{list-style:none}
-.rows li{display:grid;grid-template-columns:56px 1fr 28px;gap:10px;align-items:start;padding:24px 0;border-top:1px solid var(--line-light)}
-.rows li:last-child{border-bottom:1px solid var(--line-light)}
-.rows .n{color:var(--orange);padding-top:7px}
-.rows h4{font-family:var(--display);font-weight:700;font-size:28px;text-transform:uppercase;letter-spacing:.01em;line-height:1.1}
-.rows p{color:rgba(255,255,255,.66);font-size:16px;margin-top:6px;max-width:42ch}
-.rows svg{width:22px;height:22px;margin-top:6px;color:var(--orange)}
+/* ABOUT (light) */
+.about{background:var(--cream);color:var(--ink);border-radius:var(--r-xl);margin:0 12px;padding:110px 0}
+.about .eyebrow{color:rgba(14,14,22,.7);border-color:rgba(14,14,22,.14);background:transparent}
+.about-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end}
+.about h2{grid-column:1/-1;font-size:clamp(36px,5.1vw,74px);font-weight:600;letter-spacing:-.04em;line-height:1.02;margin:26px 0 64px;max-width:19ch}
+.about h2 span{color:rgba(14,14,22,.34)}
+.about figure{grid-column:1/8;border-radius:var(--r-lg);overflow:hidden;position:relative}
+.about figure img{width:100%;aspect-ratio:16/10.5;object-fit:cover}
+.about figcaption{position:absolute;left:18px;bottom:18px;padding:9px 16px;border-radius:99px;background:rgba(14,14,22,.78);color:#fff;font-size:14px;font-weight:500;backdrop-filter:blur(10px)}
+.about-side{grid-column:8/-1;padding-left:30px}
+.about-side>p{font-size:19px;line-height:1.55;color:rgba(14,14,22,.7)}
+.pts{list-style:none;margin-top:34px}
+.pts li{display:flex;gap:16px;align-items:center;padding:18px 0;border-top:1px solid rgba(14,14,22,.12)}
+.pts b{width:40px;height:40px;border-radius:13px;background:var(--ink);color:var(--orange);display:grid;place-items:center;flex:none}
+.pts b svg{width:19px;height:19px}
+.pts strong{display:block;font-family:var(--display);font-size:21px;font-weight:600;letter-spacing:-.02em;line-height:1.2}
+.pts small{color:rgba(14,14,22,.6);font-size:15px}
 
-/* PROCESS */
-.process{background:var(--concrete);padding:130px 0}
-.process .top{display:flex;justify-content:space-between;align-items:end;gap:40px;margin-bottom:64px;flex-wrap:wrap}
-.process h2{font-size:clamp(56px,7.6vw,110px);color:var(--navy)}
-.steps{display:grid;grid-template-columns:repeat(3,1fr);border-top:1.5px solid var(--ink)}
-.step{padding:30px 34px 10px 0;border-right:1px solid var(--line);position:relative}
-.step+.step{padding-left:34px}
-.step:last-child{border-right:0}
-.step .n{font-family:var(--display);font-weight:800;font-size:110px;line-height:1;color:var(--orange)}
-.step h3{font-family:var(--display);font-weight:700;font-size:34px;text-transform:uppercase;margin:14px 0 8px;color:var(--navy)}
-.step p{color:var(--muted);max-width:30ch}
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.step{border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--stroke);padding:32px 34px 38px;min-height:330px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.step .n{font-family:var(--display);font-weight:800;font-size:150px;line-height:.8;letter-spacing:-.06em;color:transparent;-webkit-text-stroke:1.5px rgba(244,242,236,.42);align-self:flex-end}
+.step:nth-child(3) .n{-webkit-text-stroke:0;color:var(--orange)}
+.step h3{font-size:34px;margin-bottom:10px}
+.step p{color:var(--dim);max-width:30ch}
 
-/* CONTACT */
-.contact{background:var(--orange);color:var(--navy-deep);position:relative;overflow:hidden}
-.contact::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(20,17,47,.13) 1px,transparent 1px),linear-gradient(90deg,rgba(20,17,47,.13) 1px,transparent 1px);background-size:26px 52px}
-.contact .wrap{position:relative;display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;padding-top:120px;padding-bottom:120px}
-.contact .left{grid-column:1/8}
-.contact .label{color:var(--navy-deep)}
-.contact .label::before{background:var(--navy-deep)}
-.contact h2{font-size:clamp(64px,9.4vw,136px);margin:26px 0 30px}
-.contact .left>p{font-size:22px;font-weight:500;line-height:1.45;max-width:32ch}
-.phone{display:block;font-family:var(--display);font-weight:800;font-size:clamp(60px,8.6vw,124px);line-height:.9;margin-top:64px;letter-spacing:-.01em}
-.phone small{display:block;font-family:var(--mono);font-size:12px;letter-spacing:.08em;font-weight:500;margin-bottom:14px}
-.alt{display:flex;gap:34px;flex-wrap:wrap;margin-top:22px;font-weight:600;font-size:19px}
-.alt a{border-bottom:2px solid var(--navy-deep)}
-form{grid-column:8/-1;background:var(--navy-deep);color:#fff;padding:44px 40px 40px;align-self:start;box-shadow:16px 16px 0 rgba(20,17,47,.25)}
-form h3{font-family:var(--display);font-weight:800;font-size:44px;text-transform:uppercase;line-height:1;margin-bottom:6px}
-form>p{color:rgba(255,255,255,.65);font-size:16px;margin-bottom:26px}
-.field{display:block;margin-bottom:18px}
-.field span{display:block;color:rgba(255,255,255,.6);margin-bottom:8px}
-.field input,.field textarea,.seg{width:100%;background:transparent;border:1px solid rgba(255,255,255,.28);color:#fff;font:inherit;font-size:17px;padding:14px 16px;min-height:54px;border-radius:0;outline:0;transition:border-color .3s}
-.field input:focus,.field textarea:focus{border-color:var(--orange)}
-.field textarea{min-height:104px;resize:vertical}
-.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
-.seg{display:grid;grid-template-columns:repeat(3,1fr);padding:0;border:0;gap:8px}
-.seg label{display:flex;align-items:center;justify-content:center;min-height:54px;border:1px solid rgba(255,255,255,.28);font-weight:500;font-size:16px;cursor:pointer}
-.seg label.on{background:#fff;color:var(--navy-deep);border-color:#fff}
-form .btn{width:100%;justify-content:space-between;margin-top:8px}
+/* CTA */
+.cta-card{position:relative;border-radius:var(--r-xl);background:linear-gradient(135deg,#FF5A1F 0%,#FF7A3A 60%,#FFA466 100%);color:var(--ink);display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding:72px 64px;overflow:hidden}
+.cta-card::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(14,14,22,.1) 1px,transparent 1px),linear-gradient(90deg,rgba(14,14,22,.1) 1px,transparent 1px);background-size:44px 44px;-webkit-mask-image:radial-gradient(80% 90% at 0% 100%,#000,transparent)}
+.cta-card>*{position:relative}
+.cta-left{grid-column:1/7;display:flex;flex-direction:column;justify-content:space-between;gap:50px}
+.cta-left h2{font-size:clamp(52px,7vw,104px);font-weight:700}
+.cta-left>div>p{font-size:20px;line-height:1.5;max-width:30ch;margin-top:24px;font-weight:500;color:rgba(14,14,22,.78)}
+.tel small{display:block;font-size:14px;font-weight:600;opacity:.7;margin-bottom:6px}
+.tel a.big{display:block;font-family:var(--display);font-weight:800;font-size:clamp(46px,6.2vw,92px);letter-spacing:-.05em;line-height:.95}
+.tel .more{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+.tel .more a{padding:10px 18px;border-radius:99px;background:rgba(14,14,22,.1);font-weight:600;font-size:15.5px}
+form{grid-column:8/-1;background:var(--ink);color:var(--text);border-radius:var(--r-lg);padding:36px;box-shadow:0 40px 80px -30px rgba(14,14,22,.6)}
+form h3{font-size:34px;margin-bottom:6px}
+form>p{color:var(--dim);font-size:15.5px;margin-bottom:24px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;padding:6px;border-radius:18px;background:rgba(255,255,255,.06);margin-bottom:16px}
+.seg label{display:grid;place-items:center;min-height:46px;border-radius:13px;font-weight:600;font-size:15.5px;color:var(--dim);cursor:pointer;transition:.3s}
+.seg label.on{background:var(--text);color:var(--ink)}
+.f{display:block;margin-bottom:12px}
+.f input,.f textarea{width:100%;min-height:56px;padding:16px 18px;border-radius:16px;border:1px solid var(--stroke);background:rgba(255,255,255,.04);color:var(--text);font:inherit;outline:0;transition:border-color .3s}
+.f input::placeholder,.f textarea::placeholder{color:var(--faint)}
+.f input:focus,.f textarea:focus{border-color:var(--orange)}
+.f textarea{min-height:110px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+form .btn{width:100%;justify-content:space-between;border:0;cursor:pointer;margin-top:6px;font-family:inherit}
 
 /* FOOTER */
-footer{background:var(--navy-deep);color:#fff;padding:90px 0 0}
-.foot{display:grid;grid-template-columns:repeat(12,1fr);column-gap:24px;row-gap:50px;padding-bottom:70px}
-.foot .brand{grid-column:1/5}
-.foot .brand img{height:96px;filter:brightness(0) invert(1)}
-.foot .brand p{color:rgba(255,255,255,.6);margin-top:22px;max-width:30ch}
+footer{padding:90px 0 0}
+.foot{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding-bottom:60px}
+.foot .brand{grid-column:1/6}
+.foot .brand img{height:84px;filter:brightness(0) invert(1)}
+.foot .brand p{color:var(--dim);margin-top:20px;max-width:30ch}
 .foot .col{grid-column:span 2}
-.foot .col.hours{grid-column:span 4}
-.foot h5{color:var(--orange);margin-bottom:18px}
-.foot .col p,.foot .col a{display:block;color:rgba(255,255,255,.82);font-size:17px;line-height:1.7}
-.hours dl{display:grid;grid-template-columns:1fr auto;row-gap:6px;font-size:17px;color:rgba(255,255,255,.82)}
-.hours dd{text-align:right}
-.hours .closed{color:rgba(255,255,255,.45)}
-.giant{font-family:var(--display);font-weight:800;text-transform:uppercase;font-size:33.5vw;line-height:.74;letter-spacing:-.015em;color:transparent;-webkit-text-stroke:1.5px rgba(255,255,255,.2);white-space:nowrap;text-align:center;overflow:hidden;padding-top:.04em;height:.62em}
-.legal{display:flex;justify-content:space-between;gap:20px;padding:22px 0;border-top:1px solid var(--line-light);color:rgba(255,255,255,.5)}
+.foot .col.wide{grid-column:span 3}
+.foot h5{font-size:13.5px;font-weight:500;color:var(--faint);margin-bottom:16px}
+.foot .col p,.foot .col a{display:block;line-height:1.75}
+.foot .col a:hover{color:var(--orange)}
+.foot dl{display:grid;grid-template-columns:1fr auto;row-gap:4px}
+.foot .off{color:var(--faint)}
+.giant{font-family:var(--display);font-weight:800;font-size:25.6vw;letter-spacing:-.06em;line-height:.74;text-align:center;white-space:nowrap;background:linear-gradient(180deg,rgba(244,242,236,.2),rgba(244,242,236,0) 82%);-webkit-background-clip:text;background-clip:text;color:transparent;height:.6em;overflow:hidden;user-select:none}
+.legal{display:flex;justify-content:space-between;gap:16px;padding:22px 0 28px;border-top:1px solid var(--stroke);color:var(--faint);font-size:14px}
 
 /* MOTION */
-.rv{opacity:0;transform:translateY(28px);transition:opacity .7s var(--ease),transform .7s var(--ease)}
+.rv{opacity:0;transform:translateY(30px) scale(.985);transition:opacity .8s var(--ease),transform .8s var(--ease)}
 .rv.in,.static .rv{opacity:1;transform:none}
-.hero h1 span{animation:rise .9s var(--ease) both}
-.hero h1 span:nth-child(2){animation-delay:.08s}
-.hero h1 span:nth-child(3){animation-delay:.16s}
-.hero-unit{animation:drop 1.1s var(--ease) .25s both}
-@keyframes rise{from{opacity:0;transform:translateY(40px)}}
-@keyframes drop{from{opacity:0;transform:translateY(-40px)}}
+.stage .unit{animation:float 7s ease-in-out infinite}
+.chip{animation:bob 6s ease-in-out infinite}
+.chip.c2{animation-delay:-2s}.chip.c3{animation-delay:-4s}
+@keyframes float{50%{transform:translateX(-50%) translateY(-10px)}}
+@keyframes bob{50%{transform:translateY(-8px)}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
 .static *{animation:none!important}
 
 /* MOBILE */
-.burger{display:none}
 @media (max-width:900px){
-  body{font-size:17px}
+  body{font-size:16px}
+  :root{--r-xl:30px;--r-lg:24px}
+  .nav{padding:8px 8px 8px 18px;margin-top:14px}
   .nav ul,.nav .btn{display:none}
-  .nav img{height:50px}
-  .burger{display:flex;width:48px;height:48px;flex-direction:column;justify-content:center;gap:7px;align-items:flex-end}
-  .burger i{height:2px;background:var(--ink);width:30px}
-  .burger i:last-child{width:20px}
-  .hero-grid{padding-top:28px}
-  .hero-meta{flex-direction:column;gap:4px;margin-bottom:22px}
-  .hero-meta span:nth-child(2){display:none}
-  .hero h1{font-size:23.5vw}
-  .hero-unit{position:relative;grid-column:1/-1;width:62%;right:auto;bottom:auto;margin:34px auto 0}
-  .hero-unit .slab{bottom:10px;left:-34%;right:-34%}
-  .tag{display:none}
-  .hero-foot{grid-column:1/-1;padding:60px 0 50px}
-  .hero-foot p{font-size:20px}
-  .cta-row .btn{width:100%;justify-content:space-between}
-  .ticker div{font-size:20px}
-  .about,.process{padding:80px 0}
-  .about .label,.about h2,.about-photo,.about-copy{grid-column:1/-1}
-  .about-grid{row-gap:28px}
-  .about-copy{margin-top:10px}
-  .services{padding-top:80px}
-  .services .head{margin-bottom:44px;row-gap:18px}
-  .services .label,.services h2,.services .head p{grid-column:1/-1}
-  .svc-vis,.svc.flip .svc-vis{grid-column:1/-1;min-height:380px;order:0;margin:0 calc(var(--pad) * -1)}
-  .svc-vis.units img{height:300px;margin:0 2px 26px}
-  .svc-vis .big{font-size:130px}
-  .svc-body,.svc.flip .svc-body{grid-column:1/-1;padding:40px 0 56px;gap:30px;order:1}
-  .steps{grid-template-columns:1fr}
-  .step,.step+.step{padding:24px 0 26px;border-right:0;border-bottom:1px solid var(--line)}
-  .step .n{font-size:84px}
-  .contact .wrap{padding-top:80px;padding-bottom:80px}
-  .contact .left,form{grid-column:1/-1}
-  .phone{margin-top:40px}
-  form{margin-top:54px;padding:32px 22px;box-shadow:8px 8px 0 rgba(20,17,47,.25)}
+  .nav img{height:38px}
+  .burger{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--text);border:0;color:var(--ink)}
+  .burger svg{width:20px;height:20px}
+  .hero::before{width:700px;height:700px;right:-300px;top:300px}
+  .hero-grid{padding:40px 0 40px;gap:0}
+  .hero-copy,.stage{grid-column:1/-1}
+  .hero h1{font-size:15vw;margin:22px 0 22px}
+  .hero-copy>p{font-size:18px}
+  .cta{margin-top:28px}
+  .cta .btn{width:100%;justify-content:space-between}
+  .cta .btn.ghost{justify-content:center}
+  .stage{height:460px;margin-top:44px}
+  .chip{font-size:13.5px;padding:9px 14px 9px 9px}
+  .chip.c1{left:12px;top:16px}
+  .chip.c2{right:10px;top:auto;bottom:150px}
+  .chip.c3{left:12px;bottom:14px}
+  .chip.c3 img{width:44px;height:44px}
+  .strip{grid-template-columns:1fr 1fr;row-gap:22px;padding:24px 0}
+  .strip div:nth-child(3){padding-left:0;border:0}
+  .strip strong{font-size:18px}
+  .sec{padding:76px 0}
+  .sec-head{margin-bottom:34px;gap:18px}
+  .sec-head p{font-size:17px}
+  .bento{grid-auto-rows:auto;gap:14px}
+  .card{padding:26px}
+  .c-toilets,.c-fence,.c-hours,.c-quote{grid-column:1/-1;grid-row:auto}
+  .c-toilets{padding-bottom:330px}
+  .c-toilets .units{left:0;right:0;justify-content:center;bottom:18px}.c-toilets .tags,.c-toilets p{max-width:none}
+  .c-toilets .units img{height:280px}
+  .c-toilets .units img:first-child{height:246px;margin-right:-22px}
+  .c-toilets .round{left:auto;right:22px;top:22px;bottom:auto}
+  .c-fence{min-height:400px}
+  .c-fence .num{top:26px;left:26px}
+  .c-hours{gap:26px}
+  .c-quote{flex-direction:row;align-items:center;padding:24px 26px}
+  .about{margin:0 8px;padding:70px 0}
+  .about h2{margin:22px 0 36px}
+  .about figure,.about-side{grid-column:1/-1}
+  .about figure img{aspect-ratio:4/3.4}
+  .about-side{padding:18px 0 0}
+  .steps{grid-template-columns:1fr;gap:14px}
+  .step{min-height:0;gap:24px;padding:26px}
+  .step .n{font-size:110px}
+  .cta-card{padding:40px 22px 22px;gap:0}
+  .cta-left,form{grid-column:1/-1}
+  .cta-left{gap:38px}
+  form{margin-top:40px;padding:24px 20px}
   .two{grid-template-columns:1fr}
-  .foot .brand,.foot .col,.foot .col.hours{grid-column:1/-1}
-  .foot{row-gap:36px}
-  .legal{flex-direction:column;gap:6px}
+  footer{padding-top:64px}
+  .foot{row-gap:34px}
+  .foot .brand,.foot .col.wide{grid-column:1/-1}
+  .foot .col{grid-column:span 6}
+  .legal{flex-direction:column;gap:4px}
 }
 </style>
 </head>
 <body>
 
-<header class="hero mesh">
+<header class="hero">
   <div class="wrap">
     <nav class="nav">
       <a href="#"><img src="assets/logo.png" alt="SA Site Toilet & Fence Hire"></a>
       <ul>
-        <li><a href="#toilets">Portable toilets</a></li>
-        <li><a href="#fencing">Temporary fencing</a></li>
+        <li><a href="#hire">Toilet hire</a></li>
+        <li><a href="#hire">Fence hire</a></li>
         <li><a href="#about">About</a></li>
-        <li><a href="#contact">Contact</a></li>
+        <li><a href="#how">How it works</a></li>
+        <li><a href="#quote">Contact</a></li>
       </ul>
-      <a class="btn" href="tel:0423160330">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>
-        0423 160 330
-      </a>
-      <button class="burger" aria-label="Menu" style="background:none;border:0"><i></i><i></i><i></i></button>
+      <a class="btn" href="#quote">Get a free quote</a>
+      <button class="burger" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
     </nav>
 
     <div class="hero-grid">
-      <div class="hero-meta mono">
-        <span><b>●</b> Salisbury, South Australia</span>
-        <span>Construction sites · Events · Parties</span>
-        <span>Mon–Fri 7am–5pm · Sat 7am–1pm</span>
-      </div>
-
-      <h1 class="display">
-        <span>The right</span>
-        <span>toilet <i class="amp" style="font-style:normal">&amp;</i> fence</span>
-        <span class="out">for your site.</span>
-      </h1>
-
-      <div class="hero-unit">
-        <div class="slab"></div>
-        <img src="assets/toilet2.png" alt="SA Site portable toilet unit">
-        <span class="tag t1 mono">Self-contained · no hookups</span>
-        <span class="tag t2 mono">Clean &amp; well-maintained</span>
-      </div>
-
-      <div class="hero-foot">
-        <p>Portable toilets and temporary fencing for South Australia’s construction and building industry.</p>
-        <div class="cta-row">
-          <a class="btn dark" href="#contact">Get a free quote
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-          </a>
+      <div class="hero-copy">
+        <span class="eyebrow"><i></i>Adelaide &amp; South Australia</span>
+        <h1>Toilet &amp; fence hire, <em>sorted in one&nbsp;call.</em></h1>
+        <p>Clean portable toilets and sturdy temporary fencing for construction sites, parties and events.</p>
+        <div class="cta">
+          <a class="btn" href="#quote">Get a free quote <span class="arr"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span></a>
           <a class="btn ghost" href="tel:0423160330">Call 0423 160 330</a>
         </div>
       </div>
+
+      <div class="stage">
+        <img class="unit" src="assets/toilet2.png" alt="SA Site portable toilet">
+        <div class="chip c1"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></b><div>Self-contained<small>No hookups needed</small></div></div>
+        <div class="chip c2"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/></svg></b><div>Clean &amp; hygienic<small>Well-maintained units</small></div></div>
+        <div class="chip c3"><img src="assets/fence2.jpg" alt=""><div>Temporary fencing<small>Sturdy &amp; secure panels</small></div></div>
+      </div>
+    </div>
+
+    <div class="strip">
+      <div><small>Based in</small><strong>Salisbury, SA 5108</strong></div>
+      <div><small>Monday – Friday</small><strong>7 am – 5 pm</strong></div>
+      <div><small>Saturday</small><strong>7 am – 1 pm</strong></div>
+      <div><small>Call us</small><strong>0423 160 330</strong></div>
     </div>
   </div>
 </header>
 
-<div class="ticker" aria-hidden="true">
+<div class="marq" aria-hidden="true">
   <div>
-    <span>Portable toilet hire</span><i>✕</i><span>Temporary fencing</span><i>✕</i><span>Construction sites</span><i>✕</i><span>Events &amp; parties</span><i>✕</i><span>Adelaide &amp; South Australia</span><i>✕</i><span>Free quotes</span><i>✕</i>
-    <span>Portable toilet hire</span><i>✕</i><span>Temporary fencing</span><i>✕</i><span>Construction sites</span><i>✕</i><span>Events &amp; parties</span><i>✕</i><span>Adelaide &amp; South Australia</span><i>✕</i><span>Free quotes</span><i>✕</i>
+    <span>Toilet hire</span><s></s><span>Fence hire</span><s></s><span>Construction</span><s></s><span>Events</span><s></s>
+    <span>Toilet hire</span><s></s><span>Fence hire</span><s></s><span>Construction</span><s></s><span>Events</span><s></s>
   </div>
 </div>
 
+<section class="sec" id="hire">
+  <div class="wrap">
+    <div class="sec-head">
+      <div><span class="eyebrow"><i></i>What we hire</span><h2 class="rv">Everything your site needs.</h2></div>
+      <p class="rv">Complete site services: portable toilets and temporary fencing for a clean, secure and well-managed site or event.</p>
+    </div>
+
+    <div class="bento">
+      <a class="card c-toilets rv" href="#quote">
+        <span class="num">01 — Toilets</span>
+        <h3>Portable<br>toilet hire</h3>
+        <p>Self-contained and clean, built for tough jobs. No hookups, hassle-free waste disposal.</p>
+        <div class="tags"><span>Construction sites</span><span>Parties</span><span>Events</span></div>
+        <div class="units"><img src="assets/toilet2.png" alt="Portable toilet exterior"><img src="assets/toilet1.png" alt="Portable toilet interior"></div>
+        <span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+
+      <a class="card c-fence rv" href="#quote">
+        <img src="assets/fence2.jpg" alt="Temporary fence panels">
+        <span class="num">02 — Fencing</span>
+        <span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+        <h3>Temporary fence hire</h3>
+        <p>Sturdy and secure, keeping your site safe and private. Choose the style and size you need.</p>
+      </a>
+
+      <div class="card c-hours rv">
+        <span class="live"><i></i>Open 6 days a week</span>
+        <h4>Opening hours</h4>
+        <dl><dt>Mon – Fri</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>7 am – 1 pm</dd><dt>Sunday</dt><dd style="color:var(--faint)">Closed</dd></dl>
+      </div>
+
+      <a class="card c-quote rv" href="#quote">
+        <h4>Get a free quote</h4>
+        <span class="round"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span>
+      </a>
+    </div>
+  </div>
+</section>
+
 <section class="about" id="about">
-  <div class="wrap about-grid">
-    <div class="label mono rv">About us</div>
-    <h2 class="rv">We take immense pride in the quality of our units — among the <em>cleanest and most well-maintained</em> in the industry.</h2>
-
-    <figure class="about-photo rv">
-      <img src="assets/fence1.jpg" alt="Temporary fencing panels around portable toilets at the SA Site yard">
-      <figcaption class="mono">Our yard · Fisher St, Salisbury</figcaption>
-    </figure>
-
-    <div class="about-copy rv">
-      <p>We go beyond simply offering excellent customer service.</p>
-      <p>We believe in constant investment — dedicating significant time, resources and effort to our portable toilets and temporary fencing. Exceeding your expectations is our top priority.</p>
-      <ul class="facts">
-        <li><span>Clean &amp; convenient</span><span>Hygienic for workers and guests</span></li>
-        <li><span>Secure your site</span><span>A secure perimeter, start to finish</span></li>
-        <li><span>One call</span><span>Toilets and fencing together</span></li>
-      </ul>
+  <div class="wrap">
+    <span class="eyebrow"><i></i>About SA Site</span>
+    <div class="about-grid">
+      <h2 class="rv">We take immense pride in our units. <span>Among the cleanest and most well-maintained in the industry.</span></h2>
+      <figure class="rv"><img src="assets/fence1.jpg" alt="Fence panels and portable toilets in the SA Site yard"><figcaption>Our yard — Fisher St, Salisbury</figcaption></figure>
+      <div class="about-side rv">
+        <p>We go beyond simply offering excellent customer service. We invest constantly — time, resources and effort — so exceeding your expectations stays our top priority.</p>
+        <ul class="pts">
+          <li><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/></svg></b><div><strong>Clean &amp; convenient</strong><small>A hygienic environment for workers and guests</small></div></li>
+          <li><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/></svg></b><div><strong>Secure your site</strong><small>A secure perimeter around your project or event</small></div></li>
+          <li><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></b><div><strong>One call does both</strong><small>Toilets and fencing from the same team</small></div></li>
+        </ul>
+      </div>
     </div>
   </div>
 </section>
 
-<section class="services mesh-light">
+<section class="sec" id="how">
   <div class="wrap">
-    <div class="head">
-      <div class="label mono">Services</div>
-      <h2 class="display rv">Complete <span>site</span> services.</h2>
-      <p class="rv">Portable toilets and temporary fencing for a clean, secure and well-managed construction site or event.</p>
-    </div>
-
-    <article class="svc" id="toilets">
-      <div class="svc-vis units">
-        <span class="big">01</span>
-        <img src="assets/toilet2.png" alt="Portable toilet, exterior">
-        <img src="assets/toilet1.png" alt="Portable toilet, interior with door open">
-      </div>
-      <div class="svc-body">
-        <div class="rv">
-          <h3>Portable<br>toilet hire</h3>
-          <p>Self-contained and clean, built for tough jobs. No hookups, hassle-free waste disposal.</p>
-        </div>
-        <ul class="rows rv">
-          <li><span class="n mono">01.1</span><div><h4>Construction sites</h4><p>Self-contained units built for tough jobs, kept clean and hygienic for your workers.</p></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></li>
-          <li><span class="n mono">01.2</span><div><h4>Parties &amp; events</h4><p>Easy and convenient toilet hire to elevate your next party or event.</p></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></li>
-        </ul>
-      </div>
-    </article>
-
-    <article class="svc flip" id="fencing">
-      <div class="svc-vis photo">
-        <img src="assets/fence2.jpg" alt="Temporary fencing panels on orange feet">
-        <span class="big">02</span>
-      </div>
-      <div class="svc-body">
-        <div class="rv">
-          <h3>Temporary<br>fence hire</h3>
-          <p>Sturdy and secure, keeping your site safe and private. Choose the style and size you need.</p>
-        </div>
-        <ul class="rows rv">
-          <li><span class="n mono">02.1</span><div><h4>Site fencing</h4><p>A secure perimeter around your construction project.</p></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></li>
-          <li><span class="n mono">02.2</span><div><h4>Event fencing</h4><p>Keep your event secure and private with high-quality fence rentals.</p></div>
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 17 17 7M9 7h8v8"/></svg></li>
-        </ul>
-      </div>
-    </article>
-  </div>
-</section>
-
-<section class="process mesh">
-  <div class="wrap">
-    <div class="top">
-      <h2 class="display rv">Sorted in<br>three steps.</h2>
-      <div class="label mono">How hire works</div>
+    <div class="sec-head">
+      <div><span class="eyebrow"><i></i>How it works</span><h2 class="rv">Hire in three easy steps.</h2></div>
     </div>
     <div class="steps">
-      <div class="step rv"><div class="n">1</div><h3>Make an enquiry</h3><p>Call us or send the form. Tell us about your site or event and what you need.</p></div>
-      <div class="step rv"><div class="n">2</div><h3>Get a free quote</h3><p>We’ll come back with a clear, competitive price for toilets, fencing or both.</p></div>
-      <div class="step rv"><div class="n">3</div><h3>We deliver</h3><p>Clean units and sturdy panels, delivered promptly so your site is ready to work.</p></div>
+      <div class="step rv"><span class="n">1</span><div><h3>Make an enquiry</h3><p>Call us or send the form. Tell us about your site or event and what you need.</p></div></div>
+      <div class="step rv"><span class="n">2</span><div><h3>Get a free quote</h3><p>We come back with a clear, competitive price for toilets, fencing or both.</p></div></div>
+      <div class="step rv"><span class="n">3</span><div><h3>We deliver</h3><p>Clean units and sturdy panels, delivered promptly so your site is ready to go.</p></div></div>
     </div>
   </div>
 </section>
 
-<section class="contact" id="contact">
+<section id="quote">
   <div class="wrap">
-    <div class="left">
-      <div class="label mono">Contact us today</div>
-      <h2 class="display rv">Let’s have<br>a chat.</h2>
-      <p>Let SA Site be your partner in construction site hygiene and security. Get a free quote and talk through your next project.</p>
-      <a class="phone" href="tel:0423160330"><small>CALL — MON–FRI 7AM–5PM · SAT 7AM–1PM</small>0423 160 330</a>
-      <div class="alt">
-        <a href="tel:0481340030">0481 340 030</a>
-        <a href="mailto:Sa.siteservices@gmail.com">Sa.siteservices@gmail.com</a>
+    <div class="cta-card">
+      <div class="cta-left">
+        <div>
+          <h2 class="rv">Let’s have<br>a chat.</h2>
+          <p>Let SA Site be your partner in site hygiene and security. Get a free quote for your next project.</p>
+        </div>
+        <div class="tel">
+          <small>Call us — Mon to Sat</small>
+          <a class="big" href="tel:0423160330">0423 160 330</a>
+          <div class="more"><a href="tel:0481340030">0481 340 030</a><a href="mailto:Sa.siteservices@gmail.com">Sa.siteservices@gmail.com</a></div>
+        </div>
       </div>
-    </div>
-
-    <form onsubmit="return false">
-      <h3>Free quote</h3>
-      <p>Send us the details and we’ll be in touch.</p>
-      <div class="field"><span class="mono">I need</span>
+      <form onsubmit="return false">
+        <h3>Free quote</h3>
+        <p>Send the details and we’ll be in touch.</p>
         <div class="seg"><label class="on">Toilets</label><label>Fencing</label><label>Both</label></div>
-      </div>
-      <div class="two">
-        <label class="field"><span class="mono">Full name</span><input type="text" name="name" autocomplete="name"></label>
-        <label class="field"><span class="mono">Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
-      </div>
-      <label class="field"><span class="mono">Email</span><input type="email" name="email" autocomplete="email"></label>
-      <label class="field"><span class="mono">Message</span><textarea name="message"></textarea></label>
-      <button class="btn" type="submit" style="border:0;cursor:pointer">Send enquiry
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
-      </button>
-    </form>
+        <div class="two">
+          <label class="f"><input type="text" name="name" placeholder="Full name" autocomplete="name" aria-label="Full name"></label>
+          <label class="f"><input type="tel" name="phone" placeholder="Phone" autocomplete="tel" aria-label="Phone"></label>
+        </div>
+        <label class="f"><input type="email" name="email" placeholder="Email" autocomplete="email" aria-label="Email"></label>
+        <label class="f"><textarea name="message" placeholder="Tell us about your site or event" aria-label="Message"></textarea></label>
+        <button class="btn" type="submit">Send enquiry <span class="arr" style="background:var(--ink)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7 17 17 7M9 7h8v8"/></svg></span></button>
+      </form>
+    </div>
   </div>
 </section>
 
@@ -421,36 +424,29 @@ footer{background:var(--navy-deep);color:#fff;padding:90px 0 0}
         <p>Reliable portable toilets and fencing for construction sites and events across South Australia.</p>
       </div>
       <div class="col">
-        <h5 class="mono">Office</h5>
+        <h5>Office</h5>
         <p>Unit 7<br>19/27 Fisher St<br>Salisbury SA 5108</p>
       </div>
       <div class="col">
-        <h5 class="mono">Contact</h5>
+        <h5>Contact</h5>
         <a href="tel:0423160330">0423 160 330</a>
         <a href="tel:0481340030">0481 340 030</a>
         <a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a>
         <a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a>
       </div>
-      <div class="col hours">
-        <h5 class="mono">Opening hours</h5>
-        <dl>
-          <dt>Monday – Friday</dt><dd>7 am – 5 pm</dd>
-          <dt>Saturday</dt><dd>7 am – 1 pm</dd>
-          <dt class="closed">Sunday</dt><dd class="closed">Closed</dd>
-          <dt class="closed">Public holidays</dt><dd class="closed">Closed</dd>
-        </dl>
+      <div class="col wide">
+        <h5>Opening hours</h5>
+        <dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>7 am – 1 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl>
       </div>
     </div>
   </div>
-  <div class="giant" aria-hidden="true">SA&nbsp;SITE</div>
-  <div class="wrap">
-    <div class="legal mono"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span>Portable toilets ✕ Temporary fencing</span></div>
-  </div>
+  <div class="giant" aria-hidden="true">SA SITE</div>
+  <div class="wrap"><div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span>Portable toilets · Temporary fencing · Adelaide</span></div></div>
 </footer>
 
 <script>
-const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.15});
-document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*80+'ms';io.observe(el)});
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
 document.querySelectorAll('.seg label').forEach(l=>l.onclick=()=>{l.parentNode.querySelectorAll('label').forEach(x=>x.classList.remove('on'));l.classList.add('on')});
 </script>
 </body>
