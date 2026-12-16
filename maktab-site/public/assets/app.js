@@ -104,3 +104,9 @@
 
 // the Log in menu closes when you click elsewhere or press Escape
 (function(){var a=document.querySelector('details.acct');if(!a)return;document.addEventListener('click',function(e){if(a.open&&!a.contains(e.target))a.open=false});document.addEventListener('keydown',function(e){if(e.key==='Escape')a.open=false})})();
+
+// contact form: sends without leaving the page and keeps the text if something goes wrong
+(function(){var f=document.querySelector('[data-cform]');if(!f||!window.fetch||!window.FormData)return;var m=f.querySelector('.cf-msg'),b=f.querySelector('button');
+  f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f);d.append('ajax','1');b.disabled=true;m.className='cf-msg';m.textContent=f.getAttribute('data-wait');
+    fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className='cf-msg '+(j.ok?'ok':'bad');if(j.ok)f.reset()})
+    .catch(function(){m.textContent=f.getAttribute('data-fail');m.className='cf-msg bad'}).then(function(){b.disabled=false})})})();

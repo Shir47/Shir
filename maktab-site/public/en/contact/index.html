@@ -23,7 +23,7 @@
 <link rel="icon" href="../../assets/logo-288.png">
 <link rel="apple-touch-icon" href="../../assets/logo-288.png">
 
-<link rel="stylesheet" href="../../assets/style.css?v=25">
+<link rel="stylesheet" href="../../assets/style.css?v=26">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -61,7 +61,15 @@
   </div>
   <div class="card pad"><span class="pill gr">Email</span><h3 style="margin-top:14px">Write to us</h3>
     <a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="display:block;font:var(--dw) clamp(20px,5.4vw,34px)/1.3 var(--display);color:var(--green);margin:6px 0;overflow-wrap:anywhere">info@maktabalzahra.org.au</a>
-    <p>For questions about classes, registration, donations or volunteering.</p></div>
+    <p>For questions about classes, registration, donations or volunteering. You can also send a message with this form.</p>
+    <form class="cform" method="post" action="/portal/send.php" data-cform data-wait="Sending…" data-fail="Sorry, the message could not be sent. Please email us at info@maktabalzahra.org.au.">
+      <input type="hidden" name="lang" value="en">
+      <div class="cf-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="cf-2"><label>Your name<input name="name" required maxlength="80" autocomplete="name"></label>
+      <label>Your email or phone number<input name="reach" required maxlength="120" dir="ltr" autocomplete="email"></label></div>
+      <label>Your message<textarea name="message" required minlength="5" maxlength="3000" rows="5"></textarea></label>
+      <div class="cf-b"><button class="btn b1">Send message</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
+    </form></div>
   <div class="card pad"><h3>Social media</h3><p>Follow Maktab Alzahra SA on Instagram and YouTube, or join our WhatsApp channel for updates.</p>
     <div class="cta" style="margin-top:18px"><a class="btn b2" href="https://www.instagram.com/maktab.alzahra.sa/">Instagram</a><a class="btn b2" href="https://www.youtube.com/@MaktabAlzahraSA">YouTube</a><a class="btn b2" href="https://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x">WhatsApp channel</a></div></div>
   <div class="card pad legal"><div><span class="pill gr">Legal name</span><h3 style="margin-top:12px" dir="ltr">Australian Youths Alliance inco</h3></div><p>Use this name for bank transfers and official correspondence with Maktab Alzahra SA.</p></div>
@@ -85,7 +93,7 @@
 </div></footer>
 <script src="../../assets/calc.js?v=3"></script>
 <script src="../../assets/people.js?v=2"></script>
-<script src="../../assets/app.js?v=9"></script>
+<script src="../../assets/app.js?v=10"></script>
 <script src="../../assets/mood.js?v=10"></script>
 </body>
 </html>

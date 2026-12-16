@@ -1104,3 +1104,17 @@ body:has(.phead.img) .navwrap{background:none}
 .fby{margin:14px 0 0;text-align:center;font-size:12.5px;color:var(--muted);opacity:.85}
 .fby a{color:inherit;text-decoration:underline;text-underline-offset:3px}
 .fby a:hover{color:var(--green,#0f5a33)}
+/* contact form */
+.cform{margin-top:22px;padding-top:22px;border-top:1px solid var(--line,#e3ece9);display:grid;gap:16px;max-width:760px}
+.cform label{display:grid;gap:7px;font-weight:600;font-size:15.5px;color:var(--ink)}
+.cform input,.cform textarea{width:100%;font:inherit;font-weight:400;font-size:17px;padding:14px 16px;border-radius:14px;border:1.5px solid #cfdcd7;background:#fff;color:var(--ink)}
+.cform textarea{resize:vertical;min-height:130px;line-height:1.55}
+.cform input:focus,.cform textarea:focus{outline:none;border-color:var(--green);box-shadow:0 0 0 4px rgba(15,90,51,.14)}
+.cf-2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+.cf-b{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.cf-b .btn{border:0;cursor:pointer;font-family:inherit}
+.cf-b .btn[disabled]{opacity:.6;cursor:wait}
+.cf-msg{margin:0!important;font-weight:600;font-size:15.5px}
+.cf-msg.ok{color:var(--green)}.cf-msg.bad{color:#b3261e}
+.cform{position:relative}.cf-hp{position:absolute!important;top:0;inset-inline-start:0;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}
+@media(max-width:640px){.cf-2{grid-template-columns:1fr}.cf-b .btn{width:100%}}

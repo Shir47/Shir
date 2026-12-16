@@ -406,7 +406,15 @@ def contact():
   </div>
   <div class="card pad"><span class="pill gr">{L("Email", "ایمیل")}</span><h3 style="margin-top:14px">{L("Write to us", "به ما بنویسید")}</h3>
     <a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="display:block;font:var(--dw) clamp(20px,5.4vw,34px)/1.3 var(--display);color:var(--green);margin:6px 0;overflow-wrap:anywhere">info@maktabalzahra.org.au</a>
-    <p>{L("For questions about classes, registration, donations or volunteering.", "برای پرسش درباره کلاس‌ها، ثبت نام، کمک‌های مالی یا داوطلبی.")}</p></div>
+    <p>{L("For questions about classes, registration, donations or volunteering. You can also send a message with this form.", "برای پرسش درباره کلاس‌ها، ثبت نام، کمک‌های مالی یا داوطلبی. همچنین می‌توانید با این فورم پیام بفرستید.")}</p>
+    <form class="cform" method="post" action="/portal/send.php" data-cform data-wait="{L("Sending…", "در حال فرستادن…")}" data-fail="{L("Sorry, the message could not be sent. Please email us at info@maktabalzahra.org.au.", "متأسفیم، پیام فرستاده نشد. لطفاً به info@maktabalzahra.org.au ایمیل بفرستید.")}">
+      <input type="hidden" name="lang" value="{LANG}">
+      <div class="cf-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
+      <div class="cf-2"><label>{L("Your name", "نام شما")}<input name="name" required maxlength="80" autocomplete="name"></label>
+      <label>{L("Your email or phone number", "ایمیل یا شماره تلفن شما")}<input name="reach" required maxlength="120" dir="ltr" autocomplete="email"></label></div>
+      <label>{L("Your message", "پیام شما")}<textarea name="message" required minlength="5" maxlength="3000" rows="5"></textarea></label>
+      <div class="cf-b"><button class="btn b1">{L("Send message", "فرستادن پیام")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
+    </form></div>
   <div class="card pad"><h3>{L("Social media", "شبکه‌های اجتماعی")}</h3><p>{L("Follow Maktab Alzahra SA on Instagram and YouTube, or join our WhatsApp channel for updates.", "مکتب الزهرا را در اینستاگرام و یوتیوب دنبال کنید، یا برای تازه‌ترین خبرها به کانال واتساپ ما بپیوندید.")}</p>
     <div class="cta" style="margin-top:18px"><a class="btn b2" href="{IG}">{L("Instagram", "اینستاگرام")}</a><a class="btn b2" href="{YT}">{L("YouTube", "یوتیوب")}</a><a class="btn b2" href="{WA}">{L("WhatsApp channel", "کانال واتساپ")}</a></div></div>
   <div class="card pad legal"><div><span class="pill gr">{L("Legal name", "نام قانونی")}</span><h3 style="margin-top:12px" dir="ltr">{LEGAL}</h3></div><p>{L("Use this name for bank transfers and official correspondence with Maktab Alzahra SA.", "برای انتقال بانکی و مکاتبات رسمی با مکتب الزهرا از این نام استفاده کنید.")}</p></div>
@@ -505,7 +513,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=25">
+<link rel="stylesheet" href="{{A}}/style.css?v=26">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -548,7 +556,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=9"></script>
+<script src="{{A}}/app.js?v=10"></script>
 <script src="{{A}}/mood.js?v=10"></script>
 </body>
 </html>
