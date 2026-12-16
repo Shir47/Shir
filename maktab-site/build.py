@@ -455,6 +455,17 @@ def layout(slug, title, body):
     qs, qt = more[3]
     en_cls, fa_cls = ("on", "fa") if LANG == "en" else ("", "on fa")
     desc = L("Free Quran classes for all ages in Adelaide. Maktab Alzahra SA is a place for Islamic education and community.", "کلاس‌های رایگان قرآن برای همه سنین در ادلاید. مکتب الزهرا جایی برای آموزش اسلامی و جامعه است.")
+    desc = {
+        "about/": L("About Maktab Alzahra SA, an Islamic educational and community organisation in Adelaide, guided by the Quran and the Ahl al-Bayt (AS).", "درباره مکتب الزهرا، یک نهاد آموزشی و اجتماعی اسلامی در ادلاید، با رهنمایی قرآن و اهل بیت (ع)."),
+        "registration/": L("Register for free weekend Quran classes in Ingle Farm, Adelaide. Class times, what to bring and how to register online.", "ثبت نام در کلاس‌های رایگان قرآن آخر هفته در اینگل فارم، ادلاید. وقت کلاس‌ها، وسایل لازم و روش ثبت نام آنلاین."),
+        "prayer-times/": L("Today's Shia prayer times in Adelaide: Imsak, Fajr, sunrise, Dhuhr, sunset and Maghrib, updated every day.", "اوقات نماز شیعی امروز در ادلاید: امساک، فجر، طلوع آفتاب، ظهر، غروب و مغرب، هر روز به‌روز می‌شود."),
+        "calendar/": L("Shia Islamic calendar with today's Hijri date and upcoming days of remembrance for the Ahl al-Bayt (AS).", "تقویم اسلامی شیعی با تاریخ هجری امروز و مناسبت‌های پیش رو از اهل بیت (ع)."),
+        "donations/": L("Support free Quran classes in Adelaide. Donate to Maktab Alzahra SA by bank transfer, one-off or monthly.", "از کلاس‌های رایگان قرآن در ادلاید حمایت کنید. کمک به مکتب الزهرا از طریق انتقال بانکی، یک‌بار یا ماهانه."),
+        "volunteer/": L("Volunteer with Maktab Alzahra SA in Adelaide. Give a day of your time or share your skills with the community.", "با مکتب الزهرا در ادلاید داوطلب شوید. یک روز از وقت خود را بدهید یا مهارت‌های خود را با جامعه شریک کنید."),
+        "questions/": L("Send an Islamic religious question to Maktab Alzahra SA. Enquiries are reviewed by an authorised religious representative.", "پرسش دینی اسلامی خود را به مکتب الزهرا بفرستید. پرسش‌ها توسط نماینده مجاز دینی بررسی می‌شود."),
+        "contact/": L("Contact Maktab Alzahra SA. Class venue at 20 Kylie Crescent, Ingle Farm, Adelaide, with phone, map and social media.", "تماس با مکتب الزهرا. محل کلاس در 20 Kylie Crescent، اینگل فارم، ادلاید، با تلفن، نقشه و شبکه‌های اجتماعی."),
+        "masoomeen/": L("The Fourteen Masoomeen (AS): names, titles and the days of birth and martyrdom of the Prophet, Lady Fatimah and the Twelve Imams.", "چهارده معصوم (ع): نام‌ها، القاب و روزهای ولادت و شهادت پیامبر، حضرت فاطمه و دوازده امام."),
+    }.get(slug, desc)
     ld = ""
     if not slug:
         import json
@@ -582,7 +593,9 @@ def build():
                 fh.write(layout(slug, L(*titles), fn()))
             urls.append(f"{BASE}/{LANG}/{slug}")
     LANG = "en"
-    page = layout("404/", "Page not found", notfound()).replace("../../assets", "/assets").replace('<link rel="canonical" href="' + BASE + '/en/404/">', '<meta name="robots" content="noindex">')
+    page = layout("404/", "Page not found", notfound()).replace("../../assets", "/assets").replace('<link rel="canonical" href="' + BASE + '/en/404/">', '<meta name="robots" content="noindex">').replace('href="/en/404/"', 'href="/en/"').replace('href="/fa/404/"', 'href="/fa/"')
+    import re as _re
+    page = _re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?', '', page).replace(BASE + '/en/404/', BASE + '/en/')
     with open(os.path.join(OUT, "404.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
