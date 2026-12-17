@@ -714,6 +714,6 @@ function page(string $title, string $body, string $active = ''): void {
         echo '</nav>';
         $csid = chat_sid($u); if ($active !== 'chat' && chat_rooms($u, $csid)) { $cu = chat_unread($u, $csid); echo '<a class="pp-fab" href="' . url('chat') . '" data-fab="' . url('chat', ['emb' => 1]) . '" data-x="' . t('Close chat', 'بستن گفتگو') . '" title="' . t('Chat', 'گفتگو') . '" aria-label="' . t('Chat', 'گفتگو') . '">' . ico('chat') . '<b' . ($cu ? '' : ' hidden') . '>' . ($cu > 99 ? '99+' : $cu) . '</b></a>'; }
     }
-    echo '<div class="pp-foot"><div class="pp-in"><a href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a><span>© ' . date('Y') . ' Maktab Alzahra SA</span></div></div></body></html>';
+    echo '<div class="pp-foot"><div class="pp-in"><a href="/' . lang() . '/">' . t('Back to the website', 'بازگشت به وب‌سایت') . '</a><span>© ' . date('Y') . ' Maktab Alzahra SA · ' . t('Design by', 'طراحی:') . ' <a href="https://afgweb.com.au" target="_blank" rel="noopener"><bdi dir="ltr">AFG Web</bdi></a></span></div></div></body></html>';
     exit;
 }
