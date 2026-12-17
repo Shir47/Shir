@@ -41,13 +41,13 @@ def nav(cur):
 
 def footer(cur):
     q='#quote' if cur in('home','contact') else '/contact/#quote'
-    links=' · '.join(f'<a href="{u}">{t}</a>' for k,u,t in PAGES[1:]+[('t','/portable-toilet-hire/','Toilet hire'),('f','/temporary-fence-hire/','Fence hire'),('p','/privacy-policy/','Privacy')])
+    links=' · '.join(f'<a href="{u}">{t}</a>' for k,u,t in PAGES[1:]+[('t','/portable-toilet-hire/','Toilet hire'),('f','/temporary-fence-hire/','Fence hire'),('e','/event-hire/','Event hire'),('p','/privacy-policy/','Privacy')])
     return f'''<footer>
   <div class="wrap">
     <div class="foot">
       <div class="brand"><img src="{IMG['logo']}" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300" loading="lazy"><p>Reliable portable toilets and fencing for construction sites and events across South Australia.</p></div>
       <div class="col"><h5>Office</h5><p>Unit 7<br>19/27 Fisher St<br>Salisbury SA 5108</p></div>
-      <div class="col"><h5>Contact</h5><a href="tel:0423160330">0423 160 330</a><a href="tel:0481340030">0481 340 030</a><a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a><a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a></div>
+      <div class="col"><h5>Contact</h5><a href="tel:0423160330">0423 160 330</a><a href="tel:0481340030">0481 340 030</a><a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a><a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a><a href="{RURL}" target="_blank" rel="noopener">Review us on Google</a></div>
       <div class="col wide"><h5>Opening hours</h5><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl></div>
     </div>
     <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span class="flinks">{links}</span></div>
@@ -67,6 +67,7 @@ def cta():
 
 def gal(items): return ''.join(f'<img class="rv" src="{u}" alt="{a}" loading="lazy">' for u,a in items)
 GURL='https://www.google.com/maps/place/?q=place_id:ChIJNyxyYH8gRUURUZkstyWOAAE'
+RURL='https://search.google.com/local/writereview?placeid=ChIJNyxyYH8gRUURUZkstyWOAAE'
 STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg>'
 REVS=[('Hamza Mohammadi','Feb 2024','Absolute one of the best place to hire portable toilets, I’ve recently hired few toilets for an event, and their service was excellent and maintained very well, highly recommended!'),
  ('SAM','Jul 2025','everything was on time, drop off and pick up. excellent customer service highly recommended'),
@@ -74,10 +75,10 @@ REVS=[('Hamza Mohammadi','Feb 2024','Absolute one of the best place to hire port
  ('Thomas Schaefer','May 2024','Great service, super fast and affordable. Will definitely be using them again for events.'),
  ('Moh KH','Nov 2024','I really want to say thank you to SA Site Toilet &amp; fence hire. they are fast, best quality and really friendly staff. you guys are amazing')]
 def reviews():
-    cards=''.join(f'<figure class="rev rv{" big" if i==0 else ""}"><div class="stars" aria-label="5 out of 5 stars">{STAR*5}</div><blockquote>{t}</blockquote><figcaption><strong>{n}</strong><small>Google review, {d}</small></figcaption></figure>' for i,(n,d,t) in enumerate(REVS))
+    cards=''.join(f'<figure class="rev rv{" big" if i==0 else ""}"><div class="stars" role="img" aria-label="5 out of 5 stars">{STAR*5}</div><blockquote>{t}</blockquote><figcaption><strong>{n}</strong><small>Google review, {d}</small></figcaption></figure>' for i,(n,d,t) in enumerate(REVS))
     return f"""<section class="sec" id="reviews"><div class="wrap">
   <div class="head"><div><span class="kicker">Customer reviews</span><h2 class="rv">Rated 5.0 on <i>Google.</i></h2></div>
-    <p class="rv">Based on 8 Google reviews. <a class="ulink" href="{GURL}" target="_blank" rel="noopener">Read them all on Google</a></p></div>
+    <p class="rv">Based on 8 Google reviews. <a class="ulink" href="{GURL}" target="_blank" rel="noopener">Read them all on Google</a> · <a class="ulink" href="{RURL}" target="_blank" rel="noopener">Leave us a review</a></p></div>
   <div class="revs">{cards}</div>
 </div></section>"""
 
@@ -254,6 +255,40 @@ def fence_hire():
   </div>
 </div></section>
 <section class="sec tight"><div class="wrap"><div class="gal">{gal([GAL[3],(IMG['f1'],'Fence panels and portable toilets in the SA Site yard'),GAL[1]])}</div></div></section>
+{steps}
+{cta()}
+"""+footer('services')
+
+def event_hire():
+    return top('services')+f"""
+    <div class="phero img">
+      <div class="ph-copy"><span class="kicker">Party &amp; event hire</span>
+        <h1>Toilet and fence hire for <i>events.</i></h1>
+        <p>Easy and convenient toilet hire to elevate your next party or event, with fencing to keep it secure and private.</p>
+        <a class="btn" href="/contact/#quote">Get an event quote</a></div>
+      <div class="ph-img"><img src="{W}backyard.webp" alt="{GAL[6][1]}" width="900" height="1125"></div>
+    </div>
+    {bens([('Parties &amp; events','Easy and convenient'),('Clean &amp; hygienic','For your guests'),('Self-contained','No hookups needed'),('Secure &amp; private','Event fencing')])}
+  </div></header>
+<section class="sec"><div class="wrap">
+  <div class="split">
+    <div class="sp-vis s-vis tint rv"><img src="{IMG['t2']}" alt="Portable toilet, exterior" loading="lazy"><img src="{IMG['t1']}" alt="Portable toilet, interior" loading="lazy"></div>
+    <div class="sp-txt"><span class="kicker">Toilets for guests</span>
+      <h2 class="rv">Clean units for your <i>guests.</i></h2>
+      <p class="rv">Self-contained units with no hookups and hassle-free waste disposal. We dedicate significant time, resources and effort to ensure our units are among the cleanest and most well-maintained in the industry.</p>
+      {ticks(['Parties &amp; events','Self-contained units','No hookups needed','Hassle-free waste disposal'])}
+      <a class="link" href="/portable-toilet-hire/">More about toilet hire {ARR}</a></div>
+  </div>
+  <div class="split flip">
+    <div class="sp-vis rv"><img src="{IMG['f2']}" alt="Temporary fence panels" loading="lazy"></div>
+    <div class="sp-txt"><span class="kicker">Event fencing</span>
+      <h2 class="rv">Secure and <i>private.</i></h2>
+      <p class="rv">Keep your event secure and private with our high-quality fence rentals. Choose from a variety of styles and materials to suit your needs.</p>
+      {ticks(['Events &amp; crowd areas','Secure perimeter','Styles &amp; sizes to suit'])}
+      <a class="link" href="/temporary-fence-hire/">More about fence hire {ARR}</a></div>
+  </div>
+</div></section>
+{reviews()}
 {steps}
 {cta()}
 """+footer('services')
@@ -451,9 +486,20 @@ document.querySelectorAll('form[data-src]').forEach(f=>{
   });
 });
 '''
+css+='''
+.hero h1 i,.head h2 i,.c-l h2 i,.phero h1 i,.sp-txt h2 i,.c-l h1 i,.info-g h2 i,.stats strong i,.nf h1 i{color:#F04E12}
+.about h2 i,.cta h2 i{color:var(--orange)}
+.band .big i{color:#F04E12}
+.choose label.on{color:#C63D09}
+.foot .off,.hours .off{color:#6B6983}
+.foot .fh{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:14px;letter-spacing:0;line-height:1.6}
+a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:8px}
+'''
 os.makedirs('pages',exist_ok=True); os.makedirs('preview',exist_ok=True)
-for name,fn in [('home',home),('services',services),('about',about),('portfolio',portfolio),('contact',contact_page),('portable-toilet-hire',toilet_hire),('temporary-fence-hire',fence_hire),('privacy-policy',privacy),('page-not-found',notfound)]:
-    b=fn().strip()
+for name,fn in [('home',home),('services',services),('about',about),('portfolio',portfolio),('contact',contact_page),('portable-toilet-hire',toilet_hire),('temporary-fence-hire',fence_hire),('privacy-policy',privacy),('event-hire',event_hire),('page-not-found',notfound)]:
+    b=fn().strip().replace('<h5>','<h2 class="fh">').replace('</h5>','</h2>')
+    assert b.count('<footer>')==1,name
+    b='<main>'+b.replace('<footer>','</main>\n<footer>')
     assert 'onsubmit' not in b and 'assets/' not in b,name
     out='<!-- wp:html -->\n<style>'+css+'</style>\n'+b+'\n<script>'+js+'</script>\n<!-- /wp:html -->'
     open(f'pages/{name}.html','w',encoding='utf-8').write(out)
