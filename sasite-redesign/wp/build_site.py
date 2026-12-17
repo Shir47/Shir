@@ -27,9 +27,12 @@ PAGES=[('home','/','Home'),('services','/services/','Services'),('about','/about
 def nav(cur):
     q='#quote' if cur in('home','contact') else '/contact/#quote'
     lis=''.join(f'<li><a href="{u}"{" class=\"cur\" aria-current=\"page\"" if k==cur else ""}>{t}</a></li>' for k,u,t in PAGES)
+    sub='<div class="sub"><div><a href="/portable-toilet-hire/">Portable toilet hire</a><a href="/temporary-fence-hire/">Temporary fence hire</a><a href="/event-hire/">Event hire</a><a href="/how-many-portable-toilets/">How many toilets do I need?</a></div></div>'
+    dlis=lis.replace('>Services</a></li>','>Services<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></a>'+sub+'</li>').replace('<li><a href="/services/"','<li class="has-sub"><a href="/services/"')
+    assert 'has-sub' in dlis and 'class="sub"' in dlis
     return f'''<nav class="nav">
       <a href="/"><img src="{IMG['logo']}" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300"></a>
-      <ul>{lis}</ul>
+      <ul>{dlis}</ul>
       <div class="nav-r"><a class="nav-tel" href="tel:0423160330">{TEL}0423 160 330</a><a class="btn navy" href="{q}">Get a free quote</a></div>
       <a class="nav-call" href="tel:0423160330" aria-label="Call 0423 160 330">{TEL}<span>Call</span></a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
@@ -37,20 +40,20 @@ def nav(cur):
     <div class="mnav" aria-hidden="true">
       <div class="mnav-top"><img src="{IMG['logo']}" alt="" width="480" height="300"><button class="burger x" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <ul>{lis}</ul>
-      <div class="mnav-s"><a href="/portable-toilet-hire/">Toilet hire</a><a href="/temporary-fence-hire/">Fence hire</a><a href="/event-hire/">Event hire</a></div>
+      <div class="mnav-s"><a href="/portable-toilet-hire/">Toilet hire</a><a href="/temporary-fence-hire/">Fence hire</a><a href="/event-hire/">Event hire</a><a href="/how-many-portable-toilets/">Toilet guide</a></div>
       <div class="mnav-b"><a class="btn light" href="tel:0423160330">Call 0423 160 330</a><a class="btn wa" href="{WA}" target="_blank" rel="noopener">{WAI}WhatsApp us</a><a class="btn" href="{q}">Get a free quote</a></div>
     </div>'''
 
 def footer(cur):
     q='#quote' if cur in('home','contact') else '/contact/#quote'
-    links=' · '.join(f'<a href="{u}">{t}</a>' for k,u,t in PAGES[1:]+[('t','/portable-toilet-hire/','Toilet hire'),('f','/temporary-fence-hire/','Fence hire'),('e','/event-hire/','Event hire'),('p','/privacy-policy/','Privacy')])
+    links=' · '.join(f'<a href="{u}">{t}</a>' for k,u,t in PAGES[1:]+[('t','/portable-toilet-hire/','Toilet hire'),('f','/temporary-fence-hire/','Fence hire'),('e','/event-hire/','Event hire'),('g','/how-many-portable-toilets/','Toilet guide'),('p','/privacy-policy/','Privacy')])
     return f'''<footer>
   <div class="wrap">
     <div class="foot">
       <div class="brand"><img src="{IMG['logo']}" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300" loading="lazy"><p>Reliable portable toilets and fencing for construction sites and events across South Australia.</p></div>
       <div class="col"><h5>Office</h5><p>Unit 7<br>19/27 Fisher St<br>Salisbury SA 5108</p></div>
       <div class="col"><h5>Contact</h5><a href="tel:0423160330">0423 160 330</a><a href="tel:0481340030">0481 340 030</a><a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a><a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a><a href="{RURL}" target="_blank" rel="noopener">Review us on Google</a></div>
-      <div class="col wide"><h5>Opening hours</h5><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl></div>
+      <div class="col wide"><h5>Opening hours</h5><span class="open-s" data-open></span><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl></div>
     </div>
     <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span class="flinks">{links}</span></div>
   </div>
@@ -105,7 +108,7 @@ def wire(h):
     h=h[:a]+nf+h[z:]
     wa=f'''<a class="c-item wa" href="{WA}" target="_blank" rel="noopener"><b>{WAI}</b><div><small>WhatsApp</small><strong>Message us</strong></div></a>'''
     i=h.index('<a class="c-item" href="mailto:'); h=h[:i]+wa+'\n        '+h[i:]
-    h=h.replace('<span>or call <a href="tel:0423160330">0423 160 330</a></span>',f'<span>or call <a href="tel:0423160330">0423 160 330</a> · <a href="{WA}" target="_blank" rel="noopener">WhatsApp</a></span>')
+    h=h.replace('<span>or call <a href="tel:0423160330">0423 160 330</a></span>',f'<span>or call <a href="tel:0423160330">0423 160 330</a> · <a href="{WA}" target="_blank" rel="noopener">WhatsApp</a></span><span class="open-s" data-open="long"></span>')
     return h.replace('<input type="tel" placeholder="Your phone number" aria-label="Your phone number">','<input type="tel" name="phone" required autocomplete="tel" placeholder="Your phone number" aria-label="Your phone number">')
 
 # ---------- pages ----------
@@ -214,7 +217,7 @@ def contact_page():
     info=f'''<section class="sec info"><div class="wrap"><div class="info-g">
   <div><span class="kicker">Find us</span><h2 class="rv">Unit 7, 19/27 Fisher St, <i>Salisbury.</i></h2>
     <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Unit+7+19%2F27+Fisher+St+Salisbury+SA+5108" target="_blank" rel="noopener">Get directions {ARR}</a></div>
-  <div class="hours"><h3>Opening hours</h3><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl>
+  <div class="hours"><h3>Opening hours</h3><span class="open-s" data-open></span><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl>
     <p>Follow us on <a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a> and <a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a>.</p></div>
 </div>
 <div class="map rv"><iframe title="Map showing SA Site Toilet &amp; Fence Hire in Salisbury" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Unit+7+19%2F27+Fisher+St+Salisbury+SA+5108&amp;output=embed"></iframe></div>
@@ -243,7 +246,8 @@ def toilet_hire():
       <h2 class="rv">Self-contained and <i>clean.</i></h2>
       <p class="rv">Built for tough jobs, with no hookups and hassle-free waste disposal. We dedicate significant time, resources and effort to ensure our units are among the cleanest and most well-maintained in the industry.</p>
       {ticks(['Self-contained units','No hookups needed','Hassle-free waste disposal','Clean &amp; well-maintained'])}
-      <a class="link" href="/contact/#quote">Get a toilet quote {ARR}</a></div>
+      <a class="link" href="/contact/#quote">Get a toilet quote {ARR}</a>
+      <p class="rv guide-l"><a class="ulink" href="/how-many-portable-toilets/">How many toilets do I need?</a></p></div>
   </div>
 </div></section>
 <section class="sec tight"><div class="wrap"><div class="gal">{gal([GAL[2],GAL[4],GAL[7],GAL[6],GAL[5],GAL[8]])}</div></div></section>
@@ -331,6 +335,52 @@ def privacy():
   <p>You can ask us what information we hold about you, or ask us to correct or delete it, at any time. Call <a href="tel:0423160330">0423 160 330</a> or email <a href="mailto:Sa.siteservices@gmail.com">Sa.siteservices@gmail.com</a>.</p>
   <p class="muted">SA Site Toilet &amp; Fence Hire, Unit 7, 19/27 Fisher St, Salisbury SA 5108.</p>
 </div></div></section>
+"""+footer('')
+
+def guide():
+    return top('services')+f"""
+    <div class="phero">
+      <div class="ph-copy"><span class="kicker">Hire guide</span><h1>How many portable toilets do I <i>need?</i></h1></div>
+      <p class="ph-side">A quick guide for work sites and events. Not sure? Call us on <a href="tel:0423160330">0423 160 330</a> and we will work it out with you.</p>
+    </div>
+  </div></header>
+<section class="sec tight"><div class="wrap"><div class="prose">
+  <h2>Construction sites</h2>
+  <p>Safe Work Australia’s model Code of Practice for construction work gives a general ratio of one toilet for every 15 male workers, counting any part group as a full group. So 16 workers means two toilets, not one.</p>
+  <table class="gt"><thead><tr><th>Workers on site</th><th>Toilets (general guide)</th></tr></thead><tbody>
+    <tr><td>1 – 15</td><td>1</td></tr><tr><td>16 – 30</td><td>2</td></tr><tr><td>31 – 45</td><td>3</td></tr><tr><td>46 – 60</td><td>4</td></tr></tbody></table>
+  <h2>Other workplaces</h2>
+  <p>For workplaces in general, the model Code of Practice on managing the work environment and facilities gives a ratio of one toilet for every 20 male workers and one for every 15 female workers, again counting part groups as a full group. Workers need access to toilets that are clean, private and in good working order.</p>
+  <h2>Parties and events</h2>
+  <p>There is no single rule for events, because the right number depends on the day. Tell us these four things and we will recommend a number:</p>
+  <ul>
+    <li>How many guests you expect</li>
+    <li>How many hours the event runs</li>
+    <li>Whether food or alcohol is being served</li>
+    <li>Whether there are other toilets guests can use</li>
+  </ul>
+  <h2>Before you book</h2>
+  <ul>
+    <li>Pick a flat spot the delivery vehicle can reach</li>
+    <li>Know how long you need the units for</li>
+    <li>Tell us if you also need fencing, so it arrives together</li>
+  </ul>
+  <p><a href="/contact/#quote">Get a free quote</a> or read more about <a href="/portable-toilet-hire/">portable toilet hire</a>.</p>
+  <p class="muted">This page is a general guide only, not legal advice. The ratios come from Safe Work Australia’s model Codes of Practice (Construction work; Managing the work environment and facilities). Rules can change and your site may have extra requirements, so check the current codes at <a href="https://www.safeworkaustralia.gov.au/" target="_blank" rel="noopener">Safe Work Australia</a> or with <a href="https://www.safework.sa.gov.au/" target="_blank" rel="noopener">SafeWork SA</a>.</p>
+</div></div></section>
+{cta()}
+"""+footer('services')
+
+def thanks():
+    return top('')+f"""
+    <div class="phero nf">
+      <div class="ph-copy"><span class="kicker">Request received</span>
+        <h1>Thanks, we’ve got your <i>request.</i></h1>
+        <p class="nf-p">We will call you back with a price. If it is urgent, call us now.</p>
+        <span class="open-s" data-open></span>
+        <div class="nf-b"><a class="btn" href="tel:0423160330">Call 0423 160 330</a><a class="btn light" href="/">Back to homepage</a></div></div>
+    </div>
+  </div></header>
 """+footer('')
 
 def notfound():
@@ -499,7 +549,7 @@ document.querySelectorAll('form[data-src]').forEach(f=>{
     try{
       const r=await fetch('/wp-json/sasite/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
       if(!r.ok)throw 0;
-      f.classList.add('sent');btn.textContent='Sent';if(window.gtag)gtag('event','generate_lead',{form_name:f.dataset.src});msg.className='fmsg ok';msg.textContent='Thanks! Your request is with us and we will be in touch soon.';
+      f.classList.add('sent');btn.textContent='Sent';if(window.gtag)gtag('event','generate_lead',{form_name:f.dataset.src});msg.className='fmsg ok';msg.textContent='Thanks! Your request is with us and we will be in touch soon.';setTimeout(()=>{location.href='/thank-you/'},700);
     }catch(x){btn.disabled=false;btn.textContent=t;msg.className='fmsg err';msg.textContent='Sorry, that did not send. Please call us on 0423 160 330.'}
   });
 });
@@ -518,6 +568,39 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
 '''
 css+='''
 .nav-call{display:none}
+.open-s{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.3}
+.open-s:empty{display:none}
+.open-s::before{content:"";width:8px;height:8px;border-radius:50%;background:#1E9E5A;flex:none;box-shadow:0 0 0 4px rgba(30,158,90,.16)}
+.open-s.is-open{color:#157A45}
+.open-s.is-closed{color:var(--muted)}
+.open-s.is-closed::before{background:#C63D09;box-shadow:0 0 0 4px rgba(198,61,9,.14)}
+.foot .open-s,.hours .open-s{margin:-4px 0 12px}
+.nf .open-s{margin:4px 0 22px}
+.guide-l{margin-top:18px}
+.prose ul{margin:0 0 18px 20px;color:var(--muted);font-size:18px;line-height:1.65}
+.prose li{margin-bottom:6px}
+.gt{width:100%;border-collapse:collapse;margin:18px 0 8px;background:var(--white);border-radius:18px;overflow:hidden;box-shadow:var(--shadow);font-size:17px}
+.gt th,.gt td{text-align:left;padding:14px 20px;border-bottom:1px solid var(--line)}
+.gt th{font-weight:600;color:var(--navy);background:var(--sand);font-size:15px}
+.gt tr:last-child td{border-bottom:0}
+.ph-side a{color:var(--navy);font-weight:600}
+@media(min-width:921px){
+  .nav{position:fixed;top:14px;left:0;right:0;margin:0 auto;width:calc(100% - 2*var(--pad));max-width:calc(1440px - 2*var(--pad));z-index:60;padding:9px 10px 9px 24px;border-radius:99px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(27,24,72,.04),0 14px 40px -18px rgba(27,24,72,.25)}
+  .nav>a img{height:46px}
+  .hero>.wrap{padding-top:104px}
+  html{scroll-padding-top:100px}
+  .nav ul{align-items:center}
+  .has-sub{position:relative}
+  .has-sub>a{display:inline-flex;align-items:center;gap:6px}
+  .has-sub>a svg{width:14px;height:14px;transition:transform .25s}
+  .has-sub:hover>a svg,.has-sub:focus-within>a svg{transform:rotate(180deg)}
+  .sub{position:absolute;top:100%;left:-22px;padding-top:22px;opacity:0;visibility:hidden;transform:translateY(-6px);transition:.22s}
+  .has-sub:hover .sub,.has-sub:focus-within .sub{opacity:1;visibility:visible;transform:none}
+  .sub>div{background:var(--white);border-radius:20px;padding:8px;box-shadow:0 24px 60px -20px rgba(27,24,72,.35),0 0 0 1px rgba(27,24,72,.05);min-width:268px;display:grid}
+  .nav .sub a{padding:11px 16px;border-radius:13px;color:var(--navy);font-weight:500;font-size:15.5px;white-space:nowrap}
+  .nav .sub a:hover{background:var(--sand)}
+}
+@media(max-width:920px){.sub{display:none}.has-sub>a svg{display:none}.under .open-s{flex-basis:100%}}
 .wa-fab{position:fixed;right:24px;bottom:24px;z-index:55;width:60px;height:60px;border-radius:50%;background:#1FAF5F;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px -8px rgba(18,140,74,.55),0 2px 6px rgba(27,24,72,.12);transition:transform .25s}
 .wa-fab:hover{transform:scale(1.07)}
 .wa-fab svg{width:32px;height:32px}
@@ -563,13 +646,24 @@ document.querySelectorAll('.more-t').forEach(t=>t.addEventListener('click',()=>{
 document.querySelectorAll('a[href*="wa.me"]').forEach(a=>a.addEventListener('click',()=>{if(window.gtag)gtag('event','whatsapp_click')}));
 '''
 js+='''
+(()=>{const els=document.querySelectorAll('[data-open]');if(!els.length)return;try{
+const H={1:[7,17],2:[7,17],3:[7,17],4:[7,17],5:[7,17],6:[9,14]},N=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+const p=new Intl.DateTimeFormat('en-AU',{timeZone:'Australia/Adelaide',weekday:'short',hour:'numeric',minute:'numeric',hour12:false}).formatToParts(new Date());
+const g=t=>p.find(x=>x.type===t).value,d=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'].indexOf(g('weekday')),t=(+g('hour')%24)+(+g('minute'))/60;
+const f=h=>h>12?(h-12)+' pm':h+(h===12?' pm':' am');
+const open=!!H[d]&&t>=H[d][0]&&t<H[d][1];let txt;
+if(open)txt='Open now · until '+f(H[d][1]);
+else{let n=d,k=0;if(!(H[d]&&t<H[d][0])){do{n=(n+1)%7;k++}while(!H[n])}txt='Closed now · opens '+f(H[n][0])+(k===0?' today':k===1?' tomorrow':' '+N[n])}
+els.forEach(e=>{e.textContent=txt+(!open&&e.dataset.open==='long'?' · leave your number and we’ll call you back':'');e.classList.add(open?'is-open':'is-closed')})}catch(x){}})();
+'''
+js+='''
 (()=>{const bar=document.querySelector('.bar');if(!bar||!('IntersectionObserver' in window))return;const seen=new Set();
 const upd=()=>bar.classList.toggle('hide',seen.size>0||scrollY<500);
 const o=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));upd()},{threshold:.15});
 document.querySelectorAll('form').forEach(f=>o.observe(f));addEventListener('scroll',upd,{passive:true});upd()})();
 '''
 os.makedirs('pages',exist_ok=True); os.makedirs('preview',exist_ok=True)
-for name,fn in [('home',home),('services',services),('about',about),('portfolio',portfolio),('contact',contact_page),('portable-toilet-hire',toilet_hire),('temporary-fence-hire',fence_hire),('privacy-policy',privacy),('event-hire',event_hire),('page-not-found',notfound)]:
+for name,fn in [('home',home),('services',services),('about',about),('portfolio',portfolio),('contact',contact_page),('portable-toilet-hire',toilet_hire),('temporary-fence-hire',fence_hire),('privacy-policy',privacy),('event-hire',event_hire),('how-many-portable-toilets',guide),('thank-you',thanks),('page-not-found',notfound)]:
     b=fn().strip().replace('<h5>','<h2 class="fh">').replace('</h5>','</h2>')
     assert b.count('<footer>')==1,name
     b='<main>'+b.replace('<footer>','</main>\n<footer>')
