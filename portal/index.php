@@ -224,6 +224,31 @@ if ($have_admin && AREA === 'staff' && $p === 'invite') {
     page(t('Admin invitation', 'دعوت مدیر'), '<div class="pp-auth"><div class="pp-card"><span class="pill">' . t('Admin invitation', 'دعوت مدیر') . '</span><h1>' . t('Create your admin account', 'حساب مدیر خود را بسازید') . '</h1><p class="pp-mut">' . t('Enter the code you were given. Each code works once.', 'کدی را که به شما داده شده وارد کنید. هر کد فقط یک بار کار می‌کند.') . '</p><form method="post" action="' . url('invite') . '" autocomplete="off">' . csrf() . '<label>' . t('Invitation code', 'کد دعوت') . '<input name="key" required dir="ltr"></label><label>' . t('Your name', 'نام شما') . '<input name="name" required maxlength="80"></label><label>' . t('Username', 'نام کاربری') . '<input name="login" required minlength="3" maxlength="60" dir="ltr"></label><label>' . t('Password (10 or more characters)', 'رمز (حداقل ۱۰ حرف)') . '<input name="pw" type="password" required minlength="10" dir="ltr"></label><button class="btn b1">' . t('Create account', 'ساختن حساب') . '</button></form></div></div>');
 }
 
+/* ---------- get the app: one simple screen for the QR code (install steps for Android and iPhone) ---------- */
+if ($p === 'app') {
+    $sv = fn(string $d) => '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . $d . '</svg>';
+    $share = $sv('<path d="M12 15V3.5M8 7l4-4 4 4"/><path d="M8 10.5H6.5a1.5 1.5 0 0 0-1.5 1.5v7a1.5 1.5 0 0 0 1.5 1.5h11a1.5 1.5 0 0 0 1.5-1.5v-7a1.5 1.5 0 0 0-1.5-1.5H16"/>');
+    $plus = $sv('<rect x="4" y="4" width="16" height="16" rx="4"/><path d="M12 8.5v7M8.5 12h7"/>');
+    $tick = $sv('<path d="M5 12.5l4.5 4.5L19 7.5"/>');
+    $dots = $sv('<circle cx="12" cy="5" r="1.3" fill="currentColor"/><circle cx="12" cy="12" r="1.3" fill="currentColor"/><circle cx="12" cy="19" r="1.3" fill="currentColor"/>');
+    $step = fn(int $n, string $ic, string $a) => '<li><i>' . $n . '</i><b>' . $a . '</b><em>' . $ic . '</em></li>';
+    $b = '<div class="pp-get" data-go="' . url('login') . '">'
+        . '<img class="pp-geti" src="/portal/icon-192.png" alt="" width="104" height="104">'
+        . '<h1>' . t('Maktab Alzahra', 'مکتب الزهرا') . '</h1><p class="pp-gett">' . t('Add the app to your phone', 'برنامه را به مبایل خود اضافه کنید') . '</p>'
+        . '<div class="pp-getbox">'
+        . '<div class="pp-getdone" hidden><em>' . $tick . '</em><b>' . t('Done. The app is on your phone.', 'تمام شد. برنامه در مبایل شما است.') . '</b><p>' . t('Open the green Maktab picture on your home screen.', 'عکس سبز مکتب را در صفحهٔ اصلی مبایل باز کنید.') . '</p></div>'
+        . '<p class="pp-getpc" hidden>' . t('Please open this page on your phone.', 'لطفاً این صفحه را در مبایل خود باز کنید.') . '</p>'
+        . '<section class="pp-getc" data-os="android"><h2>Android</h2>'
+        . '<button type="button" class="btn pp-getb">' . t('Install', 'نصب') . '</button>'
+        . '<div class="pp-getalt"><p class="pp-getm">' . t('Or do it yourself in Chrome:', 'یا خودتان در Chrome:') . '</p><ol class="pp-gets">' . $step(1, $dots, t('Tap the three dots at the top', 'سه نقطهٔ بالا را بزنید')) . $step(2, $plus, t('Tap “Add to Home screen”', '«Add to Home screen» را بزنید')) . $step(3, $tick, t('Tap “Install”', '«Install» را بزنید')) . '</ol></div></section>'
+        . '<section class="pp-getc" data-os="ios"><h2>iPhone</h2>'
+        . '<p class="pp-getw" hidden>' . t('Open this page in Safari first.', 'اول این صفحه را در Safari باز کنید.') . '</p>'
+        . '<ol class="pp-gets">' . $step(1, $share, t('Tap the Share button below', 'دکمهٔ Share در پایین را بزنید')) . $step(2, $plus, t('Tap “Add to Home Screen”', '«Add to Home Screen» را بزنید')) . $step(3, $tick, t('Tap “Add”', '«Add» را بزنید')) . '</ol></section></div>'
+        . '<p class="pp-getf">' . t('Free. Then sign in with the username and password from the Maktab.', 'رایگان است. بعد با نام کاربری و رمزی که مکتب داده وارد شوید.') . '</p>'
+        . '<a class="pp-getl" href="' . url('login') . '">' . t('Sign in without the app', 'ورود بدون برنامه') . '</a></div>';
+    page(t('Get the app', 'گرفتن برنامه'), $b);
+}
+
 /* ---------- forgot password: a request to the staff (no email or SMS needed) ---------- */
 if ($p === 'forgot') {
     if (me()) go(url());
