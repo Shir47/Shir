@@ -100,6 +100,8 @@ def home():
     for a,k in [('assets/logo.png','logo'),('assets/toilet1.png','t1'),('assets/toilet2.png','t2'),('assets/fence1.jpg','f1'),('assets/fence2.jpg','f2')]: b=b.replace(a,IMG[k])
     b=b.replace('<a class="btn rv" href="#quote">Talk to our team</a>','<a class="btn rv" href="/about/">More about us</a>')
     assert 'assets/' not in b
+    assert b.count('<small>Free quote</small>')==2
+    b=b.replace('<small>Free quote</small>','<a class="more" href="/portable-toilet-hire/">More about toilet hire</a>',1).replace('<small>Free quote</small>','<a class="more" href="/temporary-fence-hire/">More about fence hire</a>',1)
     a='<section class="about" id="about">'; assert a in b
     b=b.replace(a,reviews()+'\n'+a,1)
     return wire(b)
@@ -491,6 +493,9 @@ css+='''
 .about h2 i,.cta h2 i{color:var(--orange)}
 .band .big i{color:#F04E12}
 .choose label.on{color:#C63D09}
+.s-foot .more{color:var(--muted);font-size:15px;text-decoration:underline;text-underline-offset:4px}
+.s-foot .more:hover{color:var(--navy)}
+.s-foot{gap:14px;flex-wrap:wrap}
 .foot .off,.hours .off{color:#6B6983}
 .foot .fh{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:14px;letter-spacing:0;line-height:1.6}
 a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:8px}
