@@ -10,6 +10,10 @@
     var itxt = inst.querySelector('small'), ib = inst.querySelector('.pp-instb'), iask = null;
     var ihide = function () { inst.hidden = true; try { localStorage.setItem('mz_inst', '1'); } catch (x) {} };
     inst.querySelector('.pp-instx').addEventListener('click', ihide);
+    // the first time a phone opens the sign-in page (for example from the QR code), show the "Get the app" page once
+    var gto = inst.getAttribute('data-get'), gseen = true;
+    try { gseen = !!localStorage.getItem('mz_get'); if (gto && !gseen && !alone) localStorage.setItem('mz_get', '1'); } catch (x) { gseen = true; }
+    if (gto && !gseen && !alone && /Android|iPhone|iPad|iPod/.test(navigator.userAgent) && !document.querySelector('.pp-flash')) { location.replace(gto); return; }
     if (!alone && !off) {
       window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); iask = e; itxt.textContent = itxt.getAttribute('data-and'); inst.hidden = false; });
       ib.addEventListener('click', function () { if (iask) { iask.prompt(); iask = null; ihide(); } });
@@ -21,6 +25,7 @@
   // the "Get the app" page: show the steps for this phone, and a real Install button where the phone allows one
   var get = document.querySelector('.pp-get');
   if (get) {
+    try { localStorage.setItem('mz_get', '1'); } catch (x) {}
     var gua = navigator.userAgent, gios = /iPhone|iPad|iPod/.test(gua) || (/Macintosh/.test(gua) && navigator.maxTouchPoints > 1), gand = /Android/.test(gua), gask = null;
     var gq = function (s) { return get.querySelector(s); };
     var gdone = function () { gq('.pp-getdone').hidden = false; [].forEach.call(get.querySelectorAll('.pp-getc'), function (c) { c.hidden = true; }); };
