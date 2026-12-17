@@ -32,7 +32,7 @@
     window.addEventListener('appinstalled', gdone);
     gq('.pp-getb').addEventListener('click', function () {
       if (gask) { var a = gask; gask = null; a.prompt(); if (a.userChoice) a.userChoice.then(function (r) { if (r && r.outcome === 'accepted') gdone(); else get.classList.add('man'); }); }
-      else { get.classList.add('man'); gq('.pp-getm').hidden = false; gq('.pp-getalt').scrollIntoView({ block: 'center' }); }
+      else { get.classList.add('man'); gq('.pp-getalt').scrollIntoView({ block: 'nearest' }); }
     });
   }
   // a thin moving line at the top while the next page loads
