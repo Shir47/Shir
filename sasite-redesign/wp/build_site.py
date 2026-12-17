@@ -55,7 +55,7 @@ def footer(cur):
       <div class="col"><h5>Contact</h5><a href="tel:0423160330">0423 160 330</a><a href="tel:0481340030">0481 340 030</a><a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a><a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a><a href="{RURL}" target="_blank" rel="noopener">Review us on Google</a></div>
       <div class="col wide"><h5>Opening hours</h5><span class="open-s" data-open></span><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl></div>
     </div>
-    <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span class="flinks">{links}</span></div>
+    <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire · Design by <a class="credit" href="https://afgweb.com.au/" target="_blank" rel="noopener">Afgweb.com.au</a></span><span class="flinks">{links}</span></div>
   </div>
 </footer>
 <div class="bar"><a class="btn light" href="tel:0423160330">Call us</a><a class="btn" href="{q}">Get free quote</a></div>
@@ -568,6 +568,8 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
 '''
 css+='''
 .nav-call{display:none}
+.legal .credit{color:var(--navy);font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.legal .credit:hover{color:#C63D09}
 .open-s{display:inline-flex;align-items:center;gap:8px;font-size:14px;font-weight:600;line-height:1.3}
 .open-s:empty{display:none}
 .open-s::before{content:"";width:8px;height:8px;border-radius:50%;background:#1E9E5A;flex:none;box-shadow:0 0 0 4px rgba(30,158,90,.16)}
