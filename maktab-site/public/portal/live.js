@@ -18,6 +18,23 @@
       else if (/Android/.test(ua)) setTimeout(function () { if (!iask && inst.hidden) { itxt.textContent = itxt.getAttribute('data-menu'); ib.hidden = true; inst.hidden = false; } }, 2500);  // Chrome did not offer its own install button: show the menu steps
     }
   }
+  // the "Get the app" page: show the steps for this phone, and a real Install button where the phone allows one
+  var get = document.querySelector('.pp-get');
+  if (get) {
+    var gua = navigator.userAgent, gios = /iPhone|iPad|iPod/.test(gua) || (/Macintosh/.test(gua) && navigator.maxTouchPoints > 1), gand = /Android/.test(gua), gask = null;
+    var gq = function (s) { return get.querySelector(s); };
+    var gdone = function () { gq('.pp-getdone').hidden = false; [].forEach.call(get.querySelectorAll('.pp-getc'), function (c) { c.hidden = true; }); };
+    if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) location.replace(get.getAttribute('data-go'));  // already inside the app
+    get.setAttribute('data-me', gios ? 'ios' : gand ? 'android' : 'pc');
+    if (!gios && !gand) gq('.pp-getpc').hidden = false;
+    if (gios && /CriOS|FxiOS|EdgiOS|FBAN|FBAV|Instagram|WhatsApp|Line\//.test(gua)) gq('.pp-getw').hidden = false;
+    window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); gask = e; get.classList.add('can'); });
+    window.addEventListener('appinstalled', gdone);
+    gq('.pp-getb').addEventListener('click', function () {
+      if (gask) { var a = gask; gask = null; a.prompt(); if (a.userChoice) a.userChoice.then(function (r) { if (r && r.outcome === 'accepted') gdone(); else get.classList.add('man'); }); }
+      else { get.classList.add('man'); gq('.pp-getm').hidden = false; gq('.pp-getalt').scrollIntoView({ block: 'center' }); }
+    });
+  }
   // a thin moving line at the top while the next page loads
   var bar = document.createElement('i'); bar.className = 'pp-load'; document.body.appendChild(bar);
   var loading = function () { bar.classList.add('on'); };
