@@ -226,6 +226,7 @@ def home():
     <a class="btn b1" style="margin-top:30px" href="{url("about/")}">{L("About the Maktab", "درباره مکتب")}</a>
   </div>
 </div></section>
+{events_home()}
 {member_band()}
 <section class="sec"><div class="wrap">
   <span class="pill g">{L("Shia Islamic calendar", "تقویم اسلامی شیعی")}</span>
@@ -498,7 +499,7 @@ def membership():
       <p class="mb-q">{L("How should we contact you?", "چگونه با شما تماس بگیریم؟")}</p>
       {chips("via", [("wa", L("WhatsApp", "واتساپ")), ("sms", L("SMS", "پیامک")), ("email", L("Email", "ایمیل"))])}
       <label class="mb-ck"><input type="checkbox" name="vol" value="1"><span>{L("I would like to volunteer sometimes (optional)", "می‌خواهم گاهی داوطلب شوم (اختیاری)")}</span></label>
-      <label class="mb-ck"><input type="checkbox" name="ok" value="1" required><span>{L("I agree that Maktab Alzahra SA may contact me, and keeps my details private.", "موافقم که مکتب الزهرا با من تماس بگیرد و معلوماتم را محفوظ نگه دارد.")}</span></label>
+      <label class="mb-ck"><input type="checkbox" name="ok" value="1" required><span>{L("I agree that Maktab Alzahra SA may contact me, and keeps my details private.", "موافقم که مکتب الزهرا با من تماس بگیرد و معلوماتم را محفوظ نگه دارد.")} <a class="textlink" href="{url("privacy/")}" target="_blank">{L("Privacy", "حریم خصوصی")}</a></span></label>
       <div class="cf-b"><button class="btn b1">{L("Send my request", "فرستادن درخواست")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
     </form>
     <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p>{L("We will confirm your membership soon. Meanwhile, join our WhatsApp channel so you hear the news first.", "به زودی عضویت شما را تأیید می‌کنیم. تا آن وقت به کانال واتساپ ما بپیوندید تا اول شما باخبر شوید.")}</p><a class="btn b1" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
@@ -531,6 +532,81 @@ PAGES = [  # slug, builder, (title en, title fa)
 ]
 PAGES.append(("membership/", membership, ("Become a member", "عضو مکتب شوید")))
 
+def events_home():
+    return f'''<section class="sec evh" data-evhome hidden><div class="wrap">
+  <span class="pill gr">{L("At the Maktab", "در مکتب")}</span>
+  <h2 style="margin-top:18px">{L("Upcoming programs.", "برنامه‌های پیش رو")}</h2>
+  <p class="lead">{L("Everyone is welcome. Bring your family.", "همه خوش آمدید. خانواده‌تان را بیاورید.")}</p>
+  <div class="card occs ev-list" data-events="3" data-lang="{LANG}"></div>
+  <p style="margin-top:22px"><a class="textlink" href="{url("events/")}">{L("See all programs", "دیدن همه برنامه‌ها")}</a></p>
+</div></section>'''
+
+
+def events():
+    return phead(L("At the Maktab", "در مکتب"), L("Programs and events", "برنامه‌ها و مراسم"),
+                 L("Celebrations, commemorations and community programs at Maktab Alzahra. Everyone is welcome.", "جشن‌ها، مراسم یادبود و برنامه‌های اجتماعی در مکتب الزهرا. همه خوش آمدید."),
+                 "courtyard-800.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
+<section class="secs"><div class="wrap">
+  <h2 class="stitle" style="margin-top:0">{L("Coming up", "برنامه‌های پیش رو")}</h2>
+  <div class="card occs ev-list" data-events="30" data-lang="{LANG}" data-empty="{L("No programs are listed right now. New programs are posted here and on our WhatsApp channel.", "فعلاً برنامه‌ای ثبت نشده است. برنامه‌های تازه اینجا و در کانال واتساپ ما اعلام می‌شود.")}">
+    <noscript><p class="ev-none">{L("Please contact the Maktab to ask about upcoming programs.", "برای معلومات درباره برنامه‌های پیش رو لطفاً با مکتب تماس بگیرید.")}</p></noscript>
+  </div>
+  <div data-evpast hidden>
+    <h2 class="stitle">{L("Recent programs", "برنامه‌های اخیر")}</h2>
+    <div class="card occs ev-list past" data-events-past data-lang="{LANG}"></div>
+  </div>
+  <div class="card pad ev-more"><h3>{L("Never miss a program", "هیچ برنامه‌ای را از دست ندهید")}</h3><p>{L("Follow our WhatsApp channel for reminders, or become a member and we will let you know.", "برای یادآوری‌ها کانال واتساپ ما را دنبال کنید، یا عضو شوید تا شما را باخبر کنیم.")}</p>
+    <p class="ev-btns"><a class="btn b1" href="{WA}" target="_blank" rel="noopener">{L("WhatsApp channel", "کانال واتساپ")}</a> <a class="btn b2" href="{url("membership/")}">{L("Become a member", "عضو شوید")}</a></p></div>
+</div></section>'''
+
+
+def privacy():
+    M = '<a class="textlink" href="mailto:info@maktabalzahra.org.au" dir="ltr">info@maktabalzahra.org.au</a>'
+    def sec(t, *ps):
+        return f'<section><h2>{t}</h2>' + "".join(p if p.startswith("<ul") else f"<p>{p}</p>" for p in ps) + '</section>'
+    def ul(*li):
+        return "<ul>" + "".join(f"<li>{x}</li>" for x in li) + "</ul>"
+    body = "".join([
+        sec(L("In short", "خلاصه"),
+            ul(L("We only collect what you choose to give us.", "ما تنها معلوماتی را جمع می‌کنیم که خودتان به ما می‌دهید."),
+               L("We use it only to run the Maktab: classes, membership and replying to you.", "از آن تنها برای کارهای مکتب استفاده می‌کنیم: کلاس‌ها، عضویت و پاسخ دادن به شما."),
+               L("We never sell it and we do not use it for advertising.", "هرگز آن را نمی‌فروشیم و برای تبلیغات استفاده نمی‌کنیم."),
+               L("You can ask to see, correct or delete your details at any time.", "هر وقت بخواهید می‌توانید معلومات خود را ببینید، اصلاح کنید یا حذف کنید."))),
+        sec(L("Who we are", "ما کی هستیم"),
+            L(f"This website belongs to Maktab Alzahra SA ({LEGAL}), an Islamic educational and community organisation at 20 Kylie Crescent, Ingle Farm, South Australia.",
+              f"این وب‌سایت مربوط به مکتب الزهرا ({ltr(LEGAL)}) است؛ یک نهاد آموزشی و اجتماعی اسلامی در <bdi dir=\"ltr\">20 Kylie Crescent, Ingle Farm</bdi>، آسترالیای جنوبی.")),
+        sec(L("What we collect", "چه معلوماتی جمع می‌کنیم"),
+            ul(L("<b>Class registration and the portal.</b> The parent’s name and contact details, the student’s name and age, the class, attendance, and messages and notices sent inside the portal.", "<b>ثبت‌نام کلاس و پورتال.</b> نام و راه تماس والدین، نام و سن شاگرد، کلاس، حاضری، و پیام‌ها و اعلان‌هایی که در داخل پورتال فرستاده می‌شود."),
+               L("<b>Membership form.</b> Your name, mobile number, suburb, your email if you give it, the names and ages of children you add, and how you would like us to contact you.", "<b>فورم عضویت.</b> نام، شماره موبایل، محله، ایمیل (اگر بدهید)، نام و سن فرزندانی که اضافه می‌کنید، و روشی که می‌خواهید با شما تماس بگیریم."),
+               L("<b>Contact form.</b> Your name, how to reach you and your message. It is sent to the Maktab’s email. It is not kept on the website.", "<b>فورم تماس.</b> نام شما، راه تماس و پیام شما. این پیام به ایمیل مکتب فرستاده می‌شود و در وب‌سایت نگهداری نمی‌شود."),
+               L("<b>Visitor count.</b> We count how many people open each page each day, which language they read and whether they use a phone or a computer. We keep only daily totals. We do not keep your internet address and we do not build a profile of you.", "<b>شمار بازدیدکنندگان.</b> ما می‌شماریم هر روز چند نفر هر صفحه را باز می‌کنند، به کدام زبان می‌خوانند و از موبایل استفاده می‌کنند یا کمپیوتر. تنها مجموع روزانه را نگه می‌داریم. آدرس انترنتی شما را نگه نمی‌داریم و از شما پروفایل نمی‌سازیم."))),
+        sec(L("Cookies", "کوکی‌ها"),
+            L("The public website does not use cookies. The student and staff portal uses one cookie, only to keep you signed in. There are no advertising or tracking cookies.", "وب‌سایت عمومی از کوکی استفاده نمی‌کند. پورتال شاگردان و کارمندان تنها از یک کوکی استفاده می‌کند تا شما وارد حساب‌تان بمانید. هیچ کوکی تبلیغاتی یا ردیابی وجود ندارد.")),
+        sec(L("Other services on this website", "خدمات دیگر در این وب‌سایت"),
+            L("The Contact page shows a Google map, and when the Maktab is live the home page can show a YouTube video. When these load, Google receives the usual technical information from your browser, under Google’s own privacy policy. Links to Instagram, YouTube and WhatsApp take you to those services.", "صفحه تماس یک نقشه گوگل را نشان می‌دهد و وقتی مکتب پخش زنده دارد، صفحه اول می‌تواند یک ویدیوی یوتیوب را نشان دهد. وقتی این‌ها باز می‌شوند، گوگل معلومات فنی معمول را از مرورگر شما دریافت می‌کند، طبق سیاست حریم خصوصی خود گوگل. لینک‌های اینستاگرام، یوتیوب و واتساپ شما را به همان خدمات می‌برد.")),
+        sec(L("Who can see your details", "چه کسی معلومات شما را می‌بیند"),
+            L("Only the Maktab’s authorised administrators can see registration and membership details. Teachers see only the students in their own classes. We do not sell your details, and we do not share them with anyone outside the Maktab unless the law requires it.", "تنها مدیران مجاز مکتب می‌توانند معلومات ثبت‌نام و عضویت را ببینند. معلمان تنها شاگردان کلاس خودشان را می‌بینند. ما معلومات شما را نمی‌فروشیم و با هیچ‌کس بیرون از مکتب شریک نمی‌کنیم، مگر اینکه قانون لازم بداند.")),
+        sec(L("Where it is kept", "کجا نگهداری می‌شود"),
+            L("Your details are kept on the secure servers of our website hosting company. These servers may be outside Australia. The portal is protected by passwords, and administrators use a second sign-in step.", "معلومات شما در سرورهای امن شرکت میزبانی وب‌سایت ما نگهداری می‌شود. این سرورها ممکن است بیرون از آسترالیا باشند. پورتال با رمز عبور محافظت می‌شود و مدیران یک مرحله دوم ورود نیز دارند.")),
+        sec(L("Children", "کودکان"),
+            L("Children’s details are given by a parent or guardian, and are used only for classes and safety at the Maktab. We do not publish a child’s name or photo without the parent’s permission.", "معلومات کودکان را والدین یا سرپرست می‌دهند و تنها برای کلاس‌ها و ایمنی در مکتب استفاده می‌شود. ما نام یا عکس هیچ کودکی را بدون اجازه والدین نشر نمی‌کنیم.")),
+        sec(L("Your choices", "انتخاب‌های شما"),
+            L(f"You can ask us to show you the details we hold about you or your child, to correct them, or to delete them. Email {M} or speak to the Maktab office, and we will help you.", f"می‌توانید از ما بخواهید معلوماتی را که از شما یا فرزندتان داریم نشان دهیم، اصلاح کنیم یا حذف کنیم. به {M} ایمیل بفرستید یا با دفتر مکتب صحبت کنید؛ ما کمک‌تان می‌کنیم."),
+            L("We keep details only while they are needed for the Maktab’s work.", "ما معلومات را تنها تا زمانی نگه می‌داریم که برای کار مکتب لازم باشد.")),
+        sec(L("Changes to this page", "تغییرات این صفحه"),
+            L("If we change how we handle your details, we will update this page.", "اگر روش کار ما با معلومات شما تغییر کند، این صفحه را به‌روز می‌کنیم.")),
+    ])
+    return phead(L("Your privacy", "حریم خصوصی شما"), L("Privacy", "حریم خصوصی"),
+                 L("What we collect, why we collect it, and the choices you have. In plain words.", "چه چیزی جمع می‌کنیم، چرا جمع می‌کنیم و چه انتخاب‌هایی دارید. به زبان ساده."),
+                 "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
+<section class="secs"><div class="wrap">
+  <div class="card pv">{body}<p class="pv-d">{L("Last updated: December 2026", "آخرین به‌روزرسانی: دسمبر ۲۰۲۶")}</p></div>
+</div></section>'''
+
+
+PAGES.append(("events/", events, ("Programs and events", "برنامه‌ها و مراسم")))
+PAGES.append(("privacy/", privacy, ("Privacy", "حریم خصوصی")))
+
 
 def layout(slug, title, body):
     A = "../" * (2 if slug else 1) + "assets"
@@ -538,10 +614,11 @@ def layout(slug, title, body):
     name = L("Maktab Alzahra SA", "مکتب الزهرا")
     nav = [("", L("Home", "خانه")), ("about/", L("About", "درباره ما")), ("registration/", L("Quran classes", "کلاس‌های قرآن")),
            ("prayer-times/", L("Prayer times", "اوقات نماز")), ("calendar/", L("Calendar", "تقویم")), ("contact/", L("Contact", "تماس"))]
-    more = [("masoomeen/", L("14 Masoomeen", "چهارده معصوم")), ("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Questions", "پرسش‌ها"))]
+    more = [("events/", L("Programs", "برنامه‌ها")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم")), ("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Questions", "پرسش‌ها"))]
     links = "".join(f'<a href="{url(s)}"{" class=on" if s == slug else ""}>{t}</a>' for s, t in nav)
     mlinks = "".join(f'<a href="{url(s)}"{" class=on" if s == slug else ""}><em>{i:02d}</em><span>{t}</span><i></i></a>' for i, (s, t) in enumerate(nav, 1))
-    mico = {"masoomeen/": '<path d="M12 3l2.5 5.6 6 .7-4.5 4.1 1.3 6L12 16.3 6.7 19.4l1.3-6L3.5 9.3l6-.7z"/>',
+    mico = {"events/": '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
+            "masoomeen/": '<path d="M12 3l2.5 5.6 6 .7-4.5 4.1 1.3 6L12 16.3 6.7 19.4l1.3-6L3.5 9.3l6-.7z"/>',
             "donations/": '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
             "volunteer/": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.3c2.1.7 3.5 2.6 3.5 5.2"/>',
             "questions/": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.5c-.8.4-1.2 1-1.2 2"/><path d="M12 17.2v.1"/>'}
@@ -560,6 +637,8 @@ def layout(slug, title, body):
         "donations/": L("Support free Quran classes in Adelaide. Donate to Maktab Alzahra SA by bank transfer, one-off or monthly.", "از کلاس‌های رایگان قرآن در ادلاید حمایت کنید. کمک به مکتب الزهرا از طریق انتقال بانکی، یک‌بار یا ماهانه."),
         "volunteer/": L("Volunteer with Maktab Alzahra SA in Adelaide. Give a day of your time or share your skills with the community.", "با مکتب الزهرا در ادلاید داوطلب شوید. یک روز از وقت خود را بدهید یا مهارت‌های خود را با جامعه شریک کنید."),
         "questions/": L("Send an Islamic religious question to Maktab Alzahra SA. Enquiries are reviewed by an authorised religious representative.", "پرسش دینی اسلامی خود را به مکتب الزهرا بفرستید. پرسش‌ها توسط نماینده مجاز دینی بررسی می‌شود."),
+        "events/": L("Upcoming programs and events at Maktab Alzahra SA in Ingle Farm, Adelaide. Celebrations, commemorations and community programs. Everyone is welcome.", "برنامه‌ها و مراسم پیش رو در مکتب الزهرا، اینگل فارم، ادلاید. جشن‌ها، مراسم یادبود و برنامه‌های اجتماعی. همه خوش آمدید."),
+        "privacy/": L("How Maktab Alzahra SA collects, uses and protects your details. Written in plain words.", "مکتب الزهرا چگونه معلومات شما را جمع، استفاده و محافظت می‌کند. به زبان ساده."),
         "membership/": L("Become a member of Maktab Alzahra SA in Adelaide. Membership is free. One short form for you or your whole family.", "عضو مکتب الزهرا در ادلاید شوید. عضویت رایگان است. یک فورم کوتاه برای شما یا تمام خانواده‌تان."),
         "contact/": L("Contact Maktab Alzahra SA. Class venue at 20 Kylie Crescent, Ingle Farm, Adelaide, with phone, map and social media.", "تماس با مکتب الزهرا. محل کلاس در 20 Kylie Crescent، اینگل فارم، ادلاید، با تلفن، نقشه و شبکه‌های اجتماعی."),
         "masoomeen/": L("The Fourteen Masoomeen (AS): names, titles and the days of birth and martyrdom of the Prophet, Lady Fatimah and the Twelve Imams.", "چهارده معصوم (ع): نام‌ها، القاب و روزهای ولادت و شهادت پیامبر، حضرت فاطمه و دوازده امام."),
@@ -600,7 +679,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=34">
+<link rel="stylesheet" href="{{A}}/style.css?v=35">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -635,16 +714,16 @@ def layout(slug, title, body):
 <footer><div class="wrap">
   <div class="foot">
     <div><div class="l"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></div><p>{L("An Islamic educational and community organisation in Adelaide.", "یک نهاد آموزشی و اجتماعی اسلامی در ادلاید.")}</p></div>
-    <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم"))])}</ul></div>
+    <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("events/", L("Programs and events", "برنامه‌ها و مراسم")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم"))])}</ul></div>
     <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("membership/", L("Become a member", "عضویت")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Student login", "ورود شاگردان")}</a></li><li><a href="/portal/staff/?lang={LANG}">{L("Staff login", "ورود کارمندان")}</a></li></ul></div>
     <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><p class="fhrs"><a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="color:var(--green);text-decoration:underline">info@maktabalzahra.org.au</a></p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
-  <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
+  <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="{url("privacy/")}">{L("Privacy", "حریم خصوصی")}</a> | <a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
   <p class="fby">{L("Website by", "طراحی وب‌سایت:")} <a href="https://afgweb.com.au" target="_blank" rel="noopener"><bdi dir="ltr">AFG Web</bdi></a></p>
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=15"></script>
+<script src="{{A}}/app.js?v=16"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>

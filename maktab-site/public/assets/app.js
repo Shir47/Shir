@@ -226,3 +226,35 @@
 (function(){try{if(navigator.webdriver||/[?&](static|live)\b/.test(location.search))return;var r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
   if(r===location.hostname)r='';var d=new URLSearchParams();d.append('p',location.pathname);d.append('r',r);
   if(navigator.sendBeacon)navigator.sendBeacon('/portal/hit.php',d);else if(window.fetch)fetch('/portal/hit.php',{method:'POST',body:d,keepalive:true})}catch(e){}})();
+
+// programs and events: the Maktab posts them in the staff portal, the website shows them here
+(function(){var boxes=[].slice.call(document.querySelectorAll('[data-events]'));if(!boxes.length||!window.fetch)return;
+  var fa=document.documentElement.dir==='rtl',lang=fa?'fa':'en';
+  var fd=function(v){v=String(v);return fa?v.replace(/[0-9]/g,function(d){return '۰۱۲۳۴۵۶۷۸۹'[d]}):v};
+  var WD=fa?['یکشنبه','دوشنبه','سه‌شنبه','چهارشنبه','پنجشنبه','جمعه','شنبه']:['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+  var MO=fa?['جنوری','فبروری','مارچ','اپریل','می','جون','جولای','اگست','سپتمبر','اکتوبر','نومبر','دسمبر']:['January','February','March','April','May','June','July','August','September','October','November','December'];
+  var T=fa?{today:'امروز',tom:'فردا',days:'روز مانده',cal:'افزودن به تقویم من',am:'صبح',pm:'بعدازظهر',to:'تا'}:{today:'Today',tom:'Tomorrow',days:'days to go',cal:'Add to my calendar',am:'am',pm:'pm',to:'to'};
+  var el=function(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e};
+  var tm=function(t){var h=+t.slice(0,2),m=t.slice(3,5);return fd(((h+11)%12+1)+':'+m)+' '+(h<12?T.am:T.pm)};
+  var utc=function(s){var p=s.split('-');return Date.UTC(+p[0],+p[1]-1,+p[2],12)};
+  var row=function(e,today,past){var p=e.day.split('-'),w=new Date(utc(e.day)).getUTCDay(),k=Math.round((utc(e.day)-utc(today))/864e5);
+    var r=el('div','occ ev'+(k>1?' n':'')),d=el('div','d');d.appendChild(el('b','',fd(+p[2])));d.appendChild(el('span','',MO[+p[1]-1]));r.appendChild(d);
+    var m=el('div','ev-m');m.appendChild(el('h4','',fa?e.t_fa:e.t_en));
+    var when=WD[w]+(e.start?(fa?'، ':', ')+tm(e.start)+(e.finish?' '+T.to+' '+tm(e.finish):''):'');
+    if(past)when+=(fa?'، ':', ')+fd(p[0]);
+    m.appendChild(el('p','ev-w',when));if(e.place){var pl=el('p','ev-p');var b=el('bdi','',e.place);pl.appendChild(b);m.appendChild(pl)}
+    var body=fa?e.b_fa:e.b_en;if(body)m.appendChild(el('p','ev-b',body));
+    if(!past){var a=el('a','textlink ev-c',T.cal);a.href='/portal/events.php?ics='+(+e.id)+'&lang='+lang;m.appendChild(a)}
+    r.appendChild(m);
+    if(!past){var c=el('div','cd');if(k<=1)c.appendChild(el('b','ev-t',k===0?T.today:T.tom));else{c.appendChild(el('b','',fd(k)));c.appendChild(el('span','',T.days))}r.appendChild(c)}
+    return r};
+  var demo=/[?&]evdemo\b/.test(location.search);
+  fetch('/portal/events.php'+(demo?'?x='+Date.now():''),{credentials:'omit'}).then(function(r){return r.json()}).then(function(j){
+    var nx=j.next||[],ps=j.past||[];
+    boxes.forEach(function(b){var n=+b.getAttribute('data-events')||3,home=b.closest('[data-evhome]');
+      if(!nx.length){if(!home&&b.getAttribute('data-empty')){b.textContent='';b.appendChild(el('p','ev-none',b.getAttribute('data-empty')))}return}
+      b.textContent='';nx.slice(0,n).forEach(function(e){b.appendChild(row(e,j.today,false))});if(home)home.hidden=false});
+    var pb=document.querySelector('[data-events-past]');
+    if(pb&&ps.length){ps.forEach(function(e){pb.appendChild(row(e,j.today,true))});pb.closest('[data-evpast]').hidden=false}
+  }).catch(function(){boxes.forEach(function(b){if(!b.closest('[data-evhome]')&&b.getAttribute('data-empty')&&!b.querySelector('.occ')){b.textContent='';b.appendChild(el('p','ev-none',b.getAttribute('data-empty')))}})});
+})();
