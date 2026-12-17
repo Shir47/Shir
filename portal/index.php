@@ -475,7 +475,7 @@ if ($p === 'backup') {
         $z = new ZipArchive(); $z->open($zf, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $z->addFile($snap, 'database/portal.sqlite');
         $safe = fn($x) => preg_match('/^[=+\-@\t\r]/', (string)$x) ? "'" . $x : (string)$x;
-        foreach (['students', 'classes', 'registrations', 'members', 'visit_day', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
+        foreach (['students', 'classes', 'registrations', 'members', 'events', 'visit_day', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
             $rows = all('SELECT * FROM ' . $tb); $mem = fopen('php://temp', 'w+'); fwrite($mem, "\xEF\xBB\xBF");
             $first = true;
             foreach ($rows as $r) { unset($r['pass']); if ($first) { fputcsv($mem, array_keys($r)); $first = false; } fputcsv($mem, array_map($safe, $r)); }
@@ -1010,6 +1010,52 @@ if ($p === 'visitors') {
         . '<div class="pp-card"><h3>' . t('Language', 'زبان') . '</h3>' . $list([[t('English', 'انگلیسی'), (int)$M['en']], [t('Dari', 'دری'), (int)$M['fa']]]) . '</div></div>'
         . '<p class="pp-mut sm" style="margin-top:14px">' . t('The four boxes above cover the last 30 days. Counting started on', 'چهار خانه بالا ۳۰ روز گذشته را نشان می‌دهند. شمارش آغاز شد در') . ' ' . h(nice_date($first)) . '. ' . t('Search robots are left out as far as possible. Your own visits are counted too.', 'ربات‌های جستجو تا حد ممکن حساب نمی‌شوند. بازدیدهای خود شما هم شمارش می‌شود.') . '</p>';
     page(t('Website visitors', 'بازدیدکنندگان وب‌سایت'), $b, 'visitors');
+}
+
+/* ---------- admin: programs and events shown on the website ---------- */
+if ($p === 'events') {
+    need('admin');
+    $PLACE = '20 Kylie Crescent, Ingle Farm';
+    if ($POST) {
+        $id = (int)post('id');
+        if (post('do') === 'del') { $e = one('SELECT id, t_en FROM events WHERE id=?', [$id]); if ($e) { q('DELETE FROM events WHERE id=?', [$id]); logit('Removed a program', $e['t_en']); flash(t('The program was removed from the website.', 'برنامه از وب‌سایت حذف شد.')); } go(url('events')); }
+        $en = post('t_en', 90); $fa = post('t_fa', 90); $day = post('day', 10); $st = post('start', 5); $fi = post('finish', 5);
+        $ben = mb_substr(trim(str_replace("\r", '', (string)($_POST['b_en'] ?? ''))), 0, 600); $bfa = mb_substr(trim(str_replace("\r", '', (string)($_POST['b_fa'] ?? ''))), 0, 600); $place = post('place', 100);
+        $back = url('events', $id ? ['id' => $id] : []);
+        $tm = fn(string $x) => $x === '' || preg_match('/^([01]\d|2[0-3]):[0-5]\d$/', $x);
+        if ($en === '' && $fa === '') { flash(t('Please type a title for the program.', 'لطفاً عنوان برنامه را بنویسید.'), 'bad'); go($back); }
+        $dt = DateTime::createFromFormat('!Y-m-d', $day);
+        if (!$dt || $dt->format('Y-m-d') !== $day) { flash(t('Please choose the date.', 'لطفاً تاریخ را انتخاب کنید.'), 'bad'); go($back); }
+        if (!$id && $day < date('Y-m-d')) { flash(t('That date has already passed.', 'این تاریخ گذشته است.'), 'bad'); go($back); }
+        if (!$tm($st) || !$tm($fi)) { flash(t('Please check the times.', 'لطفاً ساعت‌ها را بررسی کنید.'), 'bad'); go($back); }
+        if ($st === '') $fi = '';
+        $v = [$en !== '' ? $en : $fa, $fa !== '' ? $fa : $en, $ben !== '' ? $ben : $bfa, $bfa !== '' ? $bfa : $ben, $day, $st, $fi, $place];
+        if ($id && one('SELECT id FROM events WHERE id=?', [$id])) { q('UPDATE events SET t_en=?, t_fa=?, b_en=?, b_fa=?, day=?, start=?, finish=?, place=? WHERE id=?', [...$v, $id]); logit('Changed a program', $v[0]); flash(t('Saved.', 'ذخیره شد.')); }
+        else { q('INSERT INTO events(t_en, t_fa, b_en, b_fa, day, start, finish, place, by_id, created) VALUES(?,?,?,?,?,?,?,?,?,?)', [...$v, (int)($_SESSION['uid'] ?? 0), date('c')]); logit('Added a program', $v[0] . ', ' . $day); flash(t('The program is now on the website.', 'برنامه حالا در وب‌سایت است.')); }
+        go(url('events'));
+    }
+    $ed = isset($_GET['id']) ? one('SELECT * FROM events WHERE id=?', [(int)$_GET['id']]) : null;
+    $g = fn(string $k, string $def = '') => h($ed[$k] ?? $def);
+    $b = '<div class="pp-head"><h1>' . t('Programs on the website', 'برنامه‌ها در وب‌سایت') . '</h1><p class="pp-mut">' . t('Add the Maktab’s programs here. They show on the home page and on the Programs page of the website, and disappear from the home page by themselves after the day has passed.', 'برنامه‌های مکتب را اینجا اضافه کنید. آن‌ها در صفحه اول و صفحه برنامه‌های وب‌سایت دیده می‌شوند و بعد از گذشتن روز، خودشان از صفحه اول برداشته می‌شوند.') . '</p></div>';
+    $b .= '<div class="pp-card"><h2>' . ($ed ? t('Change the program', 'تغییر برنامه') : t('Add a program', 'افزودن برنامه')) . '</h2><form method="post" class="pp-row" action="' . url('events') . '">' . csrf() . '<input type="hidden" name="id" value="' . (int)($ed['id'] ?? 0) . '">'
+        . '<label class="wide">' . t('Title in English', 'عنوان به انگلیسی') . '<input name="t_en" maxlength="90" placeholder="Birth of Imam Ali (AS) celebration" value="' . $g('t_en') . '"></label>'
+        . '<label class="wide">' . t('Title in Dari', 'عنوان به دری') . '<input name="t_fa" maxlength="90" dir="rtl" placeholder="جشن میلاد امام علی (ع)" value="' . $g('t_fa') . '"></label>'
+        . '<label>' . t('Date', 'تاریخ') . '<input type="date" name="day" required value="' . $g('day') . '"></label>'
+        . '<label>' . t('Starts at', 'ساعت شروع') . '<input type="time" name="start" value="' . $g('start') . '"></label>'
+        . '<label>' . t('Ends at (optional)', 'ساعت ختم (اختیاری)') . '<input type="time" name="finish" value="' . $g('finish') . '"></label>'
+        . '<label class="wide">' . t('Place', 'مکان') . '<input name="place" maxlength="100" value="' . ($ed ? $g('place') : h($PLACE)) . '"></label>'
+        . '<label class="wide">' . t('Details in English (optional)', 'جزئیات به انگلیسی (اختیاری)') . '<textarea name="b_en" maxlength="600" rows="3" placeholder="Recitation, a short talk and dinner. Everyone is welcome.">' . $g('b_en') . '</textarea></label>'
+        . '<label class="wide">' . t('Details in Dari (optional)', 'جزئیات به دری (اختیاری)') . '<textarea name="b_fa" maxlength="600" rows="3" dir="rtl">' . $g('b_fa') . '</textarea><small class="pp-mut">' . t('If you fill in only one language, the same text is shown in both.', 'اگر تنها یک زبان را پر کنید، همان متن در هر دو زبان نشان داده می‌شود.') . '</small></label>'
+        . '<button class="btn b1">' . ($ed ? t('Save', 'ذخیره') : t('Put it on the website', 'گذاشتن در وب‌سایت')) . '</button>' . ($ed ? ' <a class="btn b2" href="' . url('events') . '">' . t('Cancel', 'لغو') . '</a>' : '') . '</form></div>';
+    $row = function (array $e): string {
+        $tt = $e['start'] !== '' ? ' · ' . h(date('g:i a', strtotime($e['start']))) . ($e['finish'] !== '' ? ' - ' . h(date('g:i a', strtotime($e['finish']))) : '') : '';
+        return '<div class="pp-card"><h2>' . h(lang() === 'fa' ? $e['t_fa'] : $e['t_en']) . '</h2><p>' . h(nice_date($e['day'])) . $tt . ($e['place'] !== '' ? ' · ' . h($e['place']) : '') . '</p>'
+            . '<p style="margin-top:10px"><a class="btn b2" href="' . url('events', ['id' => $e['id']]) . '">' . t('Change', 'تغییر') . '</a> <details class="pp-more" style="display:inline-block;vertical-align:middle;margin-inline-start:10px"><summary class="pp-link">' . t('Remove', 'حذف') . '</summary><form method="post" action="' . url('events') . '" style="margin-top:10px">' . csrf() . '<input type="hidden" name="do" value="del"><input type="hidden" name="id" value="' . (int)$e['id'] . '"><button class="btn b2">' . t('Yes, remove', 'بله، حذف شود') . '</button></form></details></p></div>';
+    };
+    $nx = all('SELECT * FROM events WHERE day>=? ORDER BY day, start', [date('Y-m-d')]); $ps = all('SELECT * FROM events WHERE day<? ORDER BY day DESC LIMIT 20', [date('Y-m-d')]);
+    $b .= '<h2 class="pp-sub" style="margin:22px 0 10px">' . t('Coming up', 'برنامه‌های پیش رو') . '</h2>' . ($nx ? implode('', array_map($row, $nx)) : '<div class="pp-card"><p class="pp-mut">' . t('No programs yet. The website hides the section until you add one.', 'هنوز برنامه‌ای نیست. تا وقتی برنامه‌ای اضافه نکنید، وب‌سایت این بخش را نشان نمی‌دهد.') . '</p></div>');
+    if ($ps) $b .= '<details class="pp-more" style="margin-top:18px"><summary class="pp-link">' . t('Past programs', 'برنامه‌های گذشته') . ' (' . count($ps) . ')</summary>' . implode('', array_map($row, $ps)) . '</details>';
+    page(t('Programs on the website', 'برنامه‌ها در وب‌سایت'), $b, 'events');
 }
 
 /* ---------- staff: notices for students ---------- */

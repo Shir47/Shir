@@ -1651,3 +1651,32 @@ html.mourn .jn-b{color:#90021a}
 html.mourn .mbb{background:#1d0306}html.mourn .mbb-bg:after{background:radial-gradient(ellipse at center,rgba(40,4,9,.8) 0%,rgba(29,3,6,.93) 70%)}
 html.mourn .mbb-b,html.mourn .mbb li i{color:#5c0110}
 @media(max-width:640px){.mbb{padding:76px 0 72px}.mbb h2{font-size:38px}.mbb p{font-size:17px}.mbb ul{flex-direction:column;align-items:flex-start;gap:12px;margin:26px 0 30px}.mbb-b{width:100%;max-width:340px}}
+
+/* programs and events */
+.ev-list{margin-top:26px}
+.occ.ev{align-items:start}
+.occ.ev .d{margin-top:2px}
+.occ.ev .cd{align-self:center}
+.occ.ev h4{white-space:normal;overflow-wrap:anywhere}
+.ev-w{color:var(--ink)!important;font-weight:600}
+.ev-p,.ev-b{overflow-wrap:anywhere}
+.ev-b{margin-top:10px!important;color:var(--ink)!important;white-space:pre-line;max-width:62ch;line-height:1.6}
+.ev-c{display:inline-block;margin-top:12px;font-size:15.5px}
+.cd .ev-t{font-family:inherit!important;font-weight:600!important;font-size:17px!important;line-height:1.2!important;white-space:nowrap}
+.ev-none{padding:26px 0;color:var(--muted);font-size:17px;text-align:center}
+.ev-list.past .occ{grid-template-columns:86px 1fr;opacity:.8}
+.ev-more{text-align:center}.ev-more p{max-width:52ch;margin:8px auto 0}.ev-btns{margin-top:20px!important;display:flex;gap:12px;justify-content:center;flex-wrap:wrap}
+.evh{padding-top:0}
+/* privacy */
+.pv{padding:22px 54px 40px;max-width:900px;margin-inline:auto}
+.pv section{padding:30px 0;border-bottom:1px solid var(--line)}
+.pv h2{font-size:28px;white-space:normal}
+.pv p,.pv li{font-size:17.5px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+.pv p{margin-top:12px;max-width:68ch}
+.pv ul{margin:14px 0 0;padding-inline-start:22px;max-width:68ch}.pv li{margin-top:9px}.pv li::marker{color:var(--green)}
+.pv-d{color:var(--muted)!important;font-size:15px!important;margin-top:24px!important}
+@media(max-width:760px){
+  .ev-list.past .occ{grid-template-columns:64px 1fr}
+  .pv{padding:8px 22px 28px}.pv h2{font-size:24px}.pv p,.pv li{font-size:16.5px}
+}
+[dir=rtl] .pv h2{font-size:24px}
