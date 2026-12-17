@@ -354,6 +354,16 @@ footer{padding:80px 0 0}
 .map{margin-top:60px;border-radius:var(--r);overflow:hidden;height:440px;background:var(--sand);box-shadow:var(--shadow)}
 .map iframe{width:100%;height:100%;border:0;display:block}
 .hours p a{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange)}
+.prose{max-width:720px}
+.prose h2{font-size:28px;letter-spacing:-.03em;margin:44px 0 12px}
+.prose h2:first-child{margin-top:0}
+.prose p{color:var(--muted);font-size:18px;line-height:1.65;margin-bottom:14px}
+.prose a{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange)}
+.prose .muted{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);font-size:16px}
+.phero.nf{padding:110px 0 150px}
+.nf-p{color:var(--muted);font-size:20px;max-width:38ch;margin:26px 0 34px}
+.nf-b{display:flex;gap:12px;flex-wrap:wrap}
+.benefits span{display:block}
 .fmsg{margin-top:12px;font-size:15px;font-weight:500;line-height:1.4;display:none}
 .fmsg.ok{display:block;color:var(--green)}.fmsg.err{display:block;color:#C4321A}
 form.sent .btn{opacity:.55;pointer-events:none}
@@ -391,6 +401,8 @@ form.sent .btn{opacity:.55;pointer-events:none}
   .info-g>div:first-child,.hours{grid-column:1/-1}
   .hours{padding:28px 24px;margin-top:20px}
   .hero.inner+.contact{margin-top:8px}
+  .phero.nf{padding:50px 0 80px}
+  .legal .flinks{line-height:2}
   .map{margin-top:28px;height:320px}
 }
 </style>
@@ -573,7 +585,7 @@ form.sent .btn{opacity:.55;pointer-events:none}
       <div class="col"><h5>Contact</h5><a href="tel:0423160330">0423 160 330</a><a href="tel:0481340030">0481 340 030</a><a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a><a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a></div>
       <div class="col wide"><h5>Opening hours</h5><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>7 am – 1 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl></div>
     </div>
-    <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span class="flinks"><a href="/services/">Services</a> · <a href="/about/">About</a> · <a href="/portfolio/">Our work</a> · <a href="/contact/">Contact</a></span></div>
+    <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span class="flinks"><a href="/services/">Services</a> · <a href="/about/">About</a> · <a href="/portfolio/">Our work</a> · <a href="/contact/">Contact</a> · <a href="/portable-toilet-hire/">Toilet hire</a> · <a href="/temporary-fence-hire/">Fence hire</a> · <a href="/privacy-policy/">Privacy</a></span></div>
   </div>
 </footer>
 <div class="bar"><a class="btn light" href="tel:0423160330">Call us</a><a class="btn" href="#quote">Get free quote</a></div>
@@ -586,6 +598,7 @@ document.querySelectorAll('.step-c').forEach(c=>{const o=c.querySelector('output
 
 (()=>{const m=document.querySelector('.mnav');if(!m)return;const t=o=>{m.classList.toggle('open',o);m.setAttribute('aria-hidden',!o);document.documentElement.style.overflow=o?'hidden':''};
 document.querySelector('.nav .burger').onclick=()=>t(true);m.querySelector('.burger').onclick=()=>t(false);m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>t(false)))})();
+document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.addEventListener('click',()=>{if(window.gtag)gtag('event','phone_call_click',{phone_number:a.getAttribute('href').slice(4)})}));
 document.querySelectorAll('form[data-src]').forEach(f=>{
   const msg=document.createElement('div');msg.className='fmsg';msg.setAttribute('role','status');
   (f.classList.contains('quick')?f.parentNode.insertBefore(msg,f.nextSibling):f.appendChild(msg));
@@ -603,7 +616,7 @@ document.querySelectorAll('form[data-src]').forEach(f=>{
     try{
       const r=await fetch('/wp-json/sasite/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
       if(!r.ok)throw 0;
-      f.classList.add('sent');btn.textContent='Sent';msg.className='fmsg ok';msg.textContent='Thanks! Your request is with us and we will be in touch soon.';
+      f.classList.add('sent');btn.textContent='Sent';if(window.gtag)gtag('event','generate_lead',{form_name:f.dataset.src});msg.className='fmsg ok';msg.textContent='Thanks! Your request is with us and we will be in touch soon.';
     }catch(x){btn.disabled=false;btn.textContent=t;msg.className='fmsg err';msg.textContent='Sorry, that did not send. Please call us on 0423 160 330.'}
   });
 });

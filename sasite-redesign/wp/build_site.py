@@ -8,18 +8,17 @@ js=re.search(r'<script>(.*?)</script>',s,re.S).group(1)
 U='/wp-content/uploads/2026/12/sasite-'
 G='/wp-content/uploads/2024/'
 IMG={'logo':U+'logo.webp','t1':U+'toilet1.webp','t2':U+'toilet2.webp','f1':U+'fence1.webp','f2':U+'fence2.webp',
- 'truck':G+'04/Snapinsta.app_435184254_944193730327787_8844843378825250120_n_1080-1.jpg',
- 'fsite':G+'04/Snapinsta.app_435182390_1094217911845776_3334519296071216000_n_1080-1.jpg'}
-SN=G+'03/Snapinsta.app_'
-GAL=[('433233805_376698311873840_4459861632646458937_n_1080-1.jpg','Portable toilet delivered to a home courtyard'),
- (IMG['fsite'],'Temporary fencing with SA Site signage around a building site'),
- ('433234404_1452519335623882_3463978598224390349_n_1080.jpg','Blue portable toilet set up under a carport'),
- (IMG['truck'],'SA Site truck loaded with fence panels and feet'),
- ('433127586_7384945954919428_1622849194406092209_n_1080.jpg','Grey portable toilet on site beside a shed'),
- ('418149191_896367825311316_2127717538051976966_n_1080.jpg','Row of blue portable toilets in the warehouse'),
- ('433239237_24964969599784140_7632432604980289772_n_1080.jpg','Portable toilet delivered to a backyard'),
- ('417968692_309246022113799_5671876870522857510_n_1080.jpg','Inside a portable toilet unit'),
- ('433230491_404835495575911_2628282976483299990_n_1080.jpg','Portable toilet placed on pavers at a rural property')]
+ 'truck':U+'work-truck.webp','fsite':U+'work-fence-site.webp'}
+W=U+'work-'
+GAL=[(W+'courtyard.webp','Portable toilet delivered to a home courtyard'),
+ (W+'fence-site.webp','Temporary fencing with SA Site signage around a building site'),
+ (W+'carport.webp','Blue portable toilet set up under a carport'),
+ (W+'truck.webp','SA Site truck loaded with fence panels and feet'),
+ (W+'shed.webp','Grey portable toilet on site beside a shed'),
+ (W+'warehouse.webp','Row of blue portable toilets in the warehouse'),
+ (W+'backyard.webp','Portable toilet delivered to a backyard'),
+ (W+'inside.webp','Inside a portable toilet unit'),
+ (W+'pavers.webp','Portable toilet placed on pavers at a rural property')]
 TEL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>'
 TICK='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
 ARR='<span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span>'
@@ -42,7 +41,7 @@ def nav(cur):
 
 def footer(cur):
     q='#quote' if cur in('home','contact') else '/contact/#quote'
-    links=' · '.join(f'<a href="{u}">{t}</a>' for k,u,t in PAGES[1:])
+    links=' · '.join(f'<a href="{u}">{t}</a>' for k,u,t in PAGES[1:]+[('t','/portable-toilet-hire/','Toilet hire'),('f','/temporary-fence-hire/','Fence hire'),('p','/privacy-policy/','Privacy')])
     return f'''<footer>
   <div class="wrap">
     <div class="foot">
@@ -66,6 +65,7 @@ def cta():
   </div>
 </section>'''
 
+def gal(items): return ''.join(f'<img class="rv" src="{u}" alt="{a}" loading="lazy">' for u,a in items)
 def ticks(items): return '<ul class="ticks">'+''.join(f'<li>{TICK}{x}</li>' for x in items)+'</ul>'
 
 hp='<input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
@@ -103,7 +103,7 @@ def services():
       <h2 class="rv">Easy, convenient <i>toilet hire.</i></h2>
       <p class="rv">Easy and convenient toilet hire to elevate your next construction site, party or event. Self-contained and clean, built for tough jobs. No hookups and hassle-free waste disposal.</p>
       {ticks(['Construction sites','Parties &amp; events','Self-contained units','No hookups needed'])}
-      <a class="link" href="/contact/#quote">Get a toilet quote {ARR}</a></div>
+      <a class="link" href="/portable-toilet-hire/">More about toilet hire {ARR}</a></div>
   </div>
   <div class="split flip">
     <div class="sp-vis rv"><img src="{IMG['fsite']}" alt="Temporary fencing with SA Site signage around a building site" loading="lazy"></div>
@@ -111,7 +111,7 @@ def services():
       <h2 class="rv">Sturdy, secure <i>fencing.</i></h2>
       <p class="rv">Sturdy and secure, keeping your site safe and private. Keep your event secure and private with our high-quality fence rentals. Choose from a variety of styles and materials to suit your needs.</p>
       {ticks(['Construction projects','Events','Safe &amp; private sites','Styles &amp; sizes to suit'])}
-      <a class="link" href="/contact/#quote">Get a fencing quote {ARR}</a></div>
+      <a class="link" href="/temporary-fence-hire/">More about fence hire {ARR}</a></div>
   </div>
 </div></section>
 <section class="band"><div class="wrap"><span class="kicker">Our team</span>
@@ -153,7 +153,7 @@ def about():
 '''+footer('about')
 
 def portfolio():
-    g=''.join(f'<img class="rv" src="{u if u.startswith("/") else SN+u}" alt="{a}" loading="lazy">' for u,a in GAL)
+    g=gal(GAL)
     return top('portfolio')+f'''
     <div class="phero">
       <div class="ph-copy"><span class="kicker">Our work</span>
@@ -184,6 +184,95 @@ def contact_page():
 <div class="map rv"><iframe title="Map showing SA Site Toilet &amp; Fence Hire in Salisbury" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Unit+7+19%2F27+Fisher+St+Salisbury+SA+5108&amp;output=embed"></iframe></div>
 </div></section>'''
     return top('contact')+'</div></header>\n'+wire(c)+info+footer('contact')
+
+def bens(items):
+    ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>'
+    return '<div class="benefits">'+''.join(f'<div><b>{ic}</b><span><strong>{a}</strong><small>{b}</small></span></div>' for a,b in items)+'</div>'
+
+def toilet_hire():
+    return top('services')+f"""
+    <div class="phero img">
+      <div class="ph-copy"><span class="kicker">Portable toilet hire</span>
+        <h1>Portable toilet hire in <i>Adelaide.</i></h1>
+        <p>Easy and convenient toilet hire to elevate your next construction site, party or event.</p>
+        <a class="btn" href="/contact/#quote">Get a toilet quote</a></div>
+      <div class="ph-img"><img src="{W}courtyard.webp" alt="SA Site portable toilet delivered to a home courtyard" width="900" height="1125"></div>
+    </div>
+    {bens([('Clean &amp; hygienic','Well-maintained units'),('Self-contained','No hookups needed'),('Construction sites','Built for tough jobs'),('Parties &amp; events','Easy and convenient')])}
+  </div></header>
+<section class="sec"><div class="wrap">
+  <div class="split">
+    <div class="sp-vis s-vis tint rv"><img src="{IMG['t2']}" alt="Portable toilet, exterior" loading="lazy"><img src="{IMG['t1']}" alt="Portable toilet, interior" loading="lazy"></div>
+    <div class="sp-txt"><span class="kicker">The units</span>
+      <h2 class="rv">Self-contained and <i>clean.</i></h2>
+      <p class="rv">Built for tough jobs, with no hookups and hassle-free waste disposal. We dedicate significant time, resources and effort to ensure our units are among the cleanest and most well-maintained in the industry.</p>
+      {ticks(['Self-contained units','No hookups needed','Hassle-free waste disposal','Clean &amp; well-maintained'])}
+      <a class="link" href="/contact/#quote">Get a toilet quote {ARR}</a></div>
+  </div>
+</div></section>
+<section class="sec tight"><div class="wrap"><div class="gal">{gal([GAL[2],GAL[4],GAL[7],GAL[6],GAL[5],GAL[8]])}</div></div></section>
+{steps}
+{cta()}
+"""+footer('services')
+
+def fence_hire():
+    return top('services')+f"""
+    <div class="phero img">
+      <div class="ph-copy"><span class="kicker">Temporary fence hire</span>
+        <h1>Temporary fence hire in <i>Adelaide.</i></h1>
+        <p>Sturdy and secure, keeping your site safe and private.</p>
+        <a class="btn" href="/contact/#quote">Get a fencing quote</a></div>
+      <div class="ph-img"><img src="{IMG['fsite']}" alt="Temporary fencing with SA Site signage around a building site" width="900" height="678"></div>
+    </div>
+    {bens([('Sturdy &amp; secure','High-quality panels'),('Safe &amp; private','For sites and events'),('Construction projects','Secure your site'),('Styles &amp; sizes','Choose what you need')])}
+  </div></header>
+<section class="sec"><div class="wrap">
+  <div class="split flip">
+    <div class="sp-vis rv"><img src="{IMG['f2']}" alt="Temporary fence panels" loading="lazy"></div>
+    <div class="sp-txt"><span class="kicker">The fencing</span>
+      <h2 class="rv">High-quality fence <i>rentals.</i></h2>
+      <p class="rv">Keep your event secure and private with our high-quality fence rentals. Choose from a variety of styles and materials to suit your needs.</p>
+      {ticks(['Construction projects','Events','Safe &amp; private sites','Styles &amp; sizes to suit'])}
+      <a class="link" href="/contact/#quote">Get a fencing quote {ARR}</a></div>
+  </div>
+</div></section>
+<section class="sec tight"><div class="wrap"><div class="gal">{gal([GAL[3],(IMG['f1'],'Fence panels and portable toilets in the SA Site yard'),GAL[1]])}</div></div></section>
+{steps}
+{cta()}
+"""+footer('services')
+
+def privacy():
+    return top('')+f"""
+    <div class="phero">
+      <div class="ph-copy"><span class="kicker">Privacy</span><h1>Privacy <i>policy.</i></h1></div>
+      <p class="ph-side">How SA Site Toilet &amp; Fence Hire handles the information you give us through this website.</p>
+    </div>
+  </div></header>
+<section class="sec tight"><div class="wrap"><div class="prose">
+  <h2>What we collect</h2>
+  <p>When you send a quote request we collect what you enter in the form: your phone number and, if you provide them, your name, email address, message and the details of the hire you are asking about.</p>
+  <h2>How we use it</h2>
+  <p>We use this information only to respond to your enquiry and to provide a quote or service. We do not sell your information or pass it to others for marketing.</p>
+  <h2>Where it is kept</h2>
+  <p>Your enquiry is emailed to our team and a copy is stored on this website so that it is not lost. If you give an email address, we send you an automatic confirmation.</p>
+  <h2>Other services on this site</h2>
+  <p>This website uses Google Analytics to understand how visitors use it, Google Fonts to display text, and a Google Map on the Contact page. These services may collect technical information such as your IP address and set cookies, under Google's own privacy policy.</p>
+  <h2>Your choices</h2>
+  <p>You can ask us what information we hold about you, or ask us to correct or delete it, at any time. Call <a href="tel:0423160330">0423 160 330</a> or email <a href="mailto:Sa.siteservices@gmail.com">Sa.siteservices@gmail.com</a>.</p>
+  <p class="muted">SA Site Toilet &amp; Fence Hire, Unit 7, 19/27 Fisher St, Salisbury SA 5108.</p>
+</div></div></section>
+"""+footer('')
+
+def notfound():
+    return top('')+f"""
+    <div class="phero nf">
+      <div class="ph-copy"><span class="kicker">Page not found</span>
+        <h1>We can’t find that <i>page.</i></h1>
+        <p class="nf-p">The page may have moved. Head back to the homepage, or give us a call and we will help.</p>
+        <div class="nf-b"><a class="btn" href="/">Back to homepage</a><a class="btn light" href="tel:0423160330">Call 0423 160 330</a></div></div>
+    </div>
+  </div></header>
+"""+footer('')
 
 css+='''
 /* SITE-WIDE ADDITIONS */
@@ -251,6 +340,16 @@ css+='''
 .map{margin-top:60px;border-radius:var(--r);overflow:hidden;height:440px;background:var(--sand);box-shadow:var(--shadow)}
 .map iframe{width:100%;height:100%;border:0;display:block}
 .hours p a{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange)}
+.prose{max-width:720px}
+.prose h2{font-size:28px;letter-spacing:-.03em;margin:44px 0 12px}
+.prose h2:first-child{margin-top:0}
+.prose p{color:var(--muted);font-size:18px;line-height:1.65;margin-bottom:14px}
+.prose a{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange)}
+.prose .muted{margin-top:44px;padding-top:22px;border-top:1px solid var(--line);font-size:16px}
+.phero.nf{padding:110px 0 150px}
+.nf-p{color:var(--muted);font-size:20px;max-width:38ch;margin:26px 0 34px}
+.nf-b{display:flex;gap:12px;flex-wrap:wrap}
+.benefits span{display:block}
 .fmsg{margin-top:12px;font-size:15px;font-weight:500;line-height:1.4;display:none}
 .fmsg.ok{display:block;color:var(--green)}.fmsg.err{display:block;color:#C4321A}
 form.sent .btn{opacity:.55;pointer-events:none}
@@ -288,12 +387,15 @@ form.sent .btn{opacity:.55;pointer-events:none}
   .info-g>div:first-child,.hours{grid-column:1/-1}
   .hours{padding:28px 24px;margin-top:20px}
   .hero.inner+.contact{margin-top:8px}
+  .phero.nf{padding:50px 0 80px}
+  .legal .flinks{line-height:2}
   .map{margin-top:28px;height:320px}
 }
 '''
 js+='''
 (()=>{const m=document.querySelector('.mnav');if(!m)return;const t=o=>{m.classList.toggle('open',o);m.setAttribute('aria-hidden',!o);document.documentElement.style.overflow=o?'hidden':''};
 document.querySelector('.nav .burger').onclick=()=>t(true);m.querySelector('.burger').onclick=()=>t(false);m.querySelectorAll('a').forEach(a=>a.addEventListener('click',()=>t(false)))})();
+document.querySelectorAll('a[href^="tel:"]').forEach(a=>a.addEventListener('click',()=>{if(window.gtag)gtag('event','phone_call_click',{phone_number:a.getAttribute('href').slice(4)})}));
 document.querySelectorAll('form[data-src]').forEach(f=>{
   const msg=document.createElement('div');msg.className='fmsg';msg.setAttribute('role','status');
   (f.classList.contains('quick')?f.parentNode.insertBefore(msg,f.nextSibling):f.appendChild(msg));
@@ -311,13 +413,13 @@ document.querySelectorAll('form[data-src]').forEach(f=>{
     try{
       const r=await fetch('/wp-json/sasite/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
       if(!r.ok)throw 0;
-      f.classList.add('sent');btn.textContent='Sent';msg.className='fmsg ok';msg.textContent='Thanks! Your request is with us and we will be in touch soon.';
+      f.classList.add('sent');btn.textContent='Sent';if(window.gtag)gtag('event','generate_lead',{form_name:f.dataset.src});msg.className='fmsg ok';msg.textContent='Thanks! Your request is with us and we will be in touch soon.';
     }catch(x){btn.disabled=false;btn.textContent=t;msg.className='fmsg err';msg.textContent='Sorry, that did not send. Please call us on 0423 160 330.'}
   });
 });
 '''
 os.makedirs('pages',exist_ok=True); os.makedirs('preview',exist_ok=True)
-for name,fn in [('home',home),('services',services),('about',about),('portfolio',portfolio),('contact',contact_page)]:
+for name,fn in [('home',home),('services',services),('about',about),('portfolio',portfolio),('contact',contact_page),('portable-toilet-hire',toilet_hire),('temporary-fence-hire',fence_hire),('privacy-policy',privacy),('page-not-found',notfound)]:
     b=fn().strip()
     assert 'onsubmit' not in b and 'assets/' not in b,name
     out='<!-- wp:html -->\n<style>'+css+'</style>\n'+b+'\n<script>'+js+'</script>\n<!-- /wp:html -->'
