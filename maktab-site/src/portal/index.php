@@ -475,7 +475,7 @@ if ($p === 'backup') {
         $z = new ZipArchive(); $z->open($zf, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $z->addFile($snap, 'database/portal.sqlite');
         $safe = fn($x) => preg_match('/^[=+\-@\t\r]/', (string)$x) ? "'" . $x : (string)$x;
-        foreach (['students', 'classes', 'registrations', 'members', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
+        foreach (['students', 'classes', 'registrations', 'members', 'visit_day', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
             $rows = all('SELECT * FROM ' . $tb); $mem = fopen('php://temp', 'w+'); fwrite($mem, "\xEF\xBB\xBF");
             $first = true;
             foreach ($rows as $r) { unset($r['pass']); if ($first) { fputcsv($mem, array_keys($r)); $first = false; } fputcsv($mem, array_map($safe, $r)); }
@@ -964,6 +964,52 @@ if ($p === 'members') {
     if ($nw) $b .= '<h2 class="pp-sub" style="margin:22px 0 10px">' . t('Waiting for approval', 'در انتظار تأیید') . '</h2>' . implode('', array_map($card, $nw));
     if ($okr) $b .= '<h2 class="pp-sub" style="margin:22px 0 10px">' . t('Approved members', 'اعضای تأیید شده') . '</h2>' . implode('', array_map($card, $okr));
     page(t('Members', 'اعضا'), $b, 'members');
+}
+
+/* ---------- admin: how many people visit the website ---------- */
+if ($p === 'visitors') {
+    need('admin');
+    $today = date('Y-m-d'); $d7 = date('Y-m-d', strtotime('-6 days')); $d30 = date('Y-m-d', strtotime('-29 days'));
+    $num = fn($v) => lang() === 'fa' ? fa_num(number_format((int)$v)) : number_format((int)$v);
+    $sum = fn(string $from) => one('SELECT COALESCE(SUM(visitors),0) v, COALESCE(SUM(views),0) w, COALESCE(SUM(phone),0) ph, COALESCE(SUM(desk),0) dk, COALESCE(SUM(en),0) en, COALESCE(SUM(fa),0) fa FROM visit_day WHERE day>=?', [$from]);
+    $T = $sum($today); $W = $sum($d7); $M = $sum($d30);
+    $first = (string)val('SELECT MIN(day) FROM visit_day');
+    $b = '<div class="pp-head"><h1>' . t('Website visitors', 'بازدیدکنندگان وب‌سایت') . '</h1><p class="pp-mut">' . t('How many people open the public website. Counted without cookies, and no names or addresses are kept. The same person on a phone and on a computer counts as two.', 'چند نفر وب‌سایت عمومی را باز می‌کنند. بدون کوکی شمارش می‌شود و هیچ نام یا آدرسی نگهداری نمی‌شود. یک نفر با مبایل و کمپیوتر دو بار حساب می‌شود.') . '</p></div>';
+    if (!$first) { page(t('Website visitors', 'بازدیدکنندگان وب‌سایت'), $b . '<div class="pp-card"><p class="pp-mut">' . t('No visits counted yet. The numbers appear here as soon as people open the website.', 'هنوز بازدیدی شمارش نشده است. به محض باز شدن وب‌سایت، شماره‌ها اینجا دیده می‌شوند.') . '</p></div>', 'visitors'); }
+    $b .= '<div class="pp-vk">';
+    foreach ([[t('Today', 'امروز'), $T], [t('Last 7 days', '۷ روز گذشته'), $W], [t('Last 30 days', '۳۰ روز گذشته'), $M]] as [$lab, $x])
+        $b .= '<div class="pp-card"><h3>' . $lab . '</h3><b class="pp-big">' . $num($x['v']) . '</b><p class="pp-mut sm">' . t('visitors', 'بازدیدکننده') . ' · ' . $num($x['w']) . ' ' . t('pages opened', 'صفحه باز شده') . '</p></div>';
+    $b .= '</div>';
+    // one bar for each of the last 30 days
+    $by = []; foreach (all('SELECT day, visitors, views FROM visit_day WHERE day>=?', [$d30]) as $r) $by[$r['day']] = $r;
+    $max = max(1, ...array_values(array_map(fn($r) => (int)$r['visitors'], $by ?: [['visitors' => 1]])));
+    $bars = ''; $rows = '';
+    for ($i = 29; $i >= 0; $i--) {
+        $d = date('Y-m-d', strtotime("-$i days")); $v = (int)($by[$d]['visitors'] ?? 0); $w = (int)($by[$d]['views'] ?? 0);
+        $tip = nice_date($d) . ': ' . $num($v) . ' ' . t('visitors', 'بازدیدکننده') . ', ' . $num($w) . ' ' . t('pages opened', 'صفحه باز شده');
+        $bars .= '<div class="pp-vc" title="' . h($tip) . '"><i style="height:' . ($v ? max(2, round($v / $max * 100, 1)) : 0) . '%"></i></div>';
+        $rows = '<tr><td>' . h(nice_date($d)) . '</td><td>' . $num($v) . '</td><td>' . $num($w) . '</td></tr>' . $rows;
+    }
+    $b .= '<div class="pp-card"><h2>' . t('Visitors each day, last 30 days', 'بازدیدکنندگان هر روز، ۳۰ روز گذشته') . '</h2><div class="pp-vch"><div class="pp-vy"><span>' . $num($max) . '</span><span>' . $num(0) . '</span></div><div class="pp-vb">' . $bars . '</div></div>'
+        . '<div class="pp-vx"><span>' . h(nice_date($d30)) . '</span><span>' . t('Today', 'امروز') . '</span></div>'
+        . '<details class="pp-more"><summary class="pp-link">' . t('Show the numbers as a table', 'نمایش شماره‌ها در جدول') . '</summary><div class="pp-tw"><table class="pp-table"><tr><th>' . t('Day', 'روز') . '</th><th>' . t('Visitors', 'بازدیدکننده') . '</th><th>' . t('Pages opened', 'صفحه باز شده') . '</th></tr>' . $rows . '</table></div></details></div>';
+    $list = function (array $items) use ($num): string {  // name, number: a bar for each, longest first
+        $mx = max(1, ...array_values(array_map(fn($x) => (int)$x[1], $items ?: [['', 1]]))); $tot = max(1, array_sum(array_map(fn($x) => (int)$x[1], $items))); $o = '';
+        foreach ($items as [$name, $n]) $o .= '<div class="pp-vr"><span>' . h($name) . '</span><b>' . $num($n) . ' <small>' . $num(round($n / $tot * 100)) . '%</small></b><i><em style="width:' . round($n / $mx * 100, 1) . '%"></em></i></div>';
+        return $o ?: '<p class="pp-mut">-</p>';
+    };
+    $PN = ['' => t('Home', 'خانه'), 'about' => t('About', 'درباره ما'), 'registration' => t('Quran classes', 'کلاس‌های قرآن'), 'prayer-times' => t('Prayer times', 'اوقات نماز'), 'calendar' => t('Calendar', 'تقویم'), 'donations' => t('Donations', 'کمک مالی'), 'volunteer' => t('Volunteer', 'داوطلبی'), 'questions' => t('Questions', 'پرسش‌ها'), 'contact' => t('Contact', 'تماس'), 'masoomeen' => t('14 Masoomeen', 'چهارده معصوم'), 'membership' => t('Become a member', 'عضویت')];
+    $pg = [];
+    foreach (all('SELECT path, SUM(n) n FROM visit_page WHERE day>=? GROUP BY path', [$d30]) as $r) { $slug = trim((string)substr((string)$r['path'], 4), '/'); $pg[$slug] = ($pg[$slug] ?? 0) + (int)$r['n']; }
+    arsort($pg); $pg = array_slice($pg, 0, 10, true);
+    $SN = ['direct' => t('Typed the address or a saved link', 'نوشتن آدرس یا لینک ذخیره‌شده'), 'google' => 'Google', 'instagram' => 'Instagram', 'facebook' => 'Facebook', 'youtube' => 'YouTube', 'whatsapp' => 'WhatsApp', 'bing' => 'Bing', 'other' => t('Other websites', 'وب‌سایت‌های دیگر')];
+    $sr = array_map(fn($r) => [$SN[$r['src']] ?? $r['src'], (int)$r['n']], all('SELECT src, SUM(n) n FROM visit_src WHERE day>=? GROUP BY src ORDER BY n DESC', [$d30]));
+    $b .= '<div class="pp-cols"><div class="pp-card"><h3>' . t('Most opened pages', 'پربازدیدترین صفحه‌ها') . '</h3>' . $list(array_map(fn($k, $v) => [$PN[$k] ?? $k, $v], array_keys($pg), $pg)) . '</div>'
+        . '<div class="pp-card"><h3>' . t('Where visitors come from', 'بازدیدکنندگان از کجا می‌آیند') . '</h3>' . $list($sr) . '<p class="pp-mut sm" style="margin-top:10px">' . t('Links opened inside the WhatsApp or Instagram app often show as a typed address.', 'لینک‌هایی که در اپ واتساپ یا اینستاگرام باز می‌شوند اغلب به شکل آدرس نوشته‌شده دیده می‌شوند.') . '</p></div>'
+        . '<div class="pp-card"><h3>' . t('Phone or computer', 'مبایل یا کمپیوتر') . '</h3>' . $list([[t('Phone or tablet', 'مبایل یا تبلت'), (int)$M['ph']], [t('Computer', 'کمپیوتر'), (int)$M['dk']]]) . '</div>'
+        . '<div class="pp-card"><h3>' . t('Language', 'زبان') . '</h3>' . $list([[t('English', 'انگلیسی'), (int)$M['en']], [t('Dari', 'دری'), (int)$M['fa']]]) . '</div></div>'
+        . '<p class="pp-mut sm" style="margin-top:14px">' . t('The four boxes above cover the last 30 days. Counting started on', 'چهار خانه بالا ۳۰ روز گذشته را نشان می‌دهند. شمارش آغاز شد در') . ' ' . h(nice_date($first)) . '. ' . t('Search robots are left out as far as possible. Your own visits are counted too.', 'ربات‌های جستجو تا حد ممکن حساب نمی‌شوند. بازدیدهای خود شما هم شمارش می‌شود.') . '</p>';
+    page(t('Website visitors', 'بازدیدکنندگان وب‌سایت'), $b, 'visitors');
 }
 
 /* ---------- staff: notices for students ---------- */

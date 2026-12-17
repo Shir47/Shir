@@ -221,3 +221,8 @@
   [].forEach.call(f.querySelectorAll('input[name=kind]'),function(r){r.addEventListener('change',sync)});f.addEventListener('reset',function(){setTimeout(sync,0)});sync();
   add.hidden=false;add.addEventListener('click',function(){var rows=k.querySelectorAll('.mb-kid');if(rows.length>=8){add.hidden=true;return}
     var n=rows[0].cloneNode(true);[].forEach.call(n.querySelectorAll('input'),function(i){i.value=''});k.insertBefore(n,add);n.querySelector('input').focus();if(rows.length+1>=8)add.hidden=true})})();
+
+// visitor counter: tells the site that a page was opened. No cookies, nothing about the person is kept.
+(function(){try{if(navigator.webdriver||/[?&](static|live)\b/.test(location.search))return;var r='';try{r=document.referrer?new URL(document.referrer).hostname:''}catch(e){}
+  if(r===location.hostname)r='';var d=new URLSearchParams();d.append('p',location.pathname);d.append('r',r);
+  if(navigator.sendBeacon)navigator.sendBeacon('/portal/hit.php',d);else if(window.fetch)fetch('/portal/hit.php',{method:'POST',body:d,keepalive:true})}catch(e){}})();
