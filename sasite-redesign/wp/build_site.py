@@ -180,7 +180,9 @@ def contact_page():
     <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Unit+7+19%2F27+Fisher+St+Salisbury+SA+5108" target="_blank" rel="noopener">Get directions {ARR}</a></div>
   <div class="hours"><h3>Opening hours</h3><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>7 am – 1 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl>
     <p>Follow us on <a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a> and <a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a>.</p></div>
-</div></div></section>'''
+</div>
+<div class="map rv"><iframe title="Map showing SA Site Toilet &amp; Fence Hire in Salisbury" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Unit+7+19%2F27+Fisher+St+Salisbury+SA+5108&amp;output=embed"></iframe></div>
+</div></section>'''
     return top('contact')+'</div></header>\n'+wire(c)+info+footer('contact')
 
 css+='''
@@ -245,6 +247,9 @@ css+='''
 .hours dl{display:grid;grid-template-columns:1fr auto;row-gap:10px;font-weight:500}
 .hours .off{color:#A3A1B5}
 .hours p{margin-top:24px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:16px}
+
+.map{margin-top:60px;border-radius:var(--r);overflow:hidden;height:440px;background:var(--sand);box-shadow:var(--shadow)}
+.map iframe{width:100%;height:100%;border:0;display:block}
 .hours p a{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange)}
 .fmsg{margin-top:12px;font-size:15px;font-weight:500;line-height:1.4;display:none}
 .fmsg.ok{display:block;color:var(--green)}.fmsg.err{display:block;color:#C4321A}
@@ -283,6 +288,7 @@ form.sent .btn{opacity:.55;pointer-events:none}
   .info-g>div:first-child,.hours{grid-column:1/-1}
   .hours{padding:28px 24px;margin-top:20px}
   .hero.inner+.contact{margin-top:8px}
+  .map{margin-top:28px;height:320px}
 }
 '''
 js+='''
