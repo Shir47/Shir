@@ -31,6 +31,7 @@ def nav(cur):
       <a href="/"><img src="{IMG['logo']}" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300"></a>
       <ul>{lis}</ul>
       <div class="nav-r"><a class="nav-tel" href="tel:0423160330">{TEL}0423 160 330</a><a class="btn navy" href="{q}">Get a free quote</a></div>
+      <a class="nav-wa" href="{WA}" target="_blank" rel="noopener" aria-label="Message us on WhatsApp">{WAI}</a>
       <a class="nav-call" href="tel:0423160330" aria-label="Call 0423 160 330">{TEL}<span>Call</span></a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
     </nav>
@@ -38,7 +39,7 @@ def nav(cur):
       <div class="mnav-top"><img src="{IMG['logo']}" alt="" width="480" height="300"><button class="burger x" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <ul>{lis}</ul>
       <div class="mnav-s"><a href="/portable-toilet-hire/">Toilet hire</a><a href="/temporary-fence-hire/">Fence hire</a><a href="/event-hire/">Event hire</a></div>
-      <div class="mnav-b"><a class="btn light" href="tel:0423160330">Call 0423 160 330</a><a class="btn" href="{q}">Get a free quote</a></div>
+      <div class="mnav-b"><a class="btn light" href="tel:0423160330">Call 0423 160 330</a><a class="btn wa" href="{WA}" target="_blank" rel="noopener">{WAI}WhatsApp us</a><a class="btn" href="{q}">Get a free quote</a></div>
     </div>'''
 
 def footer(cur):
@@ -86,12 +87,25 @@ def reviews():
 
 def ticks(items): return '<ul class="ticks">'+''.join(f'<li>{TICK}{x}</li>' for x in items)+'</ul>'
 
+WA='https://wa.me/61423160330?text=Hi%20SA%20Site%2C%20I%E2%80%99d%20like%20a%20quote%20for%20'
+WAI='<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3.5 4c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.300s1 2.700 1.200 2.900c.1.200 2 3.100 4.900 4.300 2.400 1 2.900.8 3.400.7.500 0 1.700-.7 1.900-1.300.2-.7.2-1.200.2-1.300-.1-.2-.3-.2-.6-.4l-2-1c-.3-.1-.5-.1-.7.200l-.9 1.100c-.2.2-.3.2-.6.1-.3-.2-1.200-.5-2.300-1.400-.9-.800-1.400-1.700-1.600-2-.2-.3 0-.5.1-.6l.4-.5.300-.5c.1-.2 0-.4 0-.5L9.700 8.300c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>'
 hp='<input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
 steps=re.search(r'(<section class="sec" id="how">.*?</section>)',body,re.S).group(1)
 contact=re.search(r'(<section class="contact" id="quote">.*?</section>)',body,re.S).group(1)
 def wire(h):
     h=h.replace('<form class="quick" onsubmit="return false">','<form class="quick" data-src="quick" novalidate>'+hp)
-    h=h.replace('<form class="build" onsubmit="return false">','<form class="build" data-src="build" novalidate>'+hp)
+    a=h.index('<form class="build" onsubmit="return false">'); z=h.index('</form>',a)
+    f=h[a:z]
+    i1=f.index('<div class="row">'); i2=f.index('<div class="two">'); i3=f.index('</div>',f.index('name="phone"',i2))+6; i4=f.index('<div class="sum">'); i5=f.index('<button class="btn" type="submit">')
+    details=f[i1:i2]; fields=f[i2:i3]; extra=f[i3:i4]; summ=f[i4:i5]; tail=f[i5:]
+    nf=('<form class="build" data-src="build" novalidate>'+hp+'\n      <h3>Get a free quote</h3>\n      <p>Leave your name and number and we’ll call you back with a price.</p>\n      '
+        +fields+'\n      <button class="more-t" type="button" aria-expanded="false" aria-controls="more-d"><span>Add hire details <small>optional</small></span><i aria-hidden="true">+</i></button>\n      <div class="more-d" id="more-d" hidden>\n      '
+        +details+extra+summ+'</div>\n      '+tail)
+    nf=nf.replace('Send for a free quote','Request a call back').replace('<span class="lab">Phone</span>','<span class="lab">Phone</span>').replace('<input type="tel" name="phone" autocomplete="tel">','<input type="tel" name="phone" required autocomplete="tel">')
+    h=h[:a]+nf+h[z:]
+    wa=f'''<a class="c-item wa" href="{WA}" target="_blank" rel="noopener"><b>{WAI}</b><div><small>WhatsApp</small><strong>Message us</strong></div></a>'''
+    i=h.index('<a class="c-item" href="mailto:'); h=h[:i]+wa+'\n        '+h[i:]
+    h=h.replace('<span>or call <a href="tel:0423160330">0423 160 330</a></span>',f'<span>or call <a href="tel:0423160330">0423 160 330</a> · <a href="{WA}" target="_blank" rel="noopener">WhatsApp</a></span>')
     return h.replace('<input type="tel" placeholder="Your phone number" aria-label="Your phone number">','<input type="tel" name="phone" required autocomplete="tel" placeholder="Your phone number" aria-label="Your phone number">')
 
 # ---------- pages ----------
@@ -480,7 +494,7 @@ document.querySelectorAll('form[data-src]').forEach(f=>{
     if(phone.replace(/\\D/g,'').length<8){msg.className='fmsg err';msg.textContent='Please enter your phone number so we can call you back.';f.querySelector('[name=phone]').focus();return}
     const d={source:f.dataset.src,phone:phone,company:v('company')};
     if(f.dataset.src==='quick'){d.need=(f.querySelector('.seg .on')||{}).textContent||''}
-    else{const o=[...f.querySelectorAll('.step-c output')].map(x=>parseInt(x.textContent)||0);d.toilets=o[0];d.fencing=o[1];d.duration=(f.querySelector('.choose.four .on')||{}).textContent||'';d.name=v('name');d.email=v('email');d.message=v('message')}
+    else{const o=[...f.querySelectorAll('.step-c output')].map(x=>parseInt(x.textContent)||0);d.toilets=o[0];d.fencing=o[1];d.duration=(f.querySelector('.choose.four .on')||{}).textContent||'';d.name=v('name');d.email=v('email');d.message=v('message');if(f.querySelector('.more-d').hidden){d.nodetails=1;d.toilets=0;d.fencing=0;d.duration='Not given'}}
     const t=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
     try{
       const r=await fetch('/wp-json/sasite/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
@@ -503,7 +517,18 @@ css+='''
 a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:8px}
 '''
 css+='''
-.nav-call{display:none}
+.nav-call,.nav-wa{display:none}
+.btn.wa{background:#1FAF5F;color:#fff;gap:10px}.btn.wa svg{width:20px;height:20px}
+.c-item.wa b{background:#E7F8EE;color:#128C4A}
+.more-t{display:flex;align-items:center;justify-content:space-between;width:100%;margin:16px 0 4px;padding:14px 18px;border-radius:16px;border:1.5px dashed var(--line);background:transparent;font:inherit;font-weight:600;font-size:15.5px;color:var(--navy);cursor:pointer;transition:.25s}
+.more-t:hover{border-color:var(--navy)}
+.more-t small{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
+.more-t i{font-style:normal;font-size:22px;line-height:1;width:30px;height:30px;border-radius:50%;background:var(--sand);display:grid;place-items:center;transition:transform .3s}
+.more-t[aria-expanded=true] i{transform:rotate(45deg)}
+.more-d{padding-top:16px}
+.more-d[hidden]{display:none}
+.build>.btn{margin-top:14px;width:100%}
+.build .two{margin-top:18px}
 @media(max-width:920px){
   .nav{position:fixed;top:10px;left:10px;right:10px;z-index:60;padding:7px 7px 7px 16px;border-radius:99px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(27,24,72,.04),0 10px 30px -12px rgba(27,24,72,.22);gap:8px}
   .nav>a:first-child{margin-right:auto;display:flex}
@@ -519,12 +544,19 @@ css+='''
   .bar .btn.light{display:none}
   .bar.hide{transform:translateY(150%);opacity:0;pointer-events:none}
   html{scroll-padding-top:84px}
+  .nav-wa{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#E7F8EE;color:#128C4A;flex:none}
+  .nav-wa svg{width:22px;height:22px}
+  .nav-call{padding:0 16px}
   .mnav{overflow-y:auto}
   .mnav ul{margin-top:22px}
   .mnav ul a{font-size:30px;padding:12px 0}
   .mnav-s{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
   .mnav-s a{padding:10px 16px;border-radius:99px;background:var(--sand);font-weight:500;font-size:15px;color:var(--navy)}
 }
+'''
+js+='''
+document.querySelectorAll('.more-t').forEach(t=>t.addEventListener('click',()=>{const d=document.getElementById('more-d'),o=d.hidden;d.hidden=!o;t.setAttribute('aria-expanded',o)}));
+document.querySelectorAll('a[href*="wa.me"]').forEach(a=>a.addEventListener('click',()=>{if(window.gtag)gtag('event','whatsapp_click')}));
 '''
 js+='''
 (()=>{const bar=document.querySelector('.bar');if(!bar||!('IntersectionObserver' in window))return;const seen=new Set();

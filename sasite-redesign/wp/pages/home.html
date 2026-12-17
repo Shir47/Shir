@@ -433,7 +433,18 @@ form.sent .btn{opacity:.55;pointer-events:none}
 .foot .fh{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:14px;letter-spacing:0;line-height:1.6}
 a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:8px}
 
-.nav-call{display:none}
+.nav-call,.nav-wa{display:none}
+.btn.wa{background:#1FAF5F;color:#fff;gap:10px}.btn.wa svg{width:20px;height:20px}
+.c-item.wa b{background:#E7F8EE;color:#128C4A}
+.more-t{display:flex;align-items:center;justify-content:space-between;width:100%;margin:16px 0 4px;padding:14px 18px;border-radius:16px;border:1.5px dashed var(--line);background:transparent;font:inherit;font-weight:600;font-size:15.5px;color:var(--navy);cursor:pointer;transition:.25s}
+.more-t:hover{border-color:var(--navy)}
+.more-t small{font-weight:400;color:var(--muted);font-size:14px;margin-left:6px}
+.more-t i{font-style:normal;font-size:22px;line-height:1;width:30px;height:30px;border-radius:50%;background:var(--sand);display:grid;place-items:center;transition:transform .3s}
+.more-t[aria-expanded=true] i{transform:rotate(45deg)}
+.more-d{padding-top:16px}
+.more-d[hidden]{display:none}
+.build>.btn{margin-top:14px;width:100%}
+.build .two{margin-top:18px}
 @media(max-width:920px){
   .nav{position:fixed;top:10px;left:10px;right:10px;z-index:60;padding:7px 7px 7px 16px;border-radius:99px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(27,24,72,.04),0 10px 30px -12px rgba(27,24,72,.22);gap:8px}
   .nav>a:first-child{margin-right:auto;display:flex}
@@ -449,6 +460,9 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
   .bar .btn.light{display:none}
   .bar.hide{transform:translateY(150%);opacity:0;pointer-events:none}
   html{scroll-padding-top:84px}
+  .nav-wa{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#E7F8EE;color:#128C4A;flex:none}
+  .nav-wa svg{width:22px;height:22px}
+  .nav-call{padding:0 16px}
   .mnav{overflow-y:auto}
   .mnav ul{margin-top:22px}
   .mnav ul a{font-size:30px;padding:12px 0}
@@ -462,6 +476,7 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
       <a href="/"><img src="/wp-content/uploads/2026/12/sasite-logo.webp" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300"></a>
       <ul><li><a href="/" class="cur" aria-current="page">Home</a></li><li><a href="/services/">Services</a></li><li><a href="/about/">About</a></li><li><a href="/portfolio/">Our work</a></li><li><a href="/contact/">Contact</a></li></ul>
       <div class="nav-r"><a class="nav-tel" href="tel:0423160330"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>0423 160 330</a><a class="btn navy" href="#quote">Get a free quote</a></div>
+      <a class="nav-wa" href="https://wa.me/61423160330?text=Hi%20SA%20Site%2C%20I%E2%80%99d%20like%20a%20quote%20for%20" target="_blank" rel="noopener" aria-label="Message us on WhatsApp"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3.5 4c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.300s1 2.700 1.200 2.900c.1.200 2 3.100 4.900 4.300 2.400 1 2.900.8 3.400.7.500 0 1.700-.7 1.900-1.300.2-.7.2-1.200.2-1.300-.1-.2-.3-.2-.6-.4l-2-1c-.3-.1-.5-.1-.7.200l-.9 1.100c-.2.2-.3.2-.6.1-.3-.2-1.200-.5-2.300-1.400-.9-.800-1.400-1.700-1.600-2-.2-.3 0-.5.1-.6l.4-.5.300-.5c.1-.2 0-.4 0-.5L9.700 8.300c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg></a>
       <a class="nav-call" href="tel:0423160330" aria-label="Call 0423 160 330"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg><span>Call</span></a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
     </nav>
@@ -469,7 +484,7 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
       <div class="mnav-top"><img src="/wp-content/uploads/2026/12/sasite-logo.webp" alt="" width="480" height="300"><button class="burger x" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <ul><li><a href="/" class="cur" aria-current="page">Home</a></li><li><a href="/services/">Services</a></li><li><a href="/about/">About</a></li><li><a href="/portfolio/">Our work</a></li><li><a href="/contact/">Contact</a></li></ul>
       <div class="mnav-s"><a href="/portable-toilet-hire/">Toilet hire</a><a href="/temporary-fence-hire/">Fence hire</a><a href="/event-hire/">Event hire</a></div>
-      <div class="mnav-b"><a class="btn light" href="tel:0423160330">Call 0423 160 330</a><a class="btn" href="#quote">Get a free quote</a></div>
+      <div class="mnav-b"><a class="btn light" href="tel:0423160330">Call 0423 160 330</a><a class="btn wa" href="https://wa.me/61423160330?text=Hi%20SA%20Site%2C%20I%E2%80%99d%20like%20a%20quote%20for%20" target="_blank" rel="noopener"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3.5 4c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.300s1 2.700 1.200 2.900c.1.200 2 3.100 4.900 4.300 2.400 1 2.900.8 3.400.7.500 0 1.700-.7 1.900-1.300.2-.7.2-1.200.2-1.300-.1-.2-.3-.2-.6-.4l-2-1c-.3-.1-.5-.1-.7.200l-.9 1.100c-.2.2-.3.2-.6.1-.3-.2-1.200-.5-2.300-1.400-.9-.800-1.400-1.700-1.600-2-.2-.3 0-.5.1-.6l.4-.5.300-.5c.1-.2 0-.4 0-.5L9.700 8.300c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg>WhatsApp us</a><a class="btn" href="#quote">Get a free quote</a></div>
     </div>
 
     <div class="hero-grid">
@@ -485,7 +500,7 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
         </form>
         <div class="under">
           <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Free, no-obligation quote</span>
-          <span>or call <a href="tel:0423160330">0423 160 330</a></span>
+          <span>or call <a href="tel:0423160330">0423 160 330</a> · <a href="https://wa.me/61423160330?text=Hi%20SA%20Site%2C%20I%E2%80%99d%20like%20a%20quote%20for%20" target="_blank" rel="noopener">WhatsApp</a></span>
         </div>
       </div>
 
@@ -601,15 +616,21 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
       <p>Build your hire in a few taps, or just give us a call — we’re happy to help.</p>
       <div class="c-list">
         <a class="c-item" href="tel:0423160330"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></b><div><small>Call us</small><strong>0423 160 330</strong></div></a>
+        <a class="c-item wa" href="https://wa.me/61423160330?text=Hi%20SA%20Site%2C%20I%E2%80%99d%20like%20a%20quote%20for%20" target="_blank" rel="noopener"><b><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 1.8a8.2 8.2 0 1 1-4.2 15.2l-.3-.2-2.9.8.8-2.9-.2-.3A8.2 8.2 0 0 1 12 3.8Zm-3.5 4c-.2 0-.5.1-.7.3-.3.3-1 1-1 2.300s1 2.700 1.200 2.900c.1.200 2 3.100 4.900 4.300 2.400 1 2.900.8 3.400.7.500 0 1.700-.7 1.900-1.300.2-.7.2-1.200.2-1.300-.1-.2-.3-.2-.6-.4l-2-1c-.3-.1-.5-.1-.7.200l-.9 1.100c-.2.2-.3.2-.6.1-.3-.2-1.200-.5-2.300-1.400-.9-.800-1.400-1.700-1.600-2-.2-.3 0-.5.1-.6l.4-.5.300-.5c.1-.2 0-.4 0-.5L9.700 8.300c-.2-.5-.4-.5-.6-.5h-.6Z"/></svg></b><div><small>WhatsApp</small><strong>Message us</strong></div></a>
         <a class="c-item" href="mailto:Sa.siteservices@gmail.com"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></b><div><small>Email</small><strong>Sa.siteservices@gmail.com</strong></div></a>
         <div class="c-item"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.200 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></b><div><small>Office</small><strong>Unit 7, 19/27 Fisher St, Salisbury</strong></div></div>
       </div>
     </div>
 
     <form class="build" data-src="build" novalidate><input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
-      <h3>Build your hire</h3>
-      <p>Pick what you need — we’ll send a free quote.</p>
-
+      <h3>Get a free quote</h3>
+      <p>Leave your name and number and we’ll call you back with a price.</p>
+      <div class="two">
+        <label class="f"><span class="lab">Full name</span><input type="text" name="name" autocomplete="name"></label>
+        <label class="f"><span class="lab">Phone</span><input type="tel" name="phone" required autocomplete="tel"></label>
+      </div>
+      <button class="more-t" type="button" aria-expanded="false" aria-controls="more-d"><span>Add hire details <small>optional</small></span><i aria-hidden="true">+</i></button>
+      <div class="more-d" id="more-d" hidden>
       <div class="row">
         <div class="row-l"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5l6-2 6 2v16M4 21h16M14 12v2"/></svg></b><div><strong>Portable toilets</strong><small>Self-contained units</small></div></div>
         <div class="step-c" data-unit="" data-step="1" data-min="0"><button type="button" aria-label="Fewer toilets">–</button><output>2</output><button type="button" aria-label="More toilets">+</button></div>
@@ -622,13 +643,11 @@ a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(-
       <span class="lab">How long for?</span>
       <div class="choose four"><label>A day</label><label>A week</label><label class="on">A month</label><label>Longer</label></div>
 
-      <div class="two">
-        <label class="f"><span class="lab">Full name</span><input type="text" name="name" autocomplete="name"></label>
-        <label class="f"><span class="lab">Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
-      </div>
+      
 
       <div class="sum"><span>Your hire</span><strong id="sum">2 toilets · 24 m fencing · a month</strong></div>
-      <button class="btn" type="submit">Send for a free quote</button>
+      </div>
+      <button class="btn" type="submit">Request a call back</button>
       <p class="note">No obligation — we’ll call you back with a price.</p>
     </form>
   </div>
@@ -669,7 +688,7 @@ document.querySelectorAll('form[data-src]').forEach(f=>{
     if(phone.replace(/\D/g,'').length<8){msg.className='fmsg err';msg.textContent='Please enter your phone number so we can call you back.';f.querySelector('[name=phone]').focus();return}
     const d={source:f.dataset.src,phone:phone,company:v('company')};
     if(f.dataset.src==='quick'){d.need=(f.querySelector('.seg .on')||{}).textContent||''}
-    else{const o=[...f.querySelectorAll('.step-c output')].map(x=>parseInt(x.textContent)||0);d.toilets=o[0];d.fencing=o[1];d.duration=(f.querySelector('.choose.four .on')||{}).textContent||'';d.name=v('name');d.email=v('email');d.message=v('message')}
+    else{const o=[...f.querySelectorAll('.step-c output')].map(x=>parseInt(x.textContent)||0);d.toilets=o[0];d.fencing=o[1];d.duration=(f.querySelector('.choose.four .on')||{}).textContent||'';d.name=v('name');d.email=v('email');d.message=v('message');if(f.querySelector('.more-d').hidden){d.nodetails=1;d.toilets=0;d.fencing=0;d.duration='Not given'}}
     const t=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
     try{
       const r=await fetch('/wp-json/sasite/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
@@ -678,6 +697,9 @@ document.querySelectorAll('form[data-src]').forEach(f=>{
     }catch(x){btn.disabled=false;btn.textContent=t;msg.className='fmsg err';msg.textContent='Sorry, that did not send. Please call us on 0423 160 330.'}
   });
 });
+
+document.querySelectorAll('.more-t').forEach(t=>t.addEventListener('click',()=>{const d=document.getElementById('more-d'),o=d.hidden;d.hidden=!o;t.setAttribute('aria-expanded',o)}));
+document.querySelectorAll('a[href*="wa.me"]').forEach(a=>a.addEventListener('click',()=>{if(window.gtag)gtag('event','whatsapp_click')}));
 
 (()=>{const bar=document.querySelector('.bar');if(!bar||!('IntersectionObserver' in window))return;const seen=new Set();
 const upd=()=>bar.classList.toggle('hide',seen.size>0||scrollY<500);
