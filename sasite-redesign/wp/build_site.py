@@ -31,11 +31,13 @@ def nav(cur):
       <a href="/"><img src="{IMG['logo']}" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300"></a>
       <ul>{lis}</ul>
       <div class="nav-r"><a class="nav-tel" href="tel:0423160330">{TEL}0423 160 330</a><a class="btn navy" href="{q}">Get a free quote</a></div>
+      <a class="nav-call" href="tel:0423160330" aria-label="Call 0423 160 330">{TEL}<span>Call</span></a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
     </nav>
     <div class="mnav" aria-hidden="true">
       <div class="mnav-top"><img src="{IMG['logo']}" alt="" width="480" height="300"><button class="burger x" type="button" aria-label="Close menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
       <ul>{lis}</ul>
+      <div class="mnav-s"><a href="/portable-toilet-hire/">Toilet hire</a><a href="/temporary-fence-hire/">Fence hire</a><a href="/event-hire/">Event hire</a></div>
       <div class="mnav-b"><a class="btn light" href="tel:0423160330">Call 0423 160 330</a><a class="btn" href="{q}">Get a free quote</a></div>
     </div>'''
 
@@ -499,6 +501,36 @@ css+='''
 .foot .off,.hours .off{color:#6B6983}
 .foot .fh{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:14px;letter-spacing:0;line-height:1.6}
 a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:8px}
+'''
+css+='''
+.nav-call{display:none}
+@media(max-width:920px){
+  .nav{position:fixed;top:10px;left:10px;right:10px;z-index:60;padding:7px 7px 7px 16px;border-radius:99px;background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(16px);backdrop-filter:blur(16px);box-shadow:0 1px 0 rgba(27,24,72,.04),0 10px 30px -12px rgba(27,24,72,.22);gap:8px}
+  .nav>a:first-child{margin-right:auto;display:flex}
+  .nav>a img{height:40px}
+  .nav-call{display:inline-flex;align-items:center;gap:8px;height:44px;padding:0 18px;border-radius:99px;background:var(--navy);color:#fff;font-weight:600;font-size:15px}
+  .nav-call svg{width:16px;height:16px}
+  .burger{width:44px;height:44px;box-shadow:none;background:var(--sand)}
+  .mnav .burger{background:var(--white);box-shadow:var(--shadow)}
+  .hero>.wrap{padding-top:78px}
+  .kicker{font-size:12.5px;align-items:flex-start;line-height:1.45}
+  .kicker::before{margin-top:6px;flex:none}
+  .bar{grid-template-columns:1fr;transition:transform .35s ease,opacity .35s ease}
+  .bar .btn.light{display:none}
+  .bar.hide{transform:translateY(150%);opacity:0;pointer-events:none}
+  html{scroll-padding-top:84px}
+  .mnav{overflow-y:auto}
+  .mnav ul{margin-top:22px}
+  .mnav ul a{font-size:30px;padding:12px 0}
+  .mnav-s{display:flex;flex-wrap:wrap;gap:8px;margin:20px 0 24px}
+  .mnav-s a{padding:10px 16px;border-radius:99px;background:var(--sand);font-weight:500;font-size:15px;color:var(--navy)}
+}
+'''
+js+='''
+(()=>{const bar=document.querySelector('.bar');if(!bar||!('IntersectionObserver' in window))return;const seen=new Set();
+const upd=()=>bar.classList.toggle('hide',seen.size>0||scrollY<500);
+const o=new IntersectionObserver(es=>{es.forEach(e=>e.isIntersecting?seen.add(e.target):seen.delete(e.target));upd()},{threshold:.15});
+document.querySelectorAll('form').forEach(f=>o.observe(f));addEventListener('scroll',upd,{passive:true});upd()})();
 '''
 os.makedirs('pages',exist_ok=True); os.makedirs('preview',exist_ok=True)
 for name,fn in [('home',home),('services',services),('about',about),('portfolio',portfolio),('contact',contact_page),('portable-toilet-hire',toilet_hire),('temporary-fence-hire',fence_hire),('privacy-policy',privacy),('event-hire',event_hire),('page-not-found',notfound)]:
