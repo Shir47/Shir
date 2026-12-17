@@ -13,7 +13,9 @@
     if (!alone && !off) {
       window.addEventListener('beforeinstallprompt', function (e) { e.preventDefault(); iask = e; itxt.textContent = itxt.getAttribute('data-and'); inst.hidden = false; });
       ib.addEventListener('click', function () { if (iask) { iask.prompt(); iask = null; ihide(); } });
-      if (/iPhone|iPad|iPod/.test(navigator.userAgent) && !/CriOS|FxiOS/.test(navigator.userAgent)) { itxt.textContent = itxt.getAttribute('data-ios'); ib.hidden = true; inst.hidden = false; }
+      var ua = navigator.userAgent, ios = /iPhone|iPad|iPod/.test(ua);
+      if (ios) { itxt.textContent = itxt.getAttribute(/CriOS|FxiOS|FBAN|FBAV|Instagram|WhatsApp/.test(ua) ? 'data-saf' : 'data-ios'); ib.hidden = true; inst.hidden = false; }
+      else if (/Android/.test(ua)) setTimeout(function () { if (!iask && inst.hidden) { itxt.textContent = itxt.getAttribute('data-menu'); ib.hidden = true; inst.hidden = false; } }, 2500);  // Chrome did not offer its own install button: show the menu steps
     }
   }
   // a thin moving line at the top while the next page loads
