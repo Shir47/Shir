@@ -1680,3 +1680,26 @@ html.mourn .mbb-b,html.mourn .mbb li i{color:#5c0110}
   .pv{padding:8px 22px 28px}.pv h2{font-size:24px}.pv p,.pv li{font-size:16.5px}
 }
 [dir=rtl] .pv h2{font-size:24px}
+
+/* common questions page */
+.fq-w{max-width:860px;margin-inline:auto}
+.fq-g{margin-bottom:38px}
+.fq-g h2{font-size:28px;margin:0 0 14px;white-space:normal}
+.fq{background:#fff;border:1px solid var(--line);border-radius:18px;margin-top:10px;transition:box-shadow .2s,border-color .2s}
+.fq[open]{border-color:#cfe0d6;box-shadow:0 18px 36px -28px rgba(14,42,68,.45)}
+.fq summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:16px;padding:18px 22px;min-height:60px}
+.fq summary::-webkit-details-marker{display:none}
+.fq summary h3{flex:1;min-width:0;margin:0;font-family:inherit;font-size:18px;font-weight:600;line-height:1.4;color:var(--ink);white-space:normal}
+.fq summary i{flex:none;width:34px;height:34px;border-radius:50%;background:var(--green-l);position:relative;transition:background .2s}
+.fq summary i::before,.fq summary i::after{content:"";position:absolute;top:50%;left:50%;width:13px;height:2px;margin:-1px 0 0 -6.5px;background:var(--green);border-radius:2px;transition:transform .25s}
+.fq summary i::after{transform:rotate(90deg)}
+.fq[open] summary i{background:var(--green)}
+.fq[open] summary i::before,.fq[open] summary i::after{background:#fff}
+.fq[open] summary i::after{transform:rotate(0)}
+.fq summary:focus-visible{outline:2px solid var(--green);outline-offset:2px;border-radius:18px}
+.fq-a{padding:0 22px 20px;max-width:70ch}
+.fq-a p{font-size:17px;line-height:1.7;color:var(--ink);overflow-wrap:anywhere}
+.fq-a p+p{margin-top:10px}
+.fq-c{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap}
+.fq-c h3{margin:0 0 4px}
+@media (max-width:640px){.fq-g h2{font-size:24px}.fq summary{padding:15px 16px;gap:12px}.fq summary h3{font-size:16.5px}.fq-a{padding:0 16px 16px}.fq-a p{font-size:16.5px}}

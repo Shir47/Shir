@@ -608,20 +608,97 @@ PAGES.append(("events/", events, ("Programs and events", "برنامه‌ها و
 PAGES.append(("privacy/", privacy, ("Privacy", "حریم خصوصی")))
 
 
+def faq():
+    import json
+    import re as _re
+    reg, por = url("registration/"), "/portal/"
+    def a(href, t):
+        return f'<a class="textlink" href="{href}">{t}</a>'
+    G = [
+        (L("Quran classes", "کلاس‌های قرآن"), [
+            (L("Are the Quran classes free?", "آیا کلاس‌های قرآن رایگان است؟"),
+             L("Yes. Quran classes at Maktab Alzahra SA are free for every family.", "بلی. کلاس‌های قرآن در مکتب الزهرا برای همه خانواده‌ها رایگان است."), ""),
+            (L("Who can join the classes?", "چه کسانی می‌توانند در کلاس‌ها شرکت کنند؟"),
+             L("All ages are welcome: children, young people and adults.", "همه سنین خوش آمدید: کودکان، نوجوانان و بزرگسالان."), ""),
+            (L("When are the classes?", "کلاس‌ها چه وقت است؟"),
+             L("Every Saturday and Sunday morning. Please arrive by 9:40 am. The classroom doors close at 10:00 am.", "هر شنبه و یکشنبه صبح. لطفاً تا ساعت ۹:۴۰ صبح برسید. دروازه صنف ساعت ۱۰:۰۰ بسته می‌شود."), ""),
+            (L("Where are the classes?", "کلاس‌ها کجا است؟"),
+             L("At 20 Kylie Crescent, Ingle Farm, in Adelaide, South Australia.", "در <bdi dir=\"ltr\">20 Kylie Crescent, Ingle Farm</bdi>، ادلاید، آسترالیای جنوبی."),
+             a(MAP, L("Open the map", "باز کردن نقشه"))),
+            (L("What should students bring?", "شاگردان چه چیزهایی بیاورند؟"),
+             L("A whiteboard, markers, notebooks and pencils, a bag, and their completed homework sheets. Students who come without these materials will not be permitted to attend.", "وایت‌بورد، مارکر، کتابچه و پنسل، بکس، و ورق‌های کار خانگی تکمیل‌شده. شاگردانی که بدون این وسایل بیایند اجازه شرکت در کلاس را ندارند."), ""),
+        ]),
+        (L("Registration", "ثبت‌نام"), [
+            (L("How do I register for Quran classes?", "چطور در کلاس‌های قرآن ثبت‌نام کنم؟"),
+             L("Register online. The form is short and takes a few minutes. A family can register all of its children in one go.", "آنلاین ثبت‌نام کنید. فورم کوتاه است و چند دقیقه وقت می‌گیرد. یک خانواده می‌تواند همه فرزندان خود را یکجا ثبت‌نام کند."),
+             a(reg, L("Go to registration", "رفتن به ثبت‌نام"))),
+            (L("What does the registration form ask?", "فورم ثبت‌نام چه چیزهایی می‌پرسد؟"),
+             L("The student’s full name and date of birth, their Quran level, the suburb, a parent or guardian’s name and phone number for children, an emergency contact, and any health note our staff should know.", "نام کامل و تاریخ تولد شاگرد، سطح قرآن، محله، نام و شماره تلفن والدین یا سرپرست برای کودکان، یک تماس اضطراری، و هر نکته صحی که کارمندان ما باید بدانند."), ""),
+            (L("What happens after I register?", "بعد از ثبت‌نام چه می‌شود؟"),
+             L("Maktab staff check every registration. Once yours is approved, you can sign in to the student portal.", "کارمندان مکتب هر ثبت‌نام را بررسی می‌کنند. وقتی ثبت‌نام شما تأیید شد، می‌توانید وارد پورتال شاگردان شوید."), ""),
+        ]),
+        (L("The Maktab app", "برنامهٔ مکتب"), [
+            (L("Is there an app for students and families?", "آیا برای شاگردان و خانواده‌ها برنامه (اپ) وجود دارد؟"),
+             L("Yes, and it is free. In the app you can see attendance, homework, exam results, points and notices from the Maktab. It is not in the App Store or Google Play. You add it to your phone from our website.", "بلی، و رایگان است. در برنامه می‌توانید حاضری، کار خانگی، نتایج امتحان، امتیازها و اعلان‌های مکتب را ببینید. این برنامه در App Store یا Google Play نیست. آن را از وب‌سایت ما به مبایل خود اضافه می‌کنید."),
+             a(por + "?p=app&amp;lang=" + LANG, L("Get the app", "گرفتن برنامه"))),
+            (L("I forgot my password. What do I do?", "رمز خود را فراموش کرده‌ام. چه کنم؟"),
+             L("On the sign-in page, choose “Forgot your password?”. Maktab staff will contact you and give you a temporary password.", "در صفحه ورود، «رمز را فراموش کرده‌اید؟» را انتخاب کنید. کارمندان مکتب با شما تماس می‌گیرند و یک رمز موقت می‌دهند."),
+             a(por + "?lang=" + LANG, L("Open the sign-in page", "باز کردن صفحه ورود"))),
+        ]),
+        (L("Community and support", "جامعه و حمایت"), [
+            (L("What is membership, and does it cost anything?", "عضویت چیست و آیا هزینه دارد؟"),
+             L("Membership is free. Members hear about programs and special days first, and it helps the Maktab plan classes, food and seating. One short form covers you or your whole family, and the Maktab confirms every membership.", "عضویت رایگان است. اعضا زودتر از برنامه‌ها و روزهای خاص باخبر می‌شوند، و این کار به مکتب کمک می‌کند برای کلاس‌ها، غذا و جای نشستن برنامه‌ریزی کند. یک فورم کوتاه برای شما یا تمام خانواده‌تان کافی است و مکتب هر عضویت را تأیید می‌کند."),
+             a(url("membership/"), L("Become a member", "عضو شوید"))),
+            (L("Are the programs open to everyone?", "آیا برنامه‌ها برای همه باز است؟"),
+             L("Yes. Everyone is welcome at the Maktab’s programs. Bring your family.", "بلی. در برنامه‌های مکتب همه خوش آمدید. خانواده خود را بیاورید."),
+             a(url("events/"), L("See upcoming programs", "دیدن برنامه‌های پیش رو"))),
+            (L("How can I donate?", "چطور می‌توانم کمک مالی کنم؟"),
+             L("By bank transfer, monthly or once. It takes about two minutes and there are no fees. The donations page shows the bank details step by step.", "از طریق انتقال بانکی، ماهانه یا یک‌بار. حدود دو دقیقه وقت می‌گیرد و هیچ فیس ندارد. صفحه کمک مالی جزئیات بانکی را قدم به قدم نشان می‌دهد."),
+             a(url("donations/"), L("Go to donations", "رفتن به کمک مالی"))),
+            (L("Can I volunteer?", "آیا می‌توانم داوطلب شوم؟"),
+             L("You can offer a day of your time or share your skills. The volunteer page explains how.", "می‌توانید یک روز از وقت خود را بدهید یا مهارت‌های خود را شریک کنید. صفحه داوطلبی توضیح می‌دهد چطور."),
+             a(url("volunteer/"), L("Go to volunteering", "رفتن به داوطلبی"))),
+            (L("Can I ask an Islamic religious question?", "آیا می‌توانم پرسش دینی اسلامی بپرسم؟"),
+             L("This website does not answer religious questions automatically. Enquiries are reviewed by an authorised religious representative. A way to send your questions is being prepared. Until then, please contact the Maktab.", "این وب‌سایت به پرسش‌های دینی به‌طور خودکار پاسخ نمی‌دهد. پرسش‌ها را نماینده مجاز دینی بررسی می‌کند. راهی برای فرستادن پرسش‌ها در حال آماده شدن است. تا آن زمان لطفاً با مکتب تماس بگیرید."),
+             a(url("questions/"), L("How enquiries work", "روند پرسش‌ها"))),
+            (L("How do I contact the Maktab?", "چطور با مکتب تماس بگیرم؟"),
+             L("Email info@maktabalzahra.org.au, send a message from the contact page, or visit us at class on the weekend.", "به <bdi dir=\"ltr\">info@maktabalzahra.org.au</bdi> ایمیل بفرستید، از صفحه تماس پیام بفرستید، یا آخر هفته در کلاس به دیدن ما بیایید."),
+             a(url("contact/"), L("Contact us", "تماس با ما"))),
+        ]),
+    ]
+    plain = lambda t: _re.sub(r"<[^>]+>", "", t)
+    ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@type": "FAQPage", "inLanguage": LANG,
+        "mainEntity": [{"@type": "Question", "name": plain(q), "acceptedAnswer": {"@type": "Answer", "text": plain(an)}} for _, qs in G for q, an, _l in qs]}, ensure_ascii=False) + "</script>"
+    def item(q, an, lk):
+        more = f"<p>{lk}</p>" if lk else ""
+        return f'<details class="fq"><summary><h3>{q}</h3><i></i></summary><div class="fq-a"><p>{an}</p>{more}</div></details>'
+    body = "".join(f'<section class="fq-g"><h2>{g}</h2>' + "".join(item(*x) for x in qs) + '</section>' for g, qs in G)
+    return phead(L("Good to know", "خوب است بدانید"), L("Common questions", "پرسش‌های متداول"),
+                 L("Short answers about our Quran classes, registration, the app and the Maktab.", "پاسخ‌های کوتاه درباره کلاس‌های قرآن، ثبت‌نام، برنامه و مکتب."),
+                 "courtyard-800.webp", "").replace('class="phead img"', 'class="phead img slim"') + f"""
+<section class="secs"><div class="wrap">
+  <div class="fq-w">{body}
+  <div class="card pad fq-c"><div><h3>{L("Still have a question?", "هنوز پرسشی دارید؟")}</h3><p>{L("We are happy to help.", "خوشحال می‌شویم کمک کنیم.")}</p></div><a class="btn b1" href="{url("contact/")}">{L("Contact us", "تماس با ما")}</a></div></div>
+</div></section>{ld}"""
+
+
+PAGES.append(("faq/", faq, ("Common questions", "پرسش‌های متداول")))
+
+
 def layout(slug, title, body):
     A = "../" * (2 if slug else 1) + "assets"
     other = "fa" if LANG == "en" else "en"
     name = L("Maktab Alzahra SA", "مکتب الزهرا")
     nav = [("", L("Home", "خانه")), ("about/", L("About", "درباره ما")), ("registration/", L("Quran classes", "کلاس‌های قرآن")),
            ("prayer-times/", L("Prayer times", "اوقات نماز")), ("calendar/", L("Calendar", "تقویم")), ("contact/", L("Contact", "تماس"))]
-    more = [("events/", L("Programs", "برنامه‌ها")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم")), ("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Questions", "پرسش‌ها"))]
+    more = [("events/", L("Programs", "برنامه‌ها")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم")), ("donations/", L("Donations", "کمک مالی")), ("volunteer/", L("Volunteer", "داوطلبی")), ("faq/", L("Common questions", "پرسش‌های متداول")), ("questions/", L("Religious questions", "پرسش‌های دینی"))]
     links = "".join(f'<a href="{url(s)}"{" class=on" if s == slug else ""}>{t}</a>' for s, t in nav)
     mlinks = "".join(f'<a href="{url(s)}"{" class=on" if s == slug else ""}><em>{i:02d}</em><span>{t}</span><i></i></a>' for i, (s, t) in enumerate(nav, 1))
     mico = {"events/": '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>',
             "masoomeen/": '<path d="M12 3l2.5 5.6 6 .7-4.5 4.1 1.3 6L12 16.3 6.7 19.4l1.3-6L3.5 9.3l6-.7z"/>',
             "donations/": '<path d="M12 20s-7.5-4.6-7.5-10A4.3 4.3 0 0 1 12 7.4 4.3 4.3 0 0 1 19.5 10c0 5.4-7.5 10-7.5 10z"/>',
             "volunteer/": '<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.3c2.1.7 3.5 2.6 3.5 5.2"/>',
-            "questions/": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.5c-.8.4-1.2 1-1.2 2"/><path d="M12 17.2v.1"/>'}
+            "faq/": '<path d="M4 5.5h16v10.5H10l-4.5 3.5V16H4z"/><path d="M8 9.5h8M8 12.5h5"/>', "questions/": '<circle cx="12" cy="12" r="9"/><path d="M9.5 9.3a2.6 2.6 0 1 1 3.7 2.5c-.8.4-1.2 1-1.2 2"/><path d="M12 17.2v.1"/>'}
     mmore = "".join(f'<a href="{url(s)}"{" class=on" if s == slug else ""}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{mico[s]}</svg><span>{t}</span></a>' for s, t in more)
     mico.update({'': '<path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-6H9v6H5a1 1 0 0 1-1-1z"/>', 'about/': '<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8v.1"/>', 'registration/': '<path d="M4 5.5C6.5 4.5 9.5 4.5 12 6c2.5-1.5 5.5-1.5 8-.5v13c-2.5-1-5.5-1-8 .5-2.5-1.5-5.5-1.5-8-.5zM12 6v13"/>', 'prayer-times/': '<path d="M19 14.5A7.5 7.5 0 0 1 9.5 5a7.5 7.5 0 1 0 9.5 9.5z"/><path d="M17 3.5v3M15.5 5h3"/>', 'calendar/': '<rect x="4" y="5.5" width="16" height="14.5" rx="2.5"/><path d="M4 10h16M8.5 3.5v4M15.5 3.5v4"/>', 'contact/': '<path d="M4 6.5h16v11H4zM4 7l8 6 8-6"/>'})
     msvg = lambda k: f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{mico[k]}</svg>'
@@ -638,6 +715,7 @@ def layout(slug, title, body):
         "volunteer/": L("Volunteer with Maktab Alzahra SA in Adelaide. Give a day of your time or share your skills with the community.", "با مکتب الزهرا در ادلاید داوطلب شوید. یک روز از وقت خود را بدهید یا مهارت‌های خود را با جامعه شریک کنید."),
         "questions/": L("Send an Islamic religious question to Maktab Alzahra SA. Enquiries are reviewed by an authorised religious representative.", "پرسش دینی اسلامی خود را به مکتب الزهرا بفرستید. پرسش‌ها توسط نماینده مجاز دینی بررسی می‌شود."),
         "events/": L("Upcoming programs and events at Maktab Alzahra SA in Ingle Farm, Adelaide. Celebrations, commemorations and community programs. Everyone is welcome.", "برنامه‌ها و مراسم پیش رو در مکتب الزهرا، اینگل فارم، ادلاید. جشن‌ها، مراسم یادبود و برنامه‌های اجتماعی. همه خوش آمدید."),
+        "faq/": L("Common questions about Maktab Alzahra SA in Adelaide: free Quran classes, days and times, the venue in Ingle Farm, registration, the student app and membership.", "پرسش‌های متداول درباره مکتب الزهرا در ادلاید: کلاس‌های رایگان قرآن، روزها و ساعت‌ها، محل کلاس در اینگل فارم، ثبت‌نام، برنامهٔ شاگردان و عضویت."),
         "privacy/": L("How Maktab Alzahra SA collects, uses and protects your details. Written in plain words.", "مکتب الزهرا چگونه معلومات شما را جمع، استفاده و محافظت می‌کند. به زبان ساده."),
         "membership/": L("Become a member of Maktab Alzahra SA in Adelaide. Membership is free. One short form for you or your whole family.", "عضو مکتب الزهرا در ادلاید شوید. عضویت رایگان است. یک فورم کوتاه برای شما یا تمام خانواده‌تان."),
         "contact/": L("Contact Maktab Alzahra SA. Class venue at 20 Kylie Crescent, Ingle Farm, Adelaide, with phone, map and social media.", "تماس با مکتب الزهرا. محل کلاس در 20 Kylie Crescent، اینگل فارم، ادلاید، با تلفن، نقشه و شبکه‌های اجتماعی."),
@@ -679,7 +757,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=35">
+<link rel="stylesheet" href="{{A}}/style.css?v=36">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -714,7 +792,7 @@ def layout(slug, title, body):
 <footer><div class="wrap">
   <div class="foot">
     <div><div class="l"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></div><p>{L("An Islamic educational and community organisation in Adelaide.", "یک نهاد آموزشی و اجتماعی اسلامی در ادلاید.")}</p></div>
-    <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("events/", L("Programs and events", "برنامه‌ها و مراسم")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم"))])}</ul></div>
+    <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("events/", L("Programs and events", "برنامه‌ها و مراسم")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم")), ("faq/", L("Common questions", "پرسش‌های متداول"))])}</ul></div>
     <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("membership/", L("Become a member", "عضویت")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Student login", "ورود شاگردان")}</a></li><li><a href="/portal/staff/?lang={LANG}">{L("Staff login", "ورود کارمندان")}</a></li></ul></div>
     <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><p class="fhrs"><a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="color:var(--green);text-decoration:underline">info@maktabalzahra.org.au</a></p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
