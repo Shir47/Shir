@@ -1,0 +1,527 @@
+<!-- wp:html -->
+<style>
+:root{
+  --bg:#FAF9F6;
+  --white:#fff;
+  --navy:#1B1848;
+  --navy-2:#26225E;
+  --text:#1B1848;
+  --muted:#62607A;
+  --line:rgba(27,24,72,.1);
+  --sky:#E7EEF8;
+  --sky-2:#D5E1F2;
+  --sand:#F1EEE6;
+  --orange:#FF5A1F;
+  --orange-soft:#FFEDE4;
+  --green:#1E9E5A;
+  --sans:"Geist",system-ui,sans-serif;
+  --serif:"Instrument Serif",Georgia,serif;
+  --pad:clamp(20px,5.5vw,80px);
+  --r:36px;--r-md:24px;--r-sm:16px;
+  --shadow:0 1px 2px rgba(27,24,72,.04),0 12px 32px -8px rgba(27,24,72,.12);
+  --shadow-lg:0 2px 4px rgba(27,24,72,.04),0 30px 70px -20px rgba(27,24,72,.25);
+  --ease:cubic-bezier(.22,1,.36,1);
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{-webkit-font-smoothing:antialiased;scroll-behavior:smooth}
+body{font-family:var(--sans);background:var(--bg);color:var(--text);font-size:17px;line-height:1.6;overflow-x:hidden}
+img{display:block;max-width:100%}
+a{color:inherit;text-decoration:none}
+.wrap{max-width:1440px;margin:0 auto;padding:0 var(--pad)}
+h1,h2,h3{font-weight:600;letter-spacing:-.04em;line-height:1.02}
+h1 i,h2 i{font-family:var(--serif);font-weight:400;letter-spacing:-.02em;font-style:italic}
+.kicker{display:inline-flex;align-items:center;gap:10px;font-size:14.5px;font-weight:500;color:var(--muted)}
+.kicker::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--orange)}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:56px;padding:0 28px;border-radius:99px;font-weight:600;font-size:16.5px;background:var(--orange);color:#fff;border:0;cursor:pointer;font-family:inherit;white-space:nowrap;transition:transform .35s var(--ease),box-shadow .35s var(--ease)}
+.btn:hover{transform:translateY(-2px);box-shadow:0 14px 30px -10px rgba(255,90,31,.6)}
+.btn svg{width:18px;height:18px}
+.btn.navy{background:var(--navy)}
+.btn.light{background:var(--white);color:var(--navy);box-shadow:inset 0 0 0 1px var(--line)}
+.link{display:inline-flex;align-items:center;gap:10px;font-weight:600;font-size:16.5px}
+.link span{width:40px;height:40px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;transition:transform .35s var(--ease)}
+.link:hover span{transform:translateX(4px)}
+.link svg{width:16px;height:16px}
+
+/* NAV */
+.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0}
+.nav>a img{height:58px}
+.nav ul{display:flex;gap:38px;list-style:none;font-weight:500;font-size:16px}
+.nav ul a{color:var(--muted);transition:color .3s}
+.nav ul a:hover{color:var(--navy)}
+.nav-r{display:flex;align-items:center;gap:22px}
+.nav-tel{display:flex;align-items:center;gap:10px;font-weight:600}
+.nav-tel svg{width:18px;height:18px;color:var(--orange)}
+.nav .btn{min-height:48px;padding:0 24px;font-size:15.5px}
+.burger{display:none}
+
+/* HERO */
+.hero-grid{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center;padding:44px 0 90px}
+.hero-copy{grid-column:1/8;position:relative;z-index:3}
+.hero h1{font-size:clamp(50px,7.1vw,106px);margin:26px 0 28px}
+.hero h1 i{color:var(--orange)}
+.hero-copy>p{font-size:21px;line-height:1.5;color:var(--muted);max-width:34ch}
+.quick{margin-top:40px;background:var(--white);border-radius:28px;box-shadow:var(--shadow-lg);padding:10px;display:flex;align-items:center;gap:8px;max-width:690px}.quick .btn{flex:none;width:auto;margin:0}.quick .seg{flex:none}
+.quick .seg{display:flex;background:var(--sand);border-radius:20px;padding:5px;gap:2px}
+.quick .seg label{padding:11px 18px;border-radius:16px;font-weight:600;font-size:15px;color:var(--muted);cursor:pointer;transition:.3s}
+.quick .seg label.on{background:var(--white);color:var(--navy);box-shadow:0 2px 8px rgba(27,24,72,.1)}
+.quick input{flex:1 1 170px;min-width:150px;border:0;outline:0;font:inherit;font-size:16px;padding:0 12px;min-height:52px;background:transparent;color:var(--navy)}
+.quick input::placeholder{color:#9A98AD}
+.under{display:flex;gap:26px;flex-wrap:wrap;margin-top:22px;font-size:15px;color:var(--muted)}
+.under span{display:inline-flex;align-items:center;gap:8px}
+.under svg{width:17px;height:17px;color:var(--green)}
+.under a{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange)}
+
+.show{grid-column:8/-1;position:relative;height:680px}
+.panel{position:absolute;inset:0 0 0 40px;border-radius:var(--r);background:linear-gradient(165deg,var(--sky) 0%,var(--sky-2) 100%);overflow:hidden}
+.panel::before{content:"";position:absolute;left:50%;top:44%;width:560px;height:560px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0))}
+
+.rig{position:absolute;z-index:2;height:93%;aspect-ratio:1320/1500;right:-5%;bottom:4px}.rig .unit{position:absolute;left:20.45%;top:0.67%;width:59.62%;filter:drop-shadow(0 18px 22px rgba(27,24,72,.22))}
+.float{position:absolute;z-index:4;background:var(--white);border-radius:20px;box-shadow:var(--shadow-lg);padding:14px 20px 14px 14px;display:flex;align-items:center;gap:14px;font-weight:600;font-size:15.5px;line-height:1.25;white-space:nowrap}
+.float small{display:block;font-weight:400;font-size:13.5px;color:var(--muted)}
+.float b{width:42px;height:42px;border-radius:14px;display:grid;place-items:center;background:var(--orange-soft);color:var(--orange);flex:none}
+.float b.g{background:#E3F5EA;color:var(--green)}
+.float b svg{width:20px;height:20px}
+.float.f1{left:-64px;top:40px}
+.float.f2{left:-56px;bottom:120px}
+.fence{position:absolute;inset:0;width:100%;height:100%;overflow:visible}.fence .draw{stroke-dasharray:1;animation:draw 1.6s var(--ease) .3s both}.fence.front .draw{animation-delay:.7s}@keyframes draw{from{stroke-dashoffset:1}}
+.float.f3{right:-30px;top:150px}
+
+/* BENEFITS */
+.benefits{display:grid;grid-template-columns:repeat(4,1fr);border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
+.benefits div{display:flex;align-items:center;gap:16px;padding:30px 24px 30px 30px;border-left:1px solid var(--line)}
+.benefits div:first-child{border:0;padding-left:0}
+.benefits b{width:48px;height:48px;border-radius:50%;background:var(--white);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--orange);flex:none}
+.benefits svg{width:21px;height:21px}
+.benefits strong{display:block;font-weight:600;font-size:17px;letter-spacing:-.01em;line-height:1.25}
+.benefits small{color:var(--muted);font-size:14.5px}
+
+/* SERVICES */
+.sec{padding:130px 0}
+.head{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:end;margin-bottom:60px}
+.head>div{grid-column:1/8}
+.head h2{font-size:clamp(40px,5.2vw,76px);margin-top:20px}
+.head h2 i{color:var(--orange)}
+.head>p{grid-column:9/-1;color:var(--muted);font-size:18.5px;line-height:1.55}
+.svc{display:grid;grid-template-columns:1fr 1fr;gap:24px}
+.s-card{border-radius:var(--r);overflow:hidden;background:var(--white);box-shadow:var(--shadow);display:flex;flex-direction:column;transition:transform .5s var(--ease),box-shadow .5s var(--ease)}
+.s-card:hover{transform:translateY(-6px);box-shadow:var(--shadow-lg)}
+.s-vis{position:relative;height:440px;overflow:hidden}
+.s-vis.tint{background:linear-gradient(165deg,var(--sky),var(--sky-2));display:flex;align-items:flex-end;justify-content:center;gap:0}
+.s-vis.tint::before{content:"";position:absolute;left:50%;top:50%;width:520px;height:520px;transform:translate(-50%,-50%);border-radius:50%;background:radial-gradient(closest-side,#fff,rgba(255,255,255,0))}
+.s-vis.tint img{position:relative;height:370px;width:auto;margin:0 -8px 30px;filter:drop-shadow(0 20px 24px rgba(27,24,72,.22))}
+.s-vis.tint img:first-child{height:330px}
+.s-vis.photo img{width:100%;height:100%;object-fit:cover;transition:transform 1.2s var(--ease)}
+.s-card:hover .s-vis.photo img{transform:scale(1.04)}
+.badge{position:absolute;left:24px;top:24px;z-index:2;background:var(--white);border-radius:99px;padding:8px 16px;font-size:14px;font-weight:600;box-shadow:var(--shadow)}
+.s-body{padding:38px 40px 40px;display:flex;flex-direction:column;flex:1}
+.s-body h3{font-size:40px;margin-bottom:12px}
+.s-body>p{color:var(--muted);font-size:18px;max-width:40ch}
+.ticks{list-style:none;margin:26px 0 34px;display:grid;grid-template-columns:1fr 1fr;gap:12px 20px}
+.ticks li{display:flex;align-items:center;gap:10px;font-weight:500;font-size:16px}
+.ticks svg{width:22px;height:22px;padding:4px;border-radius:50%;background:var(--orange-soft);color:var(--orange);flex:none}
+.s-foot{margin-top:auto;padding-top:26px;border-top:1px solid var(--line);display:flex;justify-content:space-between;align-items:center}
+.s-foot small{color:var(--muted);font-size:15px}
+
+/* ABOUT */
+.about{background:var(--navy);color:#fff;border-radius:var(--r);margin:0 20px;padding:110px 0;position:relative;overflow:hidden}
+.about::before{content:"";position:absolute;right:-200px;top:-260px;width:760px;height:760px;border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,31,.3),transparent)}
+.about .wrap{position:relative;display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:center}
+.about-l{grid-column:1/7}
+.about .kicker{color:rgba(255,255,255,.65)}
+.about h2{font-size:clamp(38px,4.6vw,68px);margin:22px 0 28px}
+.about h2 i{color:#FFA27A}
+.about-l>p{color:rgba(255,255,255,.72);font-size:18.5px;line-height:1.6;max-width:44ch}
+.about-l .btn{margin-top:38px}
+.about-r{grid-column:8/-1;position:relative}
+.about-r img{border-radius:var(--r-md);width:100%;aspect-ratio:1/1.02;object-fit:cover}
+.about-r .float{left:-44px;bottom:44px;color:var(--navy)}
+
+/* STEPS */
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:24px;position:relative}
+.steps::before{content:"";position:absolute;left:36px;right:calc(33.33% - 44px);top:36px;border-top:2px dashed rgba(27,24,72,.16)}
+.step{position:relative}
+.step .n{width:72px;height:72px;border-radius:50%;background:var(--white);box-shadow:var(--shadow);display:grid;place-items:center;font-family:var(--serif);font-style:italic;font-size:36px;color:var(--orange);position:relative}
+.step:last-child .n{background:var(--orange);color:#fff}
+.step h3{font-size:30px;margin:30px 0 10px}
+.step p{color:var(--muted);max-width:31ch;font-size:17.5px}
+
+/* CONTACT */
+.contact{background:var(--sand);border-radius:var(--r);margin:0 20px;padding:100px 0}
+.contact .wrap{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;align-items:start}
+.c-l{grid-column:1/7}
+.c-l h2{font-size:clamp(46px,6.2vw,92px);margin:20px 0 24px}
+.c-l h2 i{color:var(--orange)}
+.c-l>p{color:var(--muted);font-size:19.5px;line-height:1.5;max-width:32ch}
+.c-list{margin-top:46px;display:grid;gap:12px;max-width:480px}
+.c-item{display:flex;align-items:center;gap:16px;background:var(--white);border-radius:22px;padding:16px 22px 16px 16px;box-shadow:var(--shadow);transition:transform .35s var(--ease)}
+a.c-item:hover{transform:translateX(6px)}
+.c-item b{width:50px;height:50px;border-radius:16px;background:var(--orange-soft);color:var(--orange);display:grid;place-items:center;flex:none}
+.c-item svg{width:22px;height:22px}
+.c-item small{display:block;color:var(--muted);font-size:14px;line-height:1.2}
+.c-item strong{font-weight:600;font-size:20px;letter-spacing:-.02em}
+form{grid-column:8/-1;background:var(--white);border-radius:var(--r);padding:42px;box-shadow:var(--shadow-lg)}
+form h3{font-size:32px;margin-bottom:6px}
+form>p{color:var(--muted);font-size:16px;margin-bottom:26px}
+.lab{display:block;font-size:14px;font-weight:600;margin:0 0 8px 2px}
+.choose{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:18px}
+.choose label{display:grid;place-items:center;min-height:52px;border-radius:16px;border:1.5px solid var(--line);font-weight:600;font-size:15.5px;cursor:pointer;transition:.3s}
+.choose label.on{border-color:var(--orange);background:var(--orange-soft);color:var(--orange)}
+.f{display:block;margin-bottom:16px}
+.f input,.f textarea{width:100%;min-height:54px;border-radius:16px;border:1.5px solid var(--line);padding:14px 16px;font:inherit;color:var(--navy);background:var(--bg);outline:0;transition:border-color .3s,background .3s}
+.f input:focus,.f textarea:focus{border-color:var(--orange);background:#fff}
+.f textarea{min-height:104px;resize:vertical}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.row{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:16px;border-radius:20px;background:var(--bg);border:1.5px solid var(--line);margin-bottom:10px}
+.row-l{display:flex;align-items:center;gap:14px}
+.row-l b{width:46px;height:46px;border-radius:14px;background:var(--white);box-shadow:var(--shadow);display:grid;place-items:center;color:var(--orange);flex:none}
+.row-l svg{width:21px;height:21px}
+.row-l strong{display:block;font-weight:600;font-size:17px;letter-spacing:-.01em;line-height:1.25}
+.row-l small{color:var(--muted);font-size:14px}
+.step-c{display:flex;align-items:center;gap:4px;background:var(--white);border-radius:99px;padding:5px;box-shadow:var(--shadow)}
+.step-c button{width:40px;height:40px;border-radius:50%;border:0;background:var(--sand);color:var(--navy);font-size:22px;line-height:1;cursor:pointer;font-family:inherit;transition:.25s}
+.step-c button:last-child{background:var(--navy);color:#fff}
+.step-c button:hover{transform:scale(1.08)}
+.step-c output{min-width:62px;text-align:center;font-weight:600;font-size:18px;letter-spacing:-.02em}
+.build .lab{margin-top:22px}
+.build .two .lab{margin-top:0}
+.choose.four{grid-template-columns:repeat(4,1fr);margin-bottom:22px}
+.sum{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:16px 20px;border-radius:18px;background:var(--navy);color:#fff;margin:6px 0 14px}
+.sum span{font-size:14px;color:rgba(255,255,255,.6);white-space:nowrap}
+.sum strong{font-weight:600;font-size:16px;text-align:right}
+.bar{display:none}
+form .btn{width:100%;margin-top:4px}
+form .note{text-align:center;margin:14px 0 0;font-size:14px}
+
+/* FOOTER */
+footer{padding:80px 0 0}
+.foot{display:grid;grid-template-columns:repeat(12,1fr);gap:24px;padding-bottom:64px}
+.foot .brand{grid-column:1/6}
+.foot .brand img{height:92px}
+.foot .brand p{color:var(--muted);margin-top:18px;max-width:30ch}
+.foot .col{grid-column:span 2}
+.foot .col.wide{grid-column:span 3}
+.foot h5{font-size:14px;font-weight:500;color:var(--muted);margin-bottom:14px}
+.foot .col p,.foot .col a{display:block;line-height:1.8;font-weight:500}
+.foot .col a:hover{color:var(--orange)}
+.foot dl{display:grid;grid-template-columns:1fr auto;row-gap:5px;font-weight:500}
+.foot .off{color:#A3A1B5}
+.legal{display:flex;justify-content:space-between;gap:16px;padding:22px 0 30px;border-top:1px solid var(--line);color:var(--muted);font-size:14px}
+
+/* MOTION */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .8s var(--ease),transform .8s var(--ease)}
+.rv.in,.static .rv{opacity:1;transform:none}
+.float{animation:bob 6s ease-in-out infinite}
+.float.f2{animation-delay:-2s}.float.f3{animation-delay:-4s}
+@keyframes bob{50%{transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}.rv{opacity:1;transform:none}}
+.static *{animation:none!important}
+
+/* MOBILE */
+@media (max-width:920px){
+  body{font-size:16px}
+  :root{--r:26px;--r-md:20px}
+  .nav{padding:14px 0}
+  .nav>a img{height:46px}
+  .nav ul,.nav-tel,.nav .btn{display:none}
+  .burger{display:grid;place-items:center;width:48px;height:48px;border-radius:50%;background:var(--white);box-shadow:var(--shadow);border:0;color:var(--navy)}
+  .burger svg{width:20px;height:20px}
+  .hero-grid{padding:22px 0 56px;gap:0}
+  .hero-copy,.show{grid-column:1/-1}
+  .hero h1{font-size:12.4vw;margin:18px 0 20px}.kicker{font-size:13.5px}
+  .hero-copy>p{font-size:18px}
+  .quick{flex-direction:column;align-items:stretch;padding:12px;margin-top:30px;border-radius:24px}
+  .quick .seg label{flex:1;text-align:center;padding:12px 8px}
+  .quick input{flex:none;background:var(--bg);border-radius:16px;padding:0 16px;min-height:54px}.quick .btn{width:100%}
+  .under{gap:10px 20px}
+  .show{height:470px;margin-top:44px}
+  .panel{inset:0}
+  .rig{height:90%;right:-4%;bottom:4px}
+  .float{font-size:14px;padding:10px 16px 10px 10px;border-radius:16px}
+  .float b{width:36px;height:36px;border-radius:12px}
+  .float.f1{left:12px;top:14px}
+  .float.f2{left:8px;bottom:70px}
+  .float.f3{display:none}
+  .benefits{grid-template-columns:1fr 1fr}
+  .benefits div{padding:20px 0;border-left:0;border-top:1px solid var(--line);flex-direction:column;align-items:flex-start;gap:12px}
+  .benefits div:nth-child(-n+2){border-top:0}
+  .sec{padding:76px 0}
+  .head{margin-bottom:34px;gap:16px}
+  .head>div,.head>p{grid-column:1/-1}
+  .svc{grid-template-columns:1fr;gap:18px}
+  .s-vis{height:320px}
+  .s-vis.tint img{height:266px;margin-bottom:22px}
+  .s-vis.tint img:first-child{height:236px}
+  .s-body{padding:28px 24px 26px}
+  .s-body h3{font-size:32px}
+  .ticks{grid-template-columns:1fr;margin:22px 0 26px}
+  .s-foot small{display:none}
+  .about{margin:0 8px;padding:64px 0}
+  .about-l,.about-r{grid-column:1/-1}
+  .about-r{margin-top:36px}
+  .about-r .float{left:12px;bottom:14px}
+  .steps{grid-template-columns:1fr;gap:34px}
+  .steps::before{left:35px;right:auto;top:20px;bottom:120px;border-top:0;border-left:2px dashed rgba(27,24,72,.16)}
+  .step{display:grid;grid-template-columns:72px 1fr;gap:20px}
+  .step h3{margin:6px 0 8px;font-size:26px}
+  .contact{margin:0 8px;padding:64px 0 22px}
+  .c-l,form{grid-column:1/-1}
+  .c-list{margin-top:32px}
+  .c-item strong{font-size:17.5px}
+  form{margin-top:40px;padding:28px 20px}
+  .two{grid-template-columns:1fr}
+  .row{padding:12px}
+  .row-l b{display:none}
+  .row-l small{display:none}
+  .step-c{flex:none}
+  .step-c button{width:44px;height:44px}
+  .step-c output{min-width:52px;font-size:17px}
+  .choose.four{grid-template-columns:1fr 1fr}
+  .sum{flex-direction:column;align-items:flex-start;gap:2px}
+  .sum strong{text-align:left}
+  .bar{display:grid;grid-template-columns:1fr 1.25fr;gap:8px;position:fixed;left:10px;right:10px;bottom:10px;z-index:50;padding:8px;border-radius:99px;background:rgba(255,255,255,.86);backdrop-filter:blur(16px);box-shadow:var(--shadow-lg)}
+  .bar .btn{min-height:50px;padding:0 14px;font-size:15.5px}
+  .static .bar{display:none}
+  footer{padding-bottom:84px}
+  footer{padding-top:56px}
+  .foot{row-gap:32px}
+  .foot .brand,.foot .col.wide{grid-column:1/-1}
+  .foot .col{grid-column:span 6}
+  .legal{flex-direction:column;gap:4px}
+}
+
+.fmsg{margin-top:12px;font-size:15px;font-weight:500;line-height:1.4;display:none}
+.fmsg.ok{display:block;color:var(--green)}.fmsg.err{display:block;color:#C4321A}
+form.sent .btn{opacity:.55;pointer-events:none}
+.elementor-location-popup,[data-elementor-type="popup"],.elementor-popup-modal{display:none!important}
+</style>
+<header class="hero">
+  <div class="wrap">
+    <nav class="nav">
+      <a href="#"><img src="/wp-content/uploads/2026/12/sasite-logo.webp" alt="SA Site Toilet & Fence Hire"></a>
+      <ul>
+        <li><a href="#services">Toilet hire</a></li>
+        <li><a href="#services">Fence hire</a></li>
+        <li><a href="#about">About us</a></li>
+        <li><a href="#how">How it works</a></li>
+      </ul>
+      <div class="nav-r">
+        <a class="nav-tel" href="tel:0423160330"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg>0423 160 330</a>
+        <a class="btn navy" href="#quote">Get a free quote</a>
+      </div>
+      <button class="burger" aria-label="Menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
+    </nav>
+
+    <div class="hero-grid">
+      <div class="hero-copy">
+        <span class="kicker">Portable toilet &amp; temporary fence hire · Adelaide, SA</span>
+        <h1>Clean toilets.<br>Secure fences.<br><i>Delivered.</i></h1>
+        <p>Everything your construction site, party or event needs — from one friendly local team.</p>
+
+        <form class="quick" data-src="quick" novalidate><input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+          <div class="seg"><label class="on">Toilets</label><label>Fencing</label><label>Both</label></div>
+          <input type="tel" name="phone" required autocomplete="tel" placeholder="Your phone number" aria-label="Your phone number">
+          <button class="btn" type="submit">Get free quote</button>
+        </form>
+        <div class="under">
+          <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Free, no-obligation quote</span>
+          <span>or call <a href="tel:0423160330">0423 160 330</a></span>
+        </div>
+      </div>
+
+      <div class="show">
+        <div class="panel"></div>
+        <div class="rig">
+          <svg class="fence back" viewBox="-270 -10 1320 1500" fill="none" aria-hidden="true"><defs><filter id="bl" x="-20%" y="-60%" width="140%" height="220%"><feGaussianBlur stdDeviation="34"/></filter></defs><ellipse cx="390.0" cy="1291.6" rx="498.8" ry="130" fill="#1B1848" opacity=".14" filter="url(#bl)"/><rect x="428.0" y="1111.2" width="124" height="38" rx="13" fill="#F2733F"/><rect x="444.0" y="1119.2" width="52" height="8" rx="4" fill="#FF9B73"/><rect x="88.0" y="1161.2" width="124" height="38" rx="13" fill="#F2733F"/><rect x="104.0" y="1169.2" width="52" height="8" rx="4" fill="#FF9B73"/><rect x="668.0" y="1209.6" width="124" height="38" rx="13" fill="#F2733F"/><rect x="684.0" y="1217.6" width="52" height="8" rx="4" fill="#FF9B73"/><path d="M-156.0 1194.2L-156.0 208.2M-122.0 1189.2L-122.0 203.2M-88.0 1184.2L-88.0 198.2M-54.0 1179.2L-54.0 193.2M-20.0 1174.2L-20.0 188.2M14.0 1169.2L14.0 183.2M48.0 1164.2L48.0 178.2M82.0 1159.2L82.0 173.2M116.0 1154.2L116.0 168.2M-190.0 1034.9L150.0 984.9M-190.0 870.5L150.0 820.6M-190.0 706.2L150.0 656.2M-190.0 541.9L150.0 491.9M-190.0 377.5L150.0 327.6" stroke="#B3BCCD" stroke-width="2.2"/><path class="draw" pathLength="1" d="M-190.0 1199.2L-190.0 213.2L150.0 163.2L150.0 1149.2ZM-190.0 1223.2L-190.0 1199.2M150.0 1173.2L150.0 1149.2" stroke="#D3D9E3" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M-190.0 1199.2L-190.0 213.2L150.0 163.2L150.0 1149.2Z" stroke="#A9B3C6" stroke-width="3" stroke-linejoin="round"/><path d="M184.0 1144.2L184.0 158.2M218.0 1139.2L218.0 153.2M252.0 1134.2L252.0 148.2M286.0 1129.2L286.0 143.2M320.0 1124.2L320.0 138.2M354.0 1119.2L354.0 133.2M388.0 1114.2L388.0 128.2M422.0 1109.2L422.0 123.2M456.0 1104.2L456.0 118.2M150.0 984.9L490.0 934.9M150.0 820.6L490.0 770.6M150.0 656.2L490.0 606.2M150.0 491.9L490.0 441.9M150.0 327.6L490.0 277.6" stroke="#B3BCCD" stroke-width="2.2"/><path class="draw" pathLength="1" d="M150.0 1149.2L150.0 163.2L490.0 113.2L490.0 1099.2ZM150.0 1173.2L150.0 1149.2M490.0 1123.2L490.0 1099.2" stroke="#D3D9E3" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M150.0 1149.2L150.0 163.2L490.0 113.2L490.0 1099.2Z" stroke="#A9B3C6" stroke-width="3" stroke-linejoin="round"/><path d="M507.1 1106.3L507.1 120.3M524.3 1113.3L524.3 127.3M541.4 1120.3L541.4 134.3M558.6 1127.4L558.6 141.4M575.7 1134.4L575.7 148.4M592.9 1141.4L592.9 155.4M610.0 1148.4L610.0 162.4M627.1 1155.5L627.1 169.5M644.3 1162.5L644.3 176.5M661.4 1169.5L661.4 183.5M678.6 1176.6L678.6 190.6M695.7 1183.6L695.7 197.6M712.9 1190.6L712.9 204.6M490.0 934.9L730.0 1033.3M490.0 770.6L730.0 869.0M490.0 606.2L730.0 704.6M490.0 441.9L730.0 540.3M490.0 277.6L730.0 376.0" stroke="#B3BCCD" stroke-width="2.2"/><path class="draw" pathLength="1" d="M490.0 1099.2L490.0 113.2L730.0 211.6L730.0 1197.6ZM490.0 1123.2L490.0 1099.2M730.0 1221.6L730.0 1197.6" stroke="#D3D9E3" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M490.0 1099.2L490.0 113.2L730.0 211.6L730.0 1197.6Z" stroke="#A9B3C6" stroke-width="3" stroke-linejoin="round"/><path d="M747.1 1204.7L747.1 218.7M764.3 1211.7L764.3 225.7M781.4 1218.7L781.4 232.7M798.6 1225.8L798.6 239.8M815.7 1232.8L815.7 246.8M832.9 1239.8L832.9 253.8M850.0 1246.8L850.0 260.8M867.1 1253.9L867.1 267.9M884.3 1260.9L884.3 274.9M901.4 1267.9L901.4 281.9M918.6 1275.0L918.6 289.0M935.7 1282.0L935.7 296.0M952.9 1289.0L952.9 303.0M730.0 1033.3L970.0 1131.7M730.0 869.0L970.0 967.4M730.0 704.6L970.0 803.0M730.0 540.3L970.0 638.7M730.0 376.0L970.0 474.4" stroke="#B3BCCD" stroke-width="2.2"/><path class="draw" pathLength="1" d="M730.0 1197.6L730.0 211.6L970.0 310.0L970.0 1296.0ZM730.0 1221.6L730.0 1197.6M970.0 1320.0L970.0 1296.0" stroke="#D3D9E3" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M730.0 1197.6L730.0 211.6L970.0 310.0L970.0 1296.0Z" stroke="#A9B3C6" stroke-width="3" stroke-linejoin="round"/></svg>
+          <img class="unit" src="/wp-content/uploads/2026/12/sasite-toilet2.webp" alt="SA Site portable toilet inside temporary fencing">
+          <svg class="fence front" viewBox="-270 -10 1320 1500" fill="none" aria-hidden="true"><path d="M-166.0 1209.0L-166.0 103.0M-142.0 1218.9L-142.0 112.9M-118.0 1228.7L-118.0 122.7M-94.0 1238.6L-94.0 132.6M-70.0 1248.4L-70.0 142.4M-46.0 1258.2L-46.0 152.2M-22.0 1268.1L-22.0 162.1M2.0 1277.9L2.0 171.9M26.0 1287.8L26.0 181.8M-190.0 1014.9L50.0 1113.3M-190.0 830.5L50.0 928.9M-190.0 646.2L50.0 744.6M-190.0 461.9L50.0 560.3M-190.0 277.5L50.0 375.9" stroke="#7C879C" stroke-width="2.2"/><path class="draw" pathLength="1" d="M-190.0 1199.2L-190.0 93.2L50.0 191.6L50.0 1297.6ZM-190.0 1223.2L-190.0 1199.2M50.0 1321.6L50.0 1297.6" stroke="#C3CBD8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M-190.0 1199.2L-190.0 93.2L50.0 191.6L50.0 1297.6Z" stroke="#8792A6" stroke-width="3" stroke-linejoin="round"/><path d="M74.0 1307.4L74.0 201.4M98.0 1317.3L98.0 211.3M122.0 1327.1L122.0 221.1M146.0 1337.0L146.0 231.0M170.0 1346.8L170.0 240.8M194.0 1356.6L194.0 250.6M218.0 1366.5L218.0 260.5M242.0 1376.3L242.0 270.3M266.0 1386.2L266.0 280.2M50.0 1113.3L290.0 1211.7M50.0 928.9L290.0 1027.3M50.0 744.6L290.0 843.0M50.0 560.3L290.0 658.7M50.0 375.9L290.0 474.3" stroke="#7C879C" stroke-width="2.2"/><path class="draw" pathLength="1" d="M50.0 1297.6L50.0 191.6L290.0 290.0L290.0 1396.0ZM50.0 1321.6L50.0 1297.6M290.0 1420.0L290.0 1396.0" stroke="#C3CBD8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M50.0 1297.6L50.0 191.6L290.0 290.0L290.0 1396.0Z" stroke="#8792A6" stroke-width="3" stroke-linejoin="round"/><path d="M314.3 1392.4L314.3 286.4M338.6 1388.9L338.6 282.9M362.9 1385.3L362.9 279.3M387.1 1381.7L387.1 275.7M411.4 1378.2L411.4 272.1M435.7 1374.6L435.7 268.6M460.0 1371.0L460.0 265.0M484.3 1367.4L484.3 261.4M508.6 1363.9L508.6 257.9M532.9 1360.3L532.9 254.3M557.1 1356.7L557.1 250.7M581.4 1353.2L581.4 247.2M605.7 1349.6L605.7 243.6M290.0 1211.7L630.0 1161.7M290.0 1027.3L630.0 977.4M290.0 843.0L630.0 793.0M290.0 658.7L630.0 608.7M290.0 474.3L630.0 424.4" stroke="#7C879C" stroke-width="2.2"/><path class="draw" pathLength="1" d="M290.0 1396.0L290.0 290.0L630.0 240.0L630.0 1346.0ZM290.0 1420.0L290.0 1396.0M630.0 1370.0L630.0 1346.0" stroke="#C3CBD8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M290.0 1396.0L290.0 290.0L630.0 240.0L630.0 1346.0Z" stroke="#8792A6" stroke-width="3" stroke-linejoin="round"/><path d="M654.3 1342.5L654.3 236.4M678.6 1338.9L678.6 232.9M702.9 1335.3L702.9 229.3M727.1 1331.7L727.1 225.7M751.4 1328.2L751.4 222.2M775.7 1324.6L775.7 218.6M800.0 1321.0L800.0 215.0M824.3 1317.5L824.3 211.5M848.6 1313.9L848.6 207.9M872.9 1310.3L872.9 204.3M897.1 1306.8L897.1 200.7M921.4 1303.2L921.4 197.2M945.7 1299.6L945.7 193.6M630.0 1161.7L970.0 1111.7M630.0 977.4L970.0 927.4M630.0 793.0L970.0 743.0M630.0 608.7L970.0 558.7M630.0 424.4L970.0 374.4" stroke="#7C879C" stroke-width="2.2"/><path class="draw" pathLength="1" d="M630.0 1346.0L630.0 240.0L970.0 190.0L970.0 1296.0ZM630.0 1370.0L630.0 1346.0M970.0 1320.0L970.0 1296.0" stroke="#C3CBD8" stroke-width="14" stroke-linejoin="round" stroke-linecap="round"/><path d="M630.0 1346.0L630.0 240.0L970.0 190.0L970.0 1296.0Z" stroke="#8792A6" stroke-width="3" stroke-linejoin="round"/><rect x="-252.0" y="1211.2" width="124" height="38" rx="13" fill="#FF5A1F"/><rect x="-236.0" y="1219.2" width="52" height="8" rx="4" fill="#FF8A5C"/><rect x="908.0" y="1308.0" width="124" height="38" rx="13" fill="#FF5A1F"/><rect x="924.0" y="1316.0" width="52" height="8" rx="4" fill="#FF8A5C"/><rect x="-12.0" y="1309.6" width="124" height="38" rx="13" fill="#FF5A1F"/><rect x="4.0" y="1317.6" width="52" height="8" rx="4" fill="#FF8A5C"/><rect x="568.0" y="1358.0" width="124" height="38" rx="13" fill="#FF5A1F"/><rect x="584.0" y="1366.0" width="52" height="8" rx="4" fill="#FF8A5C"/><rect x="228.0" y="1408.0" width="124" height="38" rx="13" fill="#FF5A1F"/><rect x="244.0" y="1416.0" width="52" height="8" rx="4" fill="#FF8A5C"/></svg>
+        </div>
+        <div class="float f1"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/></svg></b><div>Clean &amp; hygienic<small>Well-maintained units</small></div></div>
+        <div class="float f3"><b class="g"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg></b><div>Self-contained<small>No hookups needed</small></div></div>
+        <div class="float f2"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/></svg></b><div>Temporary fencing<small>Sturdy &amp; secure panels</small></div></div>
+      </div>
+    </div>
+
+    <div class="benefits">
+      <div><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11Z"/></svg></b><span><strong>Clean &amp; hygienic</strong><small>For workers and guests</small></span></div>
+      <div><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3 5 6v6c0 4 3 7 7 9 4-2 7-5 7-9V6l-7-3Z"/></svg></b><span><strong>Safe &amp; secure</strong><small>Sturdy fencing panels</small></span></div>
+      <div><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7M7 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4ZM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4Z"/></svg></b><span><strong>Prompt delivery</strong><small>Across Adelaide &amp; SA</small></span></div>
+      <div><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></b><span><strong>Open 6 days</strong><small>Mon–Fri 7–5 · Sat 7–1</small></span></div>
+    </div>
+  </div>
+</header>
+
+<section class="sec" id="services">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="kicker">What we hire</span><h2 class="rv">Two things every site needs, <i>done properly.</i></h2></div>
+      <p class="rv">Complete site services for a clean, secure and well-managed construction site or event.</p>
+    </div>
+
+    <div class="svc">
+      <article class="s-card rv">
+        <div class="s-vis tint">
+          <span class="badge">Toilet hire</span>
+          <img src="/wp-content/uploads/2026/12/sasite-toilet2.webp" alt="Portable toilet, exterior">
+          <img src="/wp-content/uploads/2026/12/sasite-toilet1.webp" alt="Portable toilet, interior">
+        </div>
+        <div class="s-body">
+          <h3>Portable toilets</h3>
+          <p>Self-contained and clean, built for tough jobs. No hookups and hassle-free waste disposal.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Construction sites</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Parties &amp; events</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>No hookups needed</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Waste disposal handled</li>
+          </ul>
+          <div class="s-foot"><a class="link" href="#quote">Get a toilet quote <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><small>Free quote</small></div>
+        </div>
+      </article>
+
+      <article class="s-card rv">
+        <div class="s-vis photo">
+          <span class="badge">Fence hire</span>
+          <img src="/wp-content/uploads/2026/12/sasite-fence2.webp" alt="Temporary fence panels">
+        </div>
+        <div class="s-body">
+          <h3>Temporary fencing</h3>
+          <p>Sturdy and secure, keeping your site safe and private. Choose the style and size you need.</p>
+          <ul class="ticks">
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Construction projects</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Events &amp; crowd areas</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Secure perimeter</li>
+            <li><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5 9-10"/></svg>Styles &amp; sizes to suit</li>
+          </ul>
+          <div class="s-foot"><a class="link" href="#quote">Get a fencing quote <span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span></a><small>Free quote</small></div>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="about" id="about">
+  <div class="wrap">
+    <div class="about-l">
+      <span class="kicker">About SA Site</span>
+      <h2 class="rv">We take real pride in keeping our units <i>spotless.</i></h2>
+      <p class="rv">We go beyond simply offering excellent customer service. We invest constantly — time, resources and effort — so our toilets and fencing are among the cleanest and most well-maintained in the industry. Exceeding your expectations is our top priority.</p>
+      <a class="btn rv" href="#quote">Talk to our team</a>
+    </div>
+    <div class="about-r rv">
+      <img src="/wp-content/uploads/2026/12/sasite-fence1.webp" alt="Fence panels and portable toilets in the SA Site yard">
+      <div class="float"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></b><div>Our yard<small>Fisher St, Salisbury SA</small></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="sec" id="how">
+  <div class="wrap">
+    <div class="head">
+      <div><span class="kicker">How it works</span><h2 class="rv">Hiring is <i>easy.</i></h2></div>
+      <p class="rv">Three simple steps and your site is sorted.</p>
+    </div>
+    <div class="steps">
+      <div class="step rv"><div class="n">1</div><div><h3>Tell us what you need</h3><p>Call us or send the quick form — toilets, fencing or both.</p></div></div>
+      <div class="step rv"><div class="n">2</div><div><h3>Get your free quote</h3><p>We come back with a clear, competitive price.</p></div></div>
+      <div class="step rv"><div class="n">3</div><div><h3>We deliver to site</h3><p>Clean units and sturdy panels, delivered promptly and ready to use.</p></div></div>
+    </div>
+  </div>
+</section>
+
+<section class="contact" id="quote">
+  <div class="wrap">
+    <div class="c-l">
+      <span class="kicker">Contact us today</span>
+      <h2 class="rv">Let’s have<br>a <i>chat.</i></h2>
+      <p>Build your hire in a few taps, or just give us a call — we’re happy to help.</p>
+      <div class="c-list">
+        <a class="c-item" href="tel:0423160330"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2Z"/></svg></b><div><small>Call us</small><strong>0423 160 330</strong></div></a>
+        <a class="c-item" href="mailto:Sa.siteservices@gmail.com"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h18v12H3z"/><path d="m3 7 9 6 9-6"/></svg></b><div><small>Email</small><strong>Sa.siteservices@gmail.com</strong></div></a>
+        <div class="c-item"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.200 7-11a7 7 0 0 0-14 0c0 4.800 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg></b><div><small>Office</small><strong>Unit 7, 19/27 Fisher St, Salisbury</strong></div></div>
+      </div>
+    </div>
+
+    <form class="build" data-src="build" novalidate><input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">
+      <h3>Build your hire</h3>
+      <p>Pick what you need — we’ll send a free quote.</p>
+
+      <div class="row">
+        <div class="row-l"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 21V5l6-2 6 2v16M4 21h16M14 12v2"/></svg></b><div><strong>Portable toilets</strong><small>Self-contained units</small></div></div>
+        <div class="step-c" data-unit="" data-step="1" data-min="0"><button type="button" aria-label="Fewer toilets">–</button><output>2</output><button type="button" aria-label="More toilets">+</button></div>
+      </div>
+      <div class="row">
+        <div class="row-l"><b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5v15M20 5v15M4 8h16M4 16h16M9 8v8M15 8v8"/></svg></b><div><strong>Temporary fencing</strong><small>Metres of fence line</small></div></div>
+        <div class="step-c" data-unit=" m" data-step="6" data-min="0"><button type="button" aria-label="Less fencing">–</button><output>24 m</output><button type="button" aria-label="More fencing">+</button></div>
+      </div>
+
+      <span class="lab">How long for?</span>
+      <div class="choose four"><label>A day</label><label>A week</label><label class="on">A month</label><label>Longer</label></div>
+
+      <div class="two">
+        <label class="f"><span class="lab">Full name</span><input type="text" name="name" autocomplete="name"></label>
+        <label class="f"><span class="lab">Phone</span><input type="tel" name="phone" autocomplete="tel"></label>
+      </div>
+
+      <div class="sum"><span>Your hire</span><strong id="sum">2 toilets · 24 m fencing · a month</strong></div>
+      <button class="btn" type="submit">Send for a free quote</button>
+      <p class="note">No obligation — we’ll call you back with a price.</p>
+    </form>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot">
+      <div class="brand">
+        <img src="/wp-content/uploads/2026/12/sasite-logo.webp" alt="SA Site Toilet & Fence Hire">
+        <p>Reliable portable toilets and fencing for construction sites and events across South Australia.</p>
+      </div>
+      <div class="col">
+        <h5>Office</h5>
+        <p>Unit 7<br>19/27 Fisher St<br>Salisbury SA 5108</p>
+      </div>
+      <div class="col">
+        <h5>Contact</h5>
+        <a href="tel:0423160330">0423 160 330</a>
+        <a href="tel:0481340030">0481 340 030</a>
+        <a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a>
+        <a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a>
+      </div>
+      <div class="col wide">
+        <h5>Opening hours</h5>
+        <dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>7 am – 1 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl>
+      </div>
+    </div>
+    <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span>Portable toilets · Temporary fencing · Adelaide</span></div>
+  </div>
+</footer>
+
+<div class="bar"><a class="btn light" href="tel:0423160330">Call us</a><a class="btn" href="#quote">Get free quote</a></div>
+<script>
+const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target)}}),{threshold:.12});
+document.querySelectorAll('.rv').forEach((el,i)=>{el.style.transitionDelay=(i%3)*90+'ms';io.observe(el)});
+const sum=()=>{const o=[...document.querySelectorAll('.step-c output')].map(x=>parseInt(x.textContent)||0);const d=document.querySelector('.choose.four .on');const parts=[];if(o[0])parts.push(o[0]+(o[0]==1?' toilet':' toilets'));if(o[1])parts.push(o[1]+' m fencing');if(d)parts.push(d.textContent.toLowerCase());document.getElementById('sum').textContent=parts.join(' · ')};
+document.querySelectorAll('.seg label,.choose label').forEach(l=>l.onclick=()=>{l.parentNode.querySelectorAll('label').forEach(x=>x.classList.remove('on'));l.classList.add('on');sum()});
+document.querySelectorAll('.step-c').forEach(c=>{const o=c.querySelector('output'),[m,p]=c.querySelectorAll('button'),st=+c.dataset.step,u=c.dataset.unit;const set=v=>{o.textContent=Math.max(+c.dataset.min,v)+u;sum()};m.onclick=()=>set(parseInt(o.textContent)-st);p.onclick=()=>set(parseInt(o.textContent)+st)});
+
+document.querySelectorAll('form[data-src]').forEach(f=>{
+  const msg=document.createElement('div');msg.className='fmsg';msg.setAttribute('role','status');
+  (f.classList.contains('quick')?f.parentNode.insertBefore(msg,f.nextSibling):f.appendChild(msg));
+  const btn=f.querySelector('button[type=submit],button.btn');
+  f.addEventListener('submit',async e=>{
+    e.preventDefault();
+    if(f.classList.contains('sent'))return;
+    const phone=(f.querySelector('[name=phone]').value||'').trim();
+    if(phone.replace(/\D/g,'').length<8){msg.className='fmsg err';msg.textContent='Please enter your phone number so we can call you back.';f.querySelector('[name=phone]').focus();return}
+    const d={source:f.dataset.src,phone:phone,company:f.querySelector('[name=company]').value};
+    if(f.dataset.src==='quick'){d.need=(f.querySelector('.seg .on')||{}).textContent||''}
+    else{const o=[...f.querySelectorAll('.step-c output')].map(x=>parseInt(x.textContent)||0);d.toilets=o[0];d.fencing=o[1];d.duration=(f.querySelector('.choose.four .on')||{}).textContent||'';d.name=(f.querySelector('[name=name]').value||'').trim()}
+    const t=btn.textContent;btn.disabled=true;btn.textContent='Sending…';
+    try{
+      const r=await fetch('/wp-json/sasite/v1/quote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(d)});
+      if(!r.ok)throw 0;
+      f.classList.add('sent');btn.textContent='Sent';msg.className='fmsg ok';msg.textContent='Thanks! Your request is with us and we will be in touch soon.';
+    }catch(x){btn.disabled=false;btn.textContent=t;msg.className='fmsg err';msg.textContent='Sorry, that did not send. Please call us on 0423 160 330.'}
+  });
+});
+</script>
+<!-- /wp:html -->
