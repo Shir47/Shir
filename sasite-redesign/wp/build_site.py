@@ -66,6 +66,21 @@ def cta():
 </section>'''
 
 def gal(items): return ''.join(f'<img class="rv" src="{u}" alt="{a}" loading="lazy">' for u,a in items)
+GURL='https://www.google.com/maps/place/?q=place_id:ChIJNyxyYH8gRUURUZkstyWOAAE'
+STAR='<svg viewBox="0 0 24 24" fill="currentColor"><path d="m12 2.6 2.9 6 6.6.9-4.800 4.600 1.200 6.500L12 17.500l-5.900 3.100 1.200-6.500L2.500 9.500l6.600-.9z"/></svg>'
+REVS=[('Hamza Mohammadi','Feb 2024','Absolute one of the best place to hire portable toilets, I’ve recently hired few toilets for an event, and their service was excellent and maintained very well, highly recommended!'),
+ ('SAM','Jul 2025','everything was on time, drop off and pick up. excellent customer service highly recommended'),
+ ('Teja Ahn','May 2024','We hired toilets from Sa site for our outdoor event last weekend, and we were thoroughly impressed! The toilets were delivered and installed promptly, and the team was professional and friendly!'),
+ ('Thomas Schaefer','May 2024','Great service, super fast and affordable. Will definitely be using them again for events.'),
+ ('Moh KH','Nov 2024','I really want to say thank you to SA Site Toilet &amp; fence hire. they are fast, best quality and really friendly staff. you guys are amazing')]
+def reviews():
+    cards=''.join(f'<figure class="rev rv{" big" if i==0 else ""}"><div class="stars" aria-label="5 out of 5 stars">{STAR*5}</div><blockquote>{t}</blockquote><figcaption><strong>{n}</strong><small>Google review, {d}</small></figcaption></figure>' for i,(n,d,t) in enumerate(REVS))
+    return f"""<section class="sec" id="reviews"><div class="wrap">
+  <div class="head"><div><span class="kicker">Customer reviews</span><h2 class="rv">Rated 5.0 on <i>Google.</i></h2></div>
+    <p class="rv">Based on 8 Google reviews. <a class="ulink" href="{GURL}" target="_blank" rel="noopener">Read them all on Google</a></p></div>
+  <div class="revs">{cards}</div>
+</div></section>"""
+
 def ticks(items): return '<ul class="ticks">'+''.join(f'<li>{TICK}{x}</li>' for x in items)+'</ul>'
 
 hp='<input type="text" name="company" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0">'
@@ -84,6 +99,8 @@ def home():
     for a,k in [('assets/logo.png','logo'),('assets/toilet1.png','t1'),('assets/toilet2.png','t2'),('assets/fence1.jpg','f1'),('assets/fence2.jpg','f2')]: b=b.replace(a,IMG[k])
     b=b.replace('<a class="btn rv" href="#quote">Talk to our team</a>','<a class="btn rv" href="/about/">More about us</a>')
     assert 'assets/' not in b
+    a='<section class="about" id="about">'; assert a in b
+    b=b.replace(a,reviews()+'\n'+a,1)
     return wire(b)
 
 def top(cur): return f'<header class="hero inner"><div class="wrap">{nav(cur)}'
@@ -148,7 +165,7 @@ def about():
 <section class="band"><div class="wrap"><span class="kicker">Our team</span>
   <p class="big rv">Our experienced staff is knowledgeable, reliable and efficient, ensuring your project runs <i>seamlessly.</i></p>
 </div></section>
-<div class="gap"></div>
+{reviews()}
 {cta()}
 '''+footer('about')
 
@@ -340,6 +357,19 @@ css+='''
 .map{margin-top:60px;border-radius:var(--r);overflow:hidden;height:440px;background:var(--sand);box-shadow:var(--shadow)}
 .map iframe{width:100%;height:100%;border:0;display:block}
 .hours p a{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange)}
+.ulink{color:var(--navy);font-weight:600;border-bottom:1.5px solid var(--orange);white-space:nowrap}
+.revs{display:grid;grid-template-columns:1.25fr 1fr 1fr;gap:20px}
+.rev{background:var(--white);border-radius:var(--r-md);padding:30px 30px 28px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:18px}
+.rev.big{grid-row:span 2;background:var(--navy);color:#fff;border-radius:var(--r);padding:44px 42px 40px}
+.stars{display:flex;gap:3px;color:var(--orange)}
+.stars svg{width:19px;height:19px}
+.rev blockquote{font-size:17.5px;line-height:1.5;font-weight:500;letter-spacing:-.01em}
+.rev.big blockquote{font-size:clamp(24px,2.3vw,33px);line-height:1.25;letter-spacing:-.03em}
+.rev figcaption{margin-top:auto;padding-top:6px}
+.rev figcaption strong{display:block;font-weight:600;font-size:16px}
+.rev figcaption small{color:var(--muted);font-size:14px}
+.rev.big figcaption small{color:rgba(255,255,255,.6)}
+#reviews+.about,#reviews+.cta{margin-top:0}
 .prose{max-width:720px}
 .prose h2{font-size:28px;letter-spacing:-.03em;margin:44px 0 12px}
 .prose h2:first-child{margin-top:0}
@@ -387,6 +417,9 @@ form.sent .btn{opacity:.55;pointer-events:none}
   .info-g>div:first-child,.hours{grid-column:1/-1}
   .hours{padding:28px 24px;margin-top:20px}
   .hero.inner+.contact{margin-top:8px}
+  .revs{grid-template-columns:1fr;gap:12px}
+  .rev{padding:24px 22px}
+  .rev.big{padding:30px 26px}
   .phero.nf{padding:50px 0 80px}
   .legal .flinks{line-height:2}
   .map{margin-top:28px;height:320px}
