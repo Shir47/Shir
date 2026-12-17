@@ -48,7 +48,7 @@ def footer(cur):
       <div class="brand"><img src="{IMG['logo']}" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300" loading="lazy"><p>Reliable portable toilets and fencing for construction sites and events across South Australia.</p></div>
       <div class="col"><h5>Office</h5><p>Unit 7<br>19/27 Fisher St<br>Salisbury SA 5108</p></div>
       <div class="col"><h5>Contact</h5><a href="tel:0423160330">0423 160 330</a><a href="tel:0481340030">0481 340 030</a><a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a><a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a></div>
-      <div class="col wide"><h5>Opening hours</h5><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>7 am – 1 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl></div>
+      <div class="col wide"><h5>Opening hours</h5><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl></div>
     </div>
     <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span class="flinks">{links}</span></div>
   </div>
@@ -195,7 +195,7 @@ def contact_page():
     info=f'''<section class="sec info"><div class="wrap"><div class="info-g">
   <div><span class="kicker">Find us</span><h2 class="rv">Unit 7, 19/27 Fisher St, <i>Salisbury.</i></h2>
     <a class="link" href="https://www.google.com/maps/search/?api=1&amp;query=Unit+7+19%2F27+Fisher+St+Salisbury+SA+5108" target="_blank" rel="noopener">Get directions {ARR}</a></div>
-  <div class="hours"><h3>Opening hours</h3><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>7 am – 1 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl>
+  <div class="hours"><h3>Opening hours</h3><dl><dt>Monday – Friday</dt><dd>7 am – 5 pm</dd><dt>Saturday</dt><dd>9 am – 2 pm</dd><dt class="off">Sunday</dt><dd class="off">Closed</dd><dt class="off">Public holidays</dt><dd class="off">Closed</dd></dl>
     <p>Follow us on <a href="https://www.facebook.com/people/SA-SITE-Toilet-hire/61555615370715/">Facebook</a> and <a href="https://www.instagram.com/sa.site.toilet.fence.hire/">Instagram</a>.</p></div>
 </div>
 <div class="map rv"><iframe title="Map showing SA Site Toilet &amp; Fence Hire in Salisbury" loading="lazy" referrerpolicy="no-referrer-when-downgrade" src="https://www.google.com/maps?q=Unit+7+19%2F27+Fisher+St+Salisbury+SA+5108&amp;output=embed"></iframe></div>
