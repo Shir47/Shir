@@ -31,7 +31,6 @@ def nav(cur):
       <a href="/"><img src="{IMG['logo']}" alt="SA Site Toilet &amp; Fence Hire" width="480" height="300"></a>
       <ul>{lis}</ul>
       <div class="nav-r"><a class="nav-tel" href="tel:0423160330">{TEL}0423 160 330</a><a class="btn navy" href="{q}">Get a free quote</a></div>
-      <a class="nav-wa" href="{WA}" target="_blank" rel="noopener" aria-label="Message us on WhatsApp">{WAI}</a>
       <a class="nav-call" href="tel:0423160330" aria-label="Call 0423 160 330">{TEL}<span>Call</span></a>
       <button class="burger" type="button" aria-label="Open menu" aria-expanded="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M4 8h16M4 16h16"/></svg></button>
     </nav>
@@ -56,7 +55,8 @@ def footer(cur):
     <div class="legal"><span>© 2026 SA Site Toilet &amp; Fence Hire</span><span class="flinks">{links}</span></div>
   </div>
 </footer>
-<div class="bar"><a class="btn light" href="tel:0423160330">Call us</a><a class="btn" href="{q}">Get free quote</a></div>'''
+<div class="bar"><a class="btn light" href="tel:0423160330">Call us</a><a class="btn" href="{q}">Get free quote</a></div>
+<a class="wa-fab" href="{WA}" target="_blank" rel="noopener" aria-label="Message us on WhatsApp">{WAI}</a>'''
 
 def cta():
     return f'''<section class="about cta">
@@ -517,7 +517,11 @@ css+='''
 a:focus-visible,button:focus-visible,label:focus-visible{outline:3px solid var(--navy);outline-offset:3px;border-radius:8px}
 '''
 css+='''
-.nav-call,.nav-wa{display:none}
+.nav-call{display:none}
+.wa-fab{position:fixed;right:24px;bottom:24px;z-index:55;width:60px;height:60px;border-radius:50%;background:#1FAF5F;color:#fff;display:grid;place-items:center;box-shadow:0 10px 28px -8px rgba(18,140,74,.55),0 2px 6px rgba(27,24,72,.12);transition:transform .25s}
+.wa-fab:hover{transform:scale(1.07)}
+.wa-fab svg{width:32px;height:32px}
+.static .wa-fab{display:none}
 .btn.wa{background:#1FAF5F;color:#fff;gap:10px}.btn.wa svg{width:20px;height:20px}
 .c-item.wa b{background:#E7F8EE;color:#128C4A}
 .more-t{display:flex;align-items:center;justify-content:space-between;width:100%;margin:16px 0 4px;padding:14px 18px;border-radius:16px;border:1.5px dashed var(--line);background:transparent;font:inherit;font-weight:600;font-size:15.5px;color:var(--navy);cursor:pointer;transition:.25s}
@@ -544,9 +548,9 @@ css+='''
   .bar .btn.light{display:none}
   .bar.hide{transform:translateY(150%);opacity:0;pointer-events:none}
   html{scroll-padding-top:84px}
-  .nav-wa{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#E7F8EE;color:#128C4A;flex:none}
-  .nav-wa svg{width:22px;height:22px}
-  .nav-call{padding:0 16px}
+  .wa-fab{right:12px;bottom:14px;width:58px;height:58px}
+  .wa-fab svg{width:30px;height:30px}
+  .bar{right:80px}
   .mnav{overflow-y:auto}
   .mnav ul{margin-top:22px}
   .mnav ul a{font-size:30px;padding:12px 0}
