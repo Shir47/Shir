@@ -202,6 +202,7 @@ def one_section():
     <a class="btn one-b" href="{url("membership/")}">{L("Join Maktab ONE", "به مکتب وان بپیوندید")}</a>
   </div>
   <p class="one-q">{L("An investment in your child's faith, character, confidence and future.", "سرمایه‌گذاری برای ایمان، شخصیت، اعتمادبه‌نفس و آینده فرزند شما")}</p>
+  <p class="one-sh">{share_btn("btn b2")}</p>
 </div></section>"""
 
 
@@ -225,6 +226,31 @@ def one_steps(on):
     return '<ol class="stp">' + "".join(f'<li class="{"on" if i + 1 == on else "ok" if i + 1 < on else ""}"><i>{num(i + 1)}</i>{t}</li>' for i, t in enumerate(names)) + '</ol>'
 
 
+def share_url():
+    import urllib.parse
+    t = L("Maktab Alzahra SA has a new website. Quran classes, prayer times, programs and Maktab ONE membership:", "مکتب الزهرا وب‌سایت جدید دارد. کلاس‌های قرآن، اوقات نماز، برنامه‌ها و عضویت مکتب وان:") + " " + BASE + "/" + LANG + "/"
+    return "https://wa.me/?text=" + urllib.parse.quote(t)
+
+
+def share_btn(cls="btn b2"):
+    wa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4.200A8 8 0 1 1 8.400 19z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500l1.200-1.500-2-1-.800.800c-.900-.400-1.700-1.200-2.100-2.100l.800-.800-1-2z"/></svg>'
+    return f'<a class="{cls} shr" href="{share_url()}" target="_blank" rel="noopener">{wa}{L("Share with family", "با خانواده شریک کنید")}</a>'
+
+
+def welcome():
+    bits = "".join(f'<i style="--x:{(i * 37) % 100}%;--d:{(i * 53) % 30 / 10:.1f}s;--r:{(i * 71) % 360}deg;--s:{6 + (i * 13) % 8}px"></i>' for i in range(34))
+    return f'''<div class="wlc" data-wlc hidden role="dialog" aria-modal="true" aria-label="{L("Welcome", "خوش آمدید")}">
+  <div class="wlc-bg" aria-hidden="true"><img src="{{A}}/cinematic-shrine.webp" alt=""></div>
+  <div class="wlc-c" aria-hidden="true">{bits}</div>
+  <div class="wlc-b"><img src="{{A}}/logo-288.png" alt="" width="96" height="96">
+    <span class="wlc-k">{L("Now open", "افتتاح شد")}</span>
+    <h2>{L("Welcome to the new Maktab Alzahra website", "به وب‌سایت جدید مکتب الزهرا خوش آمدید")}</h2>
+    <p>{L("Quran classes, prayer times, programs and Maktab ONE membership, all in one place.", "کلاس‌های قرآن، اوقات نماز، برنامه‌ها و عضویت مکتب وان، همه در یک جا.")}</p>
+    <div class="wlc-a"><button type="button" class="btn wlc-go" data-wlc-x>{L("Explore the website", "دیدن وب‌سایت")}</button>{share_btn("btn wlc-s")}</div>
+  </div>
+</div>'''
+
+
 def member_band():
     ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
     pts = [L("Free for everyone", "برای همه رایگان"), L("One form for the whole family", "یک فورم برای تمام خانواده"), L("Hear about programs first", "اول شما از برنامه‌ها باخبر شوید")]
@@ -241,7 +267,7 @@ def member_band():
 # ---------------------------------------------------------------- pages
 
 def home():
-    return f'''
+    return welcome() + f'''
 <header class="hero full"><div class="hero-bg"><img src="{{A}}/cinematic-shrine.webp" alt="" fetchpriority="high"></div><div class="wrap"><div class="hero-g">
   <div>
     <span class="pill">{L("Membership", "عضویت")}</span>
@@ -869,7 +895,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=42">
+<link rel="stylesheet" href="{{A}}/style.css?v=44">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -909,11 +935,12 @@ def layout(slug, title, body):
     <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><p class="fhrs"><a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="color:var(--green);text-decoration:underline">info@maktabalzahra.org.au</a></p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
   <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="{url("privacy/")}">{L("Privacy", "حریم خصوصی")}</a> | <a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
+  <p class="fsh">{share_btn("fshl")}</p>
   <p class="fby">{L("Website by", "طراحی وب‌سایت:")} <a href="https://afgweb.com.au" target="_blank" rel="noopener"><bdi dir="ltr">AFG Web</bdi></a></p>
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=18"></script>
+<script src="{{A}}/app.js?v=19"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>
@@ -1016,6 +1043,20 @@ def build():
     page = _re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">\n?', '', page).replace(BASE + '/en/404/', BASE + '/en/')
     with open(os.path.join(OUT, "404.html"), "w", encoding="utf-8") as fh:
         fh.write(page)
+    os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
+    with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=44"></head>
+<body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
+<main class="bigs-g">
+  <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">
+    <span class="bigs-k">Now open &nbsp;·&nbsp; <span lang="fa" dir="rtl">افتتاح شد</span></span>
+    <h1>Maktab Alzahra SA</h1>
+    <p class="bigs-fa" lang="fa" dir="rtl">وب‌سایت جدید مکتب الزهرا</p>
+    <p class="bigs-s">Scan with your phone camera to open our new website</p>
+    <p class="bigs-s fa" lang="fa" dir="rtl">با کمره موبایل خود اسکن کنید</p>
+    <b class="bigs-u">maktabalzahra.org.au</b></div>
+  <div class="bigs-q"><img src="/assets/qr-site.svg" alt="QR code for maktabalzahra.org.au"></div>
+</main></body></html>""")
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
         fh.write('<!doctype html><meta charset="utf-8"><title>Free Quran classes in Adelaide | Maktab Alzahra SA</title><meta name="description" content="Free Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:type" content="website"><meta property="og:site_name" content="Maktab Alzahra SA"><meta property="og:title" content="Free Quran classes in Adelaide | Maktab Alzahra SA"><meta property="og:description" content="Free Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:url" content="' + BASE + '/"><meta property="og:image" content="' + BASE + '/assets/share-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/logo-288.png"><meta http-equiv="refresh" content="0; url=/en/"><link rel="canonical" href="' + BASE + '/en/"><a href="/en/">Maktab Alzahra SA</a>\n')
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
