@@ -158,6 +158,53 @@ def contact_panel():
 DRAFT = bool(os.environ.get("MAKTAB_DRAFT"))  # things still waiting for approval
 
 
+def one_section():
+    ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
+    cls = [
+        L("Qur'an reading for beginners <small>ages 6 to 12</small>", "آموزش روخوانی قرآن (مقدماتی) <small>۶ تا ۱۲ سال</small>"),
+        L("Advanced Qur'an reading", "آموزش روانخوانی پیشرفته قرآن"),
+        L("Qur'an memorisation (Hifz)", "آموزش حفظ قرآن"),
+        L("Qur'an recitation (Tilawah skills)", "آموزش فنون تلاوت قرآن"),
+        L("Maddahi, eulogy recitation", "آموزش مداحی"),
+        L("Tuesday fun nights", "شب‌های تفریحی سه‌شنبه"),
+    ]
+    fam = [
+        L("Swimming or go-kart tickets <small>twice a year</small>", "بلیط استخر یا کارتینگ <small>دو بار در سال</small>"),
+        L("Annual camp", "اردوی سالانه <small>کمپ تفریحی</small>"),
+        L("Jashn-e-Taklif <small>once a year</small>", "جشن تکلیف <small>یک‌بار در سال</small>"),
+        L("Religious and Qur'anic talent discovery", "کشف استعدادهای دینی و قرآنی"),
+        L("Family guidance for raising children", "رهنمایی خانواده برای تربیت فرزندان"),
+    ]
+    par = [
+        L("Positive parenting <small>building confidence and kindness</small>", "فرزندپروری مثبت <small>تقویت اعتمادبه‌نفس و مهربانی</small>"),
+        L("Children in the digital world <small>smart and safe use of technology</small>", "فرزندان در دنیای دیجیتال <small>استفاده هوشمند و امن از فناوری</small>"),
+        L("Faith and Islamic identity <small>Islamic values in a Western society</small>", "ایمان و هویت اسلامی <small>پرورش ارزش‌های اسلامی در جامعه غربی</small>"),
+        L("Understanding teenagers <small>better communication with your children</small>", "شناخت و همراهی با نوجوانان <small>ارتباط بهتر و مؤثرتر با فرزندان</small>"),
+    ]
+    ul = lambda xs: "<ul>" + "".join(f"<li><i>{ck}</i><span>{x}</span></li>" for x in xs) + "</ul>"
+    return f"""<section class="one" id="one"><div class="wrap">
+  <div class="one-top">
+    <div>
+      <span class="pill gr">{L("Maktab ONE membership", "عضویت مکتب وان")}</span>
+      <h2>{L("Everything your family needs, in one membership.", "هر آنچه خانواده شما نیاز دارد، در یک عضویت")}</h2>
+      <p class="lead">{L("All classes are included. There are no extra tuition fees.", "تمام کلاس‌ها شامل است. هیچ فیس اضافی ندارد.")}</p>
+    </div>
+    <div class="one-ph"><img src="{{A}}/one-family.webp" alt="" loading="lazy" width="800" height="383"></div>
+  </div>
+  <div class="one-g">
+    <div class="one-c"><b class="one-n">01</b><h3>{L("Classes for children", "کلاس‌های کودکان")}</h3>{ul(cls)}</div>
+    <div class="one-c"><b class="one-n">02</b><h3>{L("Family benefits", "امتیازهای خانواده")}</h3>{ul(fam)}</div>
+    <div class="one-c"><b class="one-n">03</b><h3>{L("Workshops for parents", "کارگاه‌های اختصاصی برای والدین")}</h3>{ul(par)}</div>
+  </div>
+  <div class="one-bar">
+    <div class="one-bp"><span>{L("From", "از")}</span><b>{L("$30", ltr("$30"))}</b><em>{L("a week<br>per family", "در هفته<br>برای هر خانواده")}</em></div>
+    <div class="one-bx"><div><b>{L("2 children", "دو فرزند")}</b>{L("$40 a week", "۴۰ دالر در هفته")}</div><div><b>{L("3 children", "سه فرزند")}</b>{L("$50 a week", "۵۰ دالر در هفته")}</div><div><b>{L("Online classes", "کلاس‌های آنلاین")}</b>{L("optional, 2 sessions a week, +$30 a month", "اختیاری، ۲ جلسه در هفته، ۳۰ دالر بیشتر در ماه")}</div></div>
+    <a class="btn one-b" href="{url("membership/")}">{L("Join Maktab ONE", "به مکتب وان بپیوندید")}</a>
+  </div>
+  <p class="one-q">{L("An investment in your child's faith, character, confidence and future.", "سرمایه‌گذاری برای ایمان، شخصیت، اعتمادبه‌نفس و آینده فرزند شما")}</p>
+</div></section>"""
+
+
 def member_band():
     ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
     pts = [L("Free for everyone", "برای همه رایگان"), L("One form for the whole family", "یک فورم برای تمام خانواده"), L("Hear about programs first", "اول شما از برنامه‌ها باخبر شوید")]
@@ -177,20 +224,25 @@ def home():
     return f'''
 <header class="hero full"><div class="hero-bg"><img src="{{A}}/cinematic-shrine.webp" alt="" fetchpriority="high"></div><div class="wrap"><div class="hero-g">
   <div>
-    <span class="pill">{L("Shia Islamic education in Adelaide", "آموزش اسلامی شیعی در ادلاید")}</span>
-    <h1>{L("Where faith<br>becomes light.", "جایی که ایمان<br>نور می‌شود")}</h1>
-    <p class="lead">{L("Free Quran classes for all ages, guided by the Quran and the Ahl al-Bayt (AS).", "کلاس‌های رایگان قرآن برای همه سنین، در پرتو قرآن و اهل بیت (ع).")}</p>
-    <div class="cta"><a class="btn b1" href="/portal/?p=register&amp;lang={LANG}">{L("Register online", "ثبت نام آنلاین")}</a><a class="btn b2" href="{url("registration/")}">{L("See class details", "جزئیات کلاس‌ها")}</a></div>
-    <div class="trust"><div><b>{L("Free", "رایگان")}</b>{L("for every family", "برای هر خانواده")}</div><div><b>{L("All ages", "همه سنین")}</b>{L("children to adults", "از کودک تا بزرگسال")}</div><div><b>{L("Sat and Sun", "شنبه و یکشنبه")}</b>{L("every weekend", "هر آخر هفته")}</div></div>
+    <span class="pill">{L("Membership", "عضویت")}</span>
+    <h1 class="one-h">{L("Maktab <em>ONE</em>", "مکتب <em>وان</em>")}</h1>
+    <p class="one-t">{L("One choice, a world of opportunities.", "یک انتخاب، یک دنیا فرصت")}</p>
+    <p class="lead">{L("With one membership, all classes and family benefits are included.", "با یک عضویت، تمام کلاس‌ها و امتیازهای خانواده شامل است.")}</p>
+    <div class="cta"><a class="btn b1" href="{url("membership/")}">{L("Join Maktab ONE", "به مکتب وان بپیوندید")}</a><a class="btn b2" href="#one">{L("See what is included", "ببینید چه شامل است")}</a></div>
+    <div class="trust"><div><b>{L("All classes", "تمام کلاس‌ها")}</b>{L("included", "شامل است")}</div><div><b>{L("No extra", "بدون")}</b>{L("tuition fees", "فیس اضافی")}</div><div><b>{L("Sat and Sun", "شنبه و یکشنبه")}</b>{L("every weekend", "هر آخر هفته")}</div></div>
   </div>
   <div class="hside">
     <div class="card nx"><i class="pi"></i><div><span data-next-name>{L("Next prayer", "نماز بعدی")}</span><b data-next-time>--:--</b></div></div>
-    <div class="card fl"><h4>{L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته")}</h4>
-      <div class="row" style="margin-top:6px"><span>{L("Arrive by", "زمان حضور")}</span><b>{L("9:40 am", "۹:۴۰ صبح")}</b></div><div class="row"><span>{L("Doors close", "بسته شدن دروازه")}</span><b>{L("10:00 am", "۱۰:۰۰ صبح")}</b></div><div class="row"><span>{L("Venue", "مکان")}</span><b>{L("Ingle Farm", "اینگل فارم")}</b></div></div>
+    <div class="card fl one-p"><span class="one-pk">{L("Maktab ONE, per family", "مکتب وان، برای هر خانواده")}</span>
+      <div class="one-pp"><b>{L("$30", ltr("$30"))}</b><span>{L("a week", "در هفته")}</span></div>
+      <div class="row"><span>{L("2 children", "دو فرزند")}</span><b>{L("$40 a week", "۴۰ دالر در هفته")}</b></div><div class="row"><span>{L("3 children", "سه فرزند")}</span><b>{L("$50 a week", "۵۰ دالر در هفته")}</b></div>
+      <p class="one-pn">{L("All classes included. No extra tuition fees.", "تمام کلاس‌ها شامل است. بدون فیس اضافی.")}</p></div>
   </div>
 </div></div></header>
 
 {prayer_strip()}
+
+{one_section()}
 
 <section class="sec"><div class="wrap">
   <div class="cls">
@@ -227,7 +279,6 @@ def home():
   </div>
 </div></section>
 {events_home()}
-{member_band()}
 <section class="sec"><div class="wrap">
   <span class="pill g">{L("Shia Islamic calendar", "تقویم اسلامی شیعی")}</span>
   <h2 style="margin-top:18px">{L("Days of remembrance.", "روزهای یادبود")}</h2>
@@ -757,7 +808,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=36">
+<link rel="stylesheet" href="{{A}}/style.css?v=39">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
