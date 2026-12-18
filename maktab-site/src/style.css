@@ -1644,3 +1644,26 @@ body.bigs{zoom:1!important}
 @media (max-width:360px),(max-height:660px){.wlc-b{padding:30px 18px 20px;border-radius:120px 120px 22px 22px}.wlc-b img{width:64px;height:64px}.wlc-b h2{font-size:26px!important;margin:8px 0}.wlc-b p{font-size:15px}.wlc-a{margin-top:16px;gap:8px}.wlc-k{margin-top:12px}}
 @media (prefers-reduced-motion:reduce){.wlc-bg img,.wlc-b img{animation:none}}
 html.wlc-on .navwrap,html.wlc-on .moodbar,html.wlc-on .liveb{visibility:hidden}
+/* welcome v2: Imam al-Jawad birth, shorter */
+.wlc{background:linear-gradient(180deg,#031a2a 0,#04241a 55%,#06301f 100%)}
+.wlc-bg:after{background:radial-gradient(ellipse 70% 45% at 50% 100%,rgba(243,220,152,.34),transparent 70%),radial-gradient(ellipse at 50% 30%,transparent 30%,rgba(3,18,14,.55) 100%)}
+.wlc-bg svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(46vh,520px);opacity:.9;filter:drop-shadow(0 0 26px rgba(243,220,152,.45));animation:wlcrise 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wlcrise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:.9}}
+.wlc-st i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fbeec2;box-shadow:0 0 8px 1px rgba(251,238,194,.8);animation:wlctw 2.4s ease-in-out var(--d) infinite alternate}
+.wlc-st i:nth-child(3n){width:2px;height:2px}
+@keyframes wlctw{from{opacity:.15}to{opacity:1}}
+.wlc{align-items:start;padding-top:max(20px,9vh)}
+.wlc-b{max-width:440px;padding:38px 30px 28px;border-radius:220px 220px 28px 28px;background:linear-gradient(180deg,rgba(243,220,152,.12),rgba(4,30,22,.72) 45%)}
+.wlc-b img{width:72px;height:72px}
+.wlc-k{margin-top:16px;font-size:12.5px;letter-spacing:.08em;gap:10px}
+.wlc-k:before,.wlc-k:after{width:18px;flex:none}
+[dir=rtl] .wlc-k{font-size:16px}
+.wlc-b h2{font-size:50px;margin:8px 0 8px}
+[dir=rtl] .wlc-b h2{font-size:44px;line-height:1.7;margin:0}
+.wlc-b p{font-size:16.5px;max-width:330px}
+.wlc-a{margin-top:20px;flex-wrap:nowrap;gap:10px}
+.wlc-a .btn{flex:1 1 0;width:auto!important;justify-content:center;padding:14px 12px;font-size:16px;min-width:0}
+@media (max-width:600px){.wlc-b{padding:32px 22px 22px;border-radius:180px 180px 26px 26px}.wlc-b h2{font-size:40px}[dir=rtl] .wlc-b h2{font-size:36px}}
+@media (max-width:360px),(max-height:660px){.wlc{padding-top:14px}.wlc-b{padding:24px 16px 16px;border-radius:120px 120px 22px 22px}.wlc-b img{width:56px;height:56px}.wlc-b h2{font-size:32px!important}.wlc-k{font-size:11px}[dir=rtl] .wlc-k{font-size:14px}.wlc-bg svg{height:34vh}}
+@media (prefers-reduced-motion:reduce){.wlc-bg svg,.wlc-st i{animation:none}}
+@media (min-width:900px){.wlc-bg svg{height:auto;aspect-ratio:12/5;width:min(100%,118vh);margin:0 auto}}

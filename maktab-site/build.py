@@ -234,19 +234,20 @@ def share_url():
 
 def share_btn(cls="btn b2"):
     wa = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1.300-4.200A8 8 0 1 1 8.400 19z"/><path d="M9 9.500c0 3 2.500 5.500 5.500 5.500l1.200-1.500-2-1-.800.800c-.900-.400-1.700-1.200-2.100-2.100l.800-.800-1-2z"/></svg>'
-    return f'<a class="{cls} shr" href="{share_url()}" target="_blank" rel="noopener">{wa}{L("Share with family", "با خانواده شریک کنید")}</a>'
+    return f'<a class="{cls} shr" href="{share_url()}" target="_blank" rel="noopener">{wa}{L("Share", "شریک کنید") if "wlc-s" in cls else L("Share with family", "با خانواده شریک کنید")}</a>'
 
 
 def welcome():
     bits = "".join(f'<i style="--x:{(i * 37) % 100}%;--d:{(i * 53) % 30 / 10:.1f}s;--r:{(i * 71) % 360}deg;--s:{6 + (i * 13) % 8}px"></i>' for i in range(34))
+    stars = "".join(f'<i style="left:{(i * 61) % 100}%;top:{(i * 37 + i * i * 3) % 55}%;--d:{(i * 7) % 30 / 10:.1f}s"></i>' for i in range(26))
     return f'''<div class="wlc" data-wlc hidden role="dialog" aria-modal="true" aria-label="{L("Welcome", "خوش آمدید")}">
-  <div class="wlc-bg" aria-hidden="true"><img src="{{A}}/cinematic-shrine.webp" alt=""></div>
+  <div class="wlc-bg" aria-hidden="true"><div class="wlc-st">{stars}</div><svg viewBox="0 0 1200 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="wg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fbeec2"/><stop offset=".55" stop-color="#d9a72e"/><stop offset="1" stop-color="#7a5a12"/></linearGradient></defs><g fill="url(#wg)"><path d="M374 372C338 300 400 246 456 214Q470 204 470 176Q470 204 484 214C540 246 602 300 566 372Z"/><rect x="364" y="366" width="212" height="22" rx="4"/><rect x="467.5" y="132" width="5" height="48" rx="2"/><circle cx="470" cy="128" r="7"/><path d="M634 372C598 300 660 246 716 214Q730 204 730 176Q730 204 744 214C800 246 862 300 826 372Z"/><rect x="624" y="366" width="212" height="22" rx="4"/><rect x="727.5" y="132" width="5" height="48" rx="2"/><circle cx="730" cy="128" r="7"/><rect x="237" y="150" width="26" height="250"/><rect x="229" y="186" width="42" height="14" rx="3"/><rect x="233" y="140" width="34" height="14" rx="3"/><path d="M238 142Q236 118 250 104Q264 118 262 142Z"/><rect x="248" y="78" width="4" height="28" rx="2"/><circle cx="250" cy="75" r="5"/><rect x="337" y="150" width="26" height="250"/><rect x="329" y="186" width="42" height="14" rx="3"/><rect x="333" y="140" width="34" height="14" rx="3"/><path d="M338 142Q336 118 350 104Q364 118 362 142Z"/><rect x="348" y="78" width="4" height="28" rx="2"/><circle cx="350" cy="75" r="5"/><rect x="837" y="150" width="26" height="250"/><rect x="829" y="186" width="42" height="14" rx="3"/><rect x="833" y="140" width="34" height="14" rx="3"/><path d="M838 142Q836 118 850 104Q864 118 862 142Z"/><rect x="848" y="78" width="4" height="28" rx="2"/><circle cx="850" cy="75" r="5"/><rect x="937" y="150" width="26" height="250"/><rect x="929" y="186" width="42" height="14" rx="3"/><rect x="933" y="140" width="34" height="14" rx="3"/><path d="M938 142Q936 118 950 104Q964 118 962 142Z"/><rect x="948" y="78" width="4" height="28" rx="2"/><circle cx="950" cy="75" r="5"/><rect x="120" y="388" width="960" height="112"/></g><path d="M150 500V436Q150 410 176 400Q202 410 202 436V500Z" fill="#04180e" opacity=".55"/><path d="M224 500V436Q224 410 250 400Q276 410 276 436V500Z" fill="#04180e" opacity=".55"/><path d="M298 500V436Q298 410 324 400Q350 410 350 436V500Z" fill="#04180e" opacity=".55"/><path d="M372 500V436Q372 410 398 400Q424 410 424 436V500Z" fill="#04180e" opacity=".55"/><path d="M446 500V436Q446 410 472 400Q498 410 498 436V500Z" fill="#04180e" opacity=".55"/><path d="M520 500V436Q520 410 546 400Q572 410 572 436V500Z" fill="#04180e" opacity=".55"/><path d="M594 500V436Q594 410 620 400Q646 410 646 436V500Z" fill="#04180e" opacity=".55"/><path d="M668 500V436Q668 410 694 400Q720 410 720 436V500Z" fill="#04180e" opacity=".55"/><path d="M742 500V436Q742 410 768 400Q794 410 794 436V500Z" fill="#04180e" opacity=".55"/><path d="M816 500V436Q816 410 842 400Q868 410 868 436V500Z" fill="#04180e" opacity=".55"/><path d="M890 500V436Q890 410 916 400Q942 410 942 436V500Z" fill="#04180e" opacity=".55"/><path d="M964 500V436Q964 410 990 400Q1016 410 1016 436V500Z" fill="#04180e" opacity=".55"/><path d="M1038 500V436Q1038 410 1064 400Q1090 410 1090 436V500Z" fill="#04180e" opacity=".55"/></svg></div>
   <div class="wlc-c" aria-hidden="true">{bits}</div>
-  <div class="wlc-b"><img src="{{A}}/logo-288.png" alt="" width="96" height="96">
-    <span class="wlc-k">{L("Now open", "افتتاح شد")}</span>
-    <h2>{L("Welcome to the new Maktab Alzahra website", "به وب‌سایت جدید مکتب الزهرا خوش آمدید")}</h2>
-    <p>{L("Quran classes, prayer times, programs and Maktab ONE membership, all in one place.", "کلاس‌های قرآن، اوقات نماز، برنامه‌ها و عضویت مکتب وان، همه در یک جا.")}</p>
-    <div class="wlc-a"><button type="button" class="btn wlc-go" data-wlc-x>{L("Explore the website", "دیدن وب‌سایت")}</button>{share_btn("btn wlc-s")}</div>
+  <div class="wlc-b"><img src="{{A}}/logo-288.png" alt="" width="72" height="72">
+    <span class="wlc-k">{L("Birth of Imam Muhammad al-Jawad (AS)", "ولادت امام جواد (ع)")}</span>
+    <h2>{L("Happy Son’s Day", "روز پسر مبارک")}</h2>
+    <p>{L("To all our sons and families. Welcome to our new website.", "به همه پسران و خانواده‌ها مبارک باد. به وب‌سایت جدید مکتب خوش آمدید.")}</p>
+    <div class="wlc-a"><button type="button" class="btn wlc-go" data-wlc-x>{L("Explore", "دیدن وب‌سایت")}</button>{share_btn("btn wlc-s")}</div>
   </div>
 </div>'''
 
@@ -895,7 +896,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=44">
+<link rel="stylesheet" href="{{A}}/style.css?v=46">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -1045,7 +1046,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=44"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=46"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">
