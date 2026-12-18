@@ -898,10 +898,11 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=50">
+<link rel="stylesheet" href="{{A}}/style.css?v=51">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
+<div class="appb" data-appb hidden><img src="/portal/icon-192.png" alt="" width="40" height="40"><span><b>{L("Get the Maktab app", "برنامه مکتب را بگیرید")}</b><small>{L("For students and families. Free.", "برای شاگردان و خانواده‌ها. رایگان.")}</small></span><a class="appb-g" href="/portal/?p=app&amp;lang={LANG}">{L("Get", "گرفتن")}</a><button type="button" data-appb-x aria-label="{L("Close", "بستن")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18"/></svg></button></div>
 <div class="navwrap"><div class="wrap">
   <nav>
     <a class="l" href="{url()}"><img src="{{A}}/logo-160.webp" alt="Maktab Al-Zahra"><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></a>
@@ -943,7 +944,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=25"></script>
+<script src="{{A}}/app.js?v=26"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>
@@ -1048,7 +1049,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=50"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=51"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">

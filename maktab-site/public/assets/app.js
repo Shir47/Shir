@@ -281,3 +281,13 @@
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
   if(!force)t=setTimeout(close,7000);
 })();
+
+(function(){var b=document.querySelector('[data-appb]');if(!b)return;
+  var have=false,phone=/Android|iPhone|iPad|iPod/i.test(navigator.userAgent)||(navigator.maxTouchPoints>1&&innerWidth<900);
+  try{have=!!(localStorage.getItem('mz_app')||localStorage.getItem('mz_appx'))}catch(e){}
+  if((window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone)have=true;
+  if(/[?&]appb=1\b/.test(location.search)){have=false;phone=true}
+  if(have||!phone||/[?&]static\b/.test(location.search))return;
+  b.hidden=false;
+  b.querySelector('[data-appb-x]').addEventListener('click',function(){b.hidden=true;try{localStorage.setItem('mz_appx','1')}catch(e){}});
+})();

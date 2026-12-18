@@ -2,6 +2,9 @@
 (function () {
   'use strict';
   // the portal can be put on the phone like an app (nothing private is stored on the device)
+  // remember (on this phone only) that the app is installed, so the website stops offering it
+  try { if ((window.matchMedia && window.matchMedia('(display-mode: standalone)').matches) || window.navigator.standalone) localStorage.setItem('mz_app', '1'); } catch (x) {}
+  window.addEventListener('appinstalled', function () { try { localStorage.setItem('mz_app', '1'); } catch (x) {} });
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === '127.0.0.1')) { try { navigator.serviceWorker.register('/portal/sw.js', { scope: '/portal/' }).catch(function () {}); } catch (x) {} }
   var inst = document.querySelector('.pp-inst');
   if (inst) {
