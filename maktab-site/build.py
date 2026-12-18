@@ -219,6 +219,12 @@ def one_incl():
     return "".join(f'<div class="ck-r"><i>{sv(b)}</i><span><b>{t}</b><small>{d}</small></span></div>' for b, t, d in rows)
 
 
+def one_steps(on):
+    names = [L("Choose", "انتخاب"), L("Your details", "معلومات شما"), L("Pay", "پرداخت")]
+    num = lambda n: L(str(n), "۱۲۳"[n - 1])
+    return '<ol class="stp">' + "".join(f'<li class="{"on" if i + 1 == on else "ok" if i + 1 < on else ""}"><i>{num(i + 1)}</i>{t}</li>' for i, t in enumerate(names)) + '</ol>'
+
+
 def member_band():
     ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
     pts = [L("Free for everyone", "برای همه رایگان"), L("One form for the whole family", "یک فورم برای تمام خانواده"), L("Hear about programs first", "اول شما از برنامه‌ها باخبر شوید")]
@@ -248,8 +254,8 @@ def home():
   <div class="hside">
     <div class="card nx"><i class="pi"></i><div><span data-next-name>{L("Next prayer", "نماز بعدی")}</span><b data-next-time>--:--</b></div></div>
     <div class="card fl one-p"><span class="one-pk">{L("Maktab ONE, per family", "مکتب وان، برای هر خانواده")}</span>
-      <div class="one-pp"><b>{L("$30", ltr("$30"))}</b><span>{L("a week", "در هفته")}</span></div>
-      <div class="row"><span>{L("2 children", "دو فرزند")}</span><b>{L("$40 a week", "۴۰ دالر در هفته")}</b></div><div class="row"><span>{L("3 children", "سه فرزند")}</span><b>{L("$50 a week", "۵۰ دالر در هفته")}</b></div>
+      <h4 class="one-ph4">{L("Choose your plan", "پلان خود را انتخاب کنید")}</h4>
+      {"".join(f'<a class="one-pl" href="{url("membership/")}?plan={a}"><span>{t}</span><b>{pr}</b><i aria-hidden="true"></i></a>' for a, t, pr in [(30, L("1 child", "یک فرزند"), L("$30 a week", "۳۰ دالر در هفته")), (40, L("2 children", "دو فرزند"), L("$40 a week", "۴۰ دالر در هفته")), (50, L("3 children", "سه فرزند"), L("$50 a week", "۵۰ دالر در هفته"))])}
       <p class="one-pn">{L("All classes included. No extra tuition fees.", "تمام کلاس‌ها شامل است. بدون فیس اضافی.")}</p></div>
   </div>
 </div></div></header>
@@ -536,9 +542,11 @@ def membership():
                  L("Two steps: fill in one short form for your family, then set up your weekly payment. From $30 a week per family.", "دو قدم: یک فورم کوتاه برای خانواده خود پر کنید، سپس پرداخت هفته‌وار را تنظیم کنید. از ۳۰ دالر در هفته برای هر خانواده."),
                  "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
 <section class="secs"><div class="wrap">
+  {one_steps(2)}
+  <p class="pln" data-plan hidden data-t30="{L("Your plan: 1 child, $30 a week", "پلان شما: یک فرزند، ۳۰ دالر در هفته")}" data-t40="{L("Your plan: 2 children, $40 a week", "پلان شما: دو فرزند، ۴۰ دالر در هفته")}" data-t50="{L("Your plan: 3 children, $50 a week", "پلان شما: سه فرزند، ۵۰ دالر در هفته")}"><b></b> <a class="textlink" href="{url("")}#one">{L("Change", "تغییر")}</a></p>
   <div class="ck mb card">
     <div class="ck-l"><h2>{L("What is included", "چه شامل است")}</h2><p class="ck-s">{L("One membership. All classes are free for your children.", "یک عضویت. تمام کلاس‌ها برای فرزندان شما رایگان است.")}</p>
-      <div class="mb-pr"><b>{L("$30 a week per family", "۳۰ دالر در هفته برای هر خانواده")}</b><span>{L("2 children $40 a week, 3 children $50 a week.", "دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر در هفته.")}</span><a class="textlink" href="{url("membership/pay/")}">{L("How to pay", "طریقه پرداخت")}</a></div>
+      <div class="mb-pr"><b>{L("$30 a week per family", "۳۰ دالر در هفته برای هر خانواده")}</b><span>{L("2 children $40 a week, 3 children $50 a week.", "دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر در هفته.")}</span><a class="textlink" data-paylink href="{url("membership/pay/")}">{L("How to pay", "طریقه پرداخت")}</a></div>
       {one_incl()}
       <div class="mb-pv"><i>{lock}</i><p>{L("Your details stay private. Only Maktab admins can see them, and we never share them.", "معلومات شما محفوظ می‌ماند. تنها مدیران مکتب آن را می‌بینند و هرگز با کسی شریک نمی‌شود.")}</p></div>
     </div>
@@ -566,7 +574,7 @@ def membership():
       <label class="mb-ck"><input type="checkbox" name="ok" value="1" required><span>{L("I agree that Maktab Alzahra SA may contact me, and keeps my details private.", "موافقم که مکتب الزهرا با من تماس بگیرد و معلوماتم را محفوظ نگه دارد.")} <a class="textlink" href="{url("privacy/")}" target="_blank">{L("Privacy", "حریم خصوصی")}</a></span></label>
       <div class="cf-b"><button class="btn b1">{L("Send my request", "فرستادن درخواست")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
     </form>
-    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p>{L("Step 2: set up your weekly payment. It takes about two minutes.", "قدم ۲: پرداخت هفته‌وار خود را تنظیم کنید. حدود دو دقیقه وقت می‌گیرد.")}</p><a class="btn b1" href="{url("membership/pay/")}">{L("Set up my payment", "تنظیم پرداخت")}</a> <a class="btn b2" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
+    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p>{L("Step 2: set up your weekly payment. It takes about two minutes.", "قدم ۲: پرداخت هفته‌وار خود را تنظیم کنید. حدود دو دقیقه وقت می‌گیرد.")}</p><a class="btn b1" data-paylink href="{url("membership/pay/")}">{L("Set up my payment", "تنظیم پرداخت")}</a> <a class="btn b2" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
   </div>
 </div></section>'''
 
@@ -620,6 +628,7 @@ def pay():
                  L("Set up one weekly bank transfer. It takes about two minutes, and there are no fees.", "یک انتقال بانکی هفته‌وار تنظیم کنید. حدود دو دقیقه وقت می‌گیرد و هیچ فیسی ندارد."),
                  "premium-giving.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
 <section class="secs"><div class="wrap">
+  {one_steps(3)}
   <div class="give card" data-pay>
     <div class="gv-h"><h2>{L("Pay in three steps", "پرداخت در سه قدم")}</h2><a class="textlink" href="{url("membership/")}">{L("Not a member yet? Fill in the form first", "هنوز عضو نیستید؟ اول فورم را پر کنید")}</a></div>
     {step(1, L("Choose your family", "خانواده خود را انتخاب کنید"), s1)}
@@ -860,7 +869,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=41">
+<link rel="stylesheet" href="{{A}}/style.css?v=42">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -904,7 +913,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=17"></script>
+<script src="{{A}}/app.js?v=18"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>

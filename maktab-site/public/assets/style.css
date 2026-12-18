@@ -1801,3 +1801,23 @@ html.mourn .mbb-b,html.mourn .mbb li i{color:#5c0110}
 .py-ing{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
 .py-ing .ck-r i{background:var(--green-l)}
 @media (max-width:900px){.py-in{padding:24px 20px 12px}.py-ing{grid-template-columns:1fr}.py-in h2{font-size:25px}}
+/* ---------- Maktab ONE: tappable plans and steps ---------- */
+.hside .one-p .one-ph4{font-size:27px;margin:4px 0 14px}
+[dir=rtl] .hside .one-p .one-ph4{font-size:22px}
+.one-pl{display:flex;align-items:center;gap:12px;padding:15px 16px 15px 18px;margin-top:10px;border-radius:16px;background:#fff;box-shadow:inset 0 0 0 1.5px #d5e3dc;color:var(--ink);transition:background .2s,box-shadow .2s,transform .2s}
+.one-pl span{flex:1;font-weight:500;font-size:16.5px;color:var(--muted)}
+.one-pl b{font-weight:700;font-size:17px;white-space:nowrap}
+.one-pl i{flex:none;width:30px;height:30px;border-radius:50%;background:var(--green);position:relative}
+.one-pl i:after{content:"";position:absolute;inset:0;margin:auto;width:8px;height:8px;border:solid #fff;border-width:2px 2px 0 0;transform:translateX(-2px) rotate(45deg)}
+[dir=rtl] .one-pl i:after{transform:translateX(2px) rotate(-135deg)}
+.one-pl:hover,.one-pl:focus-visible{background:var(--green-l);box-shadow:inset 0 0 0 1.5px var(--green);transform:translateY(-1px)}
+.stp{list-style:none;display:flex;align-items:center;gap:10px;margin:0 0 20px;padding:0;font-weight:600;font-size:15.5px;color:var(--muted)}
+.stp li{display:flex;align-items:center;gap:9px}
+.stp li+li:before{content:"";width:34px;height:2px;border-radius:2px;background:#cfdcd7;margin-inline-end:2px}
+.stp i{font-style:normal;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:#fff;box-shadow:inset 0 0 0 1.5px #cfdcd7;font-size:14.5px}
+.stp .on{color:var(--ink)}.stp .on i{background:var(--green);color:#fff;box-shadow:none}
+.stp .ok i{background:var(--green-l);color:var(--green);box-shadow:none}
+.pln{margin:-6px 0 18px;padding:12px 18px;border-radius:14px;background:#fdf6df;display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
+.pln[hidden]{display:none}
+.pln b{font-weight:700;color:var(--ink)}
+@media (max-width:600px){.stp{font-size:13.5px;gap:6px}.stp li{gap:6px}.stp li+li:before{width:14px}.stp i{width:26px;height:26px;font-size:13px}}
