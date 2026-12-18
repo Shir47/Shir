@@ -161,12 +161,12 @@ DRAFT = bool(os.environ.get("MAKTAB_DRAFT"))  # things still waiting for approva
 def one_section():
     ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>'
     cls = [
-        L("Qur'an reading for beginners <small>ages 6 to 12</small>", "آموزش روخوانی قرآن (مقدماتی) <small>۶ تا ۱۲ سال</small>"),
-        L("Advanced Qur'an reading", "آموزش روانخوانی پیشرفته قرآن"),
-        L("Qur'an memorisation (Hifz)", "آموزش حفظ قرآن"),
-        L("Qur'an recitation (Tilawah skills)", "آموزش فنون تلاوت قرآن"),
+        L("Weekend Qur'an classes <small>every Saturday and Sunday</small>", "کلاس‌های قرآن آخر هفته <small>هر شنبه و یکشنبه</small>"),
+        L("Happy Tuesdays, fun nights", "سه‌شنبه‌های شاد مکتب الزهرا <small>فان نایت</small>"),
         L("Maddahi, eulogy recitation", "آموزش مداحی"),
-        L("Tuesday fun nights", "شب‌های تفریحی سه‌شنبه"),
+        L("Qur'an reading <small>beginners (ages 6 to 12) and advanced</small>", "آموزش قرائت قرآن <small>روخوانی (۶ تا ۱۲ سال) و روانخوانی پیشرفته</small>"),
+        L("Tajweed <small>recitation skills</small>", "آموزش تجوید <small>فنون تلاوت قرآن</small>"),
+        L("Qur'an memorisation (Hifz)", "آموزش حفظ قرآن"),
     ]
     fam = [
         L("Swimming or go-kart tickets <small>twice a year</small>", "بلیط استخر یا کارتینگ <small>دو بار در سال</small>"),
@@ -203,6 +203,20 @@ def one_section():
   </div>
   <p class="one-q">{L("An investment in your child's faith, character, confidence and future.", "سرمایه‌گذاری برای ایمان، شخصیت، اعتمادبه‌نفس و آینده فرزند شما")}</p>
 </div></section>"""
+
+
+def one_incl():
+    def sv(b):
+        return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{b}</svg>'
+    rows = [
+        ('<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>', L("All classes, free", "تمام کلاس‌ها، رایگان"), L("Weekend Qur'an classes, Happy Tuesdays, Maddahi, Qur'an reading, Tajweed and Hifz", "کلاس‌های قرآن آخر هفته، سه‌شنبه‌های شاد، مداحی، قرائت قرآن، تجوید و حفظ")),
+        ('<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.3c2.1.7 3.5 2.6 3.5 5.2"/>', L("Workshops for parents", "کارگاه‌های اختصاصی برای والدین"), L("Specialist seminars and parenting guidance", "سمینارها و مشاوره‌های تخصصی تربیتی")),
+        ('<path d="M3 20 12 5l9 15z"/><path d="M12 20v-5"/>', L("Annual camp", "اردوی سالانه"), L("Once a year", "سالی یک‌بار")),
+        ('<path d="M3 16c2 0 2-1.5 4.5-1.5S10 16 12 16s2-1.5 4.5-1.5S19 16 21 16M3 20c2 0 2-1.5 4.5-1.5S10 20 12 20s2-1.5 4.5-1.5S19 20 21 20"/><circle cx="15.5" cy="7" r="2"/><path d="m6 12 4-3.5 3 2.5"/>', L("Swimming or go-kart tickets", "بلیط استخر یا کارتینگ"), L("Twice a year", "سالی دو بار")),
+        ('<rect x="4" y="10" width="16" height="10" rx="2"/><path d="M4 14h16M12 10v10M12 10c-3 0-4.5-1.2-4.5-2.8S9.5 4.500 12 10c2.500-5.500 4.500-4.400 4.500-2.800S15 10 12 10z"/>', L("Jashn-e-Taklif", "جشن تکلیف"), L("Once a year", "سالی یک‌بار")),
+        ('<path d="m12 4 2.300 4.900 5.200.700-3.800 3.700.900 5.300L12 16.100l-4.600 2.500.900-5.300L4.500 9.600l5.200-.700z"/>', L("Talent discovery", "استعدادیابی قرآنی و دینی"), L("Qur'anic and religious, free for your children", "رایگان برای فرزندان شما")),
+    ]
+    return "".join(f'<div class="ck-r"><i>{sv(b)}</i><span><b>{t}</b><small>{d}</small></span></div>' for b, t, d in rows)
 
 
 def member_band():
@@ -523,11 +537,9 @@ def membership():
                  "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
 <section class="secs"><div class="wrap">
   <div class="ck mb card">
-    <div class="ck-l"><h2>{L("Why join", "چرا عضو شوید")}</h2><p class="ck-s">{L("Membership keeps you close to the Maktab and helps us plan for you.", "عضویت شما را به مکتب نزدیک نگه می‌دارد و به ما کمک می‌کند برای شما برنامه‌ریزی کنیم.")}</p>
-      <div class="ck-r"><i>{bell}</i><span><b>{L("Hear it first", "اول شما باخبر شوید")}</b><small>{L("Reminders for programs and special days, the way you choose", "یادآوری برنامه‌ها و روزهای خاص، به روشی که خودتان انتخاب می‌کنید")}</small></span></div>
-      <div class="ck-r"><i>{cal}</i><span><b>{L("Help us plan", "به برنامه‌ریزی کمک کنید")}</b><small>{L("We know how many families to prepare classes, food and seating for", "می‌دانیم برای چند خانواده کلاس، غذا و جای نشستن آماده کنیم")}</small></span></div>
-      <div class="ck-r"><i>{hand}</i><span><b>{L("Take part", "سهم بگیرید")}</b><small>{L("Offer your time or skills when the Maktab needs a hand", "هر وقت مکتب به کمک نیاز داشت، وقت یا مهارت خود را بدهید")}</small></span></div>
-      <div class="mb-pr"><b>{L("$30 a week per family", "۳۰ دالر در هفته برای هر خانواده")}</b><span>{L("2 children $40 a week, 3 children $50 a week. All classes included.", "دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر در هفته. تمام کلاس‌ها شامل است.")}</span><a class="textlink" href="{url("membership/pay/")}">{L("How to pay", "طریقه پرداخت")}</a></div>
+    <div class="ck-l"><h2>{L("What is included", "چه شامل است")}</h2><p class="ck-s">{L("One membership. All classes are free for your children.", "یک عضویت. تمام کلاس‌ها برای فرزندان شما رایگان است.")}</p>
+      <div class="mb-pr"><b>{L("$30 a week per family", "۳۰ دالر در هفته برای هر خانواده")}</b><span>{L("2 children $40 a week, 3 children $50 a week.", "دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر در هفته.")}</span><a class="textlink" href="{url("membership/pay/")}">{L("How to pay", "طریقه پرداخت")}</a></div>
+      {one_incl()}
       <div class="mb-pv"><i>{lock}</i><p>{L("Your details stay private. Only Maktab admins can see them, and we never share them.", "معلومات شما محفوظ می‌ماند. تنها مدیران مکتب آن را می‌بینند و هرگز با کسی شریک نمی‌شود.")}</p></div>
     </div>
     <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("Step 1 of 2. It takes about two minutes. The Maktab confirms every membership.", "قدم ۱ از ۲. حدود دو دقیقه وقت می‌گیرد. هر عضویت توسط مکتب تأیید می‌شود.")}</p>
@@ -614,6 +626,7 @@ def pay():
     {step(2, L("Copy the details into your banking app", "معلومات را در اپ بانکی خود کپی کنید"), s2)}
     {step(3, L("Make it repeat every week", "آن را هر هفته تکرار کنید"), s3)}
   </div>
+  <div class="card py-in"><h2>{L("Included in Maktab ONE", "در مکتب وان شامل است")}</h2><div class="py-ing">{one_incl()}</div></div>
   {notice(L("Questions about your payment?", "سؤالی درباره پرداخت دارید؟"), L("Contact the Maktab:", "با مکتب تماس بگیرید:") + f' <a class="textlink" href="{TEL}">{phone()}</a>')}
 </div></section>'''
 
@@ -847,7 +860,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=40">
+<link rel="stylesheet" href="{{A}}/style.css?v=41">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>

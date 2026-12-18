@@ -1547,3 +1547,9 @@ html.mourn .mbb-b,html.mourn .mbb li i{color:#5c0110}
 .mb-pr .textlink{color:#f3dc98;justify-self:start;margin-top:4px}
 .mb-done .btn{margin:4px}
 @media (max-width:600px){.py-am button{min-width:0;flex:1 1 100%}}
+.ck-l .mb-pr{margin:0 0 8px}
+.py-in{margin-top:22px;padding:34px 44px 22px}
+.py-in h2{font-size:30px;margin:0 0 8px}
+.py-ing{display:grid;grid-template-columns:1fr 1fr;column-gap:40px}
+.py-ing .ck-r i{background:var(--green-l)}
+@media (max-width:900px){.py-in{padding:24px 20px 12px}.py-ing{grid-template-columns:1fr}.py-in h2{font-size:25px}}
