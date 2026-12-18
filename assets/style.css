@@ -1892,3 +1892,44 @@ body.bigs{zoom:1!important}
 @media (max-width:360px),(max-height:660px){.wlc-b{padding:30px 18px 20px;border-radius:120px 120px 22px 22px}.wlc-b img{width:64px;height:64px}.wlc-b h2{font-size:26px!important;margin:8px 0}.wlc-b p{font-size:15px}.wlc-a{margin-top:16px;gap:8px}.wlc-k{margin-top:12px}}
 @media (prefers-reduced-motion:reduce){.wlc-bg img,.wlc-b img{animation:none}}
 html.wlc-on .navwrap,html.wlc-on .moodbar,html.wlc-on .liveb{visibility:hidden}
+/* welcome v2: Imam al-Jawad birth, shorter */
+.wlc{background:linear-gradient(180deg,#031a2a 0,#04241a 55%,#06301f 100%)}
+.wlc-bg:after{background:radial-gradient(ellipse 70% 45% at 50% 100%,rgba(243,220,152,.34),transparent 70%),radial-gradient(ellipse at 50% 30%,transparent 30%,rgba(3,18,14,.55) 100%)}
+.wlc-bg svg{position:absolute;left:0;right:0;bottom:0;width:100%;height:min(46vh,520px);opacity:.9;filter:drop-shadow(0 0 26px rgba(243,220,152,.45));animation:wlcrise 1.6s cubic-bezier(.2,.8,.2,1) both}
+@keyframes wlcrise{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:.9}}
+.wlc-st i{position:absolute;width:3px;height:3px;border-radius:50%;background:#fbeec2;box-shadow:0 0 8px 1px rgba(251,238,194,.8);animation:wlctw 2.4s ease-in-out var(--d) infinite alternate}
+.wlc-st i:nth-child(3n){width:2px;height:2px}
+@keyframes wlctw{from{opacity:.15}to{opacity:1}}
+.wlc{align-items:start;padding-top:max(20px,9vh)}
+.wlc-b{max-width:440px;padding:38px 30px 28px;border-radius:220px 220px 28px 28px;background:linear-gradient(180deg,rgba(243,220,152,.12),rgba(4,30,22,.72) 45%)}
+.wlc-b img{width:72px;height:72px}
+.wlc-k{margin-top:16px;font-size:12.5px;letter-spacing:.08em;gap:10px}
+.wlc-k:before,.wlc-k:after{width:18px;flex:none}
+[dir=rtl] .wlc-k{font-size:16px}
+.wlc-b h2{font-size:50px;margin:8px 0 8px}
+[dir=rtl] .wlc-b h2{font-size:44px;line-height:1.7;margin:0}
+.wlc-b p{font-size:16.5px;max-width:330px}
+.wlc-a{margin-top:20px;flex-wrap:nowrap;gap:10px}
+.wlc-a .btn{flex:1 1 0;width:auto!important;justify-content:center;padding:14px 12px;font-size:16px;min-width:0}
+@media (max-width:600px){.wlc-b{padding:32px 22px 22px;border-radius:180px 180px 26px 26px}.wlc-b h2{font-size:40px}[dir=rtl] .wlc-b h2{font-size:36px}}
+@media (max-width:360px),(max-height:660px){.wlc{padding-top:14px}.wlc-b{padding:24px 16px 16px;border-radius:120px 120px 22px 22px}.wlc-b img{width:56px;height:56px}.wlc-b h2{font-size:32px!important}.wlc-k{font-size:11px}[dir=rtl] .wlc-k{font-size:14px}.wlc-bg svg{height:34vh}}
+@media (prefers-reduced-motion:reduce){.wlc-bg svg,.wlc-st i{animation:none}}
+@media (min-width:900px){.wlc-bg svg{height:auto;aspect-ratio:12/5;width:min(100%,118vh);margin:0 auto}}
+/* welcome v3: Imam al-Jawad poster */
+.wlc-bg .wlc-top{position:absolute;top:0;left:0;width:100%;height:52vh;object-fit:cover;object-position:50% 0;opacity:1;animation:wlczoom 10s ease-out both;-webkit-mask-image:linear-gradient(#000 62%,transparent);mask-image:linear-gradient(#000 62%,transparent)}
+.wlc-bg:after{background:linear-gradient(180deg,transparent 30%,rgba(4,30,22,.6) 52%,transparent 60%)}
+.wlc{align-items:end;padding:20px 16px max(22px,4vh)}
+.wlc-po{display:none}
+.wlc-b{background:linear-gradient(180deg,rgba(8,52,34,.9),rgba(4,30,22,.96));border-radius:40px 40px 28px 28px!important;padding:26px 22px 22px}
+.wlc-b>img{margin-top:-62px!important;background:#0a3f24}
+@media (min-width:900px){.wlc{display:flex;align-items:center;justify-content:center;gap:56px;padding:24px}.wlc-bg .wlc-top{display:none}.wlc-bg:after{background:radial-gradient(ellipse 60% 60% at 35% 50%,rgba(243,220,152,.2),transparent 70%)}
+.wlc-po{display:block;position:relative;height:min(82vh,760px);width:auto;border-radius:22px;border:2px solid rgba(243,220,152,.7);box-shadow:0 0 0 8px rgba(243,220,152,.08),0 50px 110px -30px rgba(0,0,0,.9);animation:rise .9s cubic-bezier(.2,.8,.2,1) both}
+.wlc-b{flex:0 1 430px;border-radius:200px 200px 28px 28px!important;padding:40px 30px 30px}.wlc-b>img{margin-top:0!important}}
+.wlc-b h2{font-size:30px!important;line-height:1.2!important;margin:8px 0 0!important}
+[dir=rtl] .wlc-b h2{font-size:27px!important;line-height:1.7!important}
+.wlc-b .wlc-sd{margin:14px auto 0;padding-top:14px;max-width:none;position:relative}
+.wlc-sd:before{content:"";position:absolute;top:0;left:50%;width:120px;height:1.5px;margin-left:-60px;background:linear-gradient(90deg,transparent,#f3dc98,transparent)}
+.wlc-sd b{display:block;font-family:"DM Serif Display",serif;font-weight:400;font-style:italic;font-size:38px;line-height:1.1;color:#f3dc98;text-shadow:0 0 26px rgba(243,220,152,.55)}
+[dir=rtl] .wlc-sd b{font-family:inherit;font-style:normal;font-weight:800;font-size:32px;line-height:1.6}
+.wlc-sd span{display:block;font-size:15.5px;color:rgba(255,255,255,.82);margin-top:4px}
+@media (max-width:360px),(max-height:660px){.wlc-b h2{font-size:22px!important}.wlc-sd b{font-size:28px}.wlc-bg .wlc-top{height:40vh}}
