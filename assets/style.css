@@ -1782,3 +1782,16 @@ html.mourn .mbb-b,html.mourn .mbb li i{color:#5c0110}
 [dir=rtl] .hero.full h1.one-h{font-size:84px;line-height:1.5;margin:44px 0 30px}
 @media (max-width:900px){[dir=rtl] .hero.full h1.one-h{font-size:56px;line-height:1.5;margin:34px 0 22px}}
 @media (max-width:360px){[dir=rtl] .hero.full h1.one-h{font-size:48px}}
+/* ---------- Maktab ONE payment ---------- */
+.py-am button{display:grid;justify-items:start;gap:2px;min-width:150px;padding:16px 22px;text-align:start}
+.py-am button small{font:600 14px/1.3 Figtree,system-ui,sans-serif;opacity:.8}
+.py-am button em{font:400 14px/1.3 Figtree,system-ui,sans-serif;font-style:normal;opacity:.8}
+[dir=rtl] .py-am button small,[dir=rtl] .py-am button em{font-family:Vazirmatn,sans-serif}
+.py-am{margin-bottom:14px}
+.gv-h .textlink{font-size:15.5px}
+.mb-pr{display:grid;gap:4px;margin-top:22px;background:#0a3f24;color:#fff;border-radius:16px;padding:18px 18px 16px}
+.mb-pr b{font:var(--dw) 23px/1.2 var(--display);color:#f3dc98}
+.mb-pr span{font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.82)}
+.mb-pr .textlink{color:#f3dc98;justify-self:start;margin-top:4px}
+.mb-done .btn{margin:4px}
+@media (max-width:600px){.py-am button{min-width:0;flex:1 1 100%}}
