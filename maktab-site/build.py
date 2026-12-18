@@ -943,7 +943,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=24"></script>
+<script src="{{A}}/app.js?v=25"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>
@@ -1069,7 +1069,7 @@ def build():
     with open(os.path.join(OUT, "robots.txt"), "w", encoding="utf-8") as fh:
         fh.write(f"User-agent: *\nAllow: /\nDisallow: /portal/\nSitemap: {BASE}/sitemap.xml\n")
     with open(os.path.join(OUT, ".htaccess"), "w", encoding="utf-8") as fh:
-        fh.write("RedirectMatch 301 ^/$ /en/\nErrorDocument 404 /404.html\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType font/woff2 \"access plus 1 year\"\nExpiresByType image/webp \"access plus 1 month\"\nExpiresByType image/png \"access plus 1 month\"\nExpiresByType image/jpeg \"access plus 1 month\"\n</IfModule>\n")
+        fh.write("RedirectMatch 301 ^/$ /en/\nErrorDocument 404 /404.html\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType font/woff2 \"access plus 1 year\"\nExpiresByType image/webp \"access plus 1 month\"\nExpiresByType image/png \"access plus 1 month\"\nExpiresByType image/jpeg \"access plus 1 month\"\nExpiresByType text/html \"access plus 0 seconds\"\n</IfModule>\n<IfModule mod_headers.c>\n<FilesMatch \"\\.html$\">\nHeader set Cache-Control \"no-cache\"\n</FilesMatch>\n</IfModule>\n")
     print("built", len(PAGES) * 2, "pages into", OUT)
 
 
