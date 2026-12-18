@@ -280,5 +280,5 @@
   var b=w.querySelector('[data-wlc-x]');if(b)b.focus({preventScroll:true});
   w.addEventListener('click',function(e){if(e.target===w||e.target.closest('[data-wlc-x]'))close()});
   document.addEventListener('keydown',function(e){if(e.key==='Escape')close()});
-  if(!force)t=setTimeout(close,12000);
+  if(!force)t=setTimeout(close,7000);
 })();
