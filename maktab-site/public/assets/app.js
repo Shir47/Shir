@@ -258,3 +258,9 @@
     if(pb&&ps.length){ps.forEach(function(e){pb.appendChild(row(e,j.today,true))});pb.closest('[data-evpast]').hidden=false}
   }).catch(function(){boxes.forEach(function(b){if(!b.closest('[data-evhome]')&&b.getAttribute('data-empty')&&!b.querySelector('.occ')){b.textContent='';b.appendChild(el('p','ev-none',b.getAttribute('data-empty')))}})});
 })();
+(function(){var g=document.querySelector('[data-pay]');if(!g)return;
+  var bs=[].slice.call(g.querySelectorAll('[data-pamt]')),sh=g.querySelector('[data-pshow]'),cp=g.querySelector('[data-pcopy]');
+  bs.forEach(function(b){b.addEventListener('click',function(){var a=b.getAttribute('data-pamt');
+    bs.forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
+    sh.textContent='$'+a;cp.setAttribute('data-copy',a)})});
+})();

@@ -518,8 +518,8 @@ def membership():
         return '<div class="mb-ch">' + "".join(f'<label><input type="radio" name="{name}" value="{v}"{" checked" if i == on else ""}><span>{t}</span></label>' for i, (v, t) in enumerate(opts)) + '</div>'
     def step(n, t):
         return f'<h3 class="mb-h"><i>{n}</i>{t}</h3>'
-    return phead(L("Membership", "عضویت"), L("Become a member", "عضو مکتب شوید"),
-                 L("Membership is free. Join the Maktab family in two minutes, with one short form for you or your whole family.", "عضویت رایگان است. در دو دقیقه عضو خانواده مکتب شوید، با یک فورم کوتاه برای شما یا تمام خانواده‌تان."),
+    return phead(L("Maktab ONE", "مکتب وان"), L("Join Maktab ONE", "به مکتب وان بپیوندید"),
+                 L("Two steps: fill in one short form for your family, then set up your weekly payment. From $30 a week per family.", "دو قدم: یک فورم کوتاه برای خانواده خود پر کنید، سپس پرداخت هفته‌وار را تنظیم کنید. از ۳۰ دالر در هفته برای هر خانواده."),
                  "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
 <section class="secs"><div class="wrap">
   <div class="ck mb card">
@@ -527,9 +527,10 @@ def membership():
       <div class="ck-r"><i>{bell}</i><span><b>{L("Hear it first", "اول شما باخبر شوید")}</b><small>{L("Reminders for programs and special days, the way you choose", "یادآوری برنامه‌ها و روزهای خاص، به روشی که خودتان انتخاب می‌کنید")}</small></span></div>
       <div class="ck-r"><i>{cal}</i><span><b>{L("Help us plan", "به برنامه‌ریزی کمک کنید")}</b><small>{L("We know how many families to prepare classes, food and seating for", "می‌دانیم برای چند خانواده کلاس، غذا و جای نشستن آماده کنیم")}</small></span></div>
       <div class="ck-r"><i>{hand}</i><span><b>{L("Take part", "سهم بگیرید")}</b><small>{L("Offer your time or skills when the Maktab needs a hand", "هر وقت مکتب به کمک نیاز داشت، وقت یا مهارت خود را بدهید")}</small></span></div>
+      <div class="mb-pr"><b>{L("$30 a week per family", "۳۰ دالر در هفته برای هر خانواده")}</b><span>{L("2 children $40 a week, 3 children $50 a week. All classes included.", "دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر در هفته. تمام کلاس‌ها شامل است.")}</span><a class="textlink" href="{url("membership/pay/")}">{L("How to pay", "طریقه پرداخت")}</a></div>
       <div class="mb-pv"><i>{lock}</i><p>{L("Your details stay private. Only Maktab admins can see them, and we never share them.", "معلومات شما محفوظ می‌ماند. تنها مدیران مکتب آن را می‌بینند و هرگز با کسی شریک نمی‌شود.")}</p></div>
     </div>
-    <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("Free, and it takes about two minutes. The Maktab confirms every membership.", "رایگان است و حدود دو دقیقه وقت می‌گیرد. هر عضویت توسط مکتب تأیید می‌شود.")}</p>
+    <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("Step 1 of 2. It takes about two minutes. The Maktab confirms every membership.", "قدم ۱ از ۲. حدود دو دقیقه وقت می‌گیرد. هر عضویت توسط مکتب تأیید می‌شود.")}</p>
     <form class="cform" method="post" action="/portal/join.php" data-cform data-wait="{L("Saving…", "در حال ذخیره…")}" data-fail="{L("Sorry, the form could not be sent. Please email us at info@maktabalzahra.org.au.", "متأسفیم، فورم فرستاده نشد. لطفاً به info@maktabalzahra.org.au ایمیل بفرستید.")}">
       <input type="hidden" name="lang" value="{LANG}">
       <div class="cf-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
@@ -553,7 +554,7 @@ def membership():
       <label class="mb-ck"><input type="checkbox" name="ok" value="1" required><span>{L("I agree that Maktab Alzahra SA may contact me, and keeps my details private.", "موافقم که مکتب الزهرا با من تماس بگیرد و معلوماتم را محفوظ نگه دارد.")} <a class="textlink" href="{url("privacy/")}" target="_blank">{L("Privacy", "حریم خصوصی")}</a></span></label>
       <div class="cf-b"><button class="btn b1">{L("Send my request", "فرستادن درخواست")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
     </form>
-    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p>{L("We will confirm your membership soon. Meanwhile, join our WhatsApp channel so you hear the news first.", "به زودی عضویت شما را تأیید می‌کنیم. تا آن وقت به کانال واتساپ ما بپیوندید تا اول شما باخبر شوید.")}</p><a class="btn b1" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
+    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p>{L("Step 2: set up your weekly payment. It takes about two minutes.", "قدم ۲: پرداخت هفته‌وار خود را تنظیم کنید. حدود دو دقیقه وقت می‌گیرد.")}</p><a class="btn b1" href="{url("membership/pay/")}">{L("Set up my payment", "تنظیم پرداخت")}</a> <a class="btn b2" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
   </div>
 </div></section>'''
 
@@ -581,7 +582,44 @@ PAGES = [  # slug, builder, (title en, title fa)
     ("contact/", contact, ("Contact us", "تماس با ما")),
     ("masoomeen/", masoomeen, ("The Fourteen Masoomeen", "چهارده معصوم")),
 ]
-PAGES.append(("membership/", membership, ("Become a member", "عضو مکتب شوید")))
+PAGES.append(("membership/", membership, ("Join Maktab ONE", "به مکتب وان بپیوندید")))
+
+def pay():
+    def row(label, value, lab_ltr=False, attr=""):
+        lab = f'<span dir="ltr">{label}</span>' if lab_ltr else f"<span>{label}</span>"
+        return f'<div>{lab}<span class="v"><b dir="ltr"{attr}>{value}</b><button class="copy" data-copy="{value}"{attr.replace("data-pshow", "data-pcopy")}>{L("Copy", "کپی")}</button></span></div>'
+    num = lambda n: L(str(n), str(n).translate(str.maketrans("0123456789", "۰۱۲۳۴۵۶۷۸۹")))
+    step = lambda n, h, inner: f'<div class="gv-s"><i>{num(n)}</i><div><h3>{h}</h3>{inner}</div></div>'
+    plans = [(30, L("1 child", "یک فرزند")), (40, L("2 children", "دو فرزند")), (50, L("3 children", "سه فرزند"))]
+    chips = "".join(f'<button type="button" data-pamt="{a}" ' + ('class="on" aria-pressed="true"' if a == 30 else 'aria-pressed="false"') + f'><small>{t}</small>{ltr("$" + str(a))}<em>{L("a week", "در هفته")}</em></button>' for a, t in plans)
+    s1 = f'''<div class="gv-am py-am">{chips}</div>
+      <p class="small">{L("All classes and family benefits are included. Optional online classes are $30 a month extra. Tell the Maktab if you would like them.", "تمام کلاس‌ها و امتیازهای خانواده شامل است. کلاس‌های آنلاین اختیاری است و ۳۰ دالر در ماه بیشتر می‌شود. اگر می‌خواهید به مکتب بگویید.")}</p>'''
+    s2 = f'''<p>{L("Open your banking app, choose to pay someone new, and paste each line.", "اپ بانکی خود را باز کنید، پرداخت به شخص جدید را انتخاب کنید و هر خط را جای‌گذاری کنید.")}</p>
+      <div class="bank big">{row(L("Account name", "نام حساب"), LEGAL)}{row("BSB", "065-167", True)}{row(L("Account number", "شماره حساب"), "10581185")}<div><span>{L("Amount", "مبلغ")}</span><span class="v"><b dir="ltr" data-pshow>$30</b><button class="copy" data-copy="30" data-pcopy>{L("Copy", "کپی")}</button></span></div>{row(L("Description", "توضیح"), "Maktab ONE")}</div>
+      <p class="small">{L("After “Maktab ONE”, please add your family name so the Maktab knows the payment is yours. The account is in the Maktab’s legal name,", "بعد از «Maktab ONE» لطفاً نام فامیلی خود را بنویسید تا مکتب بداند پرداخت از شماست. حساب به نام قانونی مکتب است:")} <b>{ltr(LEGAL)}</b>.</p>'''
+    en = lambda w: L(f"<b>{w}</b>", f'<b dir="ltr">{w}</b>')
+    s3 = '<ul class="gv-l"><li>' + "</li><li>".join([
+        L("Before you confirm, look for an option called ", "پیش از تأیید، گزینه‌ای به یکی از این نام‌ها را پیدا کنید: ") + L(", ", "، ").join(en(w) for w in ("Repeat", "Recurring", "Schedule", "Frequency")) + ".",
+        L("Set it to ", "آن را روی ") + en("Weekly") + L(" and pick the day that suits you.", " (هفته‌وار) بگذارید و روزی را که برایتان مناسب است انتخاب کنید."),
+        L("Choose <b>no end date</b>. You can change or stop it in your banking app at any time.", "گزینه <b>بدون تاریخ ختم</b> را انتخاب کنید. هر وقت بخواهید می‌توانید آن را در اپ بانکی خود تغییر دهید یا متوقف کنید."),
+        L("Check the recipient and the amount, then confirm.", "گیرنده و مبلغ را بررسی کنید و سپس تأیید کنید."),
+    ]) + "</li></ul>"
+    return phead(L("Maktab ONE", "مکتب وان"), L("Pay your membership", "پرداخت عضویت"),
+                 L("Set up one weekly bank transfer. It takes about two minutes, and there are no fees.", "یک انتقال بانکی هفته‌وار تنظیم کنید. حدود دو دقیقه وقت می‌گیرد و هیچ فیسی ندارد."),
+                 "premium-giving.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
+<section class="secs"><div class="wrap">
+  <div class="give card" data-pay>
+    <div class="gv-h"><h2>{L("Pay in three steps", "پرداخت در سه قدم")}</h2><a class="textlink" href="{url("membership/")}">{L("Not a member yet? Fill in the form first", "هنوز عضو نیستید؟ اول فورم را پر کنید")}</a></div>
+    {step(1, L("Choose your family", "خانواده خود را انتخاب کنید"), s1)}
+    {step(2, L("Copy the details into your banking app", "معلومات را در اپ بانکی خود کپی کنید"), s2)}
+    {step(3, L("Make it repeat every week", "آن را هر هفته تکرار کنید"), s3)}
+  </div>
+  {notice(L("Questions about your payment?", "سؤالی درباره پرداخت دارید؟"), L("Contact the Maktab:", "با مکتب تماس بگیرید:") + f' <a class="textlink" href="{TEL}">{phone()}</a>')}
+</div></section>'''
+
+
+PAGES.append(("membership/pay/", pay, ("Pay your Maktab ONE membership", "پرداخت عضویت مکتب وان")))
+
 
 def events_home():
     return f'''<section class="sec evh" data-evhome hidden><div class="wrap">
@@ -698,7 +736,7 @@ def faq():
         ]),
         (L("Community and support", "جامعه و حمایت"), [
             (L("What is membership, and does it cost anything?", "عضویت چیست و آیا هزینه دارد؟"),
-             L("Membership is free. Members hear about programs and special days first, and it helps the Maktab plan classes, food and seating. One short form covers you or your whole family, and the Maktab confirms every membership.", "عضویت رایگان است. اعضا زودتر از برنامه‌ها و روزهای خاص باخبر می‌شوند، و این کار به مکتب کمک می‌کند برای کلاس‌ها، غذا و جای نشستن برنامه‌ریزی کند. یک فورم کوتاه برای شما یا تمام خانواده‌تان کافی است و مکتب هر عضویت را تأیید می‌کند."),
+             L("Maktab ONE is one membership with all classes and family benefits included. It is from $30 a week per family (2 children $40, 3 children $50), paid by weekly bank transfer. One short form covers your whole family, and the Maktab confirms every membership.", "مکتب وان یک عضویت است که تمام کلاس‌ها و امتیازهای خانواده را شامل می‌شود. از ۳۰ دالر در هفته برای هر خانواده (دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر) و با انتقال بانکی هفته‌وار پرداخت می‌شود. یک فورم کوتاه برای تمام خانواده کافی است و مکتب هر عضویت را تأیید می‌کند."),
              a(url("membership/"), L("Become a member", "عضو شوید"))),
             (L("Are the programs open to everyone?", "آیا برنامه‌ها برای همه باز است؟"),
              L("Yes. Everyone is welcome at the Maktab’s programs. Bring your family.", "بلی. در برنامه‌های مکتب همه خوش آمدید. خانواده خود را بیاورید."),
@@ -737,7 +775,7 @@ PAGES.append(("faq/", faq, ("Common questions", "پرسش‌های متداول"
 
 
 def layout(slug, title, body):
-    A = "../" * (2 if slug else 1) + "assets"
+    A = "../" * (1 + slug.count("/")) + "assets"
     other = "fa" if LANG == "en" else "en"
     name = L("Maktab Alzahra SA", "مکتب الزهرا")
     nav = [("", L("Home", "خانه")), ("about/", L("About", "درباره ما")), ("registration/", L("Quran classes", "کلاس‌های قرآن")),
@@ -768,7 +806,8 @@ def layout(slug, title, body):
         "events/": L("Upcoming programs and events at Maktab Alzahra SA in Ingle Farm, Adelaide. Celebrations, commemorations and community programs. Everyone is welcome.", "برنامه‌ها و مراسم پیش رو در مکتب الزهرا، اینگل فارم، ادلاید. جشن‌ها، مراسم یادبود و برنامه‌های اجتماعی. همه خوش آمدید."),
         "faq/": L("Common questions about Maktab Alzahra SA in Adelaide: free Quran classes, days and times, the venue in Ingle Farm, registration, the student app and membership.", "پرسش‌های متداول درباره مکتب الزهرا در ادلاید: کلاس‌های رایگان قرآن، روزها و ساعت‌ها، محل کلاس در اینگل فارم، ثبت‌نام، برنامهٔ شاگردان و عضویت."),
         "privacy/": L("How Maktab Alzahra SA collects, uses and protects your details. Written in plain words.", "مکتب الزهرا چگونه معلومات شما را جمع، استفاده و محافظت می‌کند. به زبان ساده."),
-        "membership/": L("Become a member of Maktab Alzahra SA in Adelaide. Membership is free. One short form for you or your whole family.", "عضو مکتب الزهرا در ادلاید شوید. عضویت رایگان است. یک فورم کوتاه برای شما یا تمام خانواده‌تان."),
+        "membership/pay/": L("Pay your Maktab ONE membership by weekly bank transfer, in three steps.", "عضویت مکتب وان را با انتقال بانکی هفته‌وار در سه قدم پرداخت کنید."),
+        "membership/": L("Join Maktab ONE at Maktab Alzahra SA in Adelaide. One membership with all classes and family benefits, from $30 a week per family.", "به مکتب وان در مکتب الزهرا ادلاید بپیوندید. یک عضویت با تمام کلاس‌ها و امتیازهای خانواده، از ۳۰ دالر در هفته برای هر خانواده."),
         "contact/": L("Contact Maktab Alzahra SA. Class venue at 20 Kylie Crescent, Ingle Farm, Adelaide, with phone, map and social media.", "تماس با مکتب الزهرا. محل کلاس در 20 Kylie Crescent، اینگل فارم، ادلاید، با تلفن، نقشه و شبکه‌های اجتماعی."),
         "masoomeen/": L("The Fourteen Masoomeen (AS): names, titles and the days of birth and martyrdom of the Prophet, Lady Fatimah and the Twelve Imams.", "چهارده معصوم (ع): نام‌ها، القاب و روزهای ولادت و شهادت پیامبر، حضرت فاطمه و دوازده امام."),
     }.get(slug, desc)
@@ -808,7 +847,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=39">
+<link rel="stylesheet" href="{{A}}/style.css?v=40">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -844,7 +883,7 @@ def layout(slug, title, body):
   <div class="foot">
     <div><div class="l"><img src="{{A}}/logo-160.webp" alt=""><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></div><p>{L("An Islamic educational and community organisation in Adelaide.", "یک نهاد آموزشی و اجتماعی اسلامی در ادلاید.")}</p></div>
     <div><h5>{L("Learn", "آموزش")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("registration/", L("Quran classes", "کلاس‌های قرآن")), ("prayer-times/", L("Prayer times", "اوقات نماز")), ("events/", L("Programs and events", "برنامه‌ها و مراسم")), ("calendar/", L("Islamic calendar", "تقویم اسلامی")), ("masoomeen/", L("14 Masoomeen", "چهارده معصوم")), ("faq/", L("Common questions", "پرسش‌های متداول"))])}</ul></div>
-    <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("membership/", L("Become a member", "عضویت")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Student login", "ورود شاگردان")}</a></li><li><a href="/portal/staff/?lang={LANG}">{L("Staff login", "ورود کارمندان")}</a></li></ul></div>
+    <div><h5>{L("Support", "حمایت")}</h5><ul>{"".join(f'<li><a href="{url(s2)}">{t}</a></li>' for s2, t in [("donations/", L("Donations", "کمک مالی")), ("membership/", L("Join Maktab ONE", "عضویت مکتب وان")), ("volunteer/", L("Volunteer", "داوطلبی")), ("questions/", L("Islamic questions", "پرسش‌های دینی")), ("about/", L("About us", "درباره ما"))])}<li><a href="/portal/?lang={LANG}">{L("Student login", "ورود شاگردان")}</a></li><li><a href="/portal/staff/?lang={LANG}">{L("Staff login", "ورود کارمندان")}</a></li></ul></div>
     <div class="fcon"><h5>{L("Contact", "تماس")}</h5><a class="fcall" href="{TEL}">{phone()}</a><p class="fhrs">{L("Every day, 8 am to 8 pm", "هر روز، ۸ صبح تا ۸ شب")}</p><p class="fhrs"><a href="mailto:info@maktabalzahra.org.au" dir="ltr" style="color:var(--green);text-decoration:underline">info@maktabalzahra.org.au</a></p><div class="fsoc"><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a><a href="{WA}">{L("WhatsApp", "واتساپ")}</a></div></div>
   </div>
   <div class="fb"><span>{L("© 2026 Maktab Alzahra SA", "© ۲۰۲۶ مکتب الزهرا")} ({ltr(LEGAL)}){L(", Adelaide, South Australia", "، ادلاید، آسترالیای جنوبی")}</span><span><a href="{url("privacy/")}">{L("Privacy", "حریم خصوصی")}</a> | <a href="/en/{slug}">English</a> | <a class="fa" href="/fa/{slug}">دری</a></span></div>
@@ -852,7 +891,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=16"></script>
+<script src="{{A}}/app.js?v=17"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>
