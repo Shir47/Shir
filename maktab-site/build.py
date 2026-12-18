@@ -942,7 +942,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=19"></script>
+<script src="{{A}}/app.js?v=20"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>
