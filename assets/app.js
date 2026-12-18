@@ -264,3 +264,8 @@
     bs.forEach(function(x){var on=x===b;x.classList.toggle('on',on);x.setAttribute('aria-pressed',on)});
     sh.textContent='$'+a;cp.setAttribute('data-copy',a)})});
 })();
+(function(){var m=/[?&]plan=(30|40|50)\b/.exec(location.search);if(!m)return;var a=m[1];
+  [].forEach.call(document.querySelectorAll('a[data-paylink]'),function(l){l.href=l.getAttribute('href').split('?')[0]+'?plan='+a});
+  var p=document.querySelector('[data-plan]');if(p){p.querySelector('b').textContent=p.getAttribute('data-t'+a);p.hidden=false}
+  var b=document.querySelector('[data-pamt="'+a+'"]');if(b)b.click();
+})();
