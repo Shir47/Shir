@@ -500,7 +500,7 @@ if ($p === 'backup') {
         $z = new ZipArchive(); $z->open($zf, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $z->addFile($snap, 'database/portal.sqlite');
         $safe = fn($x) => preg_match('/^[=+\-@\t\r]/', (string)$x) ? "'" . $x : (string)$x;
-        foreach (['students', 'classes', 'registrations', 'members', 'events', 'visit_day', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
+        foreach (['students', 'classes', 'registrations', 'members', 'pays', 'events', 'visit_day', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
             $rows = all('SELECT * FROM ' . $tb); $mem = fopen('php://temp', 'w+'); fwrite($mem, "\xEF\xBB\xBF");
             $first = true;
             foreach ($rows as $r) { unset($r['pass']); if ($first) { fputcsv($mem, array_keys($r)); $first = false; } fputcsv($mem, array_map($safe, $r)); }
@@ -940,6 +940,97 @@ if ($p === 'onair') {
     page(t('Live on the website', 'پخش زنده در وب‌سایت'), $b, 'onair');
 }
 
+/* ---------- admin: Maktab ONE payments (ticked off by hand after checking the bank) and receipts ---------- */
+if ($p === 'pays' || $p === 'receipt') {
+    $u = need('admin');
+    $money = fn(int $a): string => '$' . number_format($a);
+    // how far the money received so far covers the weekly plan
+    $cover = function (array $m, array $ps): array {
+        $tot = array_sum(array_map(fn($x) => (int)$x['amount'], $ps)); $plan = (int)$m['plan'];
+        if (!$ps) return ['none', $tot, ''];
+        if ($plan <= 0) return ['noplan', $tot, ''];
+        $first = min(array_map(fn($x) => (string)$x['day'], $ps));
+        $until = date('Y-m-d', strtotime($first . ' +' . (intdiv($tot, $plan) * 7) . ' days'));
+        return [$until > date('Y-m-d') ? 'ok' : 'late', $tot, $until];
+    };
+    if ($p === 'receipt') {
+        $r = one('SELECT p.*, m.name, m.mobile, m.email, m.plang, m.plan FROM pays p JOIN members m ON m.id=p.member_id WHERE p.id=?', [(int)($_GET['id'] ?? 0)]);
+        if (!$r) { flash(t('That receipt was not found.', 'این رسید پیدا نشد.'), 'bad'); go(url('pays')); }
+        $no = 'R-' . str_pad((string)$r['id'], 5, '0', STR_PAD_LEFT); $ref = mref((int)$r['member_id']);
+        $txt = fn(bool $f): string => $f
+            ? "مکتب الزهرا\nرسید پرداخت $no\n\nنام: " . $r['name'] . "\nشماره عضویت: $ref\nمبلغ: \$" . (int)$r['amount'] . "\nتاریخ دریافت: " . nice_date((string)$r['day'], 'fa') . "\nبابت: عضویت مکتب وان\nطریقه: انتقال بانکی\n\nتشکر از شما.\nhttps://maktabalzahra.org.au/fa/"
+            : "Maktab Alzahra SA\nPayment receipt $no\n\nName: " . $r['name'] . "\nMember number: $ref\nAmount: \$" . (int)$r['amount'] . "\nDate received: " . nice_date((string)$r['day'], 'en') . "\nFor: Maktab ONE membership\nMethod: Bank transfer\n\nThank you.\nhttps://maktabalzahra.org.au/en/";
+        $mf = $r['plang'] === 'fa';
+        if ($POST && post('do') === 'mail') {
+            $sent = false; $from = 'info@maktabalzahra.org.au';
+            if ($r['email'] !== '' && filter_var($r['email'], FILTER_VALIDATE_EMAIL)) {
+                $sub = $mf ? "رسید پرداخت مکتب الزهرا $no" : "Maktab Alzahra SA payment receipt $no";
+                $head = "From: Maktab Alzahra SA <$from>\r\nReply-To: $from\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+                $test = getenv('CONTACT_TEST_FILE');
+                $sent = $test ? (bool)file_put_contents($test, json_encode(['to' => $r['email'], 'subject' => $sub, 'text' => $txt($mf)], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND) : @mail($r['email'], '=?UTF-8?B?' . base64_encode($sub) . '?=', $txt($mf), $head, '-f' . $from);
+            }
+            if ($sent) logit('Emailed a receipt', $r['name'] . ' ' . $no);
+            flash($sent ? t('The receipt was emailed to the member.', 'رسید به ایمیل عضو فرستاده شد.') : t('The email could not be sent.', 'ایمیل فرستاده نشد.'), $sent ? 'ok' : 'bad');
+            go(url('receipt', ['id' => (int)$r['id']]));
+        }
+        $wa = preg_replace('/\D/', '', (string)$r['mobile']); if (str_starts_with($wa, '0')) $wa = '61' . substr($wa, 1);
+        $row = fn(string $k, string $v) => '<tr><th>' . $k . '</th><td>' . $v . '</td></tr>';
+        $b = '<p class="pp-noprint pp-rtools"><a class="pp-link" href="' . url('pays') . '">' . t('Back to payments', 'بازگشت به پرداخت‌ها') . '</a><button type="button" class="btn b1" data-print>' . ico('file') . ' ' . t('Print or save as PDF', 'چاپ یا ذخیره PDF') . '</button>'
+            . (strlen($wa) >= 10 ? '<a class="btn b2" target="_blank" rel="noopener" href="https://wa.me/' . h($wa) . '?text=' . rawurlencode($txt($mf)) . '">' . t('Send on WhatsApp', 'فرستادن در واتساپ') . '</a>' : '')
+            . ($r['email'] !== '' ? '<form method="post" action="' . url('receipt', ['id' => (int)$r['id']]) . '" style="display:inline-block;margin:0">' . csrf() . '<input type="hidden" name="do" value="mail"><button class="btn b2">' . t('Send by email', 'فرستادن با ایمیل') . '</button></form>' : '') . '</p>'
+            . '<div class="pp-card pp-rcpt"><div class="pp-rcpt-h"><img src="/portal/icon-192.png" alt="" width="64" height="64"><div><b>Maktab Alzahra SA</b><span dir="ltr">maktabalzahra.org.au</span></div><div class="pp-rcpt-n"><small>' . t('Receipt', 'رسید') . '</small><b dir="ltr">' . $no . '</b></div></div>'
+            . '<p class="pp-rcpt-a"><small>' . t('Amount received', 'مبلغ دریافت شده') . '</small><b dir="ltr">' . $money((int)$r['amount']) . '</b></p>'
+            . '<table class="pp-rcpt-t">' . $row(t('Received from', 'دریافت از'), h($r['name'])) . $row(t('Member number', 'شماره عضویت'), '<span dir="ltr">' . $ref . '</span>') . $row(t('Date received', 'تاریخ دریافت'), h(nice_date((string)$r['day']))) . $row(t('For', 'بابت'), t('Maktab ONE membership', 'عضویت مکتب وان')) . $row(t('Method', 'طریقه'), t('Bank transfer', 'انتقال بانکی')) . ($r['note'] !== '' ? $row(t('Note', 'یادداشت'), h($r['note'])) : '') . '</table>'
+            . '<p class="pp-rcpt-f">' . t('Thank you for supporting Maktab Alzahra.', 'تشکر از حمایت شما از مکتب الزهرا.') . '</p></div>';
+        page(t('Receipt', 'رسید') . ' ' . $no, $b, 'pays');
+    }
+    if ($POST) {
+        $m = one("SELECT * FROM members WHERE id=? AND status='ok'", [(int)post('id')]); $do = post('do');
+        if ($m && $do === 'plan') {
+            $pl = in_array(post('plan'), ['30', '40', '50'], true) ? (int)post('plan') : 0;
+            q('UPDATE members SET plan=? WHERE id=?', [$pl, $m['id']]); logit('Set a member plan', $m['name'] . ' $' . $pl); flash(t('The plan was saved.', 'پلان ذخیره شد.'));
+        } elseif ($m && $do === 'add') {
+            $amt = (int)preg_replace('/\D/', '', post('amount', 8)); $day = post('day', 10);
+            $okd = preg_match('/^\d{4}-\d{2}-\d{2}$/', $day) && strtotime($day) && $day <= date('Y-m-d') && $day >= '2026-01-01';
+            if ($amt < 1 || $amt > 5000 || !$okd) flash(t('Please check the amount and the date. The date cannot be in the future.', 'لطفاً مبلغ و تاریخ را بررسی کنید. تاریخ نمی‌تواند در آینده باشد.'), 'bad');
+            else { q('INSERT INTO pays(member_id, amount, day, note, by_id, at) VALUES(?,?,?,?,?,?)', [$m['id'], $amt, $day, post('note', 80), $u['id'], date('c')]); logit('Recorded a payment', $m['name'] . ' $' . $amt . ' ' . $day); flash(t('Payment recorded. You can open its receipt below.', 'پرداخت ثبت شد. رسید آن را در پایین باز کنید.')); }
+        } elseif ($m && $do === 'undo') {
+            $py = one('SELECT * FROM pays WHERE id=? AND member_id=?', [(int)post('pay'), $m['id']]);
+            if ($py) { q('DELETE FROM pays WHERE id=?', [$py['id']]); logit('Removed a payment', $m['name'] . ' $' . $py['amount'] . ' ' . $py['day']); flash(t('The payment was removed.', 'پرداخت حذف شد.')); }
+        }
+        go(url('pays', array_filter(['q' => post('q', 60), 'f' => post('f', 6)])) . ($m ? '#m' . (int)$m['id'] : ''));
+    }
+    $find = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 60); $flt = in_array($_GET['f'] ?? '', ['late', 'none', 'ok'], true) ? (string)$_GET['f'] : '';
+    $num = preg_match('/^m?-?\s*(\d{4,})$/i', $find, $mm) ? (int)$mm[1] - 1000 : 0;
+    $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $find) . '%';
+    $mem = $find === '' ? all("SELECT * FROM members WHERE status='ok' ORDER BY name COLLATE NOCASE") : all("SELECT * FROM members WHERE status='ok' AND (id=? OR name LIKE ? ESCAPE '\\' OR mobile LIKE ? ESCAPE '\\') ORDER BY name COLLATE NOCASE", [$num, $like, $like]);
+    $byM = []; foreach (all('SELECT * FROM pays ORDER BY day DESC, id DESC') as $py) $byM[(int)$py['member_id']][] = $py;
+    $cnt = ['ok' => 0, 'late' => 0, 'none' => 0, 'noplan' => 0]; $cards = []; $month = 0; $ym = date('Y-m');
+    foreach ($byM as $ps) foreach ($ps as $py) if (str_starts_with((string)$py['day'], $ym)) $month += (int)$py['amount'];
+    $keep = '<input type="hidden" name="q" value="' . h($find) . '"><input type="hidden" name="f" value="' . h($flt) . '">';
+    foreach ($mem as $m) {
+        $id = (int)$m['id']; $ps = $byM[$id] ?? []; [$st, $tot, $until] = $cover($m, $ps); $cnt[$st]++;
+        if ($flt !== '' && $st !== $flt && !($flt === 'none' && $st === 'noplan' && !$ps)) continue;
+        $chip = ['ok' => '<span class="pp-chip aP">' . t('Up to date', 'به‌روز') . '</span>', 'late' => '<span class="pp-chip aA">' . t('Behind', 'عقب‌مانده') . '</span>', 'none' => '<span class="pp-chip aL">' . t('No payment yet', 'هنوز پرداخت نشده') . '</span>', 'noplan' => '<span class="pp-chip aL">' . t('Plan not set', 'پلان تعیین نشده') . '</span>'][$st];
+        $opt = fn(int $v, string $lab) => '<option value="' . $v . '"' . ((int)$m['plan'] === $v ? ' selected' : '') . '>' . $lab . '</option>';
+        $list = '';
+        foreach (array_slice($ps, 0, 6) as $py) $list .= '<li><b dir="ltr">' . $money((int)$py['amount']) . '</b> <span>' . h(nice_date((string)$py['day'])) . ($py['note'] !== '' ? ' · ' . h($py['note']) : '') . '</span> <a class="pp-link" href="' . url('receipt', ['id' => (int)$py['id']]) . '">' . t('Receipt', 'رسید') . '</a>'
+            . '<form method="post" action="' . url('pays') . '">' . csrf() . $keep . '<input type="hidden" name="do" value="undo"><input type="hidden" name="id" value="' . $id . '"><input type="hidden" name="pay" value="' . (int)$py['id'] . '"><button class="pp-payx" data-sure="' . t('Remove this payment?', 'این پرداخت حذف شود؟') . '" aria-label="' . t('Remove', 'حذف') . '">×</button></form></li>';
+        $cards[] = '<div class="pp-card pp-pay" id="m' . $id . '"><h2>' . h($m['name']) . ' <span class="pp-chip aL" dir="ltr">' . mref($id) . '</span> ' . $chip . '</h2>'
+            . '<p class="pp-mut sm">' . ((int)$m['plan'] ? t('Plan:', 'پلان:') . ' <b dir="ltr">' . $money((int)$m['plan']) . '</b> ' . t('a week', 'در هفته') . ' · ' : '') . t('Paid in total:', 'مجموع پرداخت:') . ' <b dir="ltr">' . $money($tot) . '</b>' . ($until !== '' ? ' · ' . t('Paid until', 'پرداخت شده تا') . ' <b>' . h(nice_date($until)) . '</b>' : '') . '</p>'
+            . '<form method="post" action="' . url('pays') . '" class="pp-payf">' . csrf() . $keep . '<input type="hidden" name="do" value="add"><input type="hidden" name="id" value="' . $id . '">'
+            . '<label>' . t('Amount ($)', 'مبلغ (دالر)') . '<input name="amount" inputmode="numeric" required dir="ltr" value="' . ((int)$m['plan'] ?: '') . '"></label><label>' . t('Date in the bank', 'تاریخ در بانک') . '<input type="date" name="day" required max="' . date('Y-m-d') . '" value="' . date('Y-m-d') . '"></label><button class="btn b1">' . t('Record payment', 'ثبت پرداخت') . '</button></form>'
+            . ($list !== '' ? '<ul class="pp-payl">' . $list . '</ul>' . (count($ps) > 6 ? '<p class="pp-mut sm">' . t('Showing the newest 6 of', 'تازه‌ترین ۶ مورد از') . ' ' . count($ps) . '</p>' : '') : '')
+            . '<details class="pp-more"><summary class="pp-link">' . t('Change plan', 'تغییر پلان') . '</summary><form method="post" action="' . url('pays') . '" class="pp-payf" style="margin-top:10px">' . csrf() . $keep . '<input type="hidden" name="do" value="plan"><input type="hidden" name="id" value="' . $id . '"><label>' . t('Weekly plan', 'پلان هفته‌وار') . '<select name="plan">' . $opt(0, t('Not set', 'تعیین نشده')) . $opt(30, '$30 · ' . t('1 child', 'یک فرزند')) . $opt(40, '$40 · ' . t('2 children', 'دو فرزند')) . $opt(50, '$50 · ' . t('3 children', 'سه فرزند')) . '</select></label><button class="btn b2">' . t('Save plan', 'ذخیره پلان') . '</button></form></details></div>';
+    }
+    $tab = fn(string $f, string $lab, int $n) => '<a class="pp-chip ' . ($flt === $f ? 'aP' : 'aL') . '" href="' . url('pays', array_filter(['f' => $f, 'q' => $find])) . '">' . $lab . ' (' . $n . ')</a>';
+    $b = '<div class="pp-head"><h1>' . t('Payments', 'پرداخت‌ها') . '</h1><p class="pp-mut">' . t('Maktab ONE payments. The website cannot see the bank, so check the bank statement, find the member number in the description (for example M-1024), and record the payment here. Only admins can see this page.', 'پرداخت‌های مکتب وان. وب‌سایت بانک را نمی‌بیند؛ صورت‌حساب بانک را ببینید، شماره عضویت را در توضیح پیدا کنید (مثلاً M-1024) و پرداخت را اینجا ثبت کنید. تنها مدیران این صفحه را می‌بینند.') . '</p></div>'
+        . '<div class="pp-card"><p><b dir="ltr">' . $money($month) . '</b> ' . t('recorded this month', 'ثبت شده در این ماه') . '</p><p class="pp-payt">' . $tab('', t('All', 'همه'), count($mem)) . ' ' . $tab('ok', t('Up to date', 'به‌روز'), $cnt['ok']) . ' ' . $tab('late', t('Behind', 'عقب‌مانده'), $cnt['late']) . ' ' . $tab('none', t('No payment yet', 'هنوز پرداخت نشده'), $cnt['none'] + $cnt['noplan']) . '</p>'
+        . '<form method="get" action="./" class="pp-find"><input type="hidden" name="p" value="pays"><input name="q" type="search" maxlength="60" value="' . h($find) . '" placeholder="' . t('Search by member number, name or mobile', 'جستجو با شماره عضویت، نام یا موبایل') . '"><button class="btn b2">' . t('Search', 'جستجو') . '</button></form></div>';
+    $b .= $cards ? implode('', $cards) : '<div class="pp-card"><p class="pp-mut">' . ($mem ? t('Nobody in this group.', 'کسی در این گروه نیست.') : ($find !== '' ? t('Nobody matches that search.', 'کسی با این جستجو پیدا نشد.') : t('No approved members yet. Approve a request under Members first.', 'هنوز عضو تأیید شده‌ای نیست. اول یک درخواست را در بخش اعضا تأیید کنید.'))) . '</p></div>';
+    page(t('Payments', 'پرداخت‌ها'), $b, 'pays');
+}
+
 /* ---------- admin: membership requests and members ---------- */
 if ($p === 'members') {
     $u = need('admin');
@@ -959,7 +1050,7 @@ if ($p === 'members') {
             }
             flash($sent ? t('Approved. A welcome email was sent to the member.', 'تأیید شد. ایمیل خوش‌آمدید به عضو فرستاده شد.') : t('Approved. This member gave no email, so please send them a short welcome message yourself.', 'تأیید شد. این عضو ایمیل نداده است، لطفاً خودتان یک پیام کوتاه خوش‌آمدید بفرستید.'));
         } elseif ($m && post('do') === 'del') {
-            q('DELETE FROM members WHERE id=?', [$m['id']]); logit($m['status'] === 'ok' ? 'Removed a member' : 'Declined a membership request', $m['name']);
+            q('DELETE FROM pays WHERE member_id=?', [$m['id']]); q('DELETE FROM members WHERE id=?', [$m['id']]); logit($m['status'] === 'ok' ? 'Removed a member' : 'Declined a membership request', $m['name']);
             flash($m['status'] === 'ok' ? t('The member was removed.', 'عضو حذف شد.') : t('The request was declined and its details were deleted.', 'درخواست رد شد و معلومات آن حذف گردید.'));
         }
         go(url('members'));
@@ -974,7 +1065,7 @@ if ($p === 'members') {
         $kl = implode(lang() === 'fa' ? '، ' : ', ', array_map(fn($k) => h((string)($k[0] ?? '')) . ((int)($k[1] ?? 0) ? ' (' . (int)$k[1] . ')' : ''), $kids));
         $tel = preg_replace('/[^0-9+]/', '', (string)$r['mobile']); $new = $r['status'] !== 'ok';
         $form = fn(string $do, string $btn, string $cls) => '<form method="post" action="' . url('members') . '" style="display:inline-block;margin:0 8px 0 0">' . csrf() . '<input type="hidden" name="do" value="' . $do . '"><input type="hidden" name="id" value="' . (int)$r['id'] . '"><button class="btn ' . $cls . '">' . $btn . '</button></form>';
-        return '<div class="pp-card"><h2>' . h($r['name']) . ' ' . ($new ? '<span class="pp-chip aA">' . t('Waiting for approval', 'در انتظار تأیید') . '</span> ' : '<span class="pp-chip aP">' . t('Member', 'عضو') . '</span> ') . '<span class="pp-chip aP">' . ($r['kind'] === 'family' ? t('Family', 'خانواده') : t('Single', 'انفرادی')) . '</span>' . ($r['vol'] ? ' <span class="pp-chip aL">' . t('Volunteer', 'داوطلب') . '</span>' : '') . '</h2>'
+        return '<div class="pp-card"><h2>' . h($r['name']) . ' <span class="pp-chip aL" dir="ltr">' . mref((int)$r['id']) . '</span> ' . ($new ? '<span class="pp-chip aA">' . t('Waiting for approval', 'در انتظار تأیید') . '</span> ' : '<span class="pp-chip aP">' . t('Member', 'عضو') . '</span> ') . '<span class="pp-chip aP">' . ($r['kind'] === 'family' ? t('Family', 'خانواده') : t('Single', 'انفرادی')) . '</span>' . ($r['vol'] ? ' <span class="pp-chip aL">' . t('Volunteer', 'داوطلب') . '</span>' : '') . '</h2>'
             . '<p><a class="pp-link" dir="ltr" href="tel:' . h($tel) . '">' . h($r['mobile']) . '</a>' . ($r['email'] !== '' ? ' · <a class="pp-link" dir="ltr" href="mailto:' . h($r['email']) . '">' . h($r['email']) . '</a>' : '') . ' · ' . h($r['suburb']) . '</p>'
             . ($kl !== '' ? '<p>' . t('Children:', 'فرزندان:') . ' ' . $kl . '</p>' : '')
             . '<p class="pp-mut sm">' . t('Prefers', 'ترجیح می‌دهد') . ' ' . ($VIA[$r['via']] ?? 'WhatsApp') . ' · ' . ($r['plang'] === 'fa' ? t('Dari', 'دری') : t('English', 'انگلیسی')) . ' · ' . ($new ? t('Sent', 'فرستاده شد') : t('Joined', 'تاریخ عضویت')) . ' ' . h(nice_date((string)$r['created'])) . '</p>'

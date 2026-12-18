@@ -957,3 +957,29 @@ body:has(.pp-get) .pp-main{padding-bottom:16px}
 .pp-get[data-me=pc] .pp-getc h2{display:block}
 html.pp-dark .pp-main .pp-get{filter:invert(1) hue-rotate(180deg)}
 html.pp-dark .pp-main .pp-get img{filter:none}
+
+/* payments and receipts */
+.pp-payf{display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;margin:12px 0 0}
+.pp-payf label{flex:1 1 130px;margin:0}
+.pp-payf input,.pp-payf select{width:100%}
+.pp-payl{list-style:none;margin:14px 0 6px;padding:0;border-top:1px solid rgba(15,90,51,.14)}
+.pp-payl li{display:flex;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid rgba(15,90,51,.14)}
+.pp-payl li span{flex:1;min-width:0}
+.pp-payl form{margin:0}
+.pp-payx{width:30px;height:30px;border-radius:50%;border:0;background:rgba(160,40,40,.1);color:#a02828;font-size:19px;line-height:1;cursor:pointer}
+.pp-payt{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0 14px}
+.pp-payt a{text-decoration:none}
+.pp-rcpt{max-width:620px;margin:18px auto;padding:30px}
+.pp-rcpt-h{display:flex;align-items:center;gap:14px;padding-bottom:18px;border-bottom:2px solid #0f5a33}
+.pp-rcpt-h img{border-radius:14px}
+.pp-rcpt-h div{display:flex;flex-direction:column}
+.pp-rcpt-h b{font-size:20px}
+.pp-rcpt-n{margin-inline-start:auto;text-align:end}
+.pp-rcpt-a{margin:22px 0;padding:18px;border-radius:16px;background:rgba(15,90,51,.08);display:flex;align-items:center;justify-content:space-between;gap:12px}
+.pp-rcpt-a b{font-size:34px;color:#0f5a33}
+.pp-rcpt-t{width:100%;border-collapse:collapse}
+.pp-rcpt-t th,.pp-rcpt-t td{padding:10px 0;border-bottom:1px solid rgba(15,90,51,.14);text-align:start;font-size:16px}
+.pp-rcpt-t th{font-weight:500;opacity:.7;width:42%}
+.pp-rcpt-t td{font-weight:600}
+.pp-rcpt-f{margin:22px 0 0;text-align:center;opacity:.8}
+@media print{.pp-rcpt{box-shadow:none;border:1px solid #cfd8d4}.pp-rcpt-a{-webkit-print-color-adjust:exact;print-color-adjust:exact}}

@@ -12,13 +12,14 @@ header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; 
 $fa = ($_POST['lang'] ?? '') === 'fa';
 $ajax = ($_POST['ajax'] ?? '') === '1';
 $t = fn(string $en, string $dari): string => $fa ? $dari : $en;
-function done(bool $ok, string $msg, bool $ajax, bool $fa, int $code = 200): never {
+function done(bool $ok, string $msg, bool $ajax, bool $fa, int $code = 200, string $ref = ''): never {
     http_response_code($code);
-    if ($ajax) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => $ok, 'msg' => $msg], JSON_UNESCAPED_UNICODE); exit; }
+    if ($ajax) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => $ok, 'msg' => $msg] + ($ref !== '' ? ['ref' => $ref] : []), JSON_UNESCAPED_UNICODE); exit; }
     header('Content-Type: text/html; charset=utf-8');
     $back = '/' . ($fa ? 'fa' : 'en') . '/membership/';
     echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Maktab Alzahra SA</title>'
         . '<body style="font:18px/1.6 system-ui,sans-serif;background:#f4f7f6;color:#10321f;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px"><div style="max-width:520px;background:#fff;border-radius:22px;padding:34px;text-align:center;box-shadow:0 20px 50px -30px rgba(6,35,26,.5)"><p style="font-size:40px;margin:0">' . ($ok ? '✅' : '⚠️') . '</p><p>' . htmlspecialchars($msg) . '</p>'
+        . ($ok && $ref !== '' ? '<p>' . ($fa ? 'شماره عضویت شما:' : 'Your member number:') . ' <b dir="ltr" style="font-size:24px">' . htmlspecialchars($ref) . '</b></p><p><a href="/' . ($fa ? 'fa' : 'en') . '/membership/pay/?ref=' . htmlspecialchars($ref) . '" style="display:inline-block;background:#f3dc98;color:#0a3f24;font-weight:700;padding:12px 22px;border-radius:99px;text-decoration:none">' . ($fa ? 'تنظیم پرداخت' : 'Set up my payment') . '</a></p>' : '')
         . ($ok ? '<p><a href="' . WA . '" style="display:inline-block;background:#0f5a33;color:#fff;font-weight:600;padding:12px 22px;border-radius:99px;text-decoration:none">' . ($fa ? 'پیوستن به کانال واتساپ' : 'Join the WhatsApp channel') . '</a></p><p><a href="/' . ($fa ? 'fa' : 'en') . '/" style="color:#0f5a33;font-weight:600">' . ($fa ? 'بازگشت به صفحه اول' : 'Back to the home page') . '</a></p>'
                : '<p><a href="' . $back . '" style="color:#0f5a33;font-weight:600">' . ($fa ? 'بازگشت به فورم عضویت' : 'Back to the membership form') . '</a></p>')
         . '</div></body></html>';
@@ -35,6 +36,7 @@ $kind = ($_POST['kind'] ?? '') === 'family' ? 'family' : 'single';
 $plang = ($_POST['plang'] ?? '') === 'fa' ? 'fa' : 'en';
 $via = in_array($_POST['via'] ?? '', ['wa', 'sms', 'email'], true) ? (string)$_POST['via'] : 'wa';
 $vol = ($_POST['vol'] ?? '') === '1' ? 1 : 0;
+$plan = in_array($_POST['plan'] ?? '', ['30', '40', '50'], true) ? (int)$_POST['plan'] : 0;
 if ($name === '' || $suburb === '') done(false, $t('Please fill in your full name and suburb.', 'لطفاً نام کامل و منطقه سکونت خود را بنویسید.'), $ajax, $fa, 422);
 if (!preg_match('/^\+?[0-9 ()\-]{8,24}$/', $mobile) || preg_match_all('/\d/', $mobile) < 8) done(false, $t('Please check your mobile number.', 'لطفاً شماره موبایل خود را بررسی کنید.'), $ajax, $fa, 422);
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) done(false, $t('Please check your email address, or leave it empty.', 'لطفاً ایمیل خود را بررسی کنید، یا آن را خالی بگذارید.'), $ajax, $fa, 422);
@@ -68,14 +70,16 @@ try {
     $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
     $pdo->exec('PRAGMA busy_timeout=4000;');
     $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT, status TEXT NOT NULL DEFAULT 'new')");
-    $pdo->prepare('INSERT INTO members(name, mobile, email, suburb, kind, kids, plang, via, vol, created) VALUES(?,?,?,?,?,?,?,?,?,?)')
-        ->execute([$name, $mobile, $email, $suburb, $kind, json_encode($kids, JSON_UNESCAPED_UNICODE), $plang, $via, $vol, date('c')]);
+    if (!in_array('plan', array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name'), true)) $pdo->exec('ALTER TABLE members ADD COLUMN plan INTEGER NOT NULL DEFAULT 0');
+    $pdo->prepare('INSERT INTO members(name, mobile, email, suburb, kind, kids, plang, via, vol, created, plan) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$name, $mobile, $email, $suburb, $kind, json_encode($kids, JSON_UNESCAPED_UNICODE), $plang, $via, $vol, date('c'), $plan]);
+    $ref = 'M-' . (1000 + (int)$pdo->lastInsertId());  // the member number the family writes in the bank description
 } catch (Throwable $e) { done(false, $sorry, $ajax, $fa, 500); }
 // a short note to the Maktab's mailbox. The private details stay in the portal, not in the email.
 $subject = 'New membership request: ' . $name;
-$text = "Someone asked to become a member through the form on maktabalzahra.org.au\n\nName: $name\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nSent: " . date('j M Y, g:i a') . "\n\nPlease approve or decline it in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
+$text = "Someone asked to become a member through the form on maktabalzahra.org.au\n\nName: $name\nMember number: $ref\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nSent: " . date('j M Y, g:i a') . "\n\nPlease approve or decline it in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
 $head = "From: Maktab Alzahra website <" . TO . ">\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
 $test = getenv('CONTACT_TEST_FILE');
 if ($test) file_put_contents($test, json_encode(['to' => TO, 'subject' => $subject, 'head' => $head, 'text' => $text], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
 else @mail(TO, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $head, '-f' . TO);
-done(true, $thanks, $ajax, $fa);
+done(true, $thanks, $ajax, $fa, 200, $ref);
