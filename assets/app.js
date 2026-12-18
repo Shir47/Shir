@@ -271,9 +271,9 @@
 })();
 (function(){var w=document.querySelector('[data-wlc]');if(!w)return;
   var force=/[?&]wlc=1\b/.test(location.search),seen=false;
-  try{seen=!!localStorage.getItem('mz_wlc3')}catch(e){}
+  try{seen=!!sessionStorage.getItem('mz_wlc3')}catch(e){}
   if(!force&&(seen||Date.now()>Date.UTC(2026,11,27)||/[?&]static\b/.test(location.search)))return;
-  try{localStorage.setItem('mz_wlc3','1')}catch(e){}
+  try{sessionStorage.setItem('mz_wlc3','1')}catch(e){}
   var last=document.activeElement,t;
   var close=function(){if(w.hidden)return;clearTimeout(t);w.classList.add('out');setTimeout(function(){w.hidden=true;document.documentElement.classList.remove('wlc-on');if(last&&last.focus)try{last.focus({preventScroll:true})}catch(e){}},350)};
   w.hidden=false;document.documentElement.classList.add('wlc-on');
