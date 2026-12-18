@@ -1688,3 +1688,6 @@ html.wlc-on .navwrap,html.wlc-on .moodbar,html.wlc-on .liveb{visibility:hidden}
 .wlc-x{position:absolute;top:max(14px,env(safe-area-inset-top));inset-inline-end:14px;width:46px;height:46px;border-radius:50%;border:1.5px solid rgba(243,220,152,.8);background:rgba(4,30,22,.78);color:#fff;display:grid;place-items:center;cursor:pointer;padding:0;z-index:2;box-shadow:0 6px 20px -6px rgba(0,0,0,.7)}
 .wlc-x svg{width:22px;height:22px}
 .wlc-x:hover{background:#0a3f24}
+.wlc-c{z-index:3}
+.wlc-c i{box-shadow:0 1px 4px rgba(0,0,0,.35);opacity:1}
+.wlc-x{z-index:4}
