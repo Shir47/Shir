@@ -957,14 +957,14 @@ if ($p === 'members') {
         if (!$m || strlen($n) < 10) { flash(t('This member has no mobile number that works on WhatsApp.', 'این عضو شماره‌ای ندارد که در واتساپ کار کند.'), 'bad'); go(url('members')); }
         if (!preg_match('/^[a-f0-9]{24}$/', (string)$m['tok'])) $m['tok'] = bill_tok($pdo, $m);
         q('UPDATE members SET welcomed=? WHERE id=?', [date('c'), $m['id']]); logit('Sent a welcome on WhatsApp', $m['name']);
-        go('https://wa.me/' . $n . '?text=' . rawurlencode(bill_welcome($pdo, $m, $m['plang'] === 'fa')[1]));
+        go('https://wa.me/' . $n . '?text=' . rawurlencode(bill_welcome($pdo, $m, false)[1]));
     }
     if ($POST && in_array(post('do'), ['ok', 'del', 'wel'], true)) {
         $m = one('SELECT * FROM members WHERE id=?', [(int)post('id')]);
         if ($m && ((post('do') === 'ok' && $m['status'] !== 'ok') || (post('do') === 'wel' && $m['status'] === 'ok'))) {
             if (!preg_match('/^[a-f0-9]{24}$/', (string)$m['tok'])) $m['tok'] = bill_tok($pdo, $m);
             if ($m['status'] !== 'ok') { q("UPDATE members SET status='ok', seen=1 WHERE id=?", [$m['id']]); logit('Approved a member', $m['name']); }
-            [$sub, $txt, $html] = bill_welcome($pdo, $m, $m['plang'] === 'fa');   // the welcome, in the language the member chose
+            [$sub, $txt, $html] = bill_welcome($pdo, $m, false);   // the welcome is always in English (the Maktab asked for this)
             $sent = bill_mail((string)$m['email'], $sub, $txt, $html);
             if ($sent) { q('UPDATE members SET welcomed=? WHERE id=?', [date('c'), $m['id']]); logit('Emailed a welcome', $m['name']); }
             flash($sent ? (post('do') === 'ok' ? t('Approved. The welcome email was sent to the member.', 'تأیید شد. ایمیل خوش‌آمدید به عضو فرستاده شد.') : t('The welcome email was sent.', 'ایمیل خوش‌آمدید فرستاده شد.')) : t('Approved. This member gave no email, so please tap “Send welcome on WhatsApp” on their card.', 'تأیید شد. این عضو ایمیل نداده است، لطفاً روی کارت او «فرستادن خوش‌آمدید در واتساپ» را بزنید.'), 'ok');
