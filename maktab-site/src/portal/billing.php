@@ -34,7 +34,7 @@ function bill_pdo(): PDO {
 function bill_schema(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT, status TEXT NOT NULL DEFAULT 'new')");
     $cols = array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name');
-    foreach (['plan' => 'INTEGER NOT NULL DEFAULT 0', 'freq' => "TEXT NOT NULL DEFAULT 'w'", 'tok' => "TEXT NOT NULL DEFAULT ''", 'bill_from' => "TEXT NOT NULL DEFAULT ''"] as $c => $def)
+    foreach (['plan' => 'INTEGER NOT NULL DEFAULT 0', 'freq' => "TEXT NOT NULL DEFAULT 'w'", 'tok' => "TEXT NOT NULL DEFAULT ''", 'bill_from' => "TEXT NOT NULL DEFAULT ''", 'welcomed' => "TEXT NOT NULL DEFAULT ''"] as $c => $def)
         if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE members ADD COLUMN $c $def");
     $pdo->exec("CREATE TABLE IF NOT EXISTS invoices(id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL, plan INTEGER NOT NULL, freq TEXT NOT NULL, amount INTEGER NOT NULL, p_from TEXT NOT NULL, p_to TEXT NOT NULL, due TEXT NOT NULL, created TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS inv_m ON invoices(member_id, p_from);
@@ -143,10 +143,43 @@ function bill_msg(PDO $pdo, array $m, bool $fa): string {
         ? "سلام " . $m['name'] . "،\n\nصورت‌حساب عضویت مکتب وان شما آماده است" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nلطفاً هنگام انتقال بانکی، همیشه شماره مرجع خود را در توضیح بنویسید: $ref\n\nمکتب الزهرا"
         : "Salaam " . $m['name'] . ",\n\nYour Maktab ONE membership invoice is ready" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nWhen you pay by bank transfer, please always write your reference in the description: $ref\n\nMaktab Alzahra SA";
 }
-function bill_mail(string $to, string $sub, string $txt): bool {
+function bill_mail(string $to, string $sub, string $txt, string $html = ''): bool {
     if ($to === '' || !filter_var($to, FILTER_VALIDATE_EMAIL)) return false;
-    $from = 'info@maktabalzahra.org.au';
-    $head = "From: Maktab Alzahra SA <$from>\r\nReply-To: $from\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
+    $from = 'info@maktabalzahra.org.au'; $body = $txt;
+    $head = "From: Maktab Alzahra SA <$from>\r\nReply-To: $from\r\nMIME-Version: 1.0\r\n";
+    if ($html !== '') {   // a designed email, with the plain words kept for mail apps that do not show designs
+        $bd = 'mz' . bin2hex(random_bytes(8)); $head .= "Content-Type: multipart/alternative; boundary=\"$bd\"";
+        $body = "--$bd\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($txt)) . "--$bd\r\nContent-Type: text/html; charset=UTF-8\r\nContent-Transfer-Encoding: base64\r\n\r\n" . chunk_split(base64_encode($html)) . "--$bd--\r\n";
+    } else $head .= "Content-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
     $test = getenv('CONTACT_TEST_FILE');
-    return $test ? (bool)file_put_contents($test, json_encode(['to' => $to, 'subject' => $sub, 'text' => $txt], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND) : @mail($to, '=?UTF-8?B?' . base64_encode($sub) . '?=', $txt, $head, '-f' . $from);
+    return $test ? (bool)file_put_contents($test, json_encode(['to' => $to, 'subject' => $sub, 'text' => $txt, 'html' => $html], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND) : @mail($to, '=?UTF-8?B?' . base64_encode($sub) . '?=', $body, $head, '-f' . $from);
+}
+// the welcome a member gets when an admin approves them => [subject, plain words (also the WhatsApp message), designed email]
+function bill_welcome(PDO $pdo, array $m, bool $fa): array {
+    $e = fn($s): string => htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
+    $ref = bill_ref((int)$m['id']); $has = isset(BILL_PLANS[(int)$m['plan']]); $l = $fa ? 'fa' : 'en';
+    $link = $has ? bill_link($pdo, $m, $l) : ''; $app = 'https://maktabalzahra.org.au/portal/?p=app&lang=' . $l; $wa = 'https://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x';
+    $ev = $fa ? ['w' => 'هر هفته', 'h' => 'هر شش ماه', 'y' => 'هر سال'] : ['w' => 'every week', 'h' => 'every 6 months', 'y' => 'every year'];
+    $plan = $has ? bill_money(bill_amount((int)$m['plan'], (string)$m['freq'])) . ' ' . ($ev[(string)$m['freq']] ?? '') . ' (' . bill_plan_text((int)$m['plan'], '', $fa) . ')' : '';
+    $sub = $fa ? 'به مکتب الزهرا خوش آمدید. عضویت شما تأیید شد' : 'Welcome to Maktab Alzahra SA. Your membership is confirmed';
+    $txt = $fa
+        ? "سلام " . $m['name'] . "،\n\nعضویت شما در مکتب وان تأیید شد. به خانواده مکتب الزهرا خوش آمدید.\n\nشماره عضویت شما: $ref" . ($has ? "\nپلان شما: $plan\n\nصورت‌حساب و طریقه پرداخت:\n$link\n\nهنگام انتقال بانکی، همیشه $ref را در توضیح بنویسید." : '') . "\n\nبرنامه مکتب را بگیرید:\n$app\n\nکانال واتساپ برای اعلان‌ها:\n$wa\n\nمکتب الزهرا، ادلاید\n0414 012 964"
+        : "Salaam " . $m['name'] . ",\n\nYour Maktab ONE membership is confirmed. Welcome to the Maktab Alzahra family.\n\nYour member number: $ref" . ($has ? "\nYour plan: $plan\n\nYour invoice and how to pay:\n$link\n\nWhen you pay by bank transfer, always write $ref in the description." : '') . "\n\nGet the Maktab app:\n$app\n\nWhatsApp channel for news:\n$wa\n\nMaktab Alzahra SA, Adelaide\n0414 012 964";
+    $T = fn(string $en, string $dari): string => $fa ? $dari : $en; $al = $fa ? 'right' : 'left';
+    $font = $fa ? "Tahoma,'Segoe UI',Arial,sans-serif" : "'Segoe UI',Helvetica,Arial,sans-serif";
+    $btn = fn(string $href, string $lab, string $bg, string $fg) => '<a href="' . $e($href) . '" style="display:inline-block;background:' . $bg . ';color:' . $fg . ';font-weight:bold;font-size:16px;text-decoration:none;padding:14px 26px;border-radius:999px">' . $lab . '</a>';
+    $row = fn(string $k, string $v) => '<tr><td style="padding:10px 0;border-bottom:1px solid #dfe8e4;color:#4a5d6d;font-size:14px">' . $k . '</td><td style="padding:10px 0;border-bottom:1px solid #dfe8e4;font-weight:bold;font-size:16px;text-align:' . ($fa ? 'left' : 'right') . '">' . $v . '</td></tr>';
+    $html = '<!doctype html><html lang="' . $l . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>' . $e($sub) . '</title></head>'
+        . '<body style="margin:0;padding:0;background:#eef3f1"><table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#eef3f1"><tr><td align="center" style="padding:24px 12px">'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="max-width:560px;background:#ffffff;border-radius:18px;overflow:hidden;font-family:' . $font . ';color:#10263b;text-align:' . $al . '" dir="' . ($fa ? 'rtl' : 'ltr') . '">'
+        . '<tr><td style="background:#0f5a33;padding:26px 28px" align="center"><img src="https://maktabalzahra.org.au/portal/icon-192.png" width="64" height="64" alt="" style="border-radius:16px;display:block;margin:0 auto 10px"><div style="color:#f3dc98;font-size:13px;letter-spacing:2px;font-weight:bold">MAKTAB ONE</div><div style="color:#ffffff;font-size:24px;font-weight:bold;line-height:1.3;margin-top:6px">' . $T('Welcome to the Maktab family', 'به خانواده مکتب خوش آمدید') . '</div></td></tr>'
+        . '<tr><td style="padding:28px"><p style="margin:0 0 12px;font-size:17px;line-height:1.6">' . $T('Salaam', 'سلام') . ' <b>' . $e($m['name']) . '</b>' . $T(',', '،') . '</p><p style="margin:0 0 20px;font-size:16px;line-height:1.7;color:#33475b">' . $T('Your Maktab ONE membership is <b style="color:#0f5a33">confirmed</b>. Thank you for supporting Maktab Alzahra.', 'عضویت شما در مکتب وان <b style="color:#0f5a33">تأیید شد</b>. تشکر از حمایت شما از مکتب الزهرا.') . '</p>'
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#0f5a33;border-radius:14px"><tr><td style="padding:18px 20px;color:#d9ecdf;font-size:14px">' . $T('Your member number and payment reference', 'شماره عضویت و مرجع پرداخت شما') . '<div dir="ltr" style="color:#f3dc98;font-size:30px;font-weight:bold;letter-spacing:2px;margin-top:4px;text-align:' . $al . '">' . $ref . '</div></td></tr></table>'
+        . ($has ? '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="margin:16px 0 4px">' . $row($T('Your plan', 'پلان شما'), '<span dir="ltr">' . bill_money(bill_amount((int)$m['plan'], (string)$m['freq'])) . '</span> ' . ($ev[(string)$m['freq']] ?? '')) . $row($T('Children', 'فرزندان'), $e(bill_plan_text((int)$m['plan'], '', $fa))) . $row($T('How to pay', 'طریقه پرداخت'), $T('Bank transfer', 'انتقال بانکی')) . '</table>'
+            . '<p style="margin:14px 0 20px;padding:14px 16px;background:#fbefc9;border-radius:12px;font-size:15px;line-height:1.6;color:#4d3a08">' . $T('When you pay, always write', 'هنگام پرداخت، همیشه') . ' <b dir="ltr">' . $ref . '</b> ' . $T('in the bank description, so the Maktab knows the payment is yours.', 'را در توضیح بانک بنویسید تا مکتب بداند پرداخت از شماست.') . '</p>'
+            . '<p style="margin:0 0 26px" align="center">' . $btn($link, $T('View my invoice', 'دیدن صورت‌حساب'), '#0f5a33', '#ffffff') . '</p>' : '<p style="margin:16px 0 24px;font-size:15px;line-height:1.6;color:#33475b">' . $T('The Maktab will send your invoice soon.', 'مکتب به زودی صورت‌حساب شما را می‌فرستد.') . '</p>')
+        . '<table role="presentation" width="100%" cellpadding="0" cellspacing="0" style="background:#f1f6f4;border-radius:14px"><tr><td style="padding:18px 20px"><div style="font-weight:bold;font-size:16px">' . $T('Get the Maktab app', 'برنامه مکتب را بگیرید') . '</div><div style="font-size:14.5px;line-height:1.6;color:#4a5d6d;margin:4px 0 12px">' . $T('Classes, notices and your children’s progress on your phone. Free.', 'کلاس‌ها، اعلان‌ها و پیشرفت فرزندان شما روی موبایل. رایگان.') . '</div>' . $btn($app, $T('Get the app', 'گرفتن برنامه'), '#f3dc98', '#0a3f24') . '</td></tr></table>'
+        . '<p style="margin:20px 0 0;font-size:15px;line-height:1.6;color:#33475b">' . $T('For news and programs, join our', 'برای خبرها و برنامه‌ها به') . ' <a href="' . $wa . '" style="color:#0f5a33;font-weight:bold">' . $T('WhatsApp channel', 'کانال واتساپ ما') . '</a>' . $T('.', ' بپیوندید.') . '</p></td></tr>'
+        . '<tr><td style="padding:18px 28px;background:#f6f9f8;border-top:1px solid #dfe8e4;font-size:13px;line-height:1.6;color:#6a7b89" align="center">Maktab Alzahra SA · Adelaide<br><a href="https://maktabalzahra.org.au/' . $l . '/" style="color:#0f5a33">maktabalzahra.org.au</a> · <span dir="ltr">0414 012 964</span><br>' . $T('You get this email because you joined Maktab ONE on our website.', 'این ایمیل را می‌گیرید چون در وب‌سایت ما عضو مکتب وان شدید.') . '</td></tr></table></td></tr></table></body></html>';
+    return [$sub, $txt, $html];
 }
