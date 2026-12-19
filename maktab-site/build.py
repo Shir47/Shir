@@ -903,7 +903,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=54">
+<link rel="stylesheet" href="{{A}}/style.css?v=55">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -950,7 +950,7 @@ def layout(slug, title, body):
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
 <script src="{{A}}/app.js?v=29"></script>
-<script src="{{A}}/mood.js?v=11"></script>
+<script src="{{A}}/mood.js?v=12"></script>
 </body>
 </html>
 '''
@@ -1055,7 +1055,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=54"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=55"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">

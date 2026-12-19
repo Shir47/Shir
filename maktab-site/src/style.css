@@ -1715,3 +1715,7 @@ html.wlc-on .appb{visibility:hidden}
 .mb-price em[hidden]{display:none}
 .mb-price em s{color:var(--muted);font-weight:500;margin-inline-end:6px}
 .mb-price em i{font-style:normal}
+
+/* home page: fireworks behind the words at the top */
+.hero-fw{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9}
+@media print{.hero-fw{display:none}}

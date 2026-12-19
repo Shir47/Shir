@@ -2,6 +2,31 @@
    The website itself never changes colour. A special day adds only two things:
    a slim bar at the top of every page, and a greeting screen once per visit.
    Needs people.js (MZP) and app.js (MZA). Preview with ?mood=<hijri month>-<day>, e.g. ?mood=6-3, or ?mood=off. */
+/* fireworks drawn on a canvas. box = the element to fill (the home page hero); without a box it fills the whole screen */
+window.MZFW=function(c,box){
+    var x=c.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,innerWidth<800?1.5:2),rockets=[],sparks=[],next=0,run=true,seen=true,max=box?3:5,gap=box?520:320;
+    var COL=['#d9a72e','#e9c765','#c98a12','#0f7a46','#1fa865','#e0709a','#2a9fd6'];
+    function size(){var de=box||document.documentElement;W=Math.min(de.clientWidth||innerWidth,2400);H=Math.min(de.clientHeight||innerHeight,box?1200:(screen.height||1400),1600);if(!W||!H){W=400;H=800}c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0)}
+    size();addEventListener('resize',size);
+    function launch(){rockets.push({x:W*(.12+Math.random()*.76),y:H+10,vy:-(H*.011+Math.random()*H*.004),ty:H*(.12+Math.random()*.38),c:COL[Math.random()*COL.length|0]})}
+    function burst(r){var n=70+(Math.random()*40|0),sp=2.8+Math.random()*2.2,c2=Math.random()<.5?r.c:COL[Math.random()*COL.length|0];
+      for(var i=0;i<n;i++){var a=i/n*Math.PI*2,v=sp*(.55+Math.random()*.6);sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.006+Math.random()*.007,c:i%3?r.c:c2})}}
+    function tick(t){
+      if(!run)return;try{
+      x.clearRect(0,0,W,H);
+      if(t>next&&rockets.length<max){launch();next=t+gap+Math.random()*520}
+      for(var i=rockets.length-1;i>=0;i--){var r=rockets[i];r.y+=r.vy;r.vy*=.985;
+        x.globalAlpha=.95;x.strokeStyle=r.c;x.lineWidth=2.6;x.lineCap='round';x.beginPath();x.moveTo(r.x,r.y-r.vy*3);x.lineTo(r.x,r.y);x.stroke();
+        if(r.y<=r.ty||r.vy>-1.2){burst(r);rockets.splice(i,1)}}
+      for(var j=sparks.length-1;j>=0;j--){var s=sparks[j];var ox=s.x,oy=s.y;s.vx*=.985;s.vy=s.vy*.985+.035;s.x+=s.vx;s.y+=s.vy;s.l-=s.d;
+        if(s.l<=0){sparks.splice(j,1);continue}
+        x.globalAlpha=Math.max(0,s.l);x.strokeStyle=s.c;x.lineWidth=2.4;x.lineCap='round';x.beginPath();x.moveTo(ox-s.vx*2.5,oy-s.vy*2.5);x.lineTo(s.x,s.y);x.stroke()}
+      x.globalAlpha=1;}catch(err){run=false;c.remove();return}requestAnimationFrame(tick)}
+    function go(){var r=!document.hidden&&seen;if(r&&!run){run=true;requestAnimationFrame(tick)}else run=r}
+    document.addEventListener('visibilitychange',go);
+    if(box&&window.IntersectionObserver)new IntersectionObserver(function(en){seen=en[0].isIntersecting;go()}).observe(box);
+    requestAnimationFrame(tick);
+};
 (function(){
   var A=window.MZA,D=window.MZP;if(!A||!D)return;
   var fa=A.fa,fd=A.fd,now=A.now,EV=D.EV,P=D.P;
@@ -41,26 +66,7 @@
     if(matchMedia('(prefers-reduced-motion:reduce)').matches||location.search.indexOf('static')>-1)return;
     var c=document.createElement('canvas');c.className='fireworks';c.setAttribute('aria-hidden','true');
     document.body.insertBefore(c,document.body.firstChild);
-    var x=c.getContext('2d'),W,H,dpr=Math.min(window.devicePixelRatio||1,innerWidth<800?1.5:2),rockets=[],sparks=[],next=0,run=true;
-    var COL=['#d9a72e','#e9c765','#c98a12','#0f7a46','#1fa865','#e0709a','#2a9fd6'];
-    function size(){var de=document.documentElement;W=Math.min(de.clientWidth||innerWidth,2400);H=Math.min(de.clientHeight||innerHeight,screen.height||1400,1600);if(!W||!H){W=400;H=800}c.width=W*dpr;c.height=H*dpr;c.style.width=W+'px';c.style.height=H+'px';x.setTransform(dpr,0,0,dpr,0,0)}
-    size();addEventListener('resize',size);
-    function launch(){rockets.push({x:W*(.12+Math.random()*.76),y:H+10,vy:-(H*.011+Math.random()*H*.004),ty:H*(.12+Math.random()*.38),c:COL[Math.random()*COL.length|0]})}
-    function burst(r){var n=70+(Math.random()*40|0),sp=2.8+Math.random()*2.2,c2=Math.random()<.5?r.c:COL[Math.random()*COL.length|0];
-      for(var i=0;i<n;i++){var a=i/n*Math.PI*2,v=sp*(.55+Math.random()*.6);sparks.push({x:r.x,y:r.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,l:1,d:.006+Math.random()*.007,c:i%3?r.c:c2})}}
-    function tick(t){
-      if(!run)return;try{
-      x.clearRect(0,0,W,H);
-      if(t>next&&rockets.length<5){launch();next=t+320+Math.random()*520}
-      for(var i=rockets.length-1;i>=0;i--){var r=rockets[i];r.y+=r.vy;r.vy*=.985;
-        x.globalAlpha=.95;x.strokeStyle=r.c;x.lineWidth=2.6;x.lineCap='round';x.beginPath();x.moveTo(r.x,r.y-r.vy*3);x.lineTo(r.x,r.y);x.stroke();
-        if(r.y<=r.ty||r.vy>-1.2){burst(r);rockets.splice(i,1)}}
-      for(var j=sparks.length-1;j>=0;j--){var s=sparks[j];var ox=s.x,oy=s.y;s.vx*=.985;s.vy=s.vy*.985+.035;s.x+=s.vx;s.y+=s.vy;s.l-=s.d;
-        if(s.l<=0){sparks.splice(j,1);continue}
-        x.globalAlpha=Math.max(0,s.l);x.strokeStyle=s.c;x.lineWidth=2.4;x.lineCap='round';x.beginPath();x.moveTo(ox-s.vx*2.5,oy-s.vy*2.5);x.lineTo(s.x,s.y);x.stroke()}
-      x.globalAlpha=1;}catch(err){run=false;c.remove();return}requestAnimationFrame(tick)}
-    document.addEventListener('visibilitychange',function(){run=!document.hidden;if(run)requestAnimationFrame(tick)});
-    requestAnimationFrame(tick);
+    window.MZFWon=1;MZFW(c,null);
     return;
   }
 
@@ -99,4 +105,14 @@
   o.onclick=close;setTimeout(close,6500);
   document.addEventListener('keydown',function(ev){if(ev.key==='Escape')close()});
   requestAnimationFrame(function(){o.classList.add('on')});
+})();
+
+/* home page on celebration days: the big picture at the top hides the page fireworks, so it gets its own, behind the words */
+(function(){
+  var h=document.querySelector('.hero.full');
+  if(!h||!window.MZFWon||!window.MZFW)return;   /* only on the celebration days when the other pages have fireworks too */
+  if(matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&](static|mood=off)/.test(location.search))return;
+  var c=document.createElement('canvas');c.className='hero-fw';c.setAttribute('aria-hidden','true');
+  var bg=h.querySelector('.hero-bg');if(bg&&bg.nextSibling)h.insertBefore(c,bg.nextSibling);else h.appendChild(c);
+  MZFW(c,h);
 })();
