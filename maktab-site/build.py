@@ -950,7 +950,7 @@ def layout(slug, title, body):
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
 <script src="{{A}}/app.js?v=29"></script>
-<script src="{{A}}/mood.js?v=12"></script>
+<script src="{{A}}/mood.js?v=13"></script>
 </body>
 </html>
 '''

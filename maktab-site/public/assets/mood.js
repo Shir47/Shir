@@ -109,10 +109,11 @@ window.MZFW=function(c,box){
 
 /* home page on celebration days: the big picture at the top hides the page fireworks, so it gets its own, behind the words */
 (function(){
-  var h=document.querySelector('.hero.full');
+  var bg=document.querySelector('.hero-bg'),h=bg&&bg.parentNode;   /* the top picture of any page */
   if(!h||!window.MZFWon||!window.MZFW)return;   /* only on the celebration days when the other pages have fireworks too */
   if(matchMedia('(prefers-reduced-motion:reduce)').matches||/[?&](static|mood=off)/.test(location.search))return;
   var c=document.createElement('canvas');c.className='hero-fw';c.setAttribute('aria-hidden','true');
-  var bg=h.querySelector('.hero-bg');if(bg&&bg.nextSibling)h.insertBefore(c,bg.nextSibling);else h.appendChild(c);
+  if(getComputedStyle(h).position==='static')h.style.position='relative';
+  if(bg.nextSibling)h.insertBefore(c,bg.nextSibling);else h.appendChild(c);
   MZFW(c,h);
 })();
