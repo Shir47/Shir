@@ -674,19 +674,36 @@ function nice_mark($m): string { return $m === null || $m === '' ? '' : rtrim(rt
 
 function page(string $title, string $body, string $active = ''): void {
     $u = me(); $fa = lang() === 'fa';
-    $links = [];
+    $links = []; $groups = [];
     if ($u && !$u['must_change'] && !tfa_must($u)) {
         $links[] = ['', t('Home', 'خانه')];
-        if ($u['role'] === 'admin') { $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $links[] = ['regs', t('Registrations', 'ثبت نام‌ها') . ($nr ? ' (' . $nr . ')' : '')]; $links[] = ['classes', t('Classes', 'صنف‌ها')]; $links[] = ['students', t('Students', 'شاگردان')]; $links[] = ['families', t('Families', 'خانواده‌ها')]; $links[] = ['notices', t('Notices', 'اعلان‌ها')]; $nm = (int)val("SELECT COUNT(*) FROM members WHERE status='new'"); $links[] = ['members', t('Members', 'اعضا') . ($nm ? ' (' . $nm . ')' : '')]; $links[] = ['pays', t('Payments', 'پرداخت‌ها')]; $links[] = ['events', t('Programs', 'برنامه‌ها')]; $links[] = ['onair', t('Live on website', 'پخش زنده')]; $links[] = ['visitors', t('Visitors', 'بازدیدکنندگان')]; $links[] = ['terms', t('Terms', 'ترم‌ها')]; $links[] = ['users', t('Staff accounts', 'حساب‌های کارمندان')]; $links[] = ['help', t('Login help', 'کمک ورود')]; $links[] = ['backup', t('Records and backup', 'سوابق و بک‌اپ')]; }
+        if ($u['role'] === 'admin') {
+            $nr = (int)val("SELECT COUNT(*) FROM registrations WHERE status='new'"); $nm = (int)val("SELECT COUNT(*) FROM members WHERE status='new'");
+            $groups = [
+                [t('People', 'افراد'), 'people', [['regs', t('Registrations', 'ثبت نام‌ها'), $nr], ['students', t('Students', 'شاگردان'), 0], ['families', t('Families', 'خانواده‌ها'), 0], ['members', t('Members', 'اعضا'), $nm]]],
+                [t('Classes', 'صنف‌ها'), 'cap', [['classes', t('Classes', 'صنف‌ها'), 0], ['terms', t('Terms', 'ترم‌ها'), 0], ['notices', t('Notices', 'اعلان‌ها'), 0]]],
+                [t('Payments', 'پرداخت‌ها'), 'file', [['pays', t('Payments', 'پرداخت‌ها'), 0]]],
+                [t('Website', 'وب‌سایت'), 'star', [['events', t('Programs', 'برنامه‌ها'), 0], ['onair', t('Live on website', 'پخش زنده'), 0], ['visitors', t('Visitors', 'بازدیدکنندگان'), 0]]],
+                [t('Settings', 'تنظیمات'), 'lock', [['users', t('Staff accounts', 'حساب‌های کارمندان'), 0], ['help', t('Login help', 'کمک ورود'), 0], ['backup', t('Records and backup', 'سوابق و بک‌اپ'), 0]]],
+            ];
+        }
         elseif (in_array($u['role'], STAFF, true)) $links[] = ['notices', t('Notices', 'اعلان‌ها')];
         else $links[] = ['progress', t('My progress', 'پیشرفت من')];
     }
     $q = $_GET; unset($q['lang']);
     $sw = fn(string $l) => './?' . h(http_build_query($q + ['lang' => $l]));
     $dark = !empty($_COOKIE['mz_dark']);
-    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"' . ($dark ? ' class="pp-dark"' : '') . '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="manifest" href="/portal/app-' . (AREA === 'staff' ? 'staff' : 'student') . '.json"><meta name="theme-color" content="#0f5a33"><link rel="apple-touch-icon" href="/portal/icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maktab"><link rel="stylesheet" href="/assets/style.css?v=26"><link rel="stylesheet" href="/portal/portal.css?v=34">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=14" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . (isset($_GET['emb']) && $active === 'chat' ? ' pp-emb' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
-    echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav">';
+    echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"' . ($dark ? ' class="pp-dark"' : '') . '><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>' . h($title) . ' | ' . t('Maktab Alzahra portal', 'پورتال مکتب الزهرا') . '</title><link rel="icon" href="/assets/logo-288.png"><link rel="manifest" href="/portal/app-' . (AREA === 'staff' ? 'staff' : 'student') . '.json"><meta name="theme-color" content="#0f5a33"><link rel="apple-touch-icon" href="/portal/icon-180.png"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Maktab"><link rel="stylesheet" href="/assets/style.css?v=26"><link rel="stylesheet" href="/portal/portal.css?v=35">' . (($_GET['p'] ?? '') === 'twostep' ? '<script src="/portal/qr.js?v=1" defer></script>' : '') . '<script src="/portal/live.js?v=14" defer></script></head><body class="pp' . ($fa ? ' fa' : '') . (isset($_GET['emb']) && $active === 'chat' ? ' pp-emb' : '') . '" data-sure="' . t('Are you sure?', 'مطمئن هستید؟') . '" data-show="' . t('Show', 'نمایش') . '" data-hide="' . t('Hide', 'پنهان') . '"' . ($u && !$u['must_change'] ? ' data-n="' . unseen((int)$u['id']) . '" data-new="' . t('New notification', 'اطلاعیه نو') . '"' : '') . '>';
+    echo '<div class="pp-top"><div class="pp-in"><a class="pp-brand" href="' . ($u ? url() : '/' . lang() . '/') . '"><img src="/assets/logo-160.webp" alt=""><span><b>' . t('Maktab Alzahra SA', 'مکتب الزهرا') . '</b><small>' . (AREA === 'staff' ? t('Staff portal', 'پورتال کارمندان') : t('Student portal', 'پورتال شاگردان')) . '</small></span></a><div class="pp-nav' . ($groups ? ' pp-g' : '') . '">';
     foreach ($links as [$p, $n]) echo '<a href="' . url($p) . '"' . ($active === $p ? ' class="on"' : '') . '>' . h($n) . '</a>';
+    $chev = '<svg class="pp-chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';
+    foreach ($groups as [$gn, $gi, $items]) {
+        $in = in_array($active, array_column($items, 0), true); $gc = array_sum(array_column($items, 2));
+        if (count($items) === 1) { echo '<a href="' . url($items[0][0]) . '"' . ($in ? ' class="on"' : '') . '>' . h($gn) . '</a>'; continue; }
+        echo '<details class="pp-dd pp-ng"><summary' . ($in ? ' class="on"' : '') . '>' . h($gn) . ($gc ? '<b>' . $gc . '</b>' : '') . $chev . '</summary><div class="pp-ngp">';
+        foreach ($items as [$ip, $il, $ic]) echo '<a href="' . url($ip) . '"' . ($active === $ip ? ' class="cur"' : '') . '><span>' . h($il) . '</span>' . ($ic ? '<b>' . $ic . '</b>' : '') . '</a>';
+        echo '</div></details>';
+    }
     echo '</div><div class="pp-mid"><span class="pp-lang" role="group" aria-label="Language"><a href="' . $sw('en') . '"' . ($fa ? '' : ' class="on"') . '>English</a><a href="' . $sw('fa') . '"' . ($fa ? ' class="on"' : '') . '>دری</a></span><a class="pp-moon" href="./?p=dark" title="' . ($dark ? t('Light look', 'حالت روشن') : t('Dark look', 'حالت تاریک')) . '" aria-label="' . ($dark ? t('Switch to the light look', 'تغییر به حالت روشن') : t('Switch to the dark look', 'تغییر به حالت تاریک')) . '"><svg class="pp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' . ($dark ? '<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>' : '<path d="M20 14.5A8 8 0 0 1 9.5 4a7 7 0 1 0 10.5 10.5z"/>') . '</svg></a></div><div class="pp-r">';
     if ($u && !$u['must_change']) {
         $nn = unseen((int)$u['id']); $nl = '';
@@ -714,6 +731,16 @@ function page(string $title, string $body, string $active = ''): void {
         $bb[] = ['inbox', 'bell', t('Alerts', 'اطلاعیه‌ها'), ''];
         echo '<nav class="pp-bb" aria-label="' . t('Quick menu', 'منوی سریع') . '">';
         foreach ($bb as [$bp, $bi, $bn, $bh]) echo '<a href="' . url($bp) . $bh . '"' . ($bh === '' && $cur === $bp ? ' class="on"' : '') . '>' . ico($bi) . ($bp === 'inbox' && $nn ? '<b>' . ($nn > 99 ? '99+' : $nn) . '</b>' : '') . '<span>' . h($bn) . '</span></a>';
+        if ($groups) {
+            $gt = 0; foreach ($groups as $g) $gt += array_sum(array_column($g[2], 2));
+            echo '<details class="pp-dd pp-bbm"><summary' . (in_array($cur, ['', 'regs', 'students', 'inbox'], true) ? '' : ' class="on"') . '><svg class="pp-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>' . ($gt ? '<b>' . $gt . '</b>' : '') . '<span>' . t('Menu', 'منو') . '</span></summary><div class="pp-bbp"><h3>' . t('Menu', 'منو') . '</h3>';
+            foreach ($groups as [$gn, $gi, $items]) {
+                echo '<div class="pp-bbg"><h4>' . ico($gi) . ' ' . h($gn) . '</h4><div>';
+                foreach ($items as [$ip, $il, $ic]) echo '<a href="' . url($ip) . '"' . ($cur === $ip ? ' class="cur"' : '') . '><span>' . h($il) . '</span>' . ($ic ? '<b>' . $ic . '</b>' : '') . '</a>';
+                echo '</div></div>';
+            }
+            echo '</div></details>';
+        }
         echo '</nav>';
         $csid = chat_sid($u); if ($active !== 'chat' && chat_rooms($u, $csid)) { $cu = chat_unread($u, $csid); echo '<a class="pp-fab" href="' . url('chat') . '" data-fab="' . url('chat', ['emb' => 1]) . '" data-x="' . t('Close chat', 'بستن گفتگو') . '" title="' . t('Chat', 'گفتگو') . '" aria-label="' . t('Chat', 'گفتگو') . '">' . ico('chat') . '<b' . ($cu ? '' : ' hidden') . '>' . ($cu > 99 ? '99+' : $cu) . '</b></a>'; }
     }
