@@ -108,7 +108,7 @@
 // contact form: sends without leaving the page and keeps the text if something goes wrong
 (function(){var f=document.querySelector('[data-cform]');if(!f||!window.fetch||!window.FormData)return;var m=f.querySelector('.cf-msg'),b=f.querySelector('button');
   f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f);d.append('ajax','1');b.disabled=true;m.className='cf-msg';m.textContent=f.getAttribute('data-wait');
-    fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className='cf-msg '+(j.ok?'ok':'bad');if(j.ok){f.reset();var dn=f.parentNode.querySelector('[data-done]');if(dn){f.hidden=true;dn.hidden=false;dn.focus({preventScroll:true});window.scrollTo(0,Math.max(0,dn.getBoundingClientRect().top+window.pageYOffset-170))}}})
+    fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className='cf-msg '+(j.ok?'ok':'bad');if(j.ok){f.reset();var dn=f.parentNode.querySelector('[data-done]');if(dn){if(j.ref&&/^M-\d+$/.test(j.ref)){var mr=dn.querySelector('[data-mref]');if(mr){mr.querySelector('b').textContent=j.ref;mr.hidden=false}var bl=dn.querySelector('a[data-bill]');if(bl&&j.bill&&/^https?:\/\/[^\/]+\/portal\/bill\.php\?k=[a-f0-9]{24}(&lang=(en|fa))?$/.test(j.bill))bl.href=j.bill}f.hidden=true;dn.hidden=false;dn.focus({preventScroll:true});window.scrollTo(0,Math.max(0,dn.getBoundingClientRect().top+window.pageYOffset-170))}}})
     .catch(function(){m.textContent=f.getAttribute('data-fail');m.className='cf-msg bad'}).then(function(){b.disabled=false})})})();
 // search bar: looks through a small list of the public pages, made when the site is built
 (function(){var box=document.querySelector('.srch');if(!box)return;
@@ -290,4 +290,12 @@
   if(have||!phone||/[?&]static\b/.test(location.search))return;
   b.hidden=false;
   b.querySelector('[data-appb-x]').addEventListener('click',function(){b.hidden=true;try{localStorage.setItem('mz_appx','1')}catch(e){}});
+})();
+
+(function(){var m=/[?&]plan=(30|40|50)\b/.exec(location.search),i=m&&document.querySelector('input[name="plan"][value="'+m[1]+'"]');if(i)i.checked=true;
+  var pr=document.querySelector('[data-price]');if(pr){var up=function(){var a=document.querySelector('input[name="plan"]:checked'),f=document.querySelector('input[name="freq"]:checked');if(!a||!f)return;var w=+a.value,T={h:{30:740,40:990,50:1230},y:{30:1400,40:1870,50:2340}},v=T[f.value]?T[f.value][w]:w,full=w*(f.value==='y'?52:f.value==='h'?26:1),mn=function(n){return '$'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')};pr.querySelector('b').textContent=mn(v);pr.querySelector('span').textContent=pr.getAttribute('data-'+f.value);var ws=pr.querySelector('[data-was]');if(ws){ws.hidden=full<=v;ws.querySelector('s').textContent=mn(full);ws.querySelector('i').textContent=mn(full-v)}};
+    [].forEach.call(document.querySelectorAll('input[name="plan"],input[name="freq"]'),function(x){x.addEventListener('change',up)});up();var fm=pr.closest('form');if(fm)fm.addEventListener('reset',function(){setTimeout(up,0)})}
+  var r=/[?&]ref=(M-\d{4,7})\b/.exec(location.search),b=document.querySelector('[data-pref]');if(!r||!b)return;
+  var t='Maktab ONE '+r[1];b.textContent=t;var c=document.querySelector('[data-prefc]');if(c)c.setAttribute('data-copy',t);
+  var n=document.querySelector('[data-prefn]'),y=document.querySelector('[data-prefy]');if(n&&y){n.hidden=true;y.hidden=false}
 })();
