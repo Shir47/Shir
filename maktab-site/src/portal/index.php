@@ -638,6 +638,34 @@ if ($p === 'users') {
 /* ---------- admin: family logins (one sign-in for all the children of a family) ---------- */
 if ($p === 'families') {
     need('admin');
+    // is this family a Maktab ONE member? matched by phone number or email against the members list
+    $mem = ['ok' => [], 'new' => []];
+    foreach (all("SELECT mobile, email, status FROM members") as $m) { $k = $m['status'] === 'ok' ? 'ok' : 'new'; $mem[$k][norm_phone((string)$m['mobile'])] = 1; if ((string)$m['email'] !== '') $mem[$k][strtolower((string)$m['email'])] = 1; }
+    $memstate = function (array $f) use ($mem): string {
+        $keys = array_filter([norm_phone((string)$f['login']), norm_phone((string)$f['phone']), strtolower((string)$f['email'])], fn($v) => $v !== '');
+        foreach (['ok', 'new'] as $st) foreach ($keys as $k) if (isset($mem[$st][$k])) return $st;
+        return 'no';
+    };
+    $invite = function (array $f): array {
+        $txt = "Salaam " . $f['name'] . ",\n\nYour children are registered at Maktab Alzahra, but your family is not yet a Maktab ONE member.\n\nWith one membership, all classes and family benefits are included, from \$30 a week per family.\n\nYou can join here. It takes about 2 minutes:\nhttps://maktabalzahra.org.au/en/membership/\n\nMaktab Alzahra SA, Adelaide\n0414 012 964";
+        return ['Become a Maktab ONE member', $txt];
+    };
+    if (isset($_GET['inv']) && hash_equals((string)$_SESSION['csrf'], (string)($_GET['t'] ?? ''))) {   // open WhatsApp with the invitation, and remember it was sent
+        $f = one("SELECT * FROM users WHERE id=? AND role='family'", [(int)$_GET['inv']]);
+        $n = $f ? preg_replace('/\D/', '', (string)$f['login']) : ''; if (str_starts_with((string)$n, '0')) $n = '61' . substr($n, 1);
+        if (!$f || strlen($n) < 10 || $memstate($f) !== 'no') { flash(t('This family cannot be invited on WhatsApp.', 'این خانواده را نمی‌توان در واتساپ دعوت کرد.'), 'bad'); go(url('families')); }
+        q('UPDATE users SET invited=? WHERE id=?', [date('c'), $f['id']]); logit('Invited a family to become a member (WhatsApp)', $f['name']);
+        go('https://wa.me/' . $n . '?text=' . rawurlencode($invite($f)[1]));
+    }
+    if ($POST && post('do') === 'invite') {
+        $f = one("SELECT * FROM users WHERE id=? AND role='family'", [(int)post('id')]);
+        if ($f && (string)$f['email'] !== '' && $memstate($f) === 'no') {
+            [$sub, $txt] = $invite($f);
+            if (bill_mail((string)$f['email'], $sub, $txt)) { q('UPDATE users SET invited=? WHERE id=?', [date('c'), $f['id']]); logit('Invited a family to become a member (email)', $f['name']); flash(t('The invitation email was sent to', 'ایمیل دعوت فرستاده شد به') . ' ' . h($f['name']) . '.'); }
+            else flash(t('The email could not be sent. Please try again.', 'ایمیل فرستاده نشد. لطفاً دوباره کوشش کنید.'), 'bad');
+        }
+        go(url('families', ($_GET['f'] ?? '') === 'nomem' ? ['f' => 'nomem'] : []));
+    }
     if ($POST) { fresh();
         $do = post('do'); $f = one("SELECT * FROM users WHERE id=? AND role='family'", [(int)post('id')]);
         $name = post('name', 80); $phone = post('phone', 30); $email = strtolower(post('email', 120));
@@ -662,13 +690,18 @@ if ($p === 'families') {
     }
     $open = (int)($_GET['open'] ?? 0);
     $b = '<div class="pp-head"><h1>' . t('Families', 'خانواده‌ها') . '</h1><p class="pp-mut">' . t('One login for a whole family. The parent signs in with their phone number or email and a password, then chooses which child to look at. One phone and one email can be used for one login only.', 'یک حساب برای تمام خانواده. والدین با شماره تلفن یا ایمیل و رمز وارد می‌شوند و بعد فرزند را انتخاب می‌کنند. یک تلفن و یک ایمیل فقط برای یک حساب استفاده می‌شود.') . '</p></div>';
-    $b .= '<div class="pp-card"><h2>' . t('New family login', 'حساب نو خانواده') . '</h2><form method="post" class="pp-row" action="' . url('families') . '">' . csrf() . '<input type="hidden" name="do" value="add"><label>' . t('Parent or guardian name', 'نام والدین یا سرپرست') . '<input name="name" required maxlength="80"></label><label>' . t('Phone (they sign in with it)', 'تلفن (با آن وارد می‌شوند)') . '<input name="phone" required maxlength="30" inputmode="tel" dir="ltr"></label><label>' . t('Email (optional)', 'ایمیل (اختیاری)') . '<input type="email" name="email" maxlength="120" dir="ltr"></label><button class="btn b1">' . t('Make family login', 'ساختن حساب خانواده') . '</button></form></div>';
     $fl = all("SELECT * FROM users WHERE role='family' ORDER BY name");
+    $nomem = 0; foreach ($fl as $k => $f) { $fl[$k]['ms'] = $memstate($f); if ($fl[$k]['ms'] === 'no' && $f['active']) $nomem++; }
+    $onlyNM = ($_GET['f'] ?? '') === 'nomem';
+    if ($nomem) $b .= '<div class="pp-card pp-nm"><a class="pp-chip ' . ($onlyNM ? 'aP' : 'aA') . '" style="text-decoration:none" href="' . url('families', $onlyNM ? [] : ['f' => 'nomem']) . '">' . $nomem . ' ' . ($nomem === 1 ? t('family is not a Maktab ONE member yet', 'خانواده هنوز عضو مکتب وان نیست') : t('families are not Maktab ONE members yet', 'خانواده هنوز عضو مکتب وان نیستند')) . ($onlyNM ? ' ×' : '') . '</a><p class="pp-mut sm">' . t('Tap to see only these families. Each one has buttons to invite them on WhatsApp or by email. The invitation is in English.', 'برای دیدن فقط این خانواده‌ها بزنید. هر کدام دکمه دعوت در واتساپ یا ایمیل دارد. دعوت‌نامه به انگلیسی است.') . '</p></div>';
+    if ($onlyNM) $fl = array_values(array_filter($fl, fn($f) => $f['ms'] === 'no' && $f['active']));
+    $b .= '<div class="pp-card"><h2>' . t('New family login', 'حساب نو خانواده') . '</h2><form method="post" class="pp-row" action="' . url('families') . '">' . csrf() . '<input type="hidden" name="do" value="add"><label>' . t('Parent or guardian name', 'نام والدین یا سرپرست') . '<input name="name" required maxlength="80"></label><label>' . t('Phone (they sign in with it)', 'تلفن (با آن وارد می‌شوند)') . '<input name="phone" required maxlength="30" inputmode="tel" dir="ltr"></label><label>' . t('Email (optional)', 'ایمیل (اختیاری)') . '<input type="email" name="email" maxlength="120" dir="ltr"></label><button class="btn b1">' . t('Make family login', 'ساختن حساب خانواده') . '</button></form></div>';
     $free = all("SELECT s.id, s.name, c.name AS cname, u.role AS urole FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users u ON u.id=s.parent_id WHERE s.active=1 ORDER BY s.name");
     foreach ($fl as $f) {
         $ks = all('SELECT s.*, c.name AS cname FROM students s LEFT JOIN classes c ON c.id=s.class_id WHERE s.parent_id=? ORDER BY s.name', [$f['id']]);
         $isopen = $open === (int)$f['id'];
-        $b .= '<div class="pp-card pp-fam' . ($f['active'] ? '' : ' off') . '"><div class="pp-wh"><span class="pp-pn">' . avatar(0, $f['name'], 'md') . '<span><b>' . h($f['name']) . '</b><small><span dir="ltr">' . h($f['login']) . '</span>' . ($f['email'] !== '' ? ' · <span dir="ltr">' . h($f['email']) . '</span>' : '') . ($f['active'] ? '' : ' · ' . t('switched off', 'خاموش')) . '</small></span></span><span class="pp-chip">' . count($ks) . ' ' . t('children', 'فرزند') . '</span></div>';
+        $b .= '<div class="pp-card pp-fam' . ($f['active'] ? '' : ' off') . '"><div class="pp-wh"><span class="pp-pn">' . avatar(0, $f['name'], 'md') . '<span><b>' . h($f['name']) . '</b><small><span dir="ltr">' . h($f['login']) . '</span>' . ($f['email'] !== '' ? ' · <span dir="ltr">' . h($f['email']) . '</span>' : '') . ($f['active'] ? '' : ' · ' . t('switched off', 'خاموش')) . '</small></span></span><span class="pp-fmc">' . ($f['ms'] === 'ok' ? '<span class="pp-chip aP">' . t('Member', 'عضو') . '</span>' : ($f['ms'] === 'new' ? '<span class="pp-chip aL">' . t('Asked to join, waiting for approval', 'درخواست عضویت داده، منتظر تأیید') . '</span>' : '<span class="pp-chip aA">' . t('Not a member', 'عضو نیست') . '</span>' . ((string)$f['invited'] !== '' ? '<span class="pp-chip aL">' . t('Invited', 'دعوت شد') . ' ' . h(nice_date($f['invited'])) . '</span>' : ''))) . '<span class="pp-chip">' . count($ks) . ' ' . t('children', 'فرزند') . '</span></span></div>';
+        if ($f['ms'] === 'no' && $f['active']) $b .= '<div class="pp-inv"><a class="btn b1 sm" target="_blank" rel="noopener" href="' . url('families', ['inv' => $f['id'], 't' => $_SESSION['csrf']]) . '">' . ico('chat') . ' ' . ((string)$f['invited'] !== '' ? t('Invite again on WhatsApp', 'دعوت دوباره در واتساپ') : t('Invite on WhatsApp', 'دعوت در واتساپ')) . '</a>' . ((string)$f['email'] !== '' ? '<form method="post" action="' . url('families', $onlyNM ? ['f' => 'nomem'] : []) . '">' . csrf() . '<input type="hidden" name="do" value="invite"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><button class="btn b2 sm">' . t('Email invite', 'دعوت با ایمیل') . '</button></form>' : '') . '</div>';
         foreach ($ks as $s) $b .= '<div class="pp-line"><span class="pp-pn">' . avatar(pid($s), $s['name'], 'sm') . '<span><b>' . h($s['name']) . '</b><small>' . h($s['cname'] ?? t('No class yet', 'هنوز صنف ندارد')) . ($s['active'] ? '' : ' · ' . t('Left', 'رفته')) . '</small></span></span><form method="post" action="' . url('families') . '">' . csrf() . '<input type="hidden" name="do" value="unlink"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><input type="hidden" name="student_id" value="' . (int)$s['id'] . '"><button class="pp-link bad">' . t('Take out', 'بیرون کردن') . '</button></form></div>';
         if (!$ks) $b .= '<p class="pp-mut">' . t('No children added yet.', 'هنوز فرزندی اضافه نشده.') . '</p>';
         $cand = []; foreach ($free as $s) if (!in_array((int)$s['id'], array_map(fn($x) => (int)$x['id'], $ks), true)) $cand[$s['id']] = $s['name'] . ($s['cname'] ? ' (' . $s['cname'] . ')' : '') . ($s['urole'] === 'family' ? ' - ' . t('in another family', 'در خانواده دیگر') : '');
