@@ -289,6 +289,8 @@
       if (j.n !== n) { n = j.n; show(n); }
     }).catch(function () {});
   }
+  // the X in the phone menu closes it
+  document.addEventListener('click', function (e) { var x = e.target.closest && e.target.closest('[data-shut]'); if (x) { var d = x.closest('details'); if (d) d.open = false; } });
   if (n > 0) document.title = '(' + n + ') ' + title;
   setInterval(poll, 12000);
   document.addEventListener('visibilitychange', function () { if (!document.hidden) poll(); });
