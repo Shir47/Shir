@@ -1147,3 +1147,11 @@ html.pp-dark .pp-main .pp-get img{filter:none}
 .pp-remind small{display:block;font-size:13.5px;color:var(--muted);line-height:1.45}
 .pp-remind em{flex:none;font-style:normal;font-weight:700;font-size:14.5px;background:#e5484d;color:#fff;padding:9px 16px;border-radius:999px}
 @media (max-width:640px){.pp-remind{flex-wrap:wrap;padding:14px}.pp-remind em{width:100%;text-align:center}}
+
+/* families: member or not, and the invitation buttons */
+.pp-fmc{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.pp-inv{display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin:4px 0 14px;padding:12px 14px;border-radius:14px;background:#fff4f2;border:1px dashed #f3c4bd}
+.pp-inv .btn .pp-ico{width:18px;height:18px;vertical-align:-4px}
+.pp-nm .pp-chip{font-size:14.5px;padding:7px 14px}
+.pp-nm p{margin:10px 0 0}
+@media (max-width:640px){.pp-fam .pp-wh{flex-direction:column;gap:10px}.pp-fmc{justify-content:flex-start}.pp-inv .btn,.pp-inv form{flex:1 1 100%}.pp-inv form .btn{width:100%}.pp-inv .btn{justify-content:center;text-align:center}}
