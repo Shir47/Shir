@@ -41,6 +41,8 @@ a{color:#0f5a33}
 [dir=rtl] .bl-lines thead th{letter-spacing:0}
 .bl-lines th:last-child,.bl-lines td:last-child{text-align:end;white-space:nowrap}
 .bl-lines tbody td span{display:block;font-size:14.5px;color:#4a5d6d}
+.bl-lines tbody td span.bl-save{display:inline-block;margin-top:6px;padding:3px 10px;border-radius:99px;background:#dff0e5;color:#0f5a33;font-weight:600}
+.bl-save i{font-style:normal}
 .bl-lines tbody td:last-child{font-weight:700;font-size:18px}
 .bl-lines tfoot th{font-weight:500;color:#4a5d6d;text-align:end;padding-inline-end:22px}
 .bl-lines tfoot td{font-weight:700}

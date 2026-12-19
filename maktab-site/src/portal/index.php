@@ -500,7 +500,7 @@ if ($p === 'backup') {
         $z = new ZipArchive(); $z->open($zf, ZipArchive::CREATE | ZipArchive::OVERWRITE);
         $z->addFile($snap, 'database/portal.sqlite');
         $safe = fn($x) => preg_match('/^[=+\-@\t\r]/', (string)$x) ? "'" . $x : (string)$x;
-        foreach (['students', 'classes', 'registrations', 'members', 'pays', 'invoices', 'payer_alias', 'events', 'visit_day', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
+        foreach (['students', 'classes', 'registrations', 'members', 'pays', 'invoices', 'payer_alias', 'member_notes', 'events', 'visit_day', 'attendance', 'work', 'work_done', 'exams', 'results', 'points', 'units', 'sessions', 'terms', 'notices', 'files', 'subs', 'sub_msgs', 'users'] as $tb) {
             $rows = all('SELECT * FROM ' . $tb); $mem = fopen('php://temp', 'w+'); fwrite($mem, "\xEF\xBB\xBF");
             $first = true;
             foreach ($rows as $r) { unset($r['pass']); if ($first) { fputcsv($mem, array_keys($r)); $first = false; } fputcsv($mem, array_map($safe, $r)); }
@@ -962,7 +962,7 @@ if ($p === 'members') {
             }
             flash($sent ? t('Approved. A welcome email was sent to the member.', 'تأیید شد. ایمیل خوش‌آمدید به عضو فرستاده شد.') : t('Approved. This member gave no email, so please send them a short welcome message yourself.', 'تأیید شد. این عضو ایمیل نداده است، لطفاً خودتان یک پیام کوتاه خوش‌آمدید بفرستید.'));
         } elseif ($m && post('do') === 'del') {
-            q('DELETE FROM pays WHERE member_id=?', [$m['id']]); q('DELETE FROM invoices WHERE member_id=?', [$m['id']]); q('DELETE FROM payer_alias WHERE member_id=?', [$m['id']]); q('DELETE FROM members WHERE id=?', [$m['id']]); logit($m['status'] === 'ok' ? 'Removed a member' : 'Declined a membership request', $m['name']);
+            q('DELETE FROM pays WHERE member_id=?', [$m['id']]); q('DELETE FROM invoices WHERE member_id=?', [$m['id']]); q('DELETE FROM payer_alias WHERE member_id=?', [$m['id']]); q('DELETE FROM member_notes WHERE member_id=?', [$m['id']]); q('DELETE FROM members WHERE id=?', [$m['id']]); logit($m['status'] === 'ok' ? 'Removed a member' : 'Declined a membership request', $m['name']);
             flash($m['status'] === 'ok' ? t('The member was removed.', 'عضو حذف شد.') : t('The request was declined and its details were deleted.', 'درخواست رد شد و معلومات آن حذف گردید.'));
         }
         go(url('members'));

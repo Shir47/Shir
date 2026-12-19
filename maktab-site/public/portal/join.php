@@ -38,7 +38,7 @@ $plang = ($_POST['plang'] ?? '') === 'fa' ? 'fa' : 'en';
 $via = in_array($_POST['via'] ?? '', ['wa', 'sms', 'email'], true) ? (string)$_POST['via'] : 'wa';
 $vol = ($_POST['vol'] ?? '') === '1' ? 1 : 0;
 $plan = in_array($_POST['plan'] ?? '', ['30', '40', '50'], true) ? (int)$_POST['plan'] : 0;
-$freq = in_array($_POST['freq'] ?? '', ['w', 'm', 'y'], true) ? (string)$_POST['freq'] : 'w';
+$freq = in_array($_POST['freq'] ?? '', ['w', 'h', 'y'], true) ? (string)$_POST['freq'] : 'w';
 if (!$plan) done(false, $t('Please choose your plan.', 'لطفاً پلان خود را انتخاب کنید.'), $ajax, $fa, 422);
 if ($name === '' || $suburb === '') done(false, $t('Please fill in your full name and suburb.', 'لطفاً نام کامل و منطقه سکونت خود را بنویسید.'), $ajax, $fa, 422);
 if (!preg_match('/^\+?[0-9 ()\-]{8,24}$/', $mobile) || preg_match_all('/\d/', $mobile) < 8) done(false, $t('Please check your mobile number.', 'لطفاً شماره موبایل خود را بررسی کنید.'), $ajax, $fa, 422);
@@ -79,7 +79,7 @@ try {
 } catch (Throwable $e) { done(false, $sorry, $ajax, $fa, 500); }
 // a short note to the Maktab's mailbox. The private details stay in the portal, not in the email.
 $subject = 'New membership request: ' . $name;
-$text = "Someone asked to become a member through the form on maktabalzahra.org.au\n\nName: $name\nMember number: $ref\nPlan: " . bill_money(bill_amount($plan, $freq)) . ' ' . ['w' => 'weekly', 'm' => 'monthly', 'y' => 'yearly'][$freq] . "\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nSent: " . date('j M Y, g:i a') . "\n\nPlease approve or decline it in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
+$text = "Someone asked to become a member through the form on maktabalzahra.org.au\n\nName: $name\nMember number: $ref\nPlan: " . bill_money(bill_amount($plan, $freq)) . ' ' . ['w' => 'weekly', 'h' => 'every 6 months', 'y' => 'yearly'][$freq] . "\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nSent: " . date('j M Y, g:i a') . "\n\nPlease approve or decline it in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
 $head = "From: Maktab Alzahra website <" . TO . ">\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
 $test = getenv('CONTACT_TEST_FILE');
 if ($test) file_put_contents($test, json_encode(['to' => TO, 'subject' => $subject, 'head' => $head, 'text' => $text], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);

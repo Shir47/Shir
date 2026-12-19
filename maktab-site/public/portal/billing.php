@@ -5,8 +5,15 @@
 declare(strict_types=1);
 const BILL_PLANS = [30 => 1, 40 => 2, 50 => 3];            // weekly price in dollars => number of children
 const BILL_BANK = ['name' => 'Australian Youths Alliance', 'bsb' => '065-167', 'acc' => '10581185'];
-function bill_amount(int $plan, string $freq): int {        // cents for one period (same price as weekly, no discount)
-    return $freq === 'y' ? $plan * 52 * 100 : ($freq === 'm' ? (int)round($plan * 52 / 12) * 100 : $plan * 100);
+const BILL_HALF = [30 => 740, 40 => 990, 50 => 1230];       // 6 months paid at once (about 5% off 26 weeks)
+const BILL_YEAR = [30 => 1400, 40 => 1870, 50 => 2340];     // a year paid at once (about 10% off 52 weeks)
+function bill_full(int $plan, string $freq): int {          // cents for one period at the plain weekly price
+    return $plan * 100 * ($freq === 'y' ? 52 : ($freq === 'h' ? 26 : 1));
+}
+function bill_amount(int $plan, string $freq): int {        // cents for one period: w = week, h = 6 months, y = year
+    if ($freq === 'y') return (BILL_YEAR[$plan] ?? $plan * 52) * 100;
+    if ($freq === 'h') return (BILL_HALF[$plan] ?? $plan * 26) * 100;
+    return $plan * 100;
 }
 function bill_ref(int $id): string { return 'M-' . (1000 + $id); }
 function bill_no(int $id): string { return 'INV-' . (10000 + $id); }
@@ -33,7 +40,9 @@ function bill_schema(PDO $pdo): void {
         CREATE INDEX IF NOT EXISTS inv_m ON invoices(member_id, p_from);
         CREATE TABLE IF NOT EXISTS pays(id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL, amount INTEGER NOT NULL, day TEXT NOT NULL, note TEXT DEFAULT '', payer TEXT DEFAULT '', src TEXT DEFAULT '', by_id INTEGER, at TEXT);
         CREATE INDEX IF NOT EXISTS pays_m ON pays(member_id, day);
-        CREATE TABLE IF NOT EXISTS payer_alias(k TEXT PRIMARY KEY, member_id INTEGER NOT NULL)");
+        CREATE TABLE IF NOT EXISTS payer_alias(k TEXT PRIMARY KEY, member_id INTEGER NOT NULL);
+        CREATE TABLE IF NOT EXISTS member_notes(id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL, kind TEXT NOT NULL, body TEXT NOT NULL, amount INTEGER NOT NULL DEFAULT 0, status TEXT NOT NULL DEFAULT 'open', by_id INTEGER, at TEXT, done_at TEXT DEFAULT '');
+        CREATE INDEX IF NOT EXISTS mnote_m ON member_notes(member_id)");
     $pc = array_column($pdo->query('PRAGMA table_info(pays)')->fetchAll(), 'name');
     foreach (['payer', 'src'] as $c) if (!in_array($c, $pc, true)) $pdo->exec("ALTER TABLE pays ADD COLUMN $c TEXT DEFAULT ''");
 }
@@ -56,7 +65,7 @@ function bill_sync(PDO $pdo, array $m): void {
     $start = $last ? (new DateTimeImmutable((string)$last))->modify('+1 day') : new DateTimeImmutable((string)$m['bill_from']);
     $today = new DateTimeImmutable(date('Y-m-d')); $ins = $pdo->prepare('INSERT INTO invoices(member_id, plan, freq, amount, p_from, p_to, due, created) VALUES(?,?,?,?,?,?,?,?)');
     for ($n = 0; $start <= $today && $n < 400; $n++) {
-        $next = $start->modify($freq === 'y' ? '+1 year' : ($freq === 'm' ? '+1 month' : '+7 days')); $end = $next->modify('-1 day');
+        $next = $start->modify($freq === 'y' ? '+1 year' : ($freq === 'h' ? '+6 months' : '+7 days')); $end = $next->modify('-1 day');
         $due = min($end, $start->modify('+7 days'));
         $ins->execute([$m['id'], $plan, $freq, bill_amount($plan, $freq), $start->format('Y-m-d'), $end->format('Y-m-d'), $due->format('Y-m-d'), date('c')]);
         $start = $next;
@@ -78,7 +87,7 @@ function bill_state(PDO $pdo, int $mid): array {
 function bill_plan_text(int $plan, string $freq, bool $fa): string {
     $k = BILL_PLANS[$plan] ?? 0;
     $c = $fa ? [1 => 'یک فرزند', 2 => 'دو فرزند', 3 => 'سه فرزند'][$k] ?? '' : [1 => '1 child', 2 => '2 children', 3 => '3 children'][$k] ?? '';
-    $f = $fa ? ['w' => 'هفته‌وار', 'm' => 'ماهانه', 'y' => 'سالانه'][$freq] ?? '' : ['w' => 'weekly', 'm' => 'monthly', 'y' => 'yearly'][$freq] ?? '';
+    $f = $fa ? ['w' => 'هفته‌وار', 'h' => 'شش‌ماهه', 'y' => 'سالانه'][$freq] ?? '' : ['w' => 'weekly', 'h' => '6 months', 'y' => 'yearly'][$freq] ?? '';
     return trim($c . ($c !== '' && $f !== '' ? ($fa ? '، ' : ', ') : '') . $f);
 }
 // ---- matching bank lines to members
@@ -115,6 +124,7 @@ function bill_alias_key(string $desc): string {             // the payer's words
 // => [member id or 0, 'ref' | 'alias' | 'name' | '']
 function bill_guess(PDO $pdo, string $desc, array $members): array {
     if (preg_match_all('/(?<![A-Z0-9])M\s*-?\s*(\d{4,6})(?!\d)/i', $desc, $r)) foreach ($r[1] as $n) { $id = (int)$n - 1000; if (isset($members[$id])) return [$id, 'ref']; }
+    if (preg_match_all('/INV\s*-?\s*(\d{5,7})(?!\d)/i', $desc, $r)) foreach ($r[1] as $n) { $s = $pdo->prepare('SELECT member_id FROM invoices WHERE id=?'); $s->execute([(int)$n - 10000]); $id = (int)$s->fetchColumn(); if ($id && isset($members[$id])) return [$id, 'ref']; }  // the invoice number works too
     $k = bill_alias_key($desc);
     if ($k !== '') { $s = $pdo->prepare('SELECT member_id FROM payer_alias WHERE k=?'); $s->execute([$k]); $id = (int)$s->fetchColumn(); if ($id && isset($members[$id])) return [$id, 'alias']; }
     $dw = array_flip(preg_split('/[^A-Z]+/', strtoupper($desc), -1, PREG_SPLIT_NO_EMPTY) ?: []); $best = 0; $bid = 0; $tie = false;
@@ -128,7 +138,7 @@ function bill_guess(PDO $pdo, string $desc, array $members): array {
 function bill_msg(PDO $pdo, array $m, bool $fa): string {
     $ref = bill_ref((int)$m['id']); $link = bill_link($pdo, $m, $fa ? 'fa' : 'en');
     $amt = isset(BILL_PLANS[(int)$m['plan']]) ? bill_money(bill_amount((int)$m['plan'], (string)$m['freq'])) : '';
-    $ev = $fa ? ['w' => 'هر هفته', 'm' => 'هر ماه', 'y' => 'هر سال'][(string)$m['freq']] ?? '' : ['w' => 'every week', 'm' => 'every month', 'y' => 'every year'][(string)$m['freq']] ?? '';
+    $ev = $fa ? ['w' => 'هر هفته', 'h' => 'هر شش ماه', 'y' => 'هر سال'][(string)$m['freq']] ?? '' : ['w' => 'every week', 'h' => 'every 6 months', 'y' => 'every year'][(string)$m['freq']] ?? '';
     return $fa
         ? "سلام " . $m['name'] . "،\n\nصورت‌حساب عضویت مکتب وان شما آماده است" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nلطفاً هنگام انتقال بانکی، همیشه شماره مرجع خود را در توضیح بنویسید: $ref\n\nمکتب الزهرا"
         : "Salaam " . $m['name'] . ",\n\nYour Maktab ONE membership invoice is ready" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nWhen you pay by bank transfer, please always write your reference in the description: $ref\n\nMaktab Alzahra SA";

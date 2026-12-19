@@ -568,7 +568,7 @@ def membership():
     def step(n, t):
         return f'<h3 class="mb-h"><i>{n}</i>{t}</h3>'
     return phead(L("Maktab ONE", "مکتب وان"), L("Join Maktab ONE", "به مکتب وان بپیوندید"),
-                 L("Fill in one short form for your family and get your invoice straight away. Pay weekly, monthly or yearly. From $30 a week per family.", "یک فورم کوتاه برای خانواده خود پر کنید و فوراً صورت‌حساب بگیرید. هفته‌وار، ماهانه یا سالانه پرداخت کنید. از ۳۰ دالر در هفته برای هر خانواده."),
+                 L("Fill in one short form for your family and get your invoice straight away. Pay weekly, or save by paying 6 months or a year at once. From $30 a week per family.", "یک فورم کوتاه برای خانواده خود پر کنید و فوراً صورت‌حساب بگیرید. هفته‌وار پرداخت کنید، یا با پرداخت شش‌ماهه یا سالانه صرفه‌جویی کنید. از ۳۰ دالر در هفته برای هر خانواده."),
                  "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
 <section class="secs"><div class="wrap">
   {one_steps(2)}
@@ -597,8 +597,8 @@ def membership():
       <p class="mb-q">{L("How many children come to classes?", "چند فرزند به کلاس‌ها می‌آیند؟")}</p>
       {chips("plan", [("30", L("1 child", "یک فرزند")), ("40", L("2 children", "دو فرزند")), ("50", L("3 children", "سه فرزند"))])}
       <p class="mb-q">{L("How would you like to pay?", "چگونه می‌خواهید پرداخت کنید؟")}</p>
-      {chips("freq", [("w", L("Weekly", "هفته‌وار")), ("m", L("Monthly", "ماهانه")), ("y", L("Yearly", "سالانه"))])}
-      <p class="mb-price" data-price data-w="{L("a week", "در هفته")}" data-m="{L("a month", "در ماه")}" data-y="{L("a year", "در سال")}"><b dir="ltr">$30</b> <span>{L("a week", "در هفته")}</span><small>{L("You get your invoice as soon as you send this form.", "به محض فرستادن این فورم، صورت‌حساب خود را می‌گیرید.")}</small></p>
+      {chips("freq", [("w", L("Weekly", "هفته‌وار")), ("h", L("6 months", "شش‌ماهه")), ("y", L("Yearly", "سالانه"))])}
+      <p class="mb-price" data-price data-w="{L("a week", "در هفته")}" data-h="{L("for 6 months", "برای شش ماه")}" data-y="{L("for a year", "برای یک سال")}"><b dir="ltr">$30</b> <span>{L("a week", "در هفته")}</span><em data-was hidden><s dir="ltr"></s> {L("You save", "صرفه‌جویی شما")} <i dir="ltr"></i></em><small>{L("You get your invoice as soon as you send this form.", "به محض فرستادن این فورم، صورت‌حساب خود را می‌گیرید.")}</small></p>
       {step(4, L("Staying in touch", "در ارتباط ماندن"))}
       <p class="mb-q">{L("Preferred language", "زبان دلخواه")}</p>
       {chips("plang", [("en", "English"), ("fa", "دری")], 0 if LANG == "en" else 1)}
@@ -903,7 +903,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=53">
+<link rel="stylesheet" href="{{A}}/style.css?v=54">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -949,7 +949,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=28"></script>
+<script src="{{A}}/app.js?v=29"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>
@@ -1055,7 +1055,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=53"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=54"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">

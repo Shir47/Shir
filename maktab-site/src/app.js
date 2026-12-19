@@ -293,7 +293,7 @@
 })();
 
 (function(){var m=/[?&]plan=(30|40|50)\b/.exec(location.search),i=m&&document.querySelector('input[name="plan"][value="'+m[1]+'"]');if(i)i.checked=true;
-  var pr=document.querySelector('[data-price]');if(pr){var up=function(){var a=document.querySelector('input[name="plan"]:checked'),f=document.querySelector('input[name="freq"]:checked');if(!a||!f)return;var w=+a.value,v=f.value==='y'?w*52:f.value==='m'?Math.round(w*52/12):w;pr.querySelector('b').textContent='$'+String(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');pr.querySelector('span').textContent=pr.getAttribute('data-'+f.value)};
+  var pr=document.querySelector('[data-price]');if(pr){var up=function(){var a=document.querySelector('input[name="plan"]:checked'),f=document.querySelector('input[name="freq"]:checked');if(!a||!f)return;var w=+a.value,T={h:{30:740,40:990,50:1230},y:{30:1400,40:1870,50:2340}},v=T[f.value]?T[f.value][w]:w,full=w*(f.value==='y'?52:f.value==='h'?26:1),mn=function(n){return '$'+String(n).replace(/\B(?=(\d{3})+(?!\d))/g,',')};pr.querySelector('b').textContent=mn(v);pr.querySelector('span').textContent=pr.getAttribute('data-'+f.value);var ws=pr.querySelector('[data-was]');if(ws){ws.hidden=full<=v;ws.querySelector('s').textContent=mn(full);ws.querySelector('i').textContent=mn(full-v)}};
     [].forEach.call(document.querySelectorAll('input[name="plan"],input[name="freq"]'),function(x){x.addEventListener('change',up)});up();var fm=pr.closest('form');if(fm)fm.addEventListener('reset',function(){setTimeout(up,0)})}
   var r=/[?&]ref=(M-\d{4,7})\b/.exec(location.search),b=document.querySelector('[data-pref]');if(!r||!b)return;
   var t='Maktab ONE '+r[1];b.textContent=t;var c=document.querySelector('[data-prefc]');if(c)c.setAttribute('data-copy',t);
