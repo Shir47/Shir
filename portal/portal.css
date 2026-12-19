@@ -850,7 +850,7 @@ body.pp>.pp-load.on{opacity:1;width:86%;transition:width 6s cubic-bezier(.1,.7,.
 @media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}
 /* dark look: the light pages are turned dark as a whole, then pictures and coloured blocks are turned back */
 html.pp-dark,html.pp-dark body.pp{background:#0b100e;color-scheme:dark}
-html.pp-dark .pp-main,html.pp-dark body.pp>.pp-bb,html.pp-dark .pp-foot,html.pp-dark .pp-ddp,html.pp-dark .pp-toast{filter:invert(.91) hue-rotate(180deg)}
+html.pp-dark .pp-main,html.pp-dark body.pp>.pp-bb>a,html.pp-dark .pp-bbm>summary,html.pp-dark .pp-bbp,html.pp-dark .pp-foot,html.pp-dark .pp-ddp,html.pp-dark .pp-toast{filter:invert(.91) hue-rotate(180deg)}
 html.pp-dark .pp-main img,html.pp-dark .pp-main .pp-av,html.pp-dark .pp-main audio,html.pp-dark .pp-main video,html.pp-dark .pp-ddp .pp-av,html.pp-dark .pp-main .pp-hero,html.pp-dark .pp-main .pp-inst,html.pp-dark .pp-main .pp-rxb,html.pp-dark .pp-main .pp-avg,html.pp-dark .pp-side{filter:invert(1) hue-rotate(180deg)}
 html.pp-dark .pp-main .pp-hero img,html.pp-dark .pp-main .pp-hero .pp-av,html.pp-dark .pp-main .pp-inst img,html.pp-dark .pp-side img{filter:none}
 html.pp-dark .pp-main *,html.pp-dark body.pp>.pp-bb,html.pp-dark .pp-ddp{box-shadow:none!important}
@@ -1155,3 +1155,6 @@ html.pp-dark .pp-main .pp-get img{filter:none}
 .pp-nm .pp-chip{font-size:14.5px;padding:7px 14px}
 .pp-nm p{margin:10px 0 0}
 @media (max-width:640px){.pp-fam .pp-wh{flex-direction:column;gap:10px}.pp-fmc{justify-content:flex-start}.pp-inv .btn,.pp-inv form{flex:1 1 100%}.pp-inv form .btn{width:100%}.pp-inv .btn{justify-content:center;text-align:center}}
+
+/* dark look: the bottom bar itself must not carry a filter, or the full-screen Menu inside it gets squeezed into the bar */
+html.pp-dark body.pp>.pp-bb{background:#171717;border-top-color:#2a2f2d}
