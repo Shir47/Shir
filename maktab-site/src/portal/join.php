@@ -5,6 +5,7 @@ declare(strict_types=1);
 date_default_timezone_set('Australia/Adelaide');
 const TO = 'info@maktabalzahra.org.au';
 const WA = 'https://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x';
+require __DIR__ . '/billing.php';
 header('X-Content-Type-Options: nosniff');
 header('Referrer-Policy: same-origin');
 header('Cache-Control: no-store');
@@ -12,14 +13,14 @@ header("Content-Security-Policy: default-src 'none'; style-src 'unsafe-inline'; 
 $fa = ($_POST['lang'] ?? '') === 'fa';
 $ajax = ($_POST['ajax'] ?? '') === '1';
 $t = fn(string $en, string $dari): string => $fa ? $dari : $en;
-function done(bool $ok, string $msg, bool $ajax, bool $fa, int $code = 200, string $ref = ''): never {
+function done(bool $ok, string $msg, bool $ajax, bool $fa, int $code = 200, string $ref = '', string $bill = ''): never {
     http_response_code($code);
-    if ($ajax) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => $ok, 'msg' => $msg] + ($ref !== '' ? ['ref' => $ref] : []), JSON_UNESCAPED_UNICODE); exit; }
+    if ($ajax) { header('Content-Type: application/json; charset=utf-8'); echo json_encode(['ok' => $ok, 'msg' => $msg] + ($ref !== '' ? ['ref' => $ref, 'bill' => $bill] : []), JSON_UNESCAPED_UNICODE); exit; }
     header('Content-Type: text/html; charset=utf-8');
     $back = '/' . ($fa ? 'fa' : 'en') . '/membership/';
     echo '<!doctype html><html lang="' . ($fa ? 'fa' : 'en') . '" dir="' . ($fa ? 'rtl' : 'ltr') . '"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Maktab Alzahra SA</title>'
         . '<body style="font:18px/1.6 system-ui,sans-serif;background:#f4f7f6;color:#10321f;display:grid;place-items:center;min-height:100vh;margin:0;padding:20px"><div style="max-width:520px;background:#fff;border-radius:22px;padding:34px;text-align:center;box-shadow:0 20px 50px -30px rgba(6,35,26,.5)"><p style="font-size:40px;margin:0">' . ($ok ? '✅' : '⚠️') . '</p><p>' . htmlspecialchars($msg) . '</p>'
-        . ($ok && $ref !== '' ? '<p>' . ($fa ? 'شماره عضویت شما:' : 'Your member number:') . ' <b dir="ltr" style="font-size:24px">' . htmlspecialchars($ref) . '</b></p><p><a href="/' . ($fa ? 'fa' : 'en') . '/membership/pay/?ref=' . htmlspecialchars($ref) . '" style="display:inline-block;background:#f3dc98;color:#0a3f24;font-weight:700;padding:12px 22px;border-radius:99px;text-decoration:none">' . ($fa ? 'تنظیم پرداخت' : 'Set up my payment') . '</a></p>' : '')
+        . ($ok && $ref !== '' ? '<p>' . ($fa ? 'شماره عضویت شما:' : 'Your member number:') . ' <b dir="ltr" style="font-size:24px">' . htmlspecialchars($ref) . '</b></p><p><a href="' . htmlspecialchars($bill) . '" style="display:inline-block;background:#f3dc98;color:#0a3f24;font-weight:700;padding:12px 22px;border-radius:99px;text-decoration:none">' . ($fa ? 'دیدن صورت‌حساب' : 'View my invoice') . '</a></p>' : '')
         . ($ok ? '<p><a href="' . WA . '" style="display:inline-block;background:#0f5a33;color:#fff;font-weight:600;padding:12px 22px;border-radius:99px;text-decoration:none">' . ($fa ? 'پیوستن به کانال واتساپ' : 'Join the WhatsApp channel') . '</a></p><p><a href="/' . ($fa ? 'fa' : 'en') . '/" style="color:#0f5a33;font-weight:600">' . ($fa ? 'بازگشت به صفحه اول' : 'Back to the home page') . '</a></p>'
                : '<p><a href="' . $back . '" style="color:#0f5a33;font-weight:600">' . ($fa ? 'بازگشت به فورم عضویت' : 'Back to the membership form') . '</a></p>')
         . '</div></body></html>';
@@ -37,6 +38,8 @@ $plang = ($_POST['plang'] ?? '') === 'fa' ? 'fa' : 'en';
 $via = in_array($_POST['via'] ?? '', ['wa', 'sms', 'email'], true) ? (string)$_POST['via'] : 'wa';
 $vol = ($_POST['vol'] ?? '') === '1' ? 1 : 0;
 $plan = in_array($_POST['plan'] ?? '', ['30', '40', '50'], true) ? (int)$_POST['plan'] : 0;
+$freq = in_array($_POST['freq'] ?? '', ['w', 'm', 'y'], true) ? (string)$_POST['freq'] : 'w';
+if (!$plan) done(false, $t('Please choose your plan.', 'لطفاً پلان خود را انتخاب کنید.'), $ajax, $fa, 422);
 if ($name === '' || $suburb === '') done(false, $t('Please fill in your full name and suburb.', 'لطفاً نام کامل و منطقه سکونت خود را بنویسید.'), $ajax, $fa, 422);
 if (!preg_match('/^\+?[0-9 ()\-]{8,24}$/', $mobile) || preg_match_all('/\d/', $mobile) < 8) done(false, $t('Please check your mobile number.', 'لطفاً شماره موبایل خود را بررسی کنید.'), $ajax, $fa, 422);
 if ($email !== '' && !filter_var($email, FILTER_VALIDATE_EMAIL)) done(false, $t('Please check your email address, or leave it empty.', 'لطفاً ایمیل خود را بررسی کنید، یا آن را خالی بگذارید.'), $ajax, $fa, 422);
@@ -53,8 +56,7 @@ if ($kind === 'family') {
     }
 }
 // at most 3 forms per hour from one address, 30 per hour altogether
-$dir = getenv('PORTAL_DATA') ?: dirname(rtrim((string)($_SERVER['DOCUMENT_ROOT'] ?? ''), '/')) . '/maktab-portal-data';
-if (!is_dir($dir)) { @mkdir($dir, 0700, true); @file_put_contents($dir . '/.htaccess', "Require all denied\n"); }
+$dir = bill_dir();
 $busy = $t('Too many forms for now. Please try again later, or email us at ' . TO . '.', 'فعلاً فورم‌های زیادی فرستاده شده. لطفاً بعداً دوباره امتحان کنید، یا به ' . TO . ' ایمیل بفرستید.');
 $sorry = $t('Sorry, the form could not be saved. Please try again, or email us at ' . TO . '.', 'متأسفیم، فورم ذخیره نشد. لطفاً دوباره امتحان کنید، یا به ' . TO . ' ایمیل بفرستید.');
 $f = $dir . '/member-rate.json'; $now = time(); $ip = hash('sha256', 'mz' . ($_SERVER['REMOTE_ADDR'] ?? ''));
@@ -66,20 +68,20 @@ if ($fh && flock($fh, LOCK_EX)) {
     $hits[] = [$now, $ip]; ftruncate($fh, 0); rewind($fh); fwrite($fh, json_encode($hits)); flock($fh, LOCK_UN); fclose($fh);
 }
 try {
-    $pdo = new PDO('sqlite:' . $dir . '/portal.sqlite');
-    $pdo->setAttribute(PDO::ATTR_ERRMODE, PDO::ERRMODE_EXCEPTION);
-    $pdo->exec('PRAGMA busy_timeout=4000;');
-    $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT, status TEXT NOT NULL DEFAULT 'new')");
-    if (!in_array('plan', array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name'), true)) $pdo->exec('ALTER TABLE members ADD COLUMN plan INTEGER NOT NULL DEFAULT 0');
-    $pdo->prepare('INSERT INTO members(name, mobile, email, suburb, kind, kids, plang, via, vol, created, plan) VALUES(?,?,?,?,?,?,?,?,?,?,?)')
-        ->execute([$name, $mobile, $email, $suburb, $kind, json_encode($kids, JSON_UNESCAPED_UNICODE), $plang, $via, $vol, date('c'), $plan]);
-    $ref = 'M-' . (1000 + (int)$pdo->lastInsertId());  // the member number the family writes in the bank description
+    $pdo = bill_pdo(); bill_schema($pdo);
+    $pdo->prepare('INSERT INTO members(name, mobile, email, suburb, kind, kids, plang, via, vol, created, plan, freq, tok, bill_from) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)')
+        ->execute([$name, $mobile, $email, $suburb, $kind, json_encode($kids, JSON_UNESCAPED_UNICODE), $plang, $via, $vol, date('c'), $plan, $freq, bin2hex(random_bytes(12)), date('Y-m-d')]);
+    $s = $pdo->prepare('SELECT * FROM members WHERE id=?'); $s->execute([(int)$pdo->lastInsertId()]); $m = $s->fetch();
+    bill_sync($pdo, $m);                    // the first invoice, straight away
+    $ref = bill_ref((int)$m['id']);         // the reference the family writes in every bank transfer
+    $bill = bill_link($pdo, $m, $fa ? 'fa' : 'en');
+    if ($email !== '') bill_mail($email, $plang === 'fa' ? "صورت‌حساب عضویت مکتب وان ($ref)" : "Your Maktab ONE membership invoice ($ref)", bill_msg($pdo, $m, $plang === 'fa'));
 } catch (Throwable $e) { done(false, $sorry, $ajax, $fa, 500); }
 // a short note to the Maktab's mailbox. The private details stay in the portal, not in the email.
 $subject = 'New membership request: ' . $name;
-$text = "Someone asked to become a member through the form on maktabalzahra.org.au\n\nName: $name\nMember number: $ref\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nSent: " . date('j M Y, g:i a') . "\n\nPlease approve or decline it in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
+$text = "Someone asked to become a member through the form on maktabalzahra.org.au\n\nName: $name\nMember number: $ref\nPlan: " . bill_money(bill_amount($plan, $freq)) . ' ' . ['w' => 'weekly', 'm' => 'monthly', 'y' => 'yearly'][$freq] . "\nSuburb: $suburb\nMembership: " . ($kind === 'family' ? 'Family' . (count($kids) ? ' (' . count($kids) . ' children)' : '') : 'Single') . "\nSent: " . date('j M Y, g:i a') . "\n\nPlease approve or decline it in the staff portal, under Members:\nhttps://maktabalzahra.org.au/portal/staff/\n";
 $head = "From: Maktab Alzahra website <" . TO . ">\r\nMIME-Version: 1.0\r\nContent-Type: text/plain; charset=UTF-8\r\nContent-Transfer-Encoding: 8bit";
 $test = getenv('CONTACT_TEST_FILE');
 if ($test) file_put_contents($test, json_encode(['to' => TO, 'subject' => $subject, 'head' => $head, 'text' => $text], JSON_UNESCAPED_UNICODE) . "\n", FILE_APPEND);
 else @mail(TO, '=?UTF-8?B?' . base64_encode($subject) . '?=', $text, $head, '-f' . TO);
-done(true, $thanks, $ajax, $fa, 200, $ref);
+done(true, $t('Thank you. Your membership request is with the Maktab, and your invoice is ready.', 'تشکر. درخواست عضویت شما به مکتب رسید و صورت‌حساب شما آماده است.'), $ajax, $fa, 200, $ref, $bill);

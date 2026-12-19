@@ -568,20 +568,19 @@ def membership():
     def step(n, t):
         return f'<h3 class="mb-h"><i>{n}</i>{t}</h3>'
     return phead(L("Maktab ONE", "مکتب وان"), L("Join Maktab ONE", "به مکتب وان بپیوندید"),
-                 L("Two steps: fill in one short form for your family, then set up your weekly payment. From $30 a week per family.", "دو قدم: یک فورم کوتاه برای خانواده خود پر کنید، سپس پرداخت هفته‌وار را تنظیم کنید. از ۳۰ دالر در هفته برای هر خانواده."),
+                 L("Fill in one short form for your family and get your invoice straight away. Pay weekly, monthly or yearly. From $30 a week per family.", "یک فورم کوتاه برای خانواده خود پر کنید و فوراً صورت‌حساب بگیرید. هفته‌وار، ماهانه یا سالانه پرداخت کنید. از ۳۰ دالر در هفته برای هر خانواده."),
                  "madinah-green-dome-736.webp", "").replace('class="phead img"', 'class="phead img slim"') + f'''
 <section class="secs"><div class="wrap">
   {one_steps(2)}
-  <p class="pln" data-plan hidden data-t30="{L("Your plan: 1 child, $30 a week", "پلان شما: یک فرزند، ۳۰ دالر در هفته")}" data-t40="{L("Your plan: 2 children, $40 a week", "پلان شما: دو فرزند، ۴۰ دالر در هفته")}" data-t50="{L("Your plan: 3 children, $50 a week", "پلان شما: سه فرزند، ۵۰ دالر در هفته")}"><b></b> <a class="textlink" href="{url("")}#one">{L("Change", "تغییر")}</a></p>
   <div class="ck mb card">
     <div class="ck-l"><h2>{L("What is included", "چه شامل است")}</h2><p class="ck-s">{L("One membership. All classes are free for your children.", "یک عضویت. تمام کلاس‌ها برای فرزندان شما رایگان است.")}</p>
       <div class="mb-pr"><b>{L("$30 a week per family", "۳۰ دالر در هفته برای هر خانواده")}</b><span>{L("2 children $40 a week, 3 children $50 a week.", "دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر در هفته.")}</span><a class="textlink" data-paylink href="{url("membership/pay/")}">{L("How to pay", "طریقه پرداخت")}</a></div>
       {one_incl()}
       <div class="mb-pv"><i>{lock}</i><p>{L("Your details stay private. Only Maktab admins can see them, and we never share them.", "معلومات شما محفوظ می‌ماند. تنها مدیران مکتب آن را می‌بینند و هرگز با کسی شریک نمی‌شود.")}</p></div>
     </div>
-    <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("Step 1 of 2. It takes about two minutes. The Maktab confirms every membership.", "قدم ۱ از ۲. حدود دو دقیقه وقت می‌گیرد. هر عضویت توسط مکتب تأیید می‌شود.")}</p>
+    <div class="ck-f"><h2>{L("Membership form", "فورم عضویت")}</h2><p class="ck-s">{L("It takes about two minutes. The Maktab confirms every membership.", "حدود دو دقیقه وقت می‌گیرد. هر عضویت توسط مکتب تأیید می‌شود.")}</p>
     <form class="cform" method="post" action="/portal/join.php" data-cform data-wait="{L("Saving…", "در حال ذخیره…")}" data-fail="{L("Sorry, the form could not be sent. Please email us at info@maktabalzahra.org.au.", "متأسفیم، فورم فرستاده نشد. لطفاً به info@maktabalzahra.org.au ایمیل بفرستید.")}">
-      <input type="hidden" name="lang" value="{LANG}"><input type="hidden" name="plan" value="" data-planin>
+      <input type="hidden" name="lang" value="{LANG}">
       <div class="cf-hp" aria-hidden="true"><label>Website<input type="text" name="website" tabindex="-1" autocomplete="off"></label></div>
       {step(1, L("About you", "درباره شما"))}
       <label>{L("Full name", "نام کامل")}<input name="name" required maxlength="80" autocomplete="name"></label>
@@ -594,7 +593,13 @@ def membership():
         <div class="mb-kid"><input name="kid[]" placeholder="{L("First name", "نام")}" maxlength="40"><input name="age[]" placeholder="{L("Age", "سن")}" inputmode="numeric" maxlength="2"></div>
         <div class="mb-kid"><input name="kid[]" placeholder="{L("First name", "نام")}" maxlength="40"><input name="age[]" placeholder="{L("Age", "سن")}" inputmode="numeric" maxlength="2"></div>
         <button type="button" class="mb-add" data-addkid hidden>+ {L("Add another child", "افزودن فرزند دیگر")}</button></div>
-      {step(3, L("Staying in touch", "در ارتباط ماندن"))}
+      {step(3, L("Your plan", "پلان شما"))}
+      <p class="mb-q">{L("How many children come to classes?", "چند فرزند به کلاس‌ها می‌آیند؟")}</p>
+      {chips("plan", [("30", L("1 child", "یک فرزند")), ("40", L("2 children", "دو فرزند")), ("50", L("3 children", "سه فرزند"))])}
+      <p class="mb-q">{L("How would you like to pay?", "چگونه می‌خواهید پرداخت کنید؟")}</p>
+      {chips("freq", [("w", L("Weekly", "هفته‌وار")), ("m", L("Monthly", "ماهانه")), ("y", L("Yearly", "سالانه"))])}
+      <p class="mb-price" data-price data-w="{L("a week", "در هفته")}" data-m="{L("a month", "در ماه")}" data-y="{L("a year", "در سال")}"><b dir="ltr">$30</b> <span>{L("a week", "در هفته")}</span><small>{L("You get your invoice as soon as you send this form.", "به محض فرستادن این فورم، صورت‌حساب خود را می‌گیرید.")}</small></p>
+      {step(4, L("Staying in touch", "در ارتباط ماندن"))}
       <p class="mb-q">{L("Preferred language", "زبان دلخواه")}</p>
       {chips("plang", [("en", "English"), ("fa", "دری")], 0 if LANG == "en" else 1)}
       <p class="mb-q">{L("How should we contact you?", "چگونه با شما تماس بگیریم؟")}</p>
@@ -603,7 +608,7 @@ def membership():
       <label class="mb-ck"><input type="checkbox" name="ok" value="1" required><span>{L("I agree that Maktab Alzahra SA may contact me, and keeps my details private.", "موافقم که مکتب الزهرا با من تماس بگیرد و معلوماتم را محفوظ نگه دارد.")} <a class="textlink" href="{url("privacy/")}" target="_blank">{L("Privacy", "حریم خصوصی")}</a></span></label>
       <div class="cf-b"><button class="btn b1">{L("Send my request", "فرستادن درخواست")}</button><p class="cf-msg" role="status" aria-live="polite"></p></div>
     </form>
-    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p class="mb-ref" data-mref hidden>{L("Your member number", "شماره عضویت شما")} <b dir="ltr"></b><small>{L("Please write it in the bank description so the Maktab knows the payment is yours.", "لطفاً آن را در توضیح بانک بنویسید تا مکتب بداند پرداخت از شماست.")}</small></p><p>{L("Step 2: set up your weekly payment. It takes about two minutes.", "قدم ۲: پرداخت هفته‌وار خود را تنظیم کنید. حدود دو دقیقه وقت می‌گیرد.")}</p><a class="btn b1" data-paylink href="{url("membership/pay/")}">{L("Set up my payment", "تنظیم پرداخت")}</a> <a class="btn b2" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
+    <div class="mb-done" data-done hidden tabindex="-1"><i>{sv('<circle cx="12" cy="12" r="9"/><path d="m8 12.5 3 3 5-6"/>')}</i><h3>{L("Thank you. Your request is with the Maktab.", "تشکر. درخواست شما به مکتب رسید")}</h3><p class="mb-ref" data-mref hidden>{L("Your payment reference", "شماره مرجع پرداخت شما")} <b dir="ltr"></b><small>{L("Write it in the description of every bank transfer, so the Maktab knows the payment is yours.", "آن را در توضیح هر انتقال بانکی بنویسید تا مکتب بداند پرداخت از شماست.")}</small></p><p>{L("Your invoice is ready. It shows your plan, the amount and how to pay.", "صورت‌حساب شما آماده است. پلان، مبلغ و طریقه پرداخت در آن است.")}</p><a class="btn b1" data-bill href="{url("membership/pay/")}">{L("View my invoice", "دیدن صورت‌حساب")}</a> <a class="btn b2" href="{WA}" target="_blank" rel="noopener">{L("Join the WhatsApp channel", "پیوستن به کانال واتساپ")}</a></div></div>
   </div>
 </div></section>'''
 
@@ -898,7 +903,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=52">
+<link rel="stylesheet" href="{{A}}/style.css?v=53">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -944,7 +949,7 @@ def layout(slug, title, body):
 </div></footer>
 <script src="{{A}}/calc.js?v=3"></script>
 <script src="{{A}}/people.js?v=2"></script>
-<script src="{{A}}/app.js?v=27"></script>
+<script src="{{A}}/app.js?v=28"></script>
 <script src="{{A}}/mood.js?v=11"></script>
 </body>
 </html>
@@ -1019,6 +1024,7 @@ def build():
     for f in os.listdir(fonts):
         if f.endswith(".woff2"):
             shutil.copy(os.path.join(fonts, f), os.path.join(assets, "fonts"))
+    shutil.copy(os.path.join(fonts, "fonts.css"), os.path.join(assets, "fonts.css"))  # fonts alone, for the member's invoice page
     with open(os.path.join(assets, "style.css"), "w", encoding="utf-8") as fh:  # the fonts and the design in one file
         fh.write(open(os.path.join(fonts, "fonts.css"), encoding="utf-8").read() + open(os.path.join(ROOT, "src", "style.css"), encoding="utf-8").read())
     for f in os.listdir(os.path.join(ROOT, "src", "images")):
@@ -1049,7 +1055,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=52"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=53"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">

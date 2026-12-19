@@ -108,7 +108,7 @@
 // contact form: sends without leaving the page and keeps the text if something goes wrong
 (function(){var f=document.querySelector('[data-cform]');if(!f||!window.fetch||!window.FormData)return;var m=f.querySelector('.cf-msg'),b=f.querySelector('button');
   f.addEventListener('submit',function(e){e.preventDefault();var d=new FormData(f);d.append('ajax','1');b.disabled=true;m.className='cf-msg';m.textContent=f.getAttribute('data-wait');
-    fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className='cf-msg '+(j.ok?'ok':'bad');if(j.ok){f.reset();var dn=f.parentNode.querySelector('[data-done]');if(dn){if(j.ref&&/^M-\d+$/.test(j.ref)){var mr=dn.querySelector('[data-mref]');if(mr){mr.querySelector('b').textContent=j.ref;mr.hidden=false}[].forEach.call(dn.querySelectorAll('a[data-paylink]'),function(l){l.href+=(l.href.indexOf('?')<0?'?':'&')+'ref='+j.ref})}f.hidden=true;dn.hidden=false;dn.focus({preventScroll:true});window.scrollTo(0,Math.max(0,dn.getBoundingClientRect().top+window.pageYOffset-170))}}})
+    fetch(f.action,{method:'POST',body:d,credentials:'same-origin'}).then(function(r){return r.json()}).then(function(j){m.textContent=j.msg;m.className='cf-msg '+(j.ok?'ok':'bad');if(j.ok){f.reset();var dn=f.parentNode.querySelector('[data-done]');if(dn){if(j.ref&&/^M-\d+$/.test(j.ref)){var mr=dn.querySelector('[data-mref]');if(mr){mr.querySelector('b').textContent=j.ref;mr.hidden=false}var bl=dn.querySelector('a[data-bill]');if(bl&&j.bill&&/^https?:\/\/[^\/]+\/portal\/bill\.php\?k=[a-f0-9]{24}(&lang=(en|fa))?$/.test(j.bill))bl.href=j.bill}f.hidden=true;dn.hidden=false;dn.focus({preventScroll:true});window.scrollTo(0,Math.max(0,dn.getBoundingClientRect().top+window.pageYOffset-170))}}})
     .catch(function(){m.textContent=f.getAttribute('data-fail');m.className='cf-msg bad'}).then(function(){b.disabled=false})})})();
 // search bar: looks through a small list of the public pages, made when the site is built
 (function(){var box=document.querySelector('.srch');if(!box)return;
@@ -292,7 +292,9 @@
   b.querySelector('[data-appb-x]').addEventListener('click',function(){b.hidden=true;try{localStorage.setItem('mz_appx','1')}catch(e){}});
 })();
 
-(function(){var m=/[?&]plan=(30|40|50)\b/.exec(location.search),i=document.querySelector('[data-planin]');if(m&&i)i.value=m[1];
+(function(){var m=/[?&]plan=(30|40|50)\b/.exec(location.search),i=m&&document.querySelector('input[name="plan"][value="'+m[1]+'"]');if(i)i.checked=true;
+  var pr=document.querySelector('[data-price]');if(pr){var up=function(){var a=document.querySelector('input[name="plan"]:checked'),f=document.querySelector('input[name="freq"]:checked');if(!a||!f)return;var w=+a.value,v=f.value==='y'?w*52:f.value==='m'?Math.round(w*52/12):w;pr.querySelector('b').textContent='$'+String(v).replace(/\B(?=(\d{3})+(?!\d))/g,',');pr.querySelector('span').textContent=pr.getAttribute('data-'+f.value)};
+    [].forEach.call(document.querySelectorAll('input[name="plan"],input[name="freq"]'),function(x){x.addEventListener('change',up)});up();var fm=pr.closest('form');if(fm)fm.addEventListener('reset',function(){setTimeout(up,0)})}
   var r=/[?&]ref=(M-\d{4,7})\b/.exec(location.search),b=document.querySelector('[data-pref]');if(!r||!b)return;
   var t='Maktab ONE '+r[1];b.textContent=t;var c=document.querySelector('[data-prefc]');if(c)c.setAttribute('data-copy',t);
   var n=document.querySelector('[data-prefn]'),y=document.querySelector('[data-prefy]');if(n&&y){n.hidden=true;y.hidden=false}

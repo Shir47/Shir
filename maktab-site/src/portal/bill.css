@@ -1,0 +1,102 @@
+/* Member's invoice page */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:#eef3f1;color:#10263b;font:16.5px/1.55 Figtree,Vazirmatn,system-ui,sans-serif}
+[dir=rtl] body{font-family:Vazirmatn,Figtree,system-ui,sans-serif}
+a{color:#0f5a33}
+[hidden]{display:none!important}
+.bl-top{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;max-width:860px;margin:0 auto;padding:16px}
+.bl-brand{display:flex;align-items:center;gap:10px;text-decoration:none;color:#10263b;font-size:17px}
+.bl-brand img{border-radius:12px}
+.bl-tools{display:flex;align-items:center;gap:10px}
+.bl-lang{font-weight:600;text-decoration:none;padding:9px 14px;border-radius:99px;background:#fff;box-shadow:inset 0 0 0 1.5px #cfdcd7}
+.bl-btn{font:inherit;font-weight:700;border:0;border-radius:99px;background:#0f5a33;color:#fff;padding:11px 18px;cursor:pointer}
+.bl{max-width:860px;margin:0 auto;padding:0 16px 60px}
+.bl-doc{background:#fff;border-radius:22px;padding:34px;box-shadow:0 24px 60px -36px rgba(6,35,26,.5)}
+.bl-miss{text-align:center}
+.bl-miss img{border-radius:18px}
+.bl-miss h1{font:400 30px/1.2 "DM Serif Display",Vazirmatn,serif;margin:14px 0 10px}
+.bl-h{display:flex;justify-content:space-between;gap:18px;flex-wrap:wrap;padding-bottom:22px;border-bottom:2px solid #0f5a33}
+.bl-org{display:flex;gap:14px;align-items:center}
+.bl-org img{border-radius:14px}
+.bl-org div{display:flex;flex-direction:column;font-size:14.5px;color:#4a5d6d}
+.bl-org b{font-size:20px;color:#10263b}
+.bl-no{display:flex;flex-direction:column;align-items:flex-end;gap:2px}
+.bl-no small{text-transform:uppercase;letter-spacing:.12em;font-size:12.5px;color:#4a5d6d}
+[dir=rtl] .bl-no small{letter-spacing:0;font-size:14px}
+.bl-no b{font-size:26px;line-height:1.2}
+.bl-st{display:inline-block;font-style:normal;font-size:13px;font-weight:700;padding:4px 12px;border-radius:99px;white-space:nowrap}
+.bl-st.paid{background:#dff0e5;color:#0f5a33}
+.bl-st.due,.bl-st.part{background:#fbefc9;color:#7a5a12}
+.bl-st.late{background:#fbdcdc;color:#9b1c1c}
+.bl-meta{display:grid;grid-template-columns:2fr 1fr 1fr;gap:18px;margin:24px 0}
+.bl-meta div{display:flex;flex-direction:column}
+.bl-meta small,.bl-sum small{font-size:13px;color:#4a5d6d}
+.bl-meta b{font-size:17.5px}
+.bl-meta span{font-size:14.5px;color:#4a5d6d}
+.bl-meta i,.bl-warn i{font-style:normal;font-weight:700;color:#0f5a33}
+.bl-lines{width:100%;border-collapse:collapse}
+.bl-lines th,.bl-lines td{padding:13px 0;text-align:start;border-bottom:1px solid #dfe8e4;vertical-align:top}
+.bl-lines thead th{font-size:13px;font-weight:600;color:#4a5d6d;text-transform:uppercase;letter-spacing:.06em}
+[dir=rtl] .bl-lines thead th{letter-spacing:0}
+.bl-lines th:last-child,.bl-lines td:last-child{text-align:end;white-space:nowrap}
+.bl-lines tbody td span{display:block;font-size:14.5px;color:#4a5d6d}
+.bl-lines tbody td:last-child{font-weight:700;font-size:18px}
+.bl-lines tfoot th{font-weight:500;color:#4a5d6d;text-align:end;padding-inline-end:22px}
+.bl-lines tfoot td{font-weight:700}
+.bl-lines tfoot tr.bl-due th,.bl-lines tfoot tr.bl-due td{border-bottom:0;font-size:21px;font-weight:800;color:#0f5a33}
+.bl-pay{margin-top:26px;padding:24px;border-radius:18px;background:#f1f6f4}
+.bl-pay h2,.bl-acc h2{font:400 26px/1.2 "DM Serif Display",Vazirmatn,serif;margin:0 0 6px}
+[dir=rtl] .bl-pay h2,[dir=rtl] .bl-acc h2,[dir=rtl] .bl-miss h1{font-family:Vazirmatn,sans-serif;font-weight:800;font-size:23px}
+.bl-pay>p{margin:0 0 14px;color:#4a5d6d}
+.bl-br{display:flex;align-items:center;gap:12px;padding:11px 14px;background:#fff;border-radius:12px;margin-bottom:8px}
+.bl-br span{flex:1;min-width:0;font-size:14.5px;color:#4a5d6d}
+.bl-br b{font-size:17px}
+.bl-br.ref{background:#0f5a33}
+.bl-br.ref span{color:#d9ecdf}
+.bl-br.ref b{color:#f3dc98;font-size:24px;letter-spacing:.04em}
+.bl-cp{font:inherit;font-size:14px;font-weight:700;border:0;border-radius:99px;background:#e3eee9;color:#0f5a33;padding:7px 14px;cursor:pointer;min-width:66px}
+.bl-cp.ok{background:#0f5a33;color:#fff}
+.bl-br.ref .bl-cp{background:#f3dc98;color:#0a3f24}
+.bl-pay .bl-warn{margin:14px 0 0;padding:14px 16px;border-radius:12px;background:#fbefc9;color:#4d3a08}
+.bl-pay .bl-tip{margin:10px 0 0;font-size:15px}
+.bl-thanks{margin:24px 0 0;padding:16px;border-radius:14px;background:#dff0e5;color:#0f5a33;font-weight:600;text-align:center}
+.bl-acc{margin-top:26px;background:#fff;border-radius:22px;padding:30px}
+.bl-acc h3{font-size:16px;margin:26px 0 8px}
+.bl-sum{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:14px}
+.bl-sum div{display:flex;flex-direction:column;padding:16px;border-radius:14px;background:#f1f6f4}
+.bl-sum b{font-size:21px}
+.bl-sum span{font-size:14px;color:#4a5d6d}
+.bl-sum .good b{color:#0f5a33}
+.bl-sum .bad{background:#fdeeee}
+.bl-sum .bad b,.bl-sum .bad i{color:#9b1c1c;font-style:normal;font-weight:700}
+.bl-list{list-style:none;margin:0;padding:0}
+.bl-list li a,.bl-list li>span{display:flex;align-items:center;gap:12px;padding:12px 10px;border-bottom:1px solid #dfe8e4;text-decoration:none;color:inherit;border-radius:10px}
+.bl-list li.on a{background:#f1f6f4}
+.bl-list li a span,.bl-list li>span>span{flex:1;min-width:0;font-size:14.5px;color:#4a5d6d}
+.bl-list li i{font-style:normal;font-weight:700}
+.bl-list.pays li i{font-weight:500;font-size:14px;color:#4a5d6d}
+.bl-help{margin:22px 0 0;font-size:15px;color:#4a5d6d}
+@media (max-width:640px){
+  body{font-size:16px}
+  .bl-doc,.bl-acc{padding:22px 18px;border-radius:18px}
+  .bl-no{align-items:flex-start}
+  .bl-meta{grid-template-columns:1fr 1fr}
+  .bl-meta div:first-child{grid-column:1/-1}
+  .bl-sum{grid-template-columns:1fr}
+  .bl-pay{padding:18px 14px}
+  .bl-br{flex-wrap:wrap;gap:4px 10px}
+  .bl-br span{flex:1 0 100%}
+  .bl-br b{flex:1}
+  .bl-list li a,.bl-list li>span{flex-wrap:wrap;gap:4px 10px}
+  .bl-list li a span{flex:1 0 100%;order:5}
+  .bl-list li a i{margin-inline-start:auto}
+  .bl-btn{padding:10px 14px;font-size:14.5px}
+}
+@media print{
+  body{background:#fff;font-size:12pt}
+  .bl-top,.bl-cp,.bl-acc,.bl-help{display:none!important}
+  .bl{padding:0;max-width:none}
+  .bl-doc{box-shadow:none;border-radius:0;padding:0}
+  .bl-pay,.bl-br.ref,.bl-st,.bl-warn,.bl-thanks{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}

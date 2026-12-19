@@ -1706,3 +1706,8 @@ html.wlc-on .appb{visibility:hidden}
 .mb-ref[hidden]{display:none}
 .mb-ref b{display:block;font-size:30px;color:#0f5a33;letter-spacing:.04em;margin:4px 0}
 .mb-ref small{display:block;font-size:14.5px;line-height:1.5}
+
+.mb-price{margin:14px 0 6px;padding:14px 18px;border-radius:16px;background:rgba(15,90,51,.08);color:#10321f}
+.mb-price b{font-size:30px;color:#0f5a33}
+.mb-price span{font-weight:600}
+.mb-price small{display:block;font-size:14.5px;color:var(--muted);margin-top:2px}

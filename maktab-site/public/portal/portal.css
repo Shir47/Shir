@@ -983,3 +983,37 @@ html.pp-dark .pp-main .pp-get img{filter:none}
 .pp-rcpt-t td{font-weight:600}
 .pp-rcpt-f{margin:22px 0 0;text-align:center;opacity:.8}
 @media print{.pp-rcpt{box-shadow:none;border:1px solid #cfd8d4}.pp-rcpt-a{-webkit-print-color-adjust:exact;print-color-adjust:exact}}
+
+/* payments: tabs, numbers, matching bank lines */
+.pp-stats.pp-pays3{grid-template-columns:repeat(3,1fr)}
+.pp-ptabs{display:flex;border-bottom:2px solid var(--line);margin:18px 0}
+.pp-ptabs a{padding:12px 18px;font-weight:700;color:var(--muted);text-decoration:none;border-bottom:3px solid transparent;margin-bottom:-2px}
+.pp-ptabs a.cur{color:var(--green);border-bottom-color:var(--green)}
+.pp-pay h2 .pp-chip{font-family:var(--body,Figtree,Vazirmatn,sans-serif);letter-spacing:0;vertical-align:middle}
+.pp-chip i{font-style:normal}
+.pp-payb{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:12px 0 0}
+.pp-payl code,.pp-mt code{font:500 13px/1.4 ui-monospace,Menlo,Consolas,monospace;color:#4b6075;word-break:break-word}
+.pp-bank{font:14px/1.5 ui-monospace,Menlo,Consolas,monospace;width:100%}
+.pp-mt{list-style:none;margin:14px 0;padding:0;border-top:1px solid var(--line)}
+.pp-mt li{display:grid;grid-template-columns:34px minmax(0,1.1fr) minmax(0,1fr);gap:12px;align-items:center;padding:14px 10px;border-bottom:1px solid var(--line);border-inline-start:4px solid transparent}
+.pp-mt li.sure{border-inline-start-color:var(--green)}
+.pp-mt li.maybe{border-inline-start-color:#d9a520}
+.pp-mt li.none{border-inline-start-color:#b3261e}
+.pp-mt li.dup{opacity:.55}
+.pp-mt-ck{margin:0;display:grid;place-items:center}
+.pp-mt-ck input{width:24px;height:24px;accent-color:var(--green)}
+.pp-mt .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.pp-mt-l{display:flex;flex-direction:column;min-width:0}
+.pp-mt-l b{font-size:20px}
+.pp-mt-l span{font-size:14px;color:var(--muted)}
+.pp-mt-w{display:flex;flex-direction:column;gap:6px;align-items:flex-start;min-width:0}
+.pp-mt-w select{width:100%;margin:0}
+.pp-mt-b{position:sticky;bottom:10px;display:flex;justify-content:flex-end}
+.pp-mt-b .btn{box-shadow:0 12px 30px -12px rgba(6,35,26,.6)}
+.pp-asl{padding:0}
+@media (max-width:700px){
+  .pp-mt li{grid-template-columns:34px minmax(0,1fr)}
+  .pp-mt-w{grid-column:2}
+  .pp-ptabs a{padding:12px 10px;font-size:15px}
+  .pp-stats.pp-pays3 b{font-size:21px}
+}
