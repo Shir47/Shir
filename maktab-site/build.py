@@ -403,11 +403,12 @@ def join_choice():
       <ul>{"".join(f"<li><i>{ck}</i><span>{x}</span></li>" for x in yes)}</ul>
       <a class="btn b1" href="{url("membership/")}">{L("Join Maktab ONE", "به مکتب وان بپیوندید")}</a></div>
     <div class="jc-c only"><span class="jc-tag">{L("Classes only", "فقط کلاس‌ها")}</span>
-      <h3>{L("Without Maktab ONE", "بدون مکتب وان")}</h3><p class="jc-p"><b>{L("$100", ltr("$100"))}</b><span>{L("a month", "در ماه")}</span></p>
+      <h3>{L("Without Maktab ONE", "بدون مکتب وان")}</h3><p class="jc-p"><b>{L("$100", ltr("$100"))}</b><span>{L("a month, for each student", "در ماه، برای هر شاگرد")}</span></p>
       <p class="jc-s">{L("Just the classes. Nothing else is included.", "فقط کلاس‌ها. چیز دیگری شامل نیست.")}</p>
       <ul>{"".join(f'<li class="{"" if y else "x"}"><i>{ck if y else no}</i><span>{x}</span></li>' for y, x in only)}</ul>
       <a class="btn jc-b" href="/portal/?p=register&amp;lang={LANG}">{L("Register for classes only", "ثبت نام فقط برای کلاس‌ها")}</a></div>
   </div>
+  <p class="jc-n"><b>{L("Two or more children?", "دو فرزند یا بیشتر دارید؟")}</b> {L("Maktab ONE costs less. Two children are $40 a week (about $173 a month) with everything included. Classes only would be $200 a month.", "مکتب وان ارزان‌تر است. دو فرزند ۴۰ دالر در هفته (حدود ۱۷۳ دالر در ماه) با همه چیز شامل. فقط کلاس‌ها ۲۰۰ دالر در ماه می‌شود.")}</p>
 </div>"""
 
 

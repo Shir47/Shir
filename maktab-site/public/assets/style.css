@@ -1996,3 +1996,5 @@ html.wlc-on .appb{visibility:hidden}
 .fa .jc-c h3,.fa .jc-p b{font-family:inherit;font-weight:800}
 @media (max-width:860px){.jc-g{grid-template-columns:1fr}.jc-c{padding:28px 22px 24px}.jc-c h3{font-size:29px}.jc-p b{font-size:46px}}
 .jc{scroll-margin-top:calc(120px + var(--mb,0px))}
+
+.jc-n{margin-top:18px;padding:16px 20px;border-radius:16px;background:var(--green-l);color:#0b4526;font-size:17px;line-height:1.55}
