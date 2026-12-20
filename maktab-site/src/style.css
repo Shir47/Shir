@@ -1719,3 +1719,32 @@ html.wlc-on .appb{visibility:hidden}
 /* home page: fireworks behind the words at the top */
 .hero-fw{position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.9}
 @media print{.hero-fw{display:none}}
+
+/* registration page: the two ways to join, side by side */
+.jc-l{color:var(--muted);font-size:18.5px;margin-top:6px}
+.jc-g{display:grid;grid-template-columns:1.12fr 1fr;gap:22px;margin-top:26px;align-items:stretch}
+.jc-c{position:relative;display:flex;flex-direction:column;border-radius:26px;padding:34px 30px 30px;background:#fff;border:1.5px solid var(--line,#dbe6e2)}
+.jc-c.one{background:linear-gradient(165deg,#0f5a33,#0b4526 70%);color:#fff;border-color:transparent;box-shadow:0 30px 50px -30px rgba(15,90,51,.75)}
+.jc-c.only{background:#fff6f4;border-color:#f0c9c1}
+.jc-tag{align-self:flex-start;font-size:13.5px;font-weight:700;border-radius:999px;padding:6px 13px;background:#f3dc98;color:#4d3a08}
+.jc-c.only .jc-tag{background:#f6d5ce;color:#8a2a1a}
+.jc-c h3{font:var(--dw,400) 34px/1.15 var(--display);margin:16px 0 0}
+.jc-c.only h3{color:#7c2516}
+.jc-p{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-top:10px}
+.jc-p b{font:var(--dw,400) 54px/1 var(--display)}
+.jc-c.one .jc-p b{color:#f3dc98}.jc-c.only .jc-p b{color:#b3351f}
+.jc-p span{font-size:16.5px;opacity:.85}
+.jc-s{margin-top:8px;font-size:17px;opacity:.9}
+.jc-c ul{list-style:none;margin:20px 0 26px;padding:0;display:grid;gap:11px;flex:1;align-content:start}
+.jc-c li{display:flex;gap:11px;align-items:flex-start;font-size:16.5px;line-height:1.45}
+.jc-c li i{flex:none;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.16);color:#f3dc98;margin-top:1px}
+.jc-c li i svg{width:14px;height:14px}
+.jc-c.only li i{background:#e3f1e8;color:var(--green)}
+.jc-c.only li.x{color:#8b5a52}.jc-c.only li.x i{background:#f6d5ce;color:#b3351f}
+.jc-c .btn{align-self:stretch;text-align:center;justify-content:center}
+.jc-c.one .btn{background:#f3dc98;color:#2a2006;box-shadow:none}
+.jc-b{background:transparent;color:#8a2a1a;box-shadow:inset 0 0 0 1.5px #d99486}
+.jc-b:hover{background:#fbe6e1}
+.fa .jc-c h3,.fa .jc-p b{font-family:inherit;font-weight:800}
+@media (max-width:860px){.jc-g{grid-template-columns:1fr}.jc-c{padding:28px 22px 24px}.jc-c h3{font-size:29px}.jc-p b{font-size:46px}}
+.jc{scroll-margin-top:calc(120px + var(--mb,0px))}

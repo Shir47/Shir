@@ -386,6 +386,31 @@ def about():
 {contact_panel()}'''
 
 
+def join_choice():
+    ck = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    no = '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" aria-hidden="true"><path d="M7 7l10 10M17 7L7 17"/></svg>'
+    yes = [L("All classes for your children", "تمام کلاس‌ها برای فرزندان شما"), L("Annual camp", "اردوی سالانه"), L("Swimming or go-kart tickets, twice a year", "بلیط استخر یا کارتینگ، دو بار در سال"),
+           L("Jashn-e-Taklif and family programs", "جشن تکلیف و برنامه‌های خانوادگی"), L("Workshops for parents", "کارگاه‌ها برای والدین")]
+    only = [(1, L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته")), (0, L("No camp", "بدون اردو")), (0, L("No swimming or go-kart tickets", "بدون بلیط استخر یا کارتینگ")),
+            (0, L("No family programs", "بدون برنامه‌های خانوادگی")), (0, L("No workshops for parents", "بدون کارگاه برای والدین"))]
+    return f"""<div class="jc" id="join">
+  <h2 class="stitle">{L("Two ways to join", "دو راه برای پیوستن")}</h2>
+  <p class="jc-l">{L("Pick the one that suits your family. You can ask us anything first.", "هر کدام را که برای خانواده شما مناسب است انتخاب کنید. اول هر سؤالی دارید بپرسید.")}</p>
+  <div class="jc-g">
+    <div class="jc-c one"><span class="jc-tag">{L("Most families choose this", "بیشتر خانواده‌ها این را انتخاب می‌کنند")}</span>
+      <h3>{L("Maktab ONE", "مکتب وان")}</h3><p class="jc-p"><b>{L("$30", ltr("$30"))}</b><span>{L("a week per family, to start", "در هفته برای هر خانواده، برای شروع")}</span></p>
+      <p class="jc-s">{L("Everything in one membership.", "همه چیز در یک عضویت.")}</p>
+      <ul>{"".join(f"<li><i>{ck}</i><span>{x}</span></li>" for x in yes)}</ul>
+      <a class="btn b1" href="{url("membership/")}">{L("Join Maktab ONE", "به مکتب وان بپیوندید")}</a></div>
+    <div class="jc-c only"><span class="jc-tag">{L("Classes only", "فقط کلاس‌ها")}</span>
+      <h3>{L("Without Maktab ONE", "بدون مکتب وان")}</h3><p class="jc-p"><b>{L("$100", ltr("$100"))}</b><span>{L("a month", "در ماه")}</span></p>
+      <p class="jc-s">{L("Just the classes. Nothing else is included.", "فقط کلاس‌ها. چیز دیگری شامل نیست.")}</p>
+      <ul>{"".join(f'<li class="{"" if y else "x"}"><i>{ck if y else no}</i><span>{x}</span></li>' for y, x in only)}</ul>
+      <a class="btn jc-b" href="/portal/?p=register&amp;lang={LANG}">{L("Register for classes only", "ثبت نام فقط برای کلاس‌ها")}</a></div>
+  </div>
+</div>"""
+
+
 def registration():
     prev = [L("Student’s full name", "نام کامل شاگرد"), L("Date of birth", "تاریخ تولد"),
             L("Quran level: beginner, can read, or memorising", "سطح قرآن: مبتدی، روخوانی یا حفظ"), L("Suburb", "منطقه سکونت"),
@@ -394,8 +419,9 @@ def registration():
     return phead(L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته"), L("Quran class registration", "ثبت نام کلاس قرآن"),
                  L("Maktab Alzahra SA offers free Quran classes for all ages, every Saturday and Sunday, insha’Allah.", "مکتب الزهرا هر شنبه و یکشنبه، ان‌شاءالله، کلاس‌های رایگان قرآن برای همه سنین برگزار می‌کند."),
                  "premium-quran.webp", DECOR(),
-                 f'<div class="cta"><a class="btn b1" href="/portal/?p=register&amp;lang={LANG}">{L("Register online", "ثبت نام آنلاین")}</a><a class="btn b2" href="{MAP}">{L("View venue on map", "دیدن مکان روی نقشه")}</a></div>') + f'''
+                 f'<div class="cta"><a class="btn b1" href="#join">{L("Register online", "ثبت نام آنلاین")}</a><a class="btn b2" href="{MAP}">{L("View venue on map", "دیدن مکان روی نقشه")}</a></div>') + f'''
 <section class="secs"><div class="wrap">
+  {join_choice()}
   <h2 class="stitle">{L("Before you visit", "پیش از آمدن")}</h2>
   {facts()}
   <div class="two" style="margin-top:26px">{steps_card()}{bring_card()}</div>
@@ -904,7 +930,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=55">
+<link rel="stylesheet" href="{{A}}/style.css?v=56">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -913,7 +939,7 @@ def layout(slug, title, body):
   <nav>
     <a class="l" href="{url()}"><img src="{{A}}/logo-160.webp" alt="Maktab Al-Zahra"><span class="bn"><b>{name}</b><small dir="ltr">{LEGAL}</small></span></a>
     <div class="m">{links}</div>
-    <div class="r"><button class="sbtn" type="button" data-search aria-label="{L("Search", "جستجو")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><details class="acct"><summary class="btn b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>{L("Log in", "ورود")}<i></i></summary><div class="acct-m"><a href="/portal/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.4 3.4 2.2 5.5 2.2s4-.8 5.5-2.2v-4.2"/></svg></u><span><b>{L("Student login", "ورود شاگردان")}</b><small>{L("Attendance, homework, timetable", "حاضری، کار خانگی، تقسیم اوقات")}</small></span></a><a href="/portal/staff/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></u><span><b>{L("Staff login", "ورود کارمندان")}</b><small>{L("Teachers and admin", "استادان و مدیر")}</small></span></a><a class="nw" href="/portal/?p=register&amp;lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg></u><span><b>{L("New student?", "شاگرد نو؟")}</b><small>{L("Register online", "ثبت نام آنلاین")}</small></span></a></div></details><a class="btn b1 reg" href="/portal/?p=register&amp;lang={LANG}">{L("Register", "ثبت نام")}</a>
+    <div class="r"><button class="sbtn" type="button" data-search aria-label="{L("Search", "جستجو")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><details class="acct"><summary class="btn b2"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8.5" r="3.6"/><path d="M5 20c0-3.6 3.1-6 7-6s7 2.4 7 6"/></svg>{L("Log in", "ورود")}<i></i></summary><div class="acct-m"><a href="/portal/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.4 3.4 2.2 5.5 2.2s4-.8 5.5-2.2v-4.2"/></svg></u><span><b>{L("Student login", "ورود شاگردان")}</b><small>{L("Attendance, homework, timetable", "حاضری، کار خانگی، تقسیم اوقات")}</small></span></a><a href="/portal/staff/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></u><span><b>{L("Staff login", "ورود کارمندان")}</b><small>{L("Teachers and admin", "استادان و مدیر")}</small></span></a><a class="nw" href="{url("registration/")}#join"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg></u><span><b>{L("New student?", "شاگرد نو؟")}</b><small>{L("Register online", "ثبت نام آنلاین")}</small></span></a></div></details><a class="btn b1 reg" href="{url("registration/")}#join">{L("Register", "ثبت نام")}</a>
       <button class="burger" data-menu aria-label="{L("Menu", "منو")}"><svg width="18" height="12" viewBox="0 0 18 12" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M1 1h16M1 6h16M1 11h16"/></svg></button></div>
   </nav>
 </div></div>
@@ -924,7 +950,7 @@ def layout(slug, title, body):
     <div class="mm-top"><b>{L("Menu", "منو")}</b><div class="mm-tr"><button class="sbtn" type="button" data-search aria-label="{L("Search", "جستجو")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg></button><div class="lang"><a class="{en_cls}" href="/en/{slug}">EN</a><a class="{fa_cls}" href="/fa/{slug}">دری</a></div><button class="x" data-menu aria-label="{L("Close", "بستن")}"><svg width="14" height="14" viewBox="0 0 16 16" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M2 2l12 12M14 2L2 14"/></svg></button></div></div>
     <div class="mm-grid">{mtiles}</div>
     <div class="mm-grid mm-g2"><a href="{url(qs)}" class="{"on" if qs == slug else ""}"><u>{msvg(qs)}</u><span>{qt}</span></a><a class="lgn" href="/portal/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2.5 9.5 12 5l9.5 4.5L12 14z"/><path d="M6.5 11.6v4.2c1.5 1.4 3.4 2.2 5.5 2.2s4-.8 5.5-2.2v-4.2"/></svg></u><span>{L("Student login", "ورود شاگردان")}</span></a><a class="lgn" href="/portal/staff/?lang={LANG}"><u><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="10.5" width="14" height="9.5" rx="2.5"/><path d="M8.5 10.5V8a3.5 3.5 0 0 1 7 0v2.5"/></svg></u><span>{L("Staff login", "ورود کارمندان")}</span></a></div>
-    <div class="mm-btns"><a class="btn mm-reg" href="/portal/?p=register&amp;lang={LANG}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg>{L("Register online", "ثبت نام آنلاین")}</a><a class="btn mm-call" href="{TEL}" aria-label="{L("Call", "تماس")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>{L("Call", "تماس")}</a></div>
+    <div class="mm-btns"><a class="btn mm-reg" href="{url("registration/")}#join"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 19l1-4L16.5 4.5a2.1 2.1 0 0 1 3 3L9 18z"/><path d="M14.5 6.5l3 3"/></svg>{L("Register online", "ثبت نام آنلاین")}</a><a class="btn mm-call" href="{TEL}" aria-label="{L("Call", "تماس")}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6.5 3.5h3l1.5 4-2 1.5a11 11 0 0 0 6 6l1.5-2 4 1.5v3a2 2 0 0 1-2.2 2A16.5 16.5 0 0 1 4.5 5.7a2 2 0 0 1 2-2.2z"/></svg>{L("Call", "تماس")}</a></div>
     <div class="mm-soc"><a href="{WA}">{L("WhatsApp", "واتساپ")}</a><a href="{IG}">{L("Instagram", "اینستاگرام")}</a><a href="{YT}">{L("YouTube", "یوتیوب")}</a></div>
   </div>
 </div>
@@ -1056,7 +1082,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=55"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=56"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">
