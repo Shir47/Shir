@@ -7,10 +7,17 @@ const BILL_PLANS = [30 => 1, 40 => 2, 50 => 3];            // weekly price in do
 const BILL_BANK = ['name' => 'Australian Youths Alliance', 'bsb' => '065-167', 'acc' => '10581185'];
 const BILL_HALF = [30 => 740, 40 => 990, 50 => 1230];       // 6 months paid at once (about 5% off 26 weeks)
 const BILL_YEAR = [30 => 1400, 40 => 1870, 50 => 2340];     // a year paid at once (about 10% off 52 weeks)
+const BILL_CLASS = 100;                                     // classes only (not Maktab ONE): dollars a month for each student
+// A classes-only family is a row in members with kind 'classes', freq 'm' and plan = how many students are billed.
+function bill_ok(int $plan, string $freq): bool { return $freq === 'm' ? $plan >= 1 && $plan <= 30 : isset(BILL_PLANS[$plan]); }
+function bill_has(array $m): bool { return bill_ok((int)$m['plan'], (string)$m['freq']); }
+function bill_cls(array $m): bool { return ($m['kind'] ?? '') === 'classes'; }
 function bill_full(int $plan, string $freq): int {          // cents for one period at the plain weekly price
+    if ($freq === 'm') return $plan * BILL_CLASS * 100;
     return $plan * 100 * ($freq === 'y' ? 52 : ($freq === 'h' ? 26 : 1));
 }
 function bill_amount(int $plan, string $freq): int {        // cents for one period: w = week, h = 6 months, y = year
+    if ($freq === 'm') return $plan * BILL_CLASS * 100;
     if ($freq === 'y') return (BILL_YEAR[$plan] ?? $plan * 52) * 100;
     if ($freq === 'h') return (BILL_HALF[$plan] ?? $plan * 26) * 100;
     return $plan * 100;
@@ -34,7 +41,7 @@ function bill_pdo(): PDO {
 function bill_schema(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT, status TEXT NOT NULL DEFAULT 'new')");
     $cols = array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name');
-    foreach (['plan' => 'INTEGER NOT NULL DEFAULT 0', 'freq' => "TEXT NOT NULL DEFAULT 'w'", 'tok' => "TEXT NOT NULL DEFAULT ''", 'bill_from' => "TEXT NOT NULL DEFAULT ''", 'welcomed' => "TEXT NOT NULL DEFAULT ''", 'address' => "TEXT NOT NULL DEFAULT ''"] as $c => $def)
+    foreach (['plan' => 'INTEGER NOT NULL DEFAULT 0', 'freq' => "TEXT NOT NULL DEFAULT 'w'", 'tok' => "TEXT NOT NULL DEFAULT ''", 'bill_from' => "TEXT NOT NULL DEFAULT ''", 'welcomed' => "TEXT NOT NULL DEFAULT ''", 'address' => "TEXT NOT NULL DEFAULT ''", 'user_id' => 'INTEGER NOT NULL DEFAULT 0'] as $c => $def)
         if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE members ADD COLUMN $c $def");
     $pdo->exec("CREATE TABLE IF NOT EXISTS invoices(id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL, plan INTEGER NOT NULL, freq TEXT NOT NULL, amount INTEGER NOT NULL, p_from TEXT NOT NULL, p_to TEXT NOT NULL, due TEXT NOT NULL, created TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS inv_m ON invoices(member_id, p_from);
@@ -57,19 +64,33 @@ function bill_link(PDO $pdo, array $m, string $lang = ''): string {
     $https = (($_SERVER['HTTPS'] ?? '') && $_SERVER['HTTPS'] !== 'off') || ($_SERVER['HTTP_X_FORWARDED_PROTO'] ?? '') === 'https' || !preg_match('/^(127\.|localhost)/', $host);
     return ($https ? 'https://' : 'http://') . $host . '/portal/bill.php?k=' . bill_tok($pdo, $m) . ($lang !== '' ? '&lang=' . $lang : '');
 }
-// make the invoices that are due up to today (weekly, monthly or yearly, from the member's billing start)
+// make the invoices that are due up to today (weekly, 6 months, yearly, or monthly for classes only, from the member's billing start)
 function bill_sync(PDO $pdo, array $m): void {
+    if (bill_cls($m)) $m = bill_cls_refresh($pdo, $m);
     $plan = (int)$m['plan']; $freq = (string)$m['freq'];
-    if (!isset(BILL_PLANS[$plan]) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$m['bill_from'])) return;
+    if (!bill_ok($plan, $freq) || !preg_match('/^\d{4}-\d{2}-\d{2}$/', (string)$m['bill_from'])) return;
     $s = $pdo->prepare('SELECT p_to FROM invoices WHERE member_id=? ORDER BY p_from DESC LIMIT 1'); $s->execute([$m['id']]); $last = $s->fetchColumn();
-    $start = $last ? (new DateTimeImmutable((string)$last))->modify('+1 day') : new DateTimeImmutable((string)$m['bill_from']);
+    $start = new DateTimeImmutable((string)$m['bill_from']);
+    if ($last) $start = max($start, (new DateTimeImmutable((string)$last))->modify('+1 day'));   // billing that was stopped and started again does not fill the gap
     $today = new DateTimeImmutable(date('Y-m-d')); $ins = $pdo->prepare('INSERT INTO invoices(member_id, plan, freq, amount, p_from, p_to, due, created) VALUES(?,?,?,?,?,?,?,?)');
     for ($n = 0; $start <= $today && $n < 400; $n++) {
-        $next = $start->modify($freq === 'y' ? '+1 year' : ($freq === 'h' ? '+6 months' : '+7 days')); $end = $next->modify('-1 day');
+        $next = $start->modify($freq === 'y' ? '+1 year' : ($freq === 'h' ? '+6 months' : ($freq === 'm' ? '+1 month' : '+7 days'))); $end = $next->modify('-1 day');
         $due = min($end, $start->modify('+7 days'));
         $ins->execute([$m['id'], $plan, $freq, bill_amount($plan, $freq), $start->format('Y-m-d'), $end->format('Y-m-d'), $due->format('Y-m-d'), date('c')]);
         $start = $next;
     }
+}
+// a classes-only family: the amount follows the number of active students, and the name and contacts follow the family login
+function bill_cls_refresh(PDO $pdo, array $m): array {
+    try {
+        $s = $pdo->prepare('SELECT COUNT(*) FROM students WHERE parent_id=? AND active=1'); $s->execute([(int)$m['user_id']]); $n = min(30, (int)$s->fetchColumn());
+        $s = $pdo->prepare("SELECT name, login, email FROM users WHERE id=? AND role='family'"); $s->execute([(int)$m['user_id']]); $u = $s->fetch();
+        if (!$u) $n = 0;
+        $new = ['plan' => $n, 'name' => $u ? (string)$u['name'] : (string)$m['name'], 'mobile' => $u ? (string)$u['login'] : (string)$m['mobile'], 'email' => $u ? (string)$u['email'] : (string)$m['email']];
+        if ($new['plan'] !== (int)$m['plan'] || $new['name'] !== $m['name'] || $new['mobile'] !== $m['mobile'] || $new['email'] !== (string)$m['email'])
+            $pdo->prepare('UPDATE members SET plan=?, name=?, mobile=?, email=? WHERE id=?')->execute([$new['plan'], $new['name'], $new['mobile'], $new['email'], $m['id']]);
+        return $new + $m;
+    } catch (Throwable $e) { return $m; }
 }
 // invoices with what has been paid against each (oldest first), the payments, and the totals
 function bill_state(PDO $pdo, int $mid): array {
@@ -85,6 +106,7 @@ function bill_state(PDO $pdo, int $mid): array {
     return ['inv' => $inv, 'pays' => $pays, 'billed' => $billed, 'paid' => $paid, 'balance' => $billed - $paid, 'overdue' => $over, 'since' => $since];
 }
 function bill_plan_text(int $plan, string $freq, bool $fa): string {
+    if ($freq === 'm') return $fa ? ($plan === 1 ? 'یک شاگرد' : $plan . ' شاگرد') . '، ماهانه' : ($plan === 1 ? '1 student' : $plan . ' students') . ', monthly';
     $k = BILL_PLANS[$plan] ?? 0;
     $c = $fa ? [1 => 'یک فرزند', 2 => 'دو فرزند', 3 => 'سه فرزند'][$k] ?? '' : [1 => '1 child', 2 => '2 children', 3 => '3 children'][$k] ?? '';
     $f = $fa ? ['w' => 'هفته‌وار', 'h' => 'شش‌ماهه', 'y' => 'سالانه'][$freq] ?? '' : ['w' => 'weekly', 'h' => '6 months', 'y' => 'yearly'][$freq] ?? '';
@@ -137,8 +159,11 @@ function bill_guess(PDO $pdo, string $desc, array $members): array {
 // the short message that carries the member's invoice link (WhatsApp, SMS or email)
 function bill_msg(PDO $pdo, array $m, bool $fa): string {
     $ref = bill_ref((int)$m['id']); $link = bill_link($pdo, $m, $fa ? 'fa' : 'en');
-    $amt = isset(BILL_PLANS[(int)$m['plan']]) ? bill_money(bill_amount((int)$m['plan'], (string)$m['freq'])) : '';
-    $ev = $fa ? ['w' => 'هر هفته', 'h' => 'هر شش ماه', 'y' => 'هر سال'][(string)$m['freq']] ?? '' : ['w' => 'every week', 'h' => 'every 6 months', 'y' => 'every year'][(string)$m['freq']] ?? '';
+    $amt = bill_has($m) ? bill_money(bill_amount((int)$m['plan'], (string)$m['freq'])) : '';
+    $ev = $fa ? ['w' => 'هر هفته', 'h' => 'هر شش ماه', 'y' => 'هر سال', 'm' => 'هر ماه'][(string)$m['freq']] ?? '' : ['w' => 'every week', 'h' => 'every 6 months', 'y' => 'every year', 'm' => 'every month'][(string)$m['freq']] ?? '';
+    if (bill_cls($m)) return $fa
+        ? "سلام " . $m['name'] . "،\n\nصورت‌حساب فیس کلاس‌های مکتب الزهرا آماده است" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nلطفاً هنگام انتقال بانکی، همیشه شماره مرجع خود را در توضیح بنویسید: $ref\n\nمکتب الزهرا"
+        : "Salaam " . $m['name'] . ",\n\nYour class fees invoice from Maktab Alzahra is ready" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nWhen you pay by bank transfer, please always write your reference in the description: $ref\n\nMaktab Alzahra SA";
     return $fa
         ? "سلام " . $m['name'] . "،\n\nصورت‌حساب عضویت مکتب وان شما آماده است" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nلطفاً هنگام انتقال بانکی، همیشه شماره مرجع خود را در توضیح بنویسید: $ref\n\nمکتب الزهرا"
         : "Salaam " . $m['name'] . ",\n\nYour Maktab ONE membership invoice is ready" . ($amt !== '' ? " ($amt $ev)" : '') . ":\n$link\n\nWhen you pay by bank transfer, please always write your reference in the description: $ref\n\nMaktab Alzahra SA";
@@ -157,7 +182,7 @@ function bill_mail(string $to, string $sub, string $txt, string $html = ''): boo
 // the welcome a member gets when an admin approves them => [subject, plain words (also the WhatsApp message), designed email]
 function bill_welcome(PDO $pdo, array $m, bool $fa): array {
     $e = fn($s): string => htmlspecialchars((string)$s, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8');
-    $ref = bill_ref((int)$m['id']); $has = isset(BILL_PLANS[(int)$m['plan']]); $l = $fa ? 'fa' : 'en';
+    $ref = bill_ref((int)$m['id']); $has = bill_has($m); $l = $fa ? 'fa' : 'en';
     $link = $has ? bill_link($pdo, $m, $l) : ''; $app = 'https://maktabalzahra.org.au/portal/?p=app&lang=' . $l; $wa = 'https://whatsapp.com/channel/0029Vb8WEWSCMY0P63lpM80x';
     $ev = $fa ? ['w' => 'هر هفته', 'h' => 'هر شش ماه', 'y' => 'هر سال'] : ['w' => 'every week', 'h' => 'every 6 months', 'y' => 'every year'];
     $plan = $has ? bill_money(bill_amount((int)$m['plan'], (string)$m['freq'])) . ' ' . ($ev[(string)$m['freq']] ?? '') . ' (' . bill_plan_text((int)$m['plan'], '', $fa) . ')' : '';

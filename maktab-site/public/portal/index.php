@@ -640,7 +640,7 @@ if ($p === 'families') {
     need('admin');
     // is this family a Maktab ONE member? matched by phone number or email against the members list
     $mem = ['ok' => [], 'new' => []];
-    foreach (all("SELECT mobile, email, status FROM members") as $m) { $k = $m['status'] === 'ok' ? 'ok' : 'new'; $mem[$k][norm_phone((string)$m['mobile'])] = 1; if ((string)$m['email'] !== '') $mem[$k][strtolower((string)$m['email'])] = 1; }
+    foreach (all("SELECT mobile, email, status FROM members WHERE kind<>'classes'") as $m) { $k = $m['status'] === 'ok' ? 'ok' : 'new'; $mem[$k][norm_phone((string)$m['mobile'])] = 1; if ((string)$m['email'] !== '') $mem[$k][strtolower((string)$m['email'])] = 1; }
     $memstate = function (array $f) use ($mem): string {
         $keys = array_filter([norm_phone((string)$f['login']), norm_phone((string)$f['phone']), strtolower((string)$f['email'])], fn($v) => $v !== '');
         foreach (['ok', 'new'] as $st) foreach ($keys as $k) if (isset($mem[$st][$k])) return $st;
@@ -656,6 +656,22 @@ if ($p === 'families') {
         if (!$f || strlen($n) < 10 || $memstate($f) !== 'no') { flash(t('This family cannot be invited on WhatsApp.', 'این خانواده را نمی‌توان در واتساپ دعوت کرد.'), 'bad'); go(url('families')); }
         q('UPDATE users SET invited=? WHERE id=?', [date('c'), $f['id']]); logit('Invited a family to become a member (WhatsApp)', $f['name']);
         go('https://wa.me/' . $n . '?text=' . rawurlencode($invite($f)[1]));
+    }
+    $cb = []; foreach (all("SELECT * FROM members WHERE kind='classes'") as $m) $cb[(int)$m['user_id']] = $m;   // class billing accounts, by family login
+    if ($POST && post('do') === 'cbill') {   // start monthly class billing for a classes-only family
+        $f = one("SELECT * FROM users WHERE id=? AND role='family' AND active=1", [(int)post('id')]);
+        $kids = $f ? (int)val('SELECT COUNT(*) FROM students WHERE parent_id=? AND active=1', [$f['id']]) : 0;
+        if (!$f || $memstate($f) !== 'no') flash(t('Class billing is only for families that are not in Maktab ONE.', 'صورت‌حساب کلاس فقط برای خانواده‌هایی است که عضو مکتب وان نیستند.'), 'bad');
+        elseif (!$kids) flash(t('Add the children to this family first.', 'اول فرزندان را به این خانواده اضافه کنید.'), 'bad');
+        else {
+            $from = date('Y-m-') . sprintf('%02d', min(28, (int)date('j')));
+            if (isset($cb[(int)$f['id']])) q('UPDATE members SET bill_from=? WHERE id=?', [$from, $cb[(int)$f['id']]['id']]);
+            else q("INSERT INTO members(name, mobile, email, kind, plang, via, seen, created, status, plan, freq, bill_from, welcomed, user_id) VALUES(?,?,?,'classes','en','wa',1,?,'ok',?,'m',?,?,?)", [$f['name'], $f['login'], (string)$f['email'], date('c'), $kids, $from, date('c'), $f['id']]);
+            $m = one("SELECT * FROM members WHERE kind='classes' AND user_id=?", [$f['id']]); bill_tok(db(), $m); bill_sync(db(), $m);
+            logit('Started class billing', $f['name'] . ' ' . $kids . ' students');
+            flash(t('Class billing started for', 'صورت‌حساب کلاس شروع شد برای') . ' ' . h($f['name']) . ': <b dir="ltr">' . bill_money(bill_amount($kids, 'm')) . '</b> ' . t('a month. The first invoice is ready.', 'در ماه. اولین صورت‌حساب آماده است.') . ' <a class="pp-link" href="' . url('pays', ['q' => bill_ref((int)$m['id'])]) . '">' . t('Open in Payments', 'باز کردن در پرداخت‌ها') . '</a>');
+        }
+        go(url('families', ($_GET['f'] ?? '') === 'nomem' ? ['f' => 'nomem'] : []));
     }
     if ($POST && post('do') === 'invite') {
         $f = one("SELECT * FROM users WHERE id=? AND role='family'", [(int)post('id')]);
@@ -699,9 +715,11 @@ if ($p === 'families') {
     $free = all("SELECT s.id, s.name, c.name AS cname, u.role AS urole FROM students s LEFT JOIN classes c ON c.id=s.class_id LEFT JOIN users u ON u.id=s.parent_id WHERE s.active=1 ORDER BY s.name");
     foreach ($fl as $f) {
         $ks = all('SELECT s.*, c.name AS cname FROM students s LEFT JOIN classes c ON c.id=s.class_id WHERE s.parent_id=? ORDER BY s.name', [$f['id']]);
-        $isopen = $open === (int)$f['id'];
-        $b .= '<div class="pp-card pp-fam' . ($f['active'] ? '' : ' off') . '"><div class="pp-wh"><span class="pp-pn">' . avatar(0, $f['name'], 'md') . '<span><b>' . h($f['name']) . '</b><small><span dir="ltr">' . h($f['login']) . '</span>' . ($f['email'] !== '' ? ' · <span dir="ltr">' . h($f['email']) . '</span>' : '') . ($f['active'] ? '' : ' · ' . t('switched off', 'خاموش')) . '</small></span></span><span class="pp-fmc">' . ($f['ms'] === 'ok' ? '<span class="pp-chip aP">' . t('Maktab ONE', 'مکتب وان') . '</span>' : ($f['ms'] === 'new' ? '<span class="pp-chip aL">' . t('Asked to join, waiting for approval', 'درخواست عضویت داده، منتظر تأیید') . '</span>' : '<span class="pp-chip aA">' . t('Classes only', 'فقط کلاس‌ها') . '</span>' . ((string)$f['invited'] !== '' ? '<span class="pp-chip aL">' . t('Invited', 'دعوت شد') . ' ' . h(nice_date($f['invited'])) . '</span>' : ''))) . '<span class="pp-chip">' . count($ks) . ' ' . t('children', 'فرزند') . '</span></span></div>';
-        if ($f['ms'] === 'no' && $f['active']) $b .= '<div class="pp-inv"><a class="btn b1 sm" target="_blank" rel="noopener" href="' . url('families', ['inv' => $f['id'], 't' => $_SESSION['csrf']]) . '">' . ico('chat') . ' ' . ((string)$f['invited'] !== '' ? t('Invite again on WhatsApp', 'دعوت دوباره در واتساپ') : t('Invite on WhatsApp', 'دعوت در واتساپ')) . '</a>' . ((string)$f['email'] !== '' ? '<form method="post" action="' . url('families', $onlyNM ? ['f' => 'nomem'] : []) . '">' . csrf() . '<input type="hidden" name="do" value="invite"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><button class="btn b2 sm">' . t('Email invite', 'دعوت با ایمیل') . '</button></form>' : '') . '</div>';
+        $isopen = $open === (int)$f['id']; $cba = $cb[(int)$f['id']] ?? null; $cbon = $cba && (string)$cba['bill_from'] !== '';
+        $b .= '<div class="pp-card pp-fam' . ($f['active'] ? '' : ' off') . '"><div class="pp-wh"><span class="pp-pn">' . avatar(0, $f['name'], 'md') . '<span><b>' . h($f['name']) . '</b><small><span dir="ltr">' . h($f['login']) . '</span>' . ($f['email'] !== '' ? ' · <span dir="ltr">' . h($f['email']) . '</span>' : '') . ($f['active'] ? '' : ' · ' . t('switched off', 'خاموش')) . '</small></span></span><span class="pp-fmc">' . ($f['ms'] === 'ok' ? '<span class="pp-chip aP">' . t('Maktab ONE', 'مکتب وان') . '</span>' : ($f['ms'] === 'new' ? '<span class="pp-chip aL">' . t('Asked to join, waiting for approval', 'درخواست عضویت داده، منتظر تأیید') . '</span>' : '<span class="pp-chip aA">' . t('Classes only', 'فقط کلاس‌ها') . '</span>' . ($cbon ? '<span class="pp-chip aP" dir="ltr">' . bill_ref((int)$cba['id']) . ' · ' . bill_money(bill_amount(count(array_filter($ks, fn($x) => $x['active'])), 'm')) . '</span>' : ($f['active'] && $ks ? '<span class="pp-chip aE">' . t('Not billed yet', 'هنوز صورت‌حساب ندارد') . '</span>' : '')) . ((string)$f['invited'] !== '' ? '<span class="pp-chip aL">' . t('Invited', 'دعوت شد') . ' ' . h(nice_date($f['invited'])) . '</span>' : ''))) . '<span class="pp-chip">' . count($ks) . ' ' . t('children', 'فرزند') . '</span></span></div>';
+        if ($f['ms'] === 'no' && $f['active']) $b .= '<div class="pp-inv"><a class="btn b1 sm" target="_blank" rel="noopener" href="' . url('families', ['inv' => $f['id'], 't' => $_SESSION['csrf']]) . '">' . ico('chat') . ' ' . ((string)$f['invited'] !== '' ? t('Invite again on WhatsApp', 'دعوت دوباره در واتساپ') : t('Invite on WhatsApp', 'دعوت در واتساپ')) . '</a>' . ((string)$f['email'] !== '' ? '<form method="post" action="' . url('families', $onlyNM ? ['f' => 'nomem'] : []) . '">' . csrf() . '<input type="hidden" name="do" value="invite"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><button class="btn b2 sm">' . t('Email invite', 'دعوت با ایمیل') . '</button></form>' : '')
+            . ($cbon ? '<a class="btn b2 sm" href="' . url('pays', ['q' => bill_ref((int)$cba['id'])]) . '">' . t('Class fees and payments', 'فیس کلاس و پرداخت‌ها') . '</a>' : ($ks ? '<form method="post" action="' . url('families', $onlyNM ? ['f' => 'nomem'] : []) . '">' . csrf() . '<input type="hidden" name="do" value="cbill"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><button class="btn b2 sm" data-sure="' . t('Start class billing for this family? They get an invoice every month, $100 for each active student.', 'صورت‌حساب کلاس برای این خانواده شروع شود؟ هر ماه صورت‌حساب می‌گیرند، ۱۰۰ دالر برای هر شاگرد فعال.') . '">' . t('Start class billing', 'شروع صورت‌حساب کلاس') . '</button></form>' : '')) . '</div>';
+        if ($f['ms'] !== 'no' && $cbon) $b .= '<p class="pp-mut sm"><span class="pp-chip aL">' . t('Class billing is still running', 'صورت‌حساب کلاس هنوز فعال است') . '</span> <a class="pp-link" href="' . url('pays', ['q' => bill_ref((int)$cba['id'])]) . '">' . t('Open in Payments to stop it', 'برای توقف، در پرداخت‌ها باز کنید') . '</a></p>';
         foreach ($ks as $s) $b .= '<div class="pp-line"><span class="pp-pn">' . avatar(pid($s), $s['name'], 'sm') . '<span><b>' . h($s['name']) . '</b><small>' . h($s['cname'] ?? t('No class yet', 'هنوز صنف ندارد')) . ($s['active'] ? '' : ' · ' . t('Left', 'رفته')) . '</small></span></span><form method="post" action="' . url('families') . '">' . csrf() . '<input type="hidden" name="do" value="unlink"><input type="hidden" name="id" value="' . (int)$f['id'] . '"><input type="hidden" name="student_id" value="' . (int)$s['id'] . '"><button class="pp-link bad">' . t('Take out', 'بیرون کردن') . '</button></form></div>';
         if (!$ks) $b .= '<p class="pp-mut">' . t('No children added yet.', 'هنوز فرزندی اضافه نشده.') . '</p>';
         $cand = []; foreach ($free as $s) if (!in_array((int)$s['id'], array_map(fn($x) => (int)$x['id'], $ks), true)) $cand[$s['id']] = $s['name'] . ($s['cname'] ? ' (' . $s['cname'] . ')' : '') . ($s['urole'] === 'family' ? ' - ' . t('in another family', 'در خانواده دیگر') : '');
@@ -985,7 +1003,7 @@ if ($p === 'members') {
     $u = need('admin');
     $pdo = db();
     if (isset($_GET['wa']) && hash_equals((string)$_SESSION['csrf'], (string)($_GET['t'] ?? ''))) {   // open WhatsApp with the welcome message, and remember it was sent
-        $m = one("SELECT * FROM members WHERE id=? AND status='ok'", [(int)$_GET['wa']]);
+        $m = one("SELECT * FROM members WHERE id=? AND status='ok' AND kind<>'classes'", [(int)$_GET['wa']]);
         $n = $m ? preg_replace('/\D/', '', (string)$m['mobile']) : ''; if (str_starts_with((string)$n, '0')) $n = '61' . substr($n, 1);
         if (!$m || strlen($n) < 10) { flash(t('This member has no mobile number that works on WhatsApp.', 'این عضو شماره‌ای ندارد که در واتساپ کار کند.'), 'bad'); go(url('members')); }
         if (!preg_match('/^[a-f0-9]{24}$/', (string)$m['tok'])) $m['tok'] = bill_tok($pdo, $m);
@@ -994,18 +1012,18 @@ if ($p === 'members') {
     }
     if ($POST && post('do') === 'welall') {   // email the welcome to every approved member who has an email and has not had a welcome yet
         $n = 0; $fail = 0;
-        foreach (all("SELECT * FROM members WHERE status='ok' AND welcomed='' AND email<>'' ORDER BY id LIMIT 60") as $m) {
+        foreach (all("SELECT * FROM members WHERE kind<>'classes' AND status='ok' AND welcomed='' AND email<>'' ORDER BY id LIMIT 60") as $m) {
             if (!preg_match('/^[a-f0-9]{24}$/', (string)$m['tok'])) $m['tok'] = bill_tok($pdo, $m);
             [$sub, $txt, $html] = bill_welcome($pdo, $m, false);
             if (bill_mail((string)$m['email'], $sub, $txt, $html)) { q('UPDATE members SET welcomed=? WHERE id=?', [date('c'), $m['id']]); $n++; } else $fail++;
         }
-        $left = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND welcomed=''");
+        $left = (int)val("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='ok' AND welcomed=''");
         logit('Emailed the welcome to all waiting members', (string)$n);
         flash($n . ' ' . t('welcome emails were sent.', 'ایمیل خوش‌آمدید فرستاده شد.') . ($fail ? ' ' . $fail . ' ' . t('could not be sent. Please try those again.', 'فرستاده نشد. لطفاً دوباره کوشش کنید.') : '') . ($left ? ' ' . $left . ' ' . t('members are still waiting. Those with no email need “Send welcome on WhatsApp” on their card.', 'عضو هنوز منتظر است. کسانی که ایمیل ندارند باید از «فرستادن خوش‌آمدید در واتساپ» روی کارت شان استفاده شود.') : ''), $fail ? 'bad' : 'ok');
         go(url('members', $left ? ['f' => 'nowel'] : []));
     }
     if ($POST && in_array(post('do'), ['ok', 'del', 'wel'], true)) {
-        $m = one('SELECT * FROM members WHERE id=?', [(int)post('id')]);
+        $m = one("SELECT * FROM members WHERE id=? AND kind<>'classes'", [(int)post('id')]);
         if ($m && ((post('do') === 'ok' && $m['status'] !== 'ok') || (post('do') === 'wel' && $m['status'] === 'ok'))) {
             if (!preg_match('/^[a-f0-9]{24}$/', (string)$m['tok'])) $m['tok'] = bill_tok($pdo, $m);
             if ($m['status'] !== 'ok') { q("UPDATE members SET status='ok', seen=1 WHERE id=?", [$m['id']]); logit('Approved a member', $m['name']); }
@@ -1021,9 +1039,9 @@ if ($p === 'members') {
     }
     $find = mb_substr(trim((string)($_GET['q'] ?? '')), 0, 60);
     $like = '%' . str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $find) . '%';
-    $nowel = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND welcomed=''"); $onlyNW = ($_GET['f'] ?? '') === 'nowel'; $nowelE = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND welcomed='' AND email<>''");
-    $rows = $onlyNW ? all("SELECT * FROM members WHERE status='ok' AND welcomed='' ORDER BY id DESC") : ($find !== '' ? all("SELECT * FROM members WHERE name LIKE ? ESCAPE '\\' OR mobile LIKE ? ESCAPE '\\' OR suburb LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\' ORDER BY id DESC", [$like, $like, $like, $like]) : all('SELECT * FROM members ORDER BY id DESC'));
-    $tot = (int)val("SELECT COUNT(*) FROM members WHERE status='ok'"); $fam = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND kind='family'"); $vols = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND vol=1"); $wait = (int)val("SELECT COUNT(*) FROM members WHERE status='new'");
+    $nowel = (int)val("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='ok' AND welcomed=''"); $onlyNW = ($_GET['f'] ?? '') === 'nowel'; $nowelE = (int)val("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='ok' AND welcomed='' AND email<>''");
+    $rows = $onlyNW ? all("SELECT * FROM members WHERE kind<>'classes' AND status='ok' AND welcomed='' ORDER BY id DESC") : ($find !== '' ? all("SELECT * FROM members WHERE kind<>'classes' AND (name LIKE ? ESCAPE '\\' OR mobile LIKE ? ESCAPE '\\' OR suburb LIKE ? ESCAPE '\\' OR email LIKE ? ESCAPE '\\') ORDER BY id DESC", [$like, $like, $like, $like]) : all("SELECT * FROM members WHERE kind<>'classes' ORDER BY id DESC"));
+    $tot = (int)val("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='ok'"); $fam = (int)val("SELECT COUNT(*) FROM members WHERE status='ok' AND kind='family'"); $vols = (int)val("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='ok' AND vol=1"); $wait = (int)val("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='new'");
     $VIA = ['wa' => 'WhatsApp', 'sms' => t('SMS', 'پیامک'), 'email' => t('Email', 'ایمیل')];
     $card = function (array $r) use ($VIA): string {
         $kids = array_filter((array)json_decode((string)$r['kids'], true), 'is_array');
@@ -1851,7 +1869,7 @@ if ($newn) {
 }
 if ($role === 'admin') {
     $n = fn(string $sql) => (int)val($sql);
-    $nwl = $n("SELECT COUNT(*) FROM members WHERE status='ok' AND welcomed=''");   // reminder: approved members who have not had their welcome yet; it goes away once they are all sent
+    $nwl = $n("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='ok' AND welcomed=''");   // reminder: approved members who have not had their welcome yet; it goes away once they are all sent
     if ($nwl) $b .= '<a class="pp-remind" href="' . url('members', ['f' => 'nowel']) . '"><i>' . ico('bell') . '</i><span><b>' . $nwl . ' ' . ($nwl === 1 ? t('approved member has not had the welcome message yet', 'عضو تأیید شده هنوز پیام خوش‌آمدید نگرفته است') : t('approved members have not had the welcome message yet', 'عضو تأیید شده هنوز پیام خوش‌آمدید نگرفته‌اند')) . '</b><small>' . t('Tap here to send it. This reminder goes away when all are sent.', 'برای فرستادن اینجا را بزنید. وقتی همه فرستاده شد، این یادآوری برداشته می‌شود.') . '</small></span><em>' . t('Send now', 'فرستادن') . '</em></a>';
     $b .= '<div class="pp-grid">';
     $nst = $n('SELECT COUNT(*) FROM students WHERE active=1'); $ncl = $n('SELECT COUNT(*) FROM classes');
