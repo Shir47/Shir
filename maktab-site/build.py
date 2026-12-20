@@ -277,7 +277,7 @@ def home():
     <h1 class="one-h">{L("Maktab <em>ONE</em>", "مکتب <em>وان</em>")}</h1>
     <p class="one-t">{L("One choice, a world of opportunities.", "یک انتخاب، یک دنیا فرصت")}</p>
     <p class="lead">{L("With one membership, all classes and family benefits are included.", "با یک عضویت، تمام کلاس‌ها و امتیازهای خانواده شامل است.")}</p>
-    <div class="cta"><a class="btn b1" href="{url("membership/")}">{L("Join Maktab ONE", "به مکتب وان بپیوندید")}</a><a class="btn b2" href="#one">{L("See what is included", "ببینید چه شامل است")}</a></div>
+    <div class="cta"><a class="btn b1" href="{url("membership/")}">{L("Join Maktab ONE", "به مکتب وان بپیوندید")}</a><a class="btn b2 b-only" href="{url("registration/")}#join">{L("Without Maktab ONE", "بدون مکتب وان")}</a></div>
     <div class="trust"><div><b>{L("All classes", "تمام کلاس‌ها")}</b>{L("included", "شامل است")}</div><div><b>{L("No extra", "بدون")}</b>{L("tuition fees", "فیس اضافی")}</div><div><b>{L("Sat and Sun", "شنبه و یکشنبه")}</b>{L("every weekend", "هر آخر هفته")}</div></div>
   </div>
   <div class="hside">
@@ -931,7 +931,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=56">
+<link rel="stylesheet" href="{{A}}/style.css?v=57">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -1083,7 +1083,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=56"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=57"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">
