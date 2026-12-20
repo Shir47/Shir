@@ -3,8 +3,9 @@ exec(open('script.py').read())
 parts=[['p1','How to join',P1],['p2','How to use the student app',P2]]
 json.dump(parts,open('parts.json','w'))
 meta={**json.load(open('meta1.json')),**json.load(open('meta2.json'))}
-from piper import PiperVoice
-v=PiperVoice.load('../tts/en_US-lessac-medium.onnx')
+from kokoro_onnx import Kokoro
+import soundfile as sf
+v=Kokoro('../tts/kokoro-v1.0.onnx','../tts/voices-v1.0.bin')
 def run(a): subprocess.run(a,check=True)
 subprocess.Popen(['python3','-m','http.server','8097'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL); import time; time.sleep(1)
 run(['node','slides.js'])
@@ -15,9 +16,9 @@ for name,head,L in parts:
     clips=[];wavs=[]
     for i,(k,t,c,say) in enumerate(L):
         w=f'{name}-{i:02d}.wav'
-        with wave.open(w,'wb') as f: v.synthesize_wav(say,f)
+        s_,sr_=v.create(say,voice='af_heart',speed=0.94,lang='en-us'); sf.write(w,s_,sr_,subtype='PCM_16')
         with wave.open(w) as f: dur=f.getnframes()/f.getframerate()
-        D=round(max(4.0,dur+1.3),2); png=f'{name}-{i:02d}.png'; out=f'{name}-{i:02d}.mp4'
+        D=round(max(4.0,dur+1.5),2); png=f'{name}-{i:02d}.png'; out=f'{name}-{i:02d}.mp4'
         pt=meta.get(k)
         fade=f'fade=t=in:st=0:d=0.3,fade=t=out:st={D-0.3}:d=0.3'
         if pt:
