@@ -128,7 +128,7 @@ def facts():
     return f'''<div class="facts">
         <div class="fact"><span>{L("Arrive by", "زمان حضور")}</span><b>{L("9:40 am", "۹:۴۰ صبح")}</b></div>
         <div class="fact"><span>{L("Doors close", "بسته شدن دروازه")}</span><b>{L("10:00 am", "۱۰:۰۰ صبح")}</b></div>
-        <div class="fact"><span>{L("Cost", "هزینه")}</span><b>{L("Free", "رایگان")}</b></div>
+        <div class="fact"><span>{L("Cost", "هزینه")}</span><b>{L("With Maktab ONE, or $100 a month", "با مکتب وان، یا ماهانه ۱۰۰ دالر")}</b></div>
         <div class="fact"><span>{L("Ages", "سن")}</span><b>{L("All ages", "همه سنین")}</b></div>
         <div class="fact w"><div><span>{L("Venue", "مکان")}</span><b>{ltr("20 Kylie Crescent, Ingle Farm")}</b></div><a href="{MAP}">{L("View on map", "دیدن روی نقشه")}</a></div>
       </div>'''
@@ -210,7 +210,7 @@ def one_incl():
     def sv(b):
         return f'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{b}</svg>'
     rows = [
-        ('<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>', L("All classes, free", "تمام کلاس‌ها، رایگان"), L("Weekend Qur'an classes, Happy Tuesdays, Maddahi, Qur'an reading, Tajweed and Hifz", "کلاس‌های قرآن آخر هفته، سه‌شنبه‌های شاد، مداحی، قرائت قرآن، تجوید و حفظ")),
+        ('<path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/>', L("All classes included", "تمام کلاس‌ها شامل است"), L("Weekend Qur'an classes, Happy Tuesdays, Maddahi, Qur'an reading, Tajweed and Hifz", "کلاس‌های قرآن آخر هفته، سه‌شنبه‌های شاد، مداحی، قرائت قرآن، تجوید و حفظ")),
         ('<circle cx="9" cy="8" r="3.2"/><path d="M3 19.5c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5"/><path d="M16 5.2a3.2 3.2 0 0 1 0 5.8M17.5 14.3c2.1.7 3.5 2.6 3.5 5.2"/>', L("Workshops for parents", "کارگاه‌های اختصاصی برای والدین"), L("Specialist seminars and parenting guidance", "سمینارها و مشاوره‌های تخصصی تربیتی")),
         ('<path d="M3 20 12 5l9 15z"/><path d="M12 20v-5"/>', L("Annual camp", "اردوی سالانه"), L("Once a year", "سالی یک‌بار")),
         ('<path d="M3 16c2 0 2-1.5 4.5-1.5S10 16 12 16s2-1.5 4.5-1.5S19 16 21 16M3 20c2 0 2-1.5 4.5-1.5S10 20 12 20s2-1.5 4.5-1.5S19 20 21 20"/><circle cx="15.5" cy="7" r="2"/><path d="m6 12 4-3.5 3 2.5"/>', L("Swimming or go-kart tickets", "بلیط استخر یا کارتینگ"), L("Twice a year", "سالی دو بار")),
@@ -320,7 +320,7 @@ def home():
     <h2 style="margin-top:18px">{L("Islamic education and community connection.", "آموزش اسلامی و پیوند با جامعه")}</h2>
     <p class="lead">{L("Maktab Alzahra SA is an Islamic educational and community organisation in Adelaide, South Australia.", "مکتب الزهرا یک نهاد آموزشی و اجتماعی اسلامی در ادلاید، آسترالیای جنوبی است.")}</p>
     <ul>
-      <li><span>{L("<b>Quran education.</b> Free classes for children, young people and adults.", "<b>آموزش قرآن.</b> کلاس‌های رایگان برای کودکان، نوجوانان و بزرگسالان.")}</span></li>
+      <li><span>{L("<b>Quran education.</b> Classes for children, young people and adults.", "<b>آموزش قرآن.</b> کلاس‌ها برای کودکان، نوجوانان و بزرگسالان.")}</span></li>
       <li><span>{L("<b>Our Adelaide community.</b> A place to remember Shia Islamic occasions together.", "<b>جامعه ما در ادلاید.</b> جایی برای گرامی‌داشت مناسبت‌های اسلامی شیعی در کنار هم.")}</span></li>
       <li><span>{L("<b>Ways to get involved.</b> Give your time, share your skills or donate.", "<b>راه‌های همکاری.</b> وقت بگذارید، مهارت‌تان را شریک کنید یا کمک مالی کنید.")}</span></li>
     </ul>
@@ -370,12 +370,12 @@ def home():
 
 def about():
     return phead(L("Faith, learning, community", "ایمان، دانش، جامعه"), L("About us", "درباره ما"),
-                 L("Maktab Alzahra SA is an Islamic educational and community organisation in Adelaide, South Australia. We offer free Quran classes for all ages, with registration subject to Maktab staff approval.",
-                   "مکتب الزهرا یک نهاد آموزشی و اجتماعی اسلامی در ادلاید، آسترالیای جنوبی است. ما کلاس‌های رایگان قرآن برای همه سنین داریم و ثبت نام نیاز به تأیید کارمندان مکتب دارد."),
+                 L("Maktab Alzahra SA is an Islamic educational and community organisation in Adelaide, South Australia. We offer Quran classes for all ages, with registration subject to Maktab staff approval.",
+                   "مکتب الزهرا یک نهاد آموزشی و اجتماعی اسلامی در ادلاید، آسترالیای جنوبی است. ما کلاس‌های قرآن برای همه سنین داریم و ثبت نام نیاز به تأیید کارمندان مکتب دارد."),
                  "madinah-arch-736.webp", NOT_PREMISES()) + f'''
 <section class="secs"><div class="wrap">
   <div class="grid3">
-    <div class="card pad ab-c"><i class="ab-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg></i><h3>{L("Quran education", "آموزش قرآن")}</h3><p>{L("Quran classes are free for all ages. All registrations require approval by Maktab staff. Classes are on Saturday and Sunday; students should arrive by 9:40 am and classroom doors close at 10:00 am.", "کلاس‌های قرآن برای همه سنین رایگان است. همه ثبت نام‌ها نیاز به تأیید کارمندان مکتب دارد. کلاس‌ها شنبه و یکشنبه برگزار می‌شود؛ شاگردان باید تا ۹:۴۰ صبح حاضر باشند و دروازه صنف ساعت ۱۰:۰۰ صبح بسته می‌شود.")}</p></div>
+    <div class="card pad ab-c"><i class="ab-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5.5C6.5 4 9.5 4 12 6c2.5-2 5.5-2 8-.5V19c-2.5-1.5-5.5-1.5-8 .5-2.5-2-5.5-2-8-.5z"/><path d="M12 6v13.5"/></svg></i><h3>{L("Quran education", "آموزش قرآن")}</h3><p>{L("Quran classes are for all ages. All registrations require approval by Maktab staff. Classes are on Saturday and Sunday; students should arrive by 9:40 am and classroom doors close at 10:00 am.", "کلاس‌های قرآن برای همه سنین است. همه ثبت نام‌ها نیاز به تأیید کارمندان مکتب دارد. کلاس‌ها شنبه و یکشنبه برگزار می‌شود؛ شاگردان باید تا ۹:۴۰ صبح حاضر باشند و دروازه صنف ساعت ۱۰:۰۰ صبح بسته می‌شود.")}</p></div>
     <div class="card pad ab-c"><i class="ab-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 19c0-3.3 2.700-5.5 6-5.5s6 2.2 6 5.5"/><circle cx="17" cy="9" r="2.4"/><path d="M16.5 13.6c2.6.2 4.5 2 4.5 4.900"/></svg></i><h3>{L("Our Adelaide community", "جامعه ما در ادلاید")}</h3><p>{L("Maktab Alzahra SA is based in Adelaide, South Australia. This website brings together information about Quran education and ways to support the Maktab.", "مکتب الزهرا در ادلاید، آسترالیای جنوبی فعالیت می‌کند. این وب‌سایت معلومات درباره آموزش قرآن و راه‌های حمایت از مکتب را یکجا فراهم می‌کند.")}</p></div>
     <div class="card pad ab-c"><i class="ab-i"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20s-7-4.3-7-9.5A4 4 0 0 1 12 8a4 4 0 0 1 7 2.5C19 15.700 12 20 12 20z"/></svg></i><h3>{L("Ways to get involved", "راه‌های همکاری")}</h3><p>{L("You can read about volunteering and financial support on this website. Volunteer applications are not currently open; donations are accepted by bank transfer.", "در این وب‌سایت می‌توانید درباره داوطلبی و حمایت مالی بخوانید. درخواست داوطلبی فعلاً باز نیست؛ کمک مالی از طریق انتقال بانکی پذیرفته می‌شود.")}</p></div>
   </div>
@@ -418,7 +418,7 @@ def registration():
             L("Parent or guardian’s name and phone number (for children)", "نام و شماره تماس والدین یا سرپرست (برای کودکان)"), L("An emergency contact", "یک شماره تماس اضطراری"),
             L("Any health note our staff should know", "هر نکته صحی که کارمندان باید بدانند")]
     return phead(L("Weekend Quran classes", "کلاس‌های قرآن آخر هفته"), L("Quran class registration", "ثبت نام کلاس قرآن"),
-                 L("Maktab Alzahra SA offers free Quran classes for all ages, every Saturday and Sunday, insha’Allah.", "مکتب الزهرا هر شنبه و یکشنبه، ان‌شاءالله، کلاس‌های رایگان قرآن برای همه سنین برگزار می‌کند."),
+                 L("Maktab Alzahra SA offers Quran classes for all ages, every Saturday and Sunday, insha’Allah.", "مکتب الزهرا هر شنبه و یکشنبه، ان‌شاءالله، کلاس‌های قرآن برای همه سنین برگزار می‌کند."),
                  "premium-quran.webp", DECOR(),
                  f'<div class="cta"><a class="btn b1" href="#join">{L("Register online", "ثبت نام آنلاین")}</a><a class="btn b2" href="{MAP}">{L("View venue on map", "دیدن مکان روی نقشه")}</a></div>') + f'''
 <section class="secs"><div class="wrap">
@@ -600,7 +600,7 @@ def membership():
 <section class="secs"><div class="wrap">
   {one_steps(2)}
   <div class="ck mb card">
-    <div class="ck-l"><h2>{L("What is included", "چه شامل است")}</h2><p class="ck-s">{L("One membership. All classes are free for your children.", "یک عضویت. تمام کلاس‌ها برای فرزندان شما رایگان است.")}</p>
+    <div class="ck-l"><h2>{L("What is included", "چه شامل است")}</h2><p class="ck-s">{L("One membership. All classes are included for your children.", "یک عضویت. تمام کلاس‌ها برای فرزندان شما شامل است.")}</p>
       <div class="mb-pr"><b>{L("$30 a week per family", "۳۰ دالر در هفته برای هر خانواده")}</b><span>{L("2 children $40 a week, 3 children $50 a week.", "دو فرزند ۴۰ دالر، سه فرزند ۵۰ دالر در هفته.")}</span><a class="textlink" data-paylink href="{url("membership/pay/")}">{L("How to pay", "طریقه پرداخت")}</a></div>
       {one_incl()}
       <div class="mb-pv"><i>{lock}</i><p>{L("Your details stay private. Only Maktab admins can see them, and we never share them.", "معلومات شما محفوظ می‌ماند. تنها مدیران مکتب آن را می‌بینند و هرگز با کسی شریک نمی‌شود.")}</p></div>
@@ -789,8 +789,8 @@ def faq():
         return f'<a class="textlink" href="{href}">{t}</a>'
     G = [
         (L("Quran classes", "کلاس‌های قرآن"), [
-            (L("Are the Quran classes free?", "آیا کلاس‌های قرآن رایگان است؟"),
-             L("Yes. Quran classes at Maktab Alzahra SA are free for every family.", "بلی. کلاس‌های قرآن در مکتب الزهرا برای همه خانواده‌ها رایگان است."), ""),
+            (L("How much are the Quran classes?", "فیس کلاس‌های قرآن چقدر است؟"),
+             L("All classes are included in Maktab ONE membership, from $30 a week per family. Without membership, classes are $100 a month for each student.", "تمام کلاس‌ها در عضویت مکتب وان شامل است، از ۳۰ دالر در هفته برای هر خانواده. بدون عضویت، کلاس‌ها ماهانه ۱۰۰ دالر برای هر شاگرد است."), ""),
             (L("Who can join the classes?", "چه کسانی می‌توانند در کلاس‌ها شرکت کنند؟"),
              L("All ages are welcome: children, young people and adults.", "همه سنین خوش آمدید: کودکان، نوجوانان و بزرگسالان."), ""),
             (L("When are the classes?", "کلاس‌ها چه وقت است؟"),
@@ -878,17 +878,17 @@ def layout(slug, title, body):
     mtiles = "".join(f'<a href="{url(s)}" class="{"g " if k >= 6 else ""}{"on" if s == slug else ""}"><u>{msvg(s)}</u><span>{t}</span></a>' for k, (s, t) in enumerate(nav + more[:3]))
     qs, qt = more[3]
     en_cls, fa_cls = ("on", "fa") if LANG == "en" else ("", "on fa")
-    desc = L("Free Quran classes for all ages in Adelaide. Maktab Alzahra SA is a place for Islamic education and community.", "کلاس‌های رایگان قرآن برای همه سنین در ادلاید. مکتب الزهرا جایی برای آموزش اسلامی و جامعه است.")
+    desc = L("Quran classes for all ages in Adelaide. Maktab Alzahra SA is a place for Islamic education and community.", "کلاس‌های قرآن برای همه سنین در ادلاید. مکتب الزهرا جایی برای آموزش اسلامی و جامعه است.")
     desc = {
         "about/": L("About Maktab Alzahra SA, an Islamic educational and community organisation in Adelaide, guided by the Quran and the Ahl al-Bayt (AS).", "درباره مکتب الزهرا، یک نهاد آموزشی و اجتماعی اسلامی در ادلاید، با رهنمایی قرآن و اهل بیت (ع)."),
-        "registration/": L("Register for free weekend Quran classes in Ingle Farm, Adelaide. Class times, what to bring and how to register online.", "ثبت نام در کلاس‌های رایگان قرآن آخر هفته در اینگل فارم، ادلاید. وقت کلاس‌ها، وسایل لازم و روش ثبت نام آنلاین."),
+        "registration/": L("Register for weekend Quran classes in Ingle Farm, Adelaide. Class times, what to bring and how to register online.", "ثبت نام در کلاس‌های قرآن آخر هفته در اینگل فارم، ادلاید. وقت کلاس‌ها، وسایل لازم و روش ثبت نام آنلاین."),
         "prayer-times/": L("Today's Shia prayer times in Adelaide: Imsak, Fajr, sunrise, Dhuhr, sunset and Maghrib, updated every day.", "اوقات نماز شیعی امروز در ادلاید: امساک، فجر، طلوع آفتاب، ظهر، غروب و مغرب، هر روز به‌روز می‌شود."),
         "calendar/": L("Shia Islamic calendar with today's Hijri date and upcoming days of remembrance for the Ahl al-Bayt (AS).", "تقویم اسلامی شیعی با تاریخ هجری امروز و مناسبت‌های پیش رو از اهل بیت (ع)."),
-        "donations/": L("Support free Quran classes in Adelaide. Donate to Maktab Alzahra SA by bank transfer, one-off or monthly.", "از کلاس‌های رایگان قرآن در ادلاید حمایت کنید. کمک به مکتب الزهرا از طریق انتقال بانکی، یک‌بار یا ماهانه."),
+        "donations/": L("Support Quran classes in Adelaide. Donate to Maktab Alzahra SA by bank transfer, one-off or monthly.", "از کلاس‌های قرآن در ادلاید حمایت کنید. کمک به مکتب الزهرا از طریق انتقال بانکی، یک‌بار یا ماهانه."),
         "volunteer/": L("Volunteer with Maktab Alzahra SA in Adelaide. Give a day of your time or share your skills with the community.", "با مکتب الزهرا در ادلاید داوطلب شوید. یک روز از وقت خود را بدهید یا مهارت‌های خود را با جامعه شریک کنید."),
         "questions/": L("Send an Islamic religious question to Maktab Alzahra SA. Enquiries are reviewed by an authorised religious representative.", "پرسش دینی اسلامی خود را به مکتب الزهرا بفرستید. پرسش‌ها توسط نماینده مجاز دینی بررسی می‌شود."),
         "events/": L("Upcoming programs and events at Maktab Alzahra SA in Ingle Farm, Adelaide. Celebrations, commemorations and community programs. Everyone is welcome.", "برنامه‌ها و مراسم پیش رو در مکتب الزهرا، اینگل فارم، ادلاید. جشن‌ها، مراسم یادبود و برنامه‌های اجتماعی. همه خوش آمدید."),
-        "faq/": L("Common questions about Maktab Alzahra SA in Adelaide: free Quran classes, days and times, the venue in Ingle Farm, registration, the student app and membership.", "پرسش‌های متداول درباره مکتب الزهرا در ادلاید: کلاس‌های رایگان قرآن، روزها و ساعت‌ها، محل کلاس در اینگل فارم، ثبت‌نام، برنامهٔ شاگردان و عضویت."),
+        "faq/": L("Common questions about Maktab Alzahra SA in Adelaide: Quran classes and fees, days and times, the venue in Ingle Farm, registration, the student app and membership.", "پرسش‌های متداول درباره مکتب الزهرا در ادلاید: کلاس‌های قرآن و فیس، روزها و ساعت‌ها، محل کلاس در اینگل فارم، ثبت‌نام، برنامهٔ شاگردان و عضویت."),
         "privacy/": L("How Maktab Alzahra SA collects, uses and protects your details. Written in plain words.", "مکتب الزهرا چگونه معلومات شما را جمع، استفاده و محافظت می‌کند. به زبان ساده."),
         "membership/pay/": L("Pay your Maktab ONE membership by weekly bank transfer, in three steps.", "عضویت مکتب وان را با انتقال بانکی هفته‌وار در سه قدم پرداخت کنید."),
         "membership/": L("Join Maktab ONE at Maktab Alzahra SA in Adelaide. One membership with all classes and family benefits, from $30 a week per family.", "به مکتب وان در مکتب الزهرا ادلاید بپیوندید. یک عضویت با تمام کلاس‌ها و امتیازهای خانواده، از ۳۰ دالر در هفته برای هر خانواده."),
@@ -1096,7 +1096,7 @@ def build():
   <div class="bigs-q"><img src="/assets/qr-site.svg" alt="QR code for maktabalzahra.org.au"></div>
 </main></body></html>""")
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as fh:
-        fh.write('<!doctype html><meta charset="utf-8"><title>Free Quran classes in Adelaide | Maktab Alzahra SA</title><meta name="description" content="Free Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:type" content="website"><meta property="og:site_name" content="Maktab Alzahra SA"><meta property="og:title" content="Free Quran classes in Adelaide | Maktab Alzahra SA"><meta property="og:description" content="Free Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:url" content="' + BASE + '/"><meta property="og:image" content="' + BASE + '/assets/share-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/logo-288.png"><meta http-equiv="refresh" content="0; url=/en/"><link rel="canonical" href="' + BASE + '/en/"><a href="/en/">Maktab Alzahra SA</a>\n')
+        fh.write('<!doctype html><meta charset="utf-8"><title>Quran classes in Adelaide | Maktab Alzahra SA</title><meta name="description" content="Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:type" content="website"><meta property="og:site_name" content="Maktab Alzahra SA"><meta property="og:title" content="Quran classes in Adelaide | Maktab Alzahra SA"><meta property="og:description" content="Quran classes for all ages, every Saturday and Sunday in Ingle Farm, Adelaide."><meta property="og:url" content="' + BASE + '/"><meta property="og:image" content="' + BASE + '/assets/share-en.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/assets/logo-288.png"><meta http-equiv="refresh" content="0; url=/en/"><link rel="canonical" href="' + BASE + '/en/"><a href="/en/">Maktab Alzahra SA</a>\n')
     with open(os.path.join(OUT, "sitemap.xml"), "w", encoding="utf-8") as fh:
         fh.write('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">\n' + "".join(f'  <url><loc>{u}</loc><lastmod>{TODAY}</lastmod><xhtml:link rel="alternate" hreflang="en" href="{u.replace("/fa/", "/en/")}"/><xhtml:link rel="alternate" hreflang="fa" href="{u.replace("/en/", "/fa/")}"/></url>\n' for u in urls) + "</urlset>\n")
     with open(os.path.join(OUT, "5ce85a3c6bede84ada606a7aeb15e4e2.txt"), "w", encoding="utf-8") as fh:
