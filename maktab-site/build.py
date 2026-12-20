@@ -585,8 +585,9 @@ def membership():
       {step(1, L("About you", "درباره شما"))}
       <label>{L("Full name", "نام کامل")}<input name="name" required maxlength="80" autocomplete="name"></label>
       <div class="cf-2"><label>{L("Mobile number", "شماره موبایل")}<input name="mobile" required dir="ltr" inputmode="tel" autocomplete="tel" maxlength="24" pattern="\\+?[0-9 ()\\-]{{8,24}}"></label>
-      <label>{L("Email (optional)", "ایمیل (اختیاری)")}<input name="email" type="email" dir="ltr" autocomplete="email" maxlength="120"></label></div>
-      <label>{L("Suburb", "منطقه سکونت")}<input name="suburb" required maxlength="60" placeholder="{L("For example, Ingle Farm", "مثلاً اینگل فارم")}"></label>
+      <label>{L("Email", "ایمیل")}<input name="email" type="email" required dir="ltr" autocomplete="email" maxlength="120"></label></div>
+      <div class="cf-2"><label>{L("Home address", "آدرس خانه")}<input name="address" required maxlength="120" autocomplete="street-address" placeholder="{L("Number and street", "شماره و نام سرک")}"></label>
+      <label>{L("Suburb", "منطقه سکونت")}<input name="suburb" required maxlength="60" autocomplete="address-level2" placeholder="{L("For example, Ingle Farm", "مثلاً اینگل فارم")}"></label></div>
       {step(2, L("Your membership", "عضویت شما"))}
       {chips("kind", [("single", L("Just me", "تنها خودم")), ("family", L("My family", "خانواده‌ام"))], 1)}
       <div class="mb-kids" data-kids><p class="mb-q">{L("Children (first name and age). This helps us plan Quran classes.", "فرزندان (نام و سن). این به برنامه‌ریزی کلاس‌های قرآن کمک می‌کند.")}</p>

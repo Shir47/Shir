@@ -74,8 +74,9 @@
       <h3 class="mb-h"><i>1</i>About you</h3>
       <label>Full name<input name="name" required maxlength="80" autocomplete="name"></label>
       <div class="cf-2"><label>Mobile number<input name="mobile" required dir="ltr" inputmode="tel" autocomplete="tel" maxlength="24" pattern="\+?[0-9 ()\-]{8,24}"></label>
-      <label>Email (optional)<input name="email" type="email" dir="ltr" autocomplete="email" maxlength="120"></label></div>
-      <label>Suburb<input name="suburb" required maxlength="60" placeholder="For example, Ingle Farm"></label>
+      <label>Email<input name="email" type="email" required dir="ltr" autocomplete="email" maxlength="120"></label></div>
+      <div class="cf-2"><label>Home address<input name="address" required maxlength="120" autocomplete="street-address" placeholder="Number and street"></label>
+      <label>Suburb<input name="suburb" required maxlength="60" autocomplete="address-level2" placeholder="For example, Ingle Farm"></label></div>
       <h3 class="mb-h"><i>2</i>Your membership</h3>
       <div class="mb-ch"><label><input type="radio" name="kind" value="single"><span>Just me</span></label><label><input type="radio" name="kind" value="family" checked><span>My family</span></label></div>
       <div class="mb-kids" data-kids><p class="mb-q">Children (first name and age). This helps us plan Quran classes.</p>
