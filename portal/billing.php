@@ -34,7 +34,7 @@ function bill_pdo(): PDO {
 function bill_schema(PDO $pdo): void {
     $pdo->exec("CREATE TABLE IF NOT EXISTS members(id INTEGER PRIMARY KEY, name TEXT NOT NULL, mobile TEXT NOT NULL, email TEXT DEFAULT '', suburb TEXT DEFAULT '', kind TEXT NOT NULL DEFAULT 'single', kids TEXT DEFAULT '[]', plang TEXT DEFAULT 'en', via TEXT DEFAULT 'wa', vol INTEGER DEFAULT 0, seen INTEGER DEFAULT 0, created TEXT, status TEXT NOT NULL DEFAULT 'new')");
     $cols = array_column($pdo->query('PRAGMA table_info(members)')->fetchAll(), 'name');
-    foreach (['plan' => 'INTEGER NOT NULL DEFAULT 0', 'freq' => "TEXT NOT NULL DEFAULT 'w'", 'tok' => "TEXT NOT NULL DEFAULT ''", 'bill_from' => "TEXT NOT NULL DEFAULT ''", 'welcomed' => "TEXT NOT NULL DEFAULT ''"] as $c => $def)
+    foreach (['plan' => 'INTEGER NOT NULL DEFAULT 0', 'freq' => "TEXT NOT NULL DEFAULT 'w'", 'tok' => "TEXT NOT NULL DEFAULT ''", 'bill_from' => "TEXT NOT NULL DEFAULT ''", 'welcomed' => "TEXT NOT NULL DEFAULT ''", 'address' => "TEXT NOT NULL DEFAULT ''"] as $c => $def)
         if (!in_array($c, $cols, true)) $pdo->exec("ALTER TABLE members ADD COLUMN $c $def");
     $pdo->exec("CREATE TABLE IF NOT EXISTS invoices(id INTEGER PRIMARY KEY, member_id INTEGER NOT NULL, plan INTEGER NOT NULL, freq TEXT NOT NULL, amount INTEGER NOT NULL, p_from TEXT NOT NULL, p_to TEXT NOT NULL, due TEXT NOT NULL, created TEXT NOT NULL);
         CREATE INDEX IF NOT EXISTS inv_m ON invoices(member_id, p_from);
