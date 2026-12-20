@@ -50,7 +50,7 @@ DECOR = lambda: ""
 
 
 HERO_BG = {"About us": "hero-about.webp", "درباره ما": "hero-about.webp", "Quran class registration": "hero-quran.webp", "ثبت نام کلاس قرآن": "hero-quran.webp",
-           "Prayer times": "hero-makkah.webp", "اوقات نماز": "hero-makkah.webp", "Shia Islamic calendar": "hero-calendar.webp", "تقویم اسلامی شیعی": "hero-calendar.webp",
+           "Prayer times": "kaaba.webp", "اوقات نماز": "kaaba.webp", "Shia Islamic calendar": "hero-calendar.webp", "تقویم اسلامی شیعی": "hero-calendar.webp",
            "Contact us": "hero-contact.webp", "تماس با ما": "hero-contact.webp", "Islamic religious questions": "sanctuary-courtyard.webp", "پرسش‌های دینی اسلامی": "sanctuary-courtyard.webp",
            "The Fourteen Masoomeen": "shrine-1200.webp", "چهارده معصوم": "shrine-1200.webp"}
 
@@ -59,7 +59,7 @@ def phead(pill, h1, lead, img, cap, extra="", bg=None):
     bg = bg or HERO_BG.get(h1)
     return f'''<header class="phead img"><div class="hero-bg"><img src="{{A}}/{bg or img}" alt=""{' class="mk"' if bg == "hero-makkah.webp" else ''} fetchpriority="high"></div><div class="wrap"><div class="phead-g">
   <div><span class="pill">{pill}</span><h1>{h1}</h1><p class="lead">{lead}</p>{extra}</div>
-  <div><div class="ph"><img src="{{A}}/{img}" alt=""{' style="object-position:88% 50%"' if img == "premium-volunteer.webp" else ''}></div>{f'<p class="small" style="text-align:center;margin-top:10px">{cap}</p>' if cap else ''}</div>
+  <div><div class="ph"><img src="{{A}}/{img}" alt=""{' style="object-position:88% 50%"' if img == "premium-volunteer.webp" else (' style="object-position:50% 100%"' if img == "hero-makkah.webp" else '')}></div>{f'<p class="small" style="text-align:center;margin-top:10px">{cap}</p>' if cap else ''}</div>
 </div></div></header>'''
 
 
@@ -440,7 +440,7 @@ def prayer_times():
     rows = "".join(f'<tr><th>{picon(k)}{names[k]}</th><td><b data-pray="{k}">--:--</b></td><td data-pray-tom="{k}">--:--</td></tr>' for k in SKY)
     return phead(L("Adelaide, Shia Ja‘fari method", "ادلاید، روش شیعه جعفری"), L("Prayer times", "اوقات نماز"),
                  L("A moment to pause. A day guided by prayer.", "لحظه‌ای برای درنگ. روزی در پرتو نماز."),
-                 "kaaba.webp", "") + f'''
+                 "hero-makkah.webp", "") + f'''
 <section class="secs"><div class="wrap">
   <div class="head" style="align-items:center"><h2 class="stitle" style="margin:0"><span data-today></span></h2><span class="pill g" data-hijri></span></div>
   <div class="card ptwrap"><table class="pt2">
@@ -931,7 +931,7 @@ def layout(slug, title, body):
 <link rel="icon" href="{{A}}/logo-288.png">
 <link rel="apple-touch-icon" href="{{A}}/logo-288.png">
 {ld}
-<link rel="stylesheet" href="{{A}}/style.css?v=58">
+<link rel="stylesheet" href="{{A}}/style.css?v=59">
 </head>
 <body>
 <a class="skip" href="#main">{L("Skip to content", "رفتن به محتوا")}</a>
@@ -1083,7 +1083,7 @@ def build():
         fh.write(page)
     os.makedirs(os.path.join(OUT, "screen"), exist_ok=True)
     with open(os.path.join(OUT, "screen", "index.html"), "w", encoding="utf-8") as fh:
-        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=58"></head>
+        fh.write("""<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex"><title>Scan to open | Maktab Alzahra SA</title><link rel="icon" href="/assets/logo-288.png"><link rel="stylesheet" href="/assets/style.css?v=59"></head>
 <body class="bigs"><div class="bigs-bg"><img src="/assets/cinematic-shrine.webp" alt=""></div>
 <main class="bigs-g">
   <div class="bigs-t"><img src="/assets/logo-288.png" alt="" width="120" height="120">
