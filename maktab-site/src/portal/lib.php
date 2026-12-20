@@ -467,13 +467,14 @@ function fam_ids(): array { static $f = null; return $f ??= array_map('intval', 
 // whose picture to show for a student row: their own account, or (in a family) the child
 function pid(array $s): int { $p = (int)($s['parent_id'] ?? 0); return $p && in_array($p, fam_ids(), true) ? -(int)($s['student_id'] ?? $s['id']) : $p; }
 function find_user(string $in): ?array {
-    $in = ltrim(trim($in), '@');   // people often type @ in front of a username, or a space after it
-    if (str_contains($in, '@')) return one("SELECT * FROM users WHERE role='family' AND active=1 AND email<>'' AND lower(email)=lower(?)", [$in]);
-    $u = one('SELECT * FROM users WHERE login=? AND active=1', [$in]);
-    if (!$u && $in !== '') {   // capital letters do not matter, as long as only one username fits
-        $m = all('SELECT * FROM users WHERE lower(login)=lower(?) AND active=1 LIMIT 2', [$in]);
-        if (count($m) === 1) $u = $m[0];
+    $in = trim($in); $bare = ltrim($in, '@'); $u = null;
+    // a username: as typed, without an @ in front, or with one (some old usernames were saved with the @). Capital letters do not matter, as long as only one username fits
+    foreach (array_unique([$in, $bare, '@' . $bare]) as $try) {
+        if ($try === '' || $try === '@') continue;
+        $m = all('SELECT * FROM users WHERE lower(login)=lower(?) AND active=1 LIMIT 2', [$try]);
+        if (count($m) === 1) { $u = $m[0]; break; }
     }
+    if (!$u && str_contains($bare, '@')) return one("SELECT * FROM users WHERE role='family' AND active=1 AND email<>'' AND lower(email)=lower(?)", [$bare]);
     if (!$u && strlen($n = norm_phone($in)) >= 8) $u = one("SELECT * FROM users WHERE role='family' AND active=1 AND login=?", [$n]);
     return $u;
 }
