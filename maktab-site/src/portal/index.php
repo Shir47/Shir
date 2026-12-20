@@ -431,6 +431,8 @@ if ($p === 'password') {
 }
 need();
 $role = $u['role'];
+q("UPDATE students SET active=0 WHERE active=1 AND id IN (SELECT student_id FROM cancels WHERE status='ok' AND last_day<?)", [date('Y-m-d')]);   // an approved cancellation takes effect the day after the last day
+if ($p === 'cancel' || $p === 'cancels') require __DIR__ . '/cancel.php';
 if (isset($_GET['n'])) q("UPDATE notes SET seen=1 WHERE id=? AND uid=? AND k=''", [(int)$_GET['n'], $u['id']]);
 $fam = $role === 'family'; $kid = 0; $famkids = [];
 if ($fam) {
@@ -1870,6 +1872,8 @@ if ($newn) {
 if ($role === 'admin') {
     $n = fn(string $sql) => (int)val($sql);
     $nwl = $n("SELECT COUNT(*) FROM members WHERE kind<>'classes' AND status='ok' AND welcomed=''");   // reminder: approved members who have not had their welcome yet; it goes away once they are all sent
+    $ncx = $n("SELECT COUNT(*) FROM cancels WHERE status='open'");
+    if ($ncx) $b .= '<a class="pp-remind" href="' . url('cancels') . '"><i>' . ico('swap') . '</i><span><b>' . $ncx . ' ' . ($ncx === 1 ? t('cancellation request is waiting for your decision', 'درخواست لغو کلاس منتظر تصمیم شماست') : t('cancellation requests are waiting for your decision', 'درخواست لغو کلاس منتظر تصمیم شماست')) . '</b><small>' . t('Tap to open. Nothing changes for the family until you approve.', 'برای باز کردن بزنید. تا تأیید نکنید برای خانواده چیزی تغییر نمی‌کند.') . '</small></span></a>';
     if ($nwl) $b .= '<a class="pp-remind" href="' . url('members', ['f' => 'nowel']) . '"><i>' . ico('bell') . '</i><span><b>' . $nwl . ' ' . ($nwl === 1 ? t('approved member has not had the welcome message yet', 'عضو تأیید شده هنوز پیام خوش‌آمدید نگرفته است') : t('approved members have not had the welcome message yet', 'عضو تأیید شده هنوز پیام خوش‌آمدید نگرفته‌اند')) . '</b><small>' . t('Tap here to send it. This reminder goes away when all are sent.', 'برای فرستادن اینجا را بزنید. وقتی همه فرستاده شد، این یادآوری برداشته می‌شود.') . '</small></span><em>' . t('Send now', 'فرستادن') . '</em></a>';
     $b .= '<div class="pp-grid">';
     $nst = $n('SELECT COUNT(*) FROM students WHERE active=1'); $ncl = $n('SELECT COUNT(*) FROM classes');
@@ -1954,6 +1958,8 @@ if ($role === 'coordinator') {
     $b .= '</div>';
 }
 if ($role === 'student') {
+    foreach (all("SELECT c.*, s.name AS sname FROM cancels c JOIN students s ON s.id=c.student_id WHERE c.user_id=? AND (c.status='open' OR (c.status='ok' AND c.last_day>=?)) ORDER BY c.id", [$u['id'], date('Y-m-d')]) as $cx)
+        $b .= '<a class="pp-remind pp-cxhome" href="' . url('cancel') . '"><i>' . ico('swap') . '</i><span><b>' . h($cx['sname']) . ': ' . ($cx['status'] === 'open' ? t('cancellation request is with the Maktab', 'درخواست لغو کلاس نزد مکتب است') : t('cancellation approved, last day', 'لغو تأیید شد، آخرین روز') . ' ' . h(nice_date((string)$cx['last_day']))) . '</b><small>' . ($cx['status'] === 'open' ? t('Classes continue as normal until it is approved. Tap to see it or withdraw it.', 'تا تأیید نشده، کلاس‌ها مثل همیشه ادامه دارد. برای دیدن یا پس گرفتن بزنید.') : t('Tap to see the details.', 'برای دیدن جزئیات بزنید.')) . '</small></span></a>';
     $b .= term_bar('');
     $ns = all('SELECT n.*, c.name AS cname FROM notices n LEFT JOIN classes c ON c.id=n.class_id WHERE n.class_id IS NULL OR n.class_id IN (SELECT class_id FROM students WHERE parent_id=? AND active=1) ORDER BY n.id DESC LIMIT 5', [$u['id']]);
     if ($ns) {
@@ -2030,4 +2036,5 @@ if ($role === 'student') {
     }
 }
 $b .= '<p class="pp-mut sm"><a class="pp-link" href="' . url('profile') . '">' . t('My profile and picture', 'پروفایل و عکس من') . '</a> &nbsp; <a class="pp-link" href="' . url('password') . '">' . t('Change my password', 'تغییر رمز من') . '</a></p>';
+if (in_array($u['role'], ['student', 'family'], true)) $b .= '<p class="pp-mut sm pp-cxl">' . t('Need to stop classes?', 'می‌خواهید کلاس‌ها را متوقف کنید؟') . ' <a class="pp-link" href="' . url('cancel') . '">' . t('Ask to cancel', 'درخواست لغو') . '</a></p>';
 page(t('Home', 'خانه'), $b, '');
