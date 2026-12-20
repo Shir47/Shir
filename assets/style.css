@@ -1999,3 +1999,4 @@ html.wlc-on .appb{visibility:hidden}
 
 .jc-n{margin-top:18px;padding:16px 20px;border-radius:16px;background:var(--green-l);color:#0b4526;font-size:17px;line-height:1.55}
 .hero.full .btn.b2.b-only{background:rgba(179,53,31,.38);box-shadow:inset 0 0 0 1.5px #f3b4a8;color:#fff}.hero.full .btn.b2.b-only:hover{background:rgba(179,53,31,.55)}
+.phead.img .hero-bg img.mk{object-position:50% 74%}@media (max-width:1020px){.phead.img .hero-bg img.mk{object-position:50% 60%}}
