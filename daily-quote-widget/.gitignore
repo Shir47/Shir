@@ -1,0 +1,8 @@
+# Build output of the widget checker
+.new
+.rounds.json
+kept/
+start.js
+index.html
+preview.json
+*.svg

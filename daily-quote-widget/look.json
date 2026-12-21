@@ -1,0 +1,16 @@
+{
+  "level": 3,
+  "use": "personal",
+  "core": "one quote for today, its author, today's date; a new one each day",
+  "asked": "the best design, something super cool and designed",
+  "theme": null,
+  "manner": null,
+  "play": false,
+  "build": "word",
+  "ideas": [
+    {"name": "Giant quote mark", "body": "count layout; one huge flat quotation mark as the opening of the quote", "move": "symbol", "holds": "the mark opens today's quote, author under it", "own": false, "ground": "#1B1340 #F4EEFF #FFB454 #2A1F5C, dark #140E30 #F4EEFF #FFB454 #231A4D", "rows": "quote lines, then author in accent", "fit": 5, "calm": false},
+    {"name": "Day leaf", "body": "next layout; a tear-off calendar leaf with today's date beside the quote", "move": "leaf", "holds": "the leaf shows weekday and day number, quote beside it", "own": false, "ground": "#F6EFE3 #2A2118 #D9482B #EADFCB, dark #2A2118 #F6EFE3 #FF8A66 #3A2E22", "rows": "quote, then author soft", "fit": 4, "calm": false},
+    {"name": "Week dots", "body": "count layout; seven dots for the week, today lit, quote above", "move": "dots", "holds": "the lit dot is today in the week", "own": false, "ground": "#0F2E2A #EAF7F1 #7CF0B8 #173F39, dark #0B2420 #EAF7F1 #7CF0B8 #14342F", "rows": "quote, author, dots row", "fit": 3, "calm": false},
+    {"name": "Quiet card", "body": "type alone and one box holding the author", "move": "plate", "holds": "the box holds author and date", "own": false, "ground": "#F2F1EE #1C1C1A #3B5BDB #E4E2DC, dark #1C1C1A #F2F1EE #91A7FF #2A2A27", "rows": "quote, then author box", "fit": 4, "calm": true}
+  ]
+}

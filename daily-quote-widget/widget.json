@@ -1,0 +1,17 @@
+{"harness": "2.0", "platform": "android", 
+  "name": "Daily Quote",
+  "prompt": "Can you make me the widget for my phone? A daily quote: a designed card showing a quote or affirmation that changes each day. And just make it the best design, something super cool and designed.",
+  "look": {
+    "level": 3,
+    "style": "Giant quote mark",
+    "move": "symbol",
+    "idea": "Today's quote, opened by a big quotation mark",
+    "hero": "The quote in Bold, as large as it fits",
+    "archetype": "headline",
+    "palette": "light green: a fresh green ground, deep green ink and mark; deep green at night",
+    "type": "default, quote Bold, author SemiBold"
+  },
+  "hosts": [],
+  "connector": null,
+  "updates": [{"kind": "clock", "origin": "asked", "words": "changes each day", "every": 1440}]
+}
