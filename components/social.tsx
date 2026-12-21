@@ -1,29 +1,24 @@
-import { FaGithub, FaLinkedin, FaStackOverflow } from 'react-icons/fa'
-import Link from 'next/link'
+import { FaGithub, FaLinkedin } from 'react-icons/fa'
 
 const socialLinks = [
-  {
-    icon: <FaGithub />,
-    path: 'https://github.com/Shir47'
-  },
-  {
-    icon: <FaLinkedin />,
-    path: 'https://www.linkedin.com/in/shir-ali-1a07b4183/'
-  },
- 
+  { icon: <FaGithub />, label: 'GitHub', path: 'https://github.com/Shir47' },
+  { icon: <FaLinkedin />, label: 'LinkedIn', path: 'https://www.linkedin.com/in/shir-ali-1a07b4183/' }
 ]
+
 const Social = () => {
   return (
-    <div className='flex gap-6'>
-      {socialLinks.map((item, index) => (
-        <Link
+    <div className='flex gap-3'>
+      {socialLinks.map(item => (
+        <a
           target='_blank'
+          rel='noopener noreferrer'
           href={item.path}
-          key={index}
-          className='duration-3000 flex size-10 items-center justify-center rounded-full border-2 border-blue text-blue hover:bg-blue/20 hover:transition-all'
+          key={item.label}
+          aria-label={item.label}
+          className='flex size-12 items-center justify-center rounded-full border border-current text-lg opacity-80 transition duration-300 ease-out hover:-translate-y-0.5 hover:opacity-100'
         >
           {item.icon}
-        </Link>
+        </a>
       ))}
     </div>
   )

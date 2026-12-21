@@ -1,29 +1,26 @@
 'use client';
 
-import { Send } from 'lucide-react';
+import { ArrowUpRight } from 'lucide-react';
 import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import FadeIn from '@/lib/variants';
 import emailjs from 'emailjs-com';
+import Reveal from '@/components/reveal';
+
+const field =
+  'peer w-full border-b border-paper/30 bg-transparent pb-3 pt-7 text-lg text-paper outline-none transition-colors duration-300 placeholder:text-transparent focus:border-accent-soft';
+const label =
+  'pointer-events-none absolute left-0 top-0 text-xs font-semibold uppercase tracking-[0.18em] text-paper/60';
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    subject: '',
-    message: ''
-  });
+  const [formData, setFormData] = useState({ name: '', subject: '', message: '' });
+  const [status, setStatus] = useState<'idle' | 'sending' | 'sent' | 'failed'>('idle');
 
-  // Proper typing for handleChange event (React.ChangeEvent<HTMLInputElement> or React.ChangeEvent<HTMLTextAreaElement>)
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
-    setFormData({
-      ...formData,
-      [e.target.name]: e.target.value
-    });
+    setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
-  // Proper typing for handleSubmit event (React.FormEvent<HTMLFormElement>)
   const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    setStatus('sending');
 
     emailjs
       .send(
@@ -38,84 +35,61 @@ const Contact = () => {
         'YOUR_USER_ID' // replace with your EmailJS user ID
       )
       .then(
-        (result) => {
-          console.log('Message sent: ', result.text);
+        () => {
+          setStatus('sent');
+          setFormData({ name: '', subject: '', message: '' });
         },
-        (error) => {
-          console.log('Failed to send: ', error.text);
-        }
+        () => setStatus('failed')
       );
 
-    setFormData({ name: '', subject: '', message: '' });
   };
 
   return (
-    <section id='Contact' className='bg-white py-28'>
-      <div className='container flex flex-col justify-between px-6 md:flex-row'>
-        {/* Heading Section */}
-        <motion.div
-          variants={FadeIn('right', 0.2)}
-          initial='hidden'
-          whileInView='show'
-          viewport={{ once: true, amount: 0.8 }}
-          className='mb-12 mr-6 flex items-center py-6'
-        >
-          <h1 className='text-4xl font-extrabold leading-tight text-gray-800'>
-            Let&apos;s Work <br /> <span className='text-blue-600 underline'>Together</span>
-          </h1>
-        </motion.div>
+    <section id='contact' className='rounded-t-[2rem] bg-ink py-24 text-paper md:rounded-t-[3.5rem] lg:py-36'>
+      <div className='container grid gap-16 lg:grid-cols-12 lg:gap-8'>
+        <Reveal className='lg:col-span-6'>
+          <p className='text-xs font-semibold uppercase tracking-[0.18em] text-paper/60'>Contact</p>
+          <h2 className='display mt-4 text-[clamp(3.75rem,11vw,9rem)]'>
+            Let&apos;s work
+            <br />
+            <span className='text-accent-soft'>together</span>
+          </h2>
+          <p className='mt-8 max-w-sm leading-relaxed text-paper/70'>
+            Tell me what you are building. I will get back to you with next steps.
+          </p>
+        </Reveal>
 
-        {/* Form Section */}
-        <motion.form
-          onSubmit={handleSubmit}
-          variants={FadeIn('left', 0.2)}
-          initial='hidden'
-          whileInView='show'
-          viewport={{ once: true, amount: 0.8 }}
-          className='flex max-w-xl flex-1 flex-col items-start gap-y-6 rounded-lg bg-white shadow-md p-10 transition-transform duration-300 hover:shadow-lg'
-        >
-          {/* Name Input */}
-          <input
-            type='text'
-            name='name'
-            value={formData.name}
-            onChange={handleChange}
-            placeholder='Your Name'
-            required
-            className='w-full border-b-2 border-gray-300 bg-transparent py-3 outline-none text-gray-800 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-0'
-          />
+        <Reveal delay={0.1} className='lg:col-span-5 lg:col-start-8'>
+          <form onSubmit={handleSubmit} className='flex flex-col gap-8'>
+            <div className='relative'>
+              <input id='name' type='text' name='name' value={formData.name} onChange={handleChange} placeholder='Your name' autoComplete='name' required className={field} />
+              <label htmlFor='name' className={label}>Your name</label>
+            </div>
+            <div className='relative'>
+              <input id='subject' type='text' name='subject' value={formData.subject} onChange={handleChange} placeholder='Subject' required className={field} />
+              <label htmlFor='subject' className={label}>Subject</label>
+            </div>
+            <div className='relative'>
+              <textarea id='message' name='message' rows={4} value={formData.message} onChange={handleChange} placeholder='Your message' required className={`${field} resize-none`} />
+              <label htmlFor='message' className={label}>Your message</label>
+            </div>
 
-          {/* Subject Input */}
-          <input
-            type='text'
-            name='subject'
-            value={formData.subject}
-            onChange={handleChange}
-            placeholder='Subject'
-            required
-            className='w-full border-b-2 border-gray-300 bg-transparent py-3 outline-none text-gray-800 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-0'
-          />
-
-          {/* Message Input */}
-          <textarea
-            name='message'
-            id='message'
-            value={formData.message}
-            onChange={handleChange}
-            placeholder='Your Message'
-            required
-            className='mb-6 w-full resize-none border-b-2 border-gray-300 bg-transparent py-3 outline-none text-gray-800 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-0'
-          ></textarea>
-
-          {/* Submit Button */}
-          <button
-            type='submit'
-            className='flex items-center justify-between gap-x-2 rounded-full bg-blue-600 px-6 py-3 text-white transition-all duration-300 hover:bg-blue-700'
-          >
-            <p className='text-md font-semibold capitalize'>Send Message</p>
-            <Send className='h-5 w-5' />
-          </button>
-        </motion.form>
+            <div className='flex flex-wrap items-center gap-6'>
+              <button
+                type='submit'
+                disabled={status === 'sending'}
+                className='group inline-flex h-14 items-center gap-3 rounded-full bg-paper pl-7 pr-5 font-semibold text-ink transition-colors duration-300 ease-out hover:bg-accent hover:text-white disabled:opacity-60'
+              >
+                {status === 'sending' ? 'Sending' : 'Send message'}
+                <ArrowUpRight className='size-5 transition-transform duration-300 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5' />
+              </button>
+              <p role='status' className='text-sm text-paper/80'>
+                {status === 'sent' && 'Thanks, your message is on its way.'}
+                {status === 'failed' && 'That did not send. Please try again in a moment.'}
+              </p>
+            </div>
+          </form>
+        </Reveal>
       </div>
     </section>
   );

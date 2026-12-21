@@ -1,36 +1,35 @@
-import { projectsData } from '@/lib/data';
-import React from 'react';
-import { Project } from '@/components/project';
+import { projectsData } from '@/lib/data'
+import { Project } from '@/components/project'
+import Reveal from '@/components/reveal'
 
 const Work = () => {
   return (
-    <section id='work' className='bg-white py-20'> {/* Clean white background */}
-      <div className='container mx-auto px-6 md:px-12 lg:px-16'>
-        
-        {/* Section Title */}
-        <div className='text-center mb-16'>
-          <h1 className='text-5xl font-bold text-gray-900 tracking-tight'>
-            <span className='relative inline-block'>
-              Recent Projects
-              <span className='absolute left-0 bottom-0 h-1 w-full bg-blue-500 rounded-md'></span> {/* Blue underline effect */}
-            </span>
-          </h1>
-          <p className='mt-4 text-gray-600 text-lg max-w-2xl mx-auto'>
-            Explore some of our most recent and impactful work, designed to create lasting impressions.
+    <section id='work' className='pb-24 lg:pb-36'>
+      <div className='container'>
+        <Reveal className='flex flex-wrap items-end justify-between gap-6 pb-10 md:pb-16'>
+          <div>
+            <p className='eyebrow'>Selected work</p>
+            <h2 className='display mt-4 text-6xl md:text-8xl'>
+              Recent
+              <br />
+              projects
+            </h2>
+          </div>
+          <p className='max-w-xs leading-relaxed text-muted'>
+            Three recent builds, from a design tool prototype to live client websites.
           </p>
-        </div>
+        </Reveal>
 
-        {/* Projects List */}
-        <div className='flex flex-col space-y-12'>
+        <ol>
           {projectsData.map((project, i) => (
-            <div key={i} className={`flex ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'} items-center transform transition duration-300 hover:scale-105 shadow-lg hover:shadow-xl rounded-lg overflow-hidden`}>
+            <li key={project.id}>
               <Project {...project} index={i} />
-            </div>
+            </li>
           ))}
-        </div>
+        </ol>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Work;
+export default Work

@@ -1,22 +1,77 @@
-@tailwind base; 
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --paper: #f3f0e8;
+  --ink: #0f1115;
+  --accent: #2f4bff;
+  --accent-soft: #8ea0ff;
+  --muted: #5b606b;
+  --line: #d8d3c6;
+}
+
 @layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5.5rem;
+  }
   body {
-    @apply bg-primary text-lighted leading-relaxed;
+    @apply bg-paper font-sans text-ink antialiased;
   }
-  span {
-    position: relative;
+  ::selection {
+    background: var(--accent);
+    color: #fff;
   }
-  .under-line::after {
-    content: '';
-    position: absolute;
-    bottom: -7px;
-    left: 0;
-    width: 60px;
-    height: 7px;
-    background-color: #336DFF;
-    border-radius: 10px;
+  :focus-visible {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+}
+
+@layer components {
+  .eyebrow {
+    @apply text-xs font-semibold uppercase tracking-[0.18em] text-muted;
+  }
+  .display {
+    @apply font-display font-extrabold leading-[0.9] tracking-[-0.04em];
+  }
+  /* The name rises out of its line, letter by letter. */
+  .rise {
+    display: inline-block;
+    overflow: hidden;
+    padding-bottom: 0.08em;
+    vertical-align: bottom;
+  }
+  .rise > span {
+    display: inline-block;
+    animation: rise 0.9s cubic-bezier(0.22, 1, 0.36, 1) both;
+  }
+  .marquee {
+    animation: marquee 40s linear infinite;
+  }
+}
+
+@keyframes rise {
+  from {
+    transform: translateY(110%);
+  }
+  to {
+    transform: none;
+  }
+}
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .rise > span,
+  .marquee {
+    animation: none;
   }
 }

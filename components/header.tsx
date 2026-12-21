@@ -1,34 +1,27 @@
-'use client'
-
-import { Link } from 'react-scroll'
 import Image from 'next/image'
 import Nav from '@/components/nav'
 import MobileNav from '@/components/mobileNav'
 
 const Header = () => {
   return (
-    <header className='fixed z-50 w-full bg-white py-4 shadow-md xl:py-6'>
-      <div className='container mx-auto flex items-center justify-between px-6 md:px-12 lg:px-16'>
-         {/* logo */}
-         <Link to='/' spy={true} smooth={true} className='cursor-pointer'>
-          <Image src='/hero/logo.svg' height={54.53} width={41.35} alt='logo' />
-        </Link>
+    <header className='fixed inset-x-0 top-0 z-50 border-b border-line bg-paper/85 backdrop-blur-md'>
+      <div className='container flex h-16 items-center justify-between xl:h-20'>
+        <a href='#top' className='flex items-center gap-3'>
+          <Image src='/hero/logo.svg' height={36} width={36} alt='' />
+          <span className='font-display text-lg font-bold tracking-tight'>Shir Ali</span>
+        </a>
 
-        {/* Desktop Navigation */}
-        <div className='hidden items-center gap-x-8 xl:flex'>
+        <div className='hidden items-center gap-10 lg:flex'>
           <Nav />
-          <Link
-            to='/'
-            spy={true}
-            smooth={true}
-            className='text-md rounded-full bg-blue-600 px-6 py-2 font-semibold text-white shadow-lg transition-all duration-300 hover:bg-blue-700 hover:shadow-xl'
+          <a
+            href='#contact'
+            className='inline-flex h-11 items-center rounded-full bg-ink px-6 text-sm font-semibold text-paper transition-colors duration-300 ease-out hover:bg-accent'
           >
-            Hire Me
-          </Link>
+            Hire me
+          </a>
         </div>
 
-        {/* Mobile Navigation */}
-        <div className='z-50 xl:hidden'>
+        <div className='lg:hidden'>
           <MobileNav />
         </div>
       </div>

@@ -1,57 +1,40 @@
-'use client';
+'use client'
 
-import { Menu } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-
-export const menu = [
-  {
-    name: 'Services',
-    href: '/#Services',
-  },
-  {
-    name: 'Work',
-    href: '/#Work',
-  },
-  {
-    name: 'FAQ',
-    href: '/#FAQ',
-  },
-  {
-    name: 'contact',
-    href: '/#Contact',
-  },
-];
+import { Menu } from 'lucide-react'
+import { Sheet, SheetClose, SheetContent, SheetTrigger } from '@/components/ui/sheet'
+import { menu } from '@/lib/data'
 
 const MobileNav = () => {
   return (
     <Sheet>
-      <SheetTrigger className="flex items-center p-2">
-        <Menu className="h-8 w-8 text-blue-600" />
+      <SheetTrigger className='flex size-11 items-center justify-center' aria-label='Open menu'>
+        <Menu className='size-7 text-ink' />
       </SheetTrigger>
-      <SheetContent className="w-full sm:w-auto flex flex-col items-center bg-white p-4 sm:p-6 md:p-8 rounded-lg shadow-lg">
-        <div className="mb-4 flex items-center justify-center">
-          <Link href="/">
-            <Image src="/hero/logo.svg" height={50} width={40} alt="logo" className="rounded-lg shadow-md" />
-          </Link>
-        </div>
-        <nav className="mt-4 flex flex-col items-center justify-center gap-4">
+      <SheetContent className='flex w-full flex-col justify-between border-line bg-paper p-8 sm:max-w-sm'>
+        <nav className='mt-16 flex flex-col' aria-label='Main'>
           {menu.map((item, index) => (
-            <Link
-              href={item.href}
-              key={index}
-              className="text-base sm:text-lg font-semibold text-gray-800 capitalize transition-colors duration-300 hover:text-blue-600"
-            >
-              <span className="relative pb-1 transition-all after:absolute after:left-0 after:bottom-0 after:h-1 after:w-full after:bg-blue-600 after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100">
+            <SheetClose asChild key={item.href}>
+              <a
+                href={item.href}
+                className='flex items-baseline gap-4 border-b border-line py-5 font-display text-4xl font-bold tracking-tight text-ink'
+              >
+                <span className='font-sans text-xs font-semibold text-muted'>0{index + 1}</span>
                 {item.name}
-              </span>
-            </Link>
+              </a>
+            </SheetClose>
           ))}
         </nav>
+        <SheetClose asChild>
+          <a
+            href='#contact'
+            className='flex h-14 items-center justify-center rounded-full bg-accent text-base font-semibold text-white'
+          >
+            Hire me
+          </a>
+        </SheetClose>
       </SheetContent>
     </Sheet>
-  );
-};
+  )
+}
 
-export default MobileNav;
+export default MobileNav

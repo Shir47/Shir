@@ -1,56 +1,84 @@
-import { Download } from 'lucide-react'
-import Link from 'next/link'
+import { ArrowDownRight, Download } from 'lucide-react'
 import Social from '@/components/social'
 import Photo from '@/components/photo'
+import AnimatedCounter from '@/lib/animatedCounter'
+
+const letters = (word: string, start: number) =>
+  word.split('').map((letter, i) => (
+    <span key={i} style={{ animationDelay: `${(start + i) * 60}ms` }}>
+      {letter}
+    </span>
+  ))
+
+const stats = [
+  { to: 5, suffix: '', label: 'Years in front-end' },
+  { to: 50, suffix: '+', label: 'Projects completed' },
+  { to: 25, suffix: '', label: 'Satisfied clients' }
+]
 
 const Hero = () => {
   return (
-    <section className='w-full bg-white pt-32'>
-      <div className='container mx-auto h-full px-4'>
-        <div className='flex flex-col items-center justify-between gap-10 xl:flex-row xl:pt-8'>
-          {/* Text Section */}
-          <div className='text-center xl:max-w-lg xl:text-left'>
-            <span className='text-lg font-medium text-gray-500'>
-              Hello, I&apos;m
-            </span>
-            <h1 className='mt-2 text-4xl font-extrabold leading-tight text-gray-900 md:text-5xl'>
-              Shir
-              <span className='text-blue-600 underline decoration-blue-400 decoration-4'>
-                Ali
-              </span>
-            </h1>
-            <div className='py-6'>
-              <p className='text-base leading-relaxed text-gray-600 md:text-lg'>
-                I’m a developer with a passion for creating clean, intuitive web
-                applications. I love turning ideas into real, functional
-                solutions using creativity and technology. I’m always eager to
-                learn new tools and skills. Whether working on solo full-stack
-                projects or collaborating with teams, I thrive in bringing
-                concepts to life through effective communication, project
-                management, and teamwork.
-              </p>
-            </div>
-            <div className='mt-8 flex flex-col items-center space-y-4 xl:flex-row xl:space-x-6 xl:space-y-0'>
-              <Link
-                href='https://drive.google.com/file/d/1Ygeb5ttgLA0mGIiFn7rG2mldDVny0khT/view?usp=drive_link'
-                
-                target='_blank'
-                className='flex items-center space-x-2 rounded-full border-2 border-blue-600 px-6 py-3 font-semibold uppercase text-blue-600 transition duration-300 hover:bg-blue-600 hover:text-white'
+    <section className='overflow-hidden pt-28 xl:pt-36'>
+      <div className='container'>
+        <p className='eyebrow'>Front-end developer &amp; UI/UX designer</p>
+
+        <h1 className='display mt-4 text-[clamp(5.5rem,21vw,17rem)]' aria-label='Shir Ali'>
+          <span className='rise' aria-hidden>
+            {letters('Shir', 0)}
+          </span>{' '}
+          <span className='rise text-accent' aria-hidden>
+            {letters('Ali', 4)}
+          </span>
+        </h1>
+
+        <div className='mt-8 grid gap-12 lg:mt-6 lg:grid-cols-12 lg:gap-8'>
+          <div className='lg:col-span-6 lg:pt-6'>
+            <p className='max-w-xl text-xl leading-relaxed md:text-2xl md:leading-relaxed'>
+              I turn ideas into clean, intuitive websites and web apps, from the first sketch to the
+              last line of code.
+            </p>
+            <p className='mt-5 max-w-xl leading-relaxed text-muted'>
+              Solo on a full-stack build or inside a team, I bring concepts to life with clear
+              communication, steady project management and a constant appetite for new tools.
+            </p>
+
+            <div className='mt-10 flex flex-wrap items-center gap-4'>
+              <a
+                href='#contact'
+                className='group inline-flex h-14 items-center gap-3 rounded-full bg-accent pl-7 pr-5 font-semibold text-white transition-colors duration-300 ease-out hover:bg-ink'
               >
-                <span className='text-sm'>Download CV</span>
-                <Download className='h-5 w-5' />
-              </Link>
-              <div className='flex py-4 xl:py-0'>
-                <Social />
-              </div>
+                Start a project
+                <ArrowDownRight className='size-5 transition-transform duration-300 ease-out group-hover:translate-x-0.5 group-hover:translate-y-0.5' />
+              </a>
+              <a
+                href='https://drive.google.com/file/d/1Ygeb5ttgLA0mGIiFn7rG2mldDVny0khT/view?usp=drive_link'
+                target='_blank'
+                rel='noopener noreferrer'
+                className='inline-flex h-14 items-center gap-3 rounded-full border border-ink px-7 font-semibold transition-colors duration-300 ease-out hover:bg-ink hover:text-paper'
+              >
+                Download CV
+                <Download className='size-4' />
+              </a>
+              <Social />
             </div>
           </div>
 
-          {/* Image Section */}
-          <div className='flex w-full justify-center xl:w-auto xl:justify-end'>
+          <div className='lg:col-span-6 lg:-mt-20 xl:-mt-32'>
             <Photo />
           </div>
         </div>
+
+        <dl className='mt-16 grid grid-cols-3 border-t border-ink xl:mt-24'>
+          {stats.map(stat => (
+            <div key={stat.label} className='border-line py-6 pr-4 [&:not(:first-child)]:border-l [&:not(:first-child)]:pl-4 md:py-8 md:[&:not(:first-child)]:pl-8'>
+              <dd className='display text-5xl md:text-7xl'>
+                <AnimatedCounter from={0} to={stat.to} />
+                {stat.suffix}
+              </dd>
+              <dt className='mt-2 text-sm text-muted md:text-base'>{stat.label}</dt>
+            </div>
+          ))}
+        </dl>
       </div>
     </section>
   )
