@@ -649,7 +649,7 @@ if ($p === 'families') {
         return 'no';
     };
     $invite = function (array $f): array {
-        $txt = "Salaam " . $f['name'] . ",\n\nYour children are registered at Maktab Alzahra, but your family is not yet a Maktab ONE member.\n\nWith one membership, all classes and family benefits are included, from \$30 a week per family.\n\nYou can join here. It takes about 2 minutes:\nhttps://maktabalzahra.org.au/en/membership/\n\nMaktab Alzahra SA, Adelaide\n0414 012 964";
+        $txt = "Salaam " . $f['name'] . ",\n\nYour children are registered at Maktab Alzahra, but your family is not yet a Maktab ONE member.\n\nWith one membership, all classes and family benefits are included, from \$30 a week per family.\n\nYou can join here. It takes about 2 minutes:\nhttps://maktabalzahra.org.au/en/membership/\n\nMaktab Alzahra SA, Adelaide\n0494 942 280";
         return ['Become a Maktab ONE member', $txt];
     };
     if (isset($_GET['inv']) && hash_equals((string)$_SESSION['csrf'], (string)($_GET['t'] ?? ''))) {   // open WhatsApp with the invitation, and remember it was sent
