@@ -14,7 +14,7 @@ import datetime as _dt
 TODAY = _dt.date.today().isoformat()
 BASE = "https://maktabalzahra.org.au"
 MAPSVG = '<svg viewBox="0 0 700 330" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><rect width="700" height="330" fill="#e3ece9"/><g fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"><path d="M-20 90 L720 140"/><path d="M180 -20 L250 350"/><path d="M460 -20 Q420 160 520 350"/><path d="M-20 250 Q300 200 720 270"/></g><g fill="none" stroke="#f6f9f8" stroke-width="7"><path d="M60 -20 L90 350"/><path d="M-20 180 L720 200"/><path d="M600 -20 L640 350"/><path d="M330 -20 L340 350"/></g><rect x="380" y="20" width="120" height="70" rx="10" fill="#cfe5d6"/><rect x="40" y="210" width="110" height="80" rx="10" fill="#cfe5d6"/><circle cx="350" cy="152" r="34" fill="#0f5a33" opacity=".12"/></svg>'
-TEL = "tel:0414012964"
+TEL = "tel:0494942280"
 MAP = "https://maps.app.goo.gl/azmZSxwagbFN4vS77"
 MAPEMBED = "https://www.google.com/maps?q=20%20Kylie%20Cres%2C%20Ingle%20Farm%20SA%205098&z=16&output=embed"
 IG = "https://www.instagram.com/maktab.alzahra.sa/"
@@ -34,7 +34,7 @@ def ltr(text):
 
 
 def phone():
-    return L("0414 012 964", ltr("۰۴۱۴ ۰۱۲ ۹۶۴"))
+    return L("0494 942 280", ltr("۰۴۹۴ ۹۴۲ ۲۸۰"))
 
 
 def url(slug=""):
@@ -905,7 +905,7 @@ def layout(slug, title, body):
             "address": {"@type": "PostalAddress", "streetAddress": "20 Kylie Crescent", "addressLocality": "Ingle Farm", "addressRegion": "SA", "postalCode": "5098", "addressCountry": "AU"},
             "areaServed": "Adelaide", "isAccessibleForFree": True, "hasMap": MAP,
             "openingHoursSpecification": [{"@type": "OpeningHoursSpecification", "dayOfWeek": ["Saturday", "Sunday"], "opens": "09:40"}],
-            "telephone": "+61414012964", "email": "info@maktabalzahra.org.au", "sameAs": [IG, YT, WA]}, ensure_ascii=False) + "</script>"
+            "telephone": "+61494942280", "email": "info@maktabalzahra.org.au", "sameAs": [IG, YT, WA]}, ensure_ascii=False) + "</script>"
     html = f'''<!doctype html>
 <html lang="{LANG}" dir="{L("ltr", "rtl")}">
 <head>
