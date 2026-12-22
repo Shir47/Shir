@@ -118,7 +118,7 @@ if ($p === 'cancels') {
             $txt = "Salaam " . ($c['uname'] ?: $c['sname']) . ",\n\n" . ($ok
                 ? "Your request to cancel classes for " . $c['sname'] . " was approved (" . cx_no((int)$c['id']) . ").\n\nLast day of class: $nice\n\nFees stop after the last day. Invoices made before that still need to be paid."
                 : "Your request to cancel classes for " . $c['sname'] . " was not approved (" . cx_no((int)$c['id']) . "). Classes continue as normal.")
-                . ($reply !== '' ? "\n\nMessage from the Maktab:\n$reply" : '') . "\n\nIf you have any question, call us on 0414 012 964.\n\nMaktab Alzahra SA, Adelaide";
+                . ($reply !== '' ? "\n\nMessage from the Maktab:\n$reply" : '') . "\n\nIf you have any question, call us on 0494 942 280.\n\nMaktab Alzahra SA, Adelaide";
             $sent = $to !== '' && bill_mail($to, $ok ? 'Your cancellation was approved (' . cx_no((int)$c['id']) . ')' : 'About your cancellation request (' . cx_no((int)$c['id']) . ')', $txt);
             flash(($ok ? t('Approved.', 'تأیید شد.') . ' ' . ((string)$c['last_day'] <= date('Y-m-d') ? t('The student is now marked as left.', 'شاگرد حالا به عنوان «رفته» ثبت شد.') : t('The student stays in class until', 'شاگرد تا این روز در کلاس می‌ماند:') . ' ' . h(nice_date((string)$c['last_day'])) . '.') : t('Declined. Classes continue as normal.', 'رد شد. کلاس‌ها مثل همیشه ادامه دارد.'))
                 . ' ' . ($sent ? t('The family got a notification and an email.', 'خانواده اطلاعیه و ایمیل گرفت.') : t('The family got a notification in the app. They have no email on file, so please also tell them by phone.', 'خانواده در برنامه اطلاعیه گرفت. ایمیلی ثبت نیست، لطفاً تلفنی هم خبر بدهید.')));
