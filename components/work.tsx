@@ -1,36 +1,74 @@
-import { projectsData } from '@/lib/data';
-import React from 'react';
-import { Project } from '@/components/project';
+import Image from 'next/image'
+import { ArrowUpRight } from 'lucide-react'
+import { projectsData } from '@/lib/data'
+import { cn } from '@/lib/utils'
 
 const Work = () => {
   return (
-    <section id='work' className='bg-white py-20'> {/* Clean white background */}
-      <div className='container mx-auto px-6 md:px-12 lg:px-16'>
-        
-        {/* Section Title */}
-        <div className='text-center mb-16'>
-          <h1 className='text-5xl font-bold text-gray-900 tracking-tight'>
-            <span className='relative inline-block'>
-              Recent Projects
-              <span className='absolute left-0 bottom-0 h-1 w-full bg-blue-500 rounded-md'></span> {/* Blue underline effect */}
-            </span>
-          </h1>
-          <p className='mt-4 text-gray-600 text-lg max-w-2xl mx-auto'>
-            Explore some of our most recent and impactful work, designed to create lasting impressions.
+    <section id='work' className='py-20 lg:py-28'>
+      <div className='container'>
+        <div className='max-w-2xl'>
+          <h2 className='section-title'>Recent Projects</h2>
+          <p className='mt-4 text-base sm:text-lg'>
+            Explore some of my most recent and impactful work, designed to
+            create lasting impressions.
           </p>
         </div>
 
-        {/* Projects List */}
-        <div className='flex flex-col space-y-12'>
+        <ul className='mt-14 space-y-16 lg:mt-20 lg:space-y-24'>
           {projectsData.map((project, i) => (
-            <div key={i} className={`flex ${i % 2 === 0 ? 'flex-row' : 'flex-row-reverse'} items-center transform transition duration-300 hover:scale-105 shadow-lg hover:shadow-xl rounded-lg overflow-hidden`}>
-              <Project {...project} index={i} />
-            </div>
+            <li
+              key={project.id}
+              className='grid items-center gap-8 lg:grid-cols-2 lg:gap-16'
+            >
+              <a
+                href={project.link}
+                target='_blank'
+                rel='noopener noreferrer'
+                tabIndex={-1}
+                aria-hidden='true'
+                className={cn(
+                  'group relative block aspect-[16/10] overflow-hidden rounded-2xl border border-line bg-mist',
+                  i % 2 === 1 && 'lg:order-last'
+                )}
+              >
+                <Image
+                  src={project.image}
+                  alt=''
+                  fill
+                  sizes='(min-width: 960px) 560px, 100vw'
+                  className='object-cover object-top transition-transform duration-500 ease-out group-hover:scale-[1.03] motion-reduce:transition-none'
+                />
+              </a>
+
+              <div>
+                <h3 className='text-2xl font-semibold sm:text-3xl'>
+                  {project.title}
+                </h3>
+                <p className='mt-2 text-sm font-semibold text-blue'>
+                  {project.category}
+                </p>
+                <p className='mt-4 max-w-[58ch]'>{project.description}</p>
+                <a
+                  href={project.link}
+                  target='_blank'
+                  rel='noopener noreferrer'
+                  className='group mt-6 inline-flex items-center gap-1.5 font-semibold text-ink underline decoration-line decoration-2 underline-offset-[6px] transition-colors duration-200 hover:decoration-blue'
+                >
+                  Visit {project.title}
+                  <ArrowUpRight
+                    aria-hidden='true'
+                    className='size-4 transition-transform duration-200 ease-out group-hover:-translate-y-0.5 group-hover:translate-x-0.5 motion-reduce:transition-none'
+                  />
+                  <span className='sr-only'>(opens in a new tab)</span>
+                </a>
+              </div>
+            </li>
           ))}
-        </div>
+        </ul>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Work;
+export default Work

@@ -1,34 +1,32 @@
-'use client'
-
-import { Link } from 'react-scroll'
 import Image from 'next/image'
 import Nav from '@/components/nav'
 import MobileNav from '@/components/mobileNav'
 
 const Header = () => {
   return (
-    <header className='fixed z-50 w-full bg-white py-4 shadow-md xl:py-6'>
-      <div className='container mx-auto flex items-center justify-between px-6 md:px-12 lg:px-16'>
-         {/* logo */}
-         <Link to='/' spy={true} smooth={true} className='cursor-pointer'>
-          <Image src='/hero/logo.svg' height={54.53} width={41.35} alt='logo' />
-        </Link>
+    <header className='fixed inset-x-0 top-0 z-50 border-b border-line bg-white'>
+      <div className='container flex h-16 items-center justify-between lg:h-[4.5rem]'>
+        <a href='#top' aria-label='Shir Ali, back to top' className='shrink-0'>
+          <Image
+            src='/hero/logo.svg'
+            height={40}
+            width={40}
+            alt=''
+            className='h-9 w-auto lg:h-10'
+            priority
+          />
+        </a>
 
-        {/* Desktop Navigation */}
-        <div className='hidden items-center gap-x-8 xl:flex'>
+        {/* Desktop navigation */}
+        <div className='hidden items-center gap-x-10 lg:flex'>
           <Nav />
-          <Link
-            to='/'
-            spy={true}
-            smooth={true}
-            className='text-md rounded-full bg-blue-600 px-6 py-2 font-semibold text-white shadow-lg transition-all duration-300 hover:bg-blue-700 hover:shadow-xl'
-          >
+          <a href='#contact' className='btn btn-primary px-5 py-2.5'>
             Hire Me
-          </Link>
+          </a>
         </div>
 
-        {/* Mobile Navigation */}
-        <div className='z-50 xl:hidden'>
+        {/* Mobile navigation */}
+        <div className='lg:hidden'>
           <MobileNav />
         </div>
       </div>

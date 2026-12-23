@@ -1,22 +1,95 @@
-@tailwind base; 
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
+  html {
+    scroll-padding-top: 5.5rem;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    html {
+      scroll-behavior: smooth;
+    }
+  }
+
   body {
-    @apply bg-primary text-lighted leading-relaxed;
+    @apply bg-white text-steel antialiased;
+    line-height: 1.65;
   }
-  span {
-    position: relative;
+
+  h1,
+  h2,
+  h3 {
+    @apply text-ink;
+    text-wrap: balance;
   }
-  .under-line::after {
-    content: '';
-    position: absolute;
-    bottom: -7px;
-    left: 0;
-    width: 60px;
-    height: 7px;
-    background-color: #336DFF;
-    border-radius: 10px;
+
+  ::selection {
+    background-color: #2f5bea;
+    color: #fff;
+  }
+
+  :focus-visible {
+    outline: 2px solid #2f5bea;
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+}
+
+@layer components {
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-semibold;
+    transition:
+      background-color 200ms theme('transitionTimingFunction.out'),
+      border-color 200ms theme('transitionTimingFunction.out'),
+      color 200ms theme('transitionTimingFunction.out'),
+      transform 160ms theme('transitionTimingFunction.out');
+    touch-action: manipulation;
+  }
+
+  .btn:active {
+    transform: scale(0.97);
+  }
+
+  .btn-primary {
+    @apply bg-blue text-white;
+  }
+
+  .btn-outline {
+    @apply border border-line bg-white text-ink;
+  }
+
+  .btn-light {
+    @apply bg-white text-ink;
+  }
+
+  .btn:disabled {
+    @apply cursor-not-allowed opacity-70;
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .btn-primary:hover {
+      @apply bg-blue-hover;
+    }
+
+    .btn-outline:hover {
+      @apply border-ink;
+    }
+
+    .btn-light:hover {
+      @apply bg-mist;
+    }
+  }
+
+  .section-title {
+    @apply text-3xl font-bold tracking-tight sm:text-4xl;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .animate-marquee {
+    animation: none;
   }
 }

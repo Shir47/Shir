@@ -25,6 +25,7 @@ export default function AnimatedCounter({
     const element = ref.current
     if (!element) return
     if (!inview) return
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return
 
     element.textContent = String(from)
     const controls = animate(from, to, {
@@ -37,9 +38,9 @@ export default function AnimatedCounter({
       }
     })
     return () => {
-      controls.stop
+      controls.stop()
     }
   }, [ref, inview, from, to])
 
-  return <span ref={ref} />
+  return <span ref={ref}>{to}</span>
 }

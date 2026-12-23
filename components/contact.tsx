@@ -1,124 +1,180 @@
-'use client';
+'use client'
 
-import { Send } from 'lucide-react';
-import React, { useState } from 'react';
-import { motion } from 'framer-motion';
-import FadeIn from '@/lib/variants';
-import emailjs from 'emailjs-com';
+import { Send } from 'lucide-react'
+import React, { useState } from 'react'
+import emailjs from 'emailjs-com'
+
+// EmailJS public key. Set NEXT_PUBLIC_EMAILJS_PUBLIC_KEY in the environment;
+// until it is set, sending fails and the form shows the error state.
+const EMAILJS_PUBLIC_KEY =
+  process.env.NEXT_PUBLIC_EMAILJS_PUBLIC_KEY ?? 'YOUR_USER_ID'
+
+type Status = 'idle' | 'sending' | 'sent' | 'error'
+
+const emptyForm = { name: '', email: '', subject: '', message: '' }
+
+const fieldClass =
+  'mt-2 w-full rounded-lg border border-white/20 bg-white/5 px-4 py-3 text-base text-white transition-colors duration-200 placeholder:text-haze/70 hover:border-white/40 focus-visible:border-white focus-visible:outline-white'
 
 const Contact = () => {
-  const [formData, setFormData] = useState({
-    name: '',
-    subject: '',
-    message: ''
-  });
+  const [formData, setFormData] = useState(emptyForm)
+  const [status, setStatus] = useState<Status>('idle')
 
-  // Proper typing for handleChange event (React.ChangeEvent<HTMLInputElement> or React.ChangeEvent<HTMLTextAreaElement>)
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) => {
+  const handleChange = (
+    e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>
+  ) => {
     setFormData({
       ...formData,
       [e.target.name]: e.target.value
-    });
-  };
+    })
+    if (status === 'sent' || status === 'error') setStatus('idle')
+  }
 
-  // Proper typing for handleSubmit event (React.FormEvent<HTMLFormElement>)
-  const handleSubmit = (e: React.FormEvent<HTMLFormElement>) => {
-    e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault()
+    if (status === 'sending') return
+    setStatus('sending')
 
-    emailjs
-      .send(
-        'service_jnkcmsn', // replace with your EmailJS service ID
-        'template_ch3lr07', // replace with your EmailJS template ID
+    try {
+      await emailjs.send(
+        'service_jnkcmsn',
+        'template_ch3lr07',
         {
           from_name: formData.name,
+          reply_to: formData.email,
           subject: formData.subject,
           message: formData.message,
-          to_email: 'shiralimohammadi47@gmail.com', // replace with the email where submissions should go
+          to_email: 'shiralimohammadi47@gmail.com'
         },
-        'YOUR_USER_ID' // replace with your EmailJS user ID
+        EMAILJS_PUBLIC_KEY
       )
-      .then(
-        (result) => {
-          console.log('Message sent: ', result.text);
-        },
-        (error) => {
-          console.log('Failed to send: ', error.text);
-        }
-      );
-
-    setFormData({ name: '', subject: '', message: '' });
-  };
+      setFormData(emptyForm)
+      setStatus('sent')
+    } catch {
+      setStatus('error')
+    }
+  }
 
   return (
-    <section id='Contact' className='bg-white py-28'>
-      <div className='container flex flex-col justify-between px-6 md:flex-row'>
-        {/* Heading Section */}
-        <motion.div
-          variants={FadeIn('right', 0.2)}
-          initial='hidden'
-          whileInView='show'
-          viewport={{ once: true, amount: 0.8 }}
-          className='mb-12 mr-6 flex items-center py-6'
-        >
-          <h1 className='text-4xl font-extrabold leading-tight text-gray-800'>
-            Let&apos;s Work <br /> <span className='text-blue-600 underline'>Together</span>
-          </h1>
-        </motion.div>
+    <section id='contact' className='bg-ink py-20 text-haze lg:py-28'>
+      <div className='container grid gap-12 lg:grid-cols-[minmax(0,0.8fr)_minmax(0,1.2fr)] lg:gap-20'>
+        <div>
+          <h2 className='text-4xl font-bold leading-[1.1] tracking-tight text-white sm:text-5xl'>
+            Let’s Work Together
+          </h2>
+          <p className='mt-5 max-w-[40ch] text-base sm:text-lg'>
+            Tell me a little about your project.
+          </p>
+        </div>
 
-        {/* Form Section */}
-        <motion.form
-          onSubmit={handleSubmit}
-          variants={FadeIn('left', 0.2)}
-          initial='hidden'
-          whileInView='show'
-          viewport={{ once: true, amount: 0.8 }}
-          className='flex max-w-xl flex-1 flex-col items-start gap-y-6 rounded-lg bg-white shadow-md p-10 transition-transform duration-300 hover:shadow-lg'
-        >
-          {/* Name Input */}
-          <input
-            type='text'
-            name='name'
-            value={formData.name}
-            onChange={handleChange}
-            placeholder='Your Name'
-            required
-            className='w-full border-b-2 border-gray-300 bg-transparent py-3 outline-none text-gray-800 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-0'
-          />
+        <form onSubmit={handleSubmit} className='grid gap-5 sm:grid-cols-2'>
+          <div>
+            <label htmlFor='name' className='text-sm font-medium text-white'>
+              Your Name
+            </label>
+            <input
+              id='name'
+              type='text'
+              name='name'
+              autoComplete='name'
+              value={formData.name}
+              onChange={handleChange}
+              required
+              className={fieldClass}
+            />
+          </div>
 
-          {/* Subject Input */}
-          <input
-            type='text'
-            name='subject'
-            value={formData.subject}
-            onChange={handleChange}
-            placeholder='Subject'
-            required
-            className='w-full border-b-2 border-gray-300 bg-transparent py-3 outline-none text-gray-800 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-0'
-          />
+          <div>
+            <label htmlFor='email' className='text-sm font-medium text-white'>
+              Email
+            </label>
+            <input
+              id='email'
+              type='email'
+              name='email'
+              autoComplete='email'
+              spellCheck={false}
+              value={formData.email}
+              onChange={handleChange}
+              required
+              className={fieldClass}
+            />
+          </div>
 
-          {/* Message Input */}
-          <textarea
-            name='message'
-            id='message'
-            value={formData.message}
-            onChange={handleChange}
-            placeholder='Your Message'
-            required
-            className='mb-6 w-full resize-none border-b-2 border-gray-300 bg-transparent py-3 outline-none text-gray-800 transition-all placeholder:text-gray-500 focus:border-blue-500 focus:ring-0'
-          ></textarea>
+          <div className='sm:col-span-2'>
+            <label
+              htmlFor='subject'
+              className='text-sm font-medium text-white'
+            >
+              Subject
+            </label>
+            <input
+              id='subject'
+              type='text'
+              name='subject'
+              autoComplete='off'
+              value={formData.subject}
+              onChange={handleChange}
+              required
+              className={fieldClass}
+            />
+          </div>
 
-          {/* Submit Button */}
-          <button
-            type='submit'
-            className='flex items-center justify-between gap-x-2 rounded-full bg-blue-600 px-6 py-3 text-white transition-all duration-300 hover:bg-blue-700'
-          >
-            <p className='text-md font-semibold capitalize'>Send Message</p>
-            <Send className='h-5 w-5' />
-          </button>
-        </motion.form>
+          <div className='sm:col-span-2'>
+            <label
+              htmlFor='message'
+              className='text-sm font-medium text-white'
+            >
+              Your Message
+            </label>
+            <textarea
+              id='message'
+              name='message'
+              rows={5}
+              value={formData.message}
+              onChange={handleChange}
+              required
+              className={`${fieldClass} resize-y`}
+            ></textarea>
+          </div>
+
+          <div className='flex flex-wrap items-center gap-x-5 gap-y-3 sm:col-span-2'>
+            <button
+              type='submit'
+              disabled={status === 'sending'}
+              className='btn btn-light'
+            >
+              {status === 'sending' ? 'Sending…' : 'Send Message'}
+              <Send aria-hidden='true' className='size-4' />
+            </button>
+
+            <p aria-live='polite' className='text-sm'>
+              {status === 'sent' && (
+                <span className='text-white'>
+                  Message sent. Thank you for reaching out.
+                </span>
+              )}
+              {status === 'error' && (
+                <span className='text-[#FFB4B4]'>
+                  Your message could not be sent. Please try again, or reach me
+                  on{' '}
+                  <a
+                    href='https://www.linkedin.com/in/shir-ali-1a07b4183/'
+                    target='_blank'
+                    rel='noopener noreferrer'
+                    className='underline underline-offset-4'
+                  >
+                    LinkedIn
+                  </a>
+                  .
+                </span>
+              )}
+            </p>
+          </div>
+        </form>
       </div>
     </section>
-  );
-};
+  )
+}
 
-export default Contact;
+export default Contact

@@ -1,42 +1,19 @@
-import { Link } from 'react-scroll';
-
-const menu = [
-  {
-    name: 'Services',
-    href: 'services',
-  },
-  {
-    name: 'Work',
-    href: 'work',
-  },
-  {
-    name: 'FAQ',
-    href: 'FAQ', // Ensure this matches the id of your FAQ section
-  },
-  {
-    name: 'Contact',
-    href: 'Contact',
-  },
-];
+import { menu } from '@/lib/data'
 
 const Nav = () => {
   return (
-    <nav className='z-50 flex gap-10'>
-      {menu.map((item, index) => (
-        <Link
-          to={item.href}
-          spy={true}
-          smooth={true}
-          key={index}
-          className='relative cursor-pointer text-lg font-semibold text-gray-800 transition-colors duration-300 ease-in-out hover:text-blue-600'
+    <nav aria-label='Main' className='flex gap-8'>
+      {menu.map(item => (
+        <a
+          href={item.href}
+          key={item.href}
+          className='text-[0.9375rem] font-medium text-steel transition-colors duration-200 hover:text-ink'
         >
-          <span className='pb-1 transition-all duration-300 ease-in-out border-b-2 border-transparent hover:border-blue-600'>
-            {item.name}
-          </span>
-        </Link>
+          {item.name}
+        </a>
       ))}
     </nav>
-  );
-};
+  )
+}
 
-export default Nav;
+export default Nav

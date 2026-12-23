@@ -1,34 +1,28 @@
-'use client';
-
-import Image from 'next/image';
-import { Link } from 'react-scroll';
-import React from 'react';
-import Social from '@/components/social';
+import Image from 'next/image'
+import Social from '@/components/social'
 
 const Footer = () => {
   return (
-    <footer className='bg-gray-50 py-12 border-t border-gray-200'>
-      <div className='container mx-auto flex flex-col items-center justify-between gap-6 xl:flex-row'>
-        
-        {/* Logo Section */}
-        <div className='flex items-center'>
-          <Link to='home' spy={true} smooth={true} className='cursor-pointer'>
-            <Image src='/hero/logo.svg' width={60} height={40} alt='Logo' className='rounded-lg shadow-md' />
-          </Link>
-        </div>
+    <footer className='border-t border-white/10 bg-ink py-10'>
+      <div className='container flex flex-col items-center justify-between gap-6 sm:flex-row'>
+        <a href='#top' aria-label='Shir Ali, back to top'>
+          <Image
+            src='/hero/logo.svg'
+            width={40}
+            height={40}
+            alt=''
+            className='h-9 w-auto'
+          />
+        </a>
 
-        {/* Footer Text */}
-        <p className='text-gray-800 text-lg font-medium tracking-wide text-center xl:text-left'>
-          &copy; 2024 Shir Ali
+        <p className='text-sm text-haze'>
+          &copy; {new Date().getFullYear()} Shir Ali
         </p>
 
-        {/* Social Media Icons */}
-        <div className='flex space-x-4'>
-          <Social />
-        </div>
+        <Social tone='dark' />
       </div>
     </footer>
-  );
-};
+  )
+}
 
-export default Footer;
+export default Footer

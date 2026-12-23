@@ -1,57 +1,46 @@
-'use client';
+'use client'
 
-import { Menu } from 'lucide-react';
-import Image from 'next/image';
-import Link from 'next/link';
-import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
-
-export const menu = [
-  {
-    name: 'Services',
-    href: '/#Services',
-  },
-  {
-    name: 'Work',
-    href: '/#Work',
-  },
-  {
-    name: 'FAQ',
-    href: '/#FAQ',
-  },
-  {
-    name: 'contact',
-    href: '/#Contact',
-  },
-];
+import { Menu } from 'lucide-react'
+import {
+  Sheet,
+  SheetClose,
+  SheetContent,
+  SheetTitle,
+  SheetTrigger
+} from '@/components/ui/sheet'
+import { menu } from '@/lib/data'
 
 const MobileNav = () => {
   return (
     <Sheet>
-      <SheetTrigger className="flex items-center p-2">
-        <Menu className="h-8 w-8 text-blue-600" />
+      <SheetTrigger
+        aria-label='Open menu'
+        className='-mr-2 flex size-11 items-center justify-center rounded-full text-ink'
+      >
+        <Menu aria-hidden='true' className='size-6' />
       </SheetTrigger>
-      <SheetContent className="w-full sm:w-auto flex flex-col items-center bg-white p-4 sm:p-6 md:p-8 rounded-lg shadow-lg">
-        <div className="mb-4 flex items-center justify-center">
-          <Link href="/">
-            <Image src="/hero/logo.svg" height={50} width={40} alt="logo" className="rounded-lg shadow-md" />
-          </Link>
-        </div>
-        <nav className="mt-4 flex flex-col items-center justify-center gap-4">
-          {menu.map((item, index) => (
-            <Link
-              href={item.href}
-              key={index}
-              className="text-base sm:text-lg font-semibold text-gray-800 capitalize transition-colors duration-300 hover:text-blue-600"
-            >
-              <span className="relative pb-1 transition-all after:absolute after:left-0 after:bottom-0 after:h-1 after:w-full after:bg-blue-600 after:scale-x-0 after:transition-transform after:duration-300 hover:after:scale-x-100">
+      <SheetContent className='flex w-full flex-col bg-white p-6 pt-20 sm:w-80'>
+        <SheetTitle className='sr-only'>Menu</SheetTitle>
+        <nav aria-label='Mobile' className='flex flex-col'>
+          {menu.map(item => (
+            <SheetClose asChild key={item.href}>
+              <a
+                href={item.href}
+                className='border-b border-line py-4 text-xl font-semibold text-ink'
+              >
                 {item.name}
-              </span>
-            </Link>
+              </a>
+            </SheetClose>
           ))}
         </nav>
+        <SheetClose asChild>
+          <a href='#contact' className='btn btn-primary mt-8'>
+            Hire Me
+          </a>
+        </SheetClose>
       </SheetContent>
     </Sheet>
-  );
-};
+  )
+}
 
-export default MobileNav;
+export default MobileNav

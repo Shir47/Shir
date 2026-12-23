@@ -1,31 +1,45 @@
-import { FaGithub, FaLinkedin, FaStackOverflow } from 'react-icons/fa'
-import Link from 'next/link'
+import { FaGithub, FaLinkedin } from 'react-icons/fa'
+import { cn } from '@/lib/utils'
 
 const socialLinks = [
   {
-    icon: <FaGithub />,
+    name: 'GitHub',
+    icon: <FaGithub aria-hidden='true' />,
     path: 'https://github.com/Shir47'
   },
   {
-    icon: <FaLinkedin />,
+    name: 'LinkedIn',
+    icon: <FaLinkedin aria-hidden='true' />,
     path: 'https://www.linkedin.com/in/shir-ali-1a07b4183/'
-  },
- 
+  }
 ]
-const Social = () => {
+
+type SocialProps = {
+  tone?: 'light' | 'dark'
+}
+
+const Social = ({ tone = 'light' }: SocialProps) => {
   return (
-    <div className='flex gap-6'>
-      {socialLinks.map((item, index) => (
-        <Link
-          target='_blank'
-          href={item.path}
-          key={index}
-          className='duration-3000 flex size-10 items-center justify-center rounded-full border-2 border-blue text-blue hover:bg-blue/20 hover:transition-all'
-        >
-          {item.icon}
-        </Link>
+    <ul className='flex gap-3'>
+      {socialLinks.map(item => (
+        <li key={item.name}>
+          <a
+            target='_blank'
+            rel='noopener noreferrer'
+            href={item.path}
+            aria-label={`${item.name} (opens in a new tab)`}
+            className={cn(
+              'flex size-11 items-center justify-center rounded-full border text-lg transition-colors duration-200',
+              tone === 'light'
+                ? 'border-line text-ink hover:border-ink'
+                : 'border-white/25 text-white hover:border-white'
+            )}
+          >
+            {item.icon}
+          </a>
+        </li>
       ))}
-    </div>
+    </ul>
   )
 }
 
