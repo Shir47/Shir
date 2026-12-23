@@ -6,6 +6,13 @@
       "skillPath": "skills/find-skills/SKILL.md",
       "source": "vercel-labs/skills",
       "sourceType": "github"
+    },
+    "invoice-chase": {
+      "commit": "cda82fc853026cda5cfac488ea6d931cf5c89859",
+      "computedHash": "94e68462b3f9d94e4af8254ac88263bf839a302734b2a25c083cc463ddd4427c",
+      "skillPath": "small-business/skills/invoice-chase/SKILL.md",
+      "source": "anthropics/knowledge-work-plugins",
+      "sourceType": "github"
     }
   },
   "version": 2
