@@ -1,0 +1,24 @@
+<!doctype html><meta charset="utf-8"><link rel="stylesheet" href="fonts.css"><style>
+*{box-sizing:border-box;margin:0}body{width:1080px;height:1920px;overflow:hidden;font-family:Vazirmatn,Figtree,sans-serif;color:#fff;
+background:radial-gradient(900px 700px at 85% 8%,rgba(21,133,125,.75),transparent 60%),radial-gradient(800px 800px at 0% 100%,rgba(243,220,152,.14),transparent 60%),linear-gradient(170deg,#0a3a22,#0f5a33 55%,#0a3323)}
+.top{position:absolute;left:64px;right:64px;top:54px;display:flex;align-items:center;gap:20px}.top img{width:84px;height:84px;border-radius:50%;box-shadow:0 0 0 4px rgba(243,220,152,.5)}
+.top b{font-size:34px;font-weight:700}.top span{display:block;font-size:25px;color:#cfe3da;font-weight:500}
+.step{margin-right:auto;direction:ltr;background:#f3dc98;color:#10321f;font-weight:800;font-size:28px;padding:12px 26px;border-radius:99px}
+.cap{position:absolute;left:64px;right:64px;top:176px;height:250px;display:flex;flex-direction:column;justify-content:center}
+h1{font-family:Vazirmatn,sans-serif;font-weight:800;font-size:62px;line-height:1.25;letter-spacing:-.5px}
+p{font-size:35px;line-height:1.5;color:#e6f1ec;margin-top:16px;font-weight:500}
+.ph{position:absolute;left:50%;top:452px;transform:translateX(-50%);width:664px;height:1412px;border-radius:64px;background:#08130e;padding:14px;box-shadow:0 0 0 3px rgba(243,220,152,.45),0 60px 90px -30px rgba(0,0,0,.7)}
+.ph img{width:100%;height:100%;object-fit:cover;object-position:top;border-radius:52px;display:block}
+.bar{position:absolute;right:0;bottom:0;height:12px;background:#f3dc98}
+.big{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 80px}
+.big img{width:300px;height:300px;border-radius:50%;box-shadow:0 0 0 8px rgba(243,220,152,.55),0 40px 80px -20px rgba(0,0,0,.6);margin-bottom:70px}
+.big h1{font-size:88px}.big p{font-size:46px;margin-top:34px}.big .pill{margin-top:60px;background:#f3dc98;color:#10321f;font-weight:800;font-size:44px;padding:22px 48px;border-radius:99px}
+.big small{display:block;margin-top:34px;font-size:36px;color:#cfe3da}.big .ck{width:150px;height:150px;border-radius:50%;background:#f3dc98;color:#10321f;font-size:96px;line-height:150px;font-weight:800;margin-bottom:60px}
+.big.t h1{font-size:78px}
+</style><body dir="rtl"><script>
+const q=new URLSearchParams(location.search),g=k=>q.get(k)||'';const bar=`<div class="bar" style="width:${g('w')}%"></div>`;
+if(g('k')=='big')document.body.innerHTML=`<div class="big"><img src="logo.png"><h1>${g('t')}</h1><p>${g('s')}</p></div>`+bar;
+else if(g('k')=='end')document.body.innerHTML=`<div class="big"><img src="logo.png"><h1>${g('t')}</h1><p>${g('s')}</p><div class="pill" dir="ltr" style="unicode-bidi:isolate">0494 942 280</div><small>maktabalzahra.org.au</small></div>`+bar;
+else if(g('k')=='txt')document.body.innerHTML=`<div class="top"><img src="logo.png"><div><b>مکتب الزهرا</b><span>${g('h')}</span></div><div class="step">${g('n')}</div></div><div class="big t"><div class="ck">✓</div><h1>${g('t')}</h1><p>${g('s')}</p></div>`+bar;
+else document.body.innerHTML=`<div class="top"><img src="logo.png"><div><b>مکتب الزهرا</b><span>${g('h')}</span></div><div class="step">${g('n')}</div></div><div class="cap"><h1>${g('t')}</h1><p>${g('s')}</p></div><div class="ph"><img src="${g('k')}.png"></div>`+bar;
+</script>
